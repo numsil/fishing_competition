@@ -67,6 +67,29 @@ class AppColors {
   static const Color silver = Color(0xFFB8BCC4);
   static const Color bronze = Color(0xFFC08552);
 
+  // ── Tier (점수 등급) ──────────────────────────────
+  // 회색 → 블루 → 바이올렛 → 로즈 → 골드의 단일 색상환 진행.
+  // 명도·채도를 맞춰 서로 어울리게 한다. accent(녹색)와 혼동되지
+  // 않도록 녹색 계열을 쓰지 않는다.
+  static const Color tierRookie = Color(0xFF8A8A93);
+  static const Color tierAngler = Color(0xFF6FA8C7);
+  static const Color tierPro = Color(0xFF5B8FE0);
+  static const Color tierDiamond = Color(0xFF7D7BE8);
+  static const Color tierMaster = Color(0xFFA86FD4);
+  static const Color tierGrandmaster = Color(0xFFE07A9B);
+  static const Color tierLegend = gold;
+
+  /// 낮은 티어부터 7개.
+  static const List<Color> tierColors = [
+    tierRookie,
+    tierAngler,
+    tierPro,
+    tierDiamond,
+    tierMaster,
+    tierGrandmaster,
+    tierLegend,
+  ];
+
   // ── 라이트 모드 (Phase 7까지 보류, 컴파일만 유지) ──
   static const Color lightBg = Color(0xFFFBFAF8);
   static const Color lightSurface = Color(0xFFFFFFFF);
