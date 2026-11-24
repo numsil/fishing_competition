@@ -789,7 +789,7 @@ void main() {
   group('Weight — Pretendard 는 w700 에서 충분히 무겁다', () {
     test('w800 / w900 을 쓰지 않는다', () {
       for (final s in AppTextStyles.scale) {
-        expect(s.fontWeight!.index, lessThanOrEqualTo(FontWeight.w700.index),
+        expect(s.fontWeight!.value, lessThanOrEqualTo(FontWeight.w700.value),
             reason: '${s.fontSize}px 가 ${s.fontWeight} 다');
       }
     });
@@ -832,7 +832,7 @@ void main() {
         AppTextStyles.heading3,
         AppTextStyles.heading4,
       ]) {
-        expect(s.fontWeight!.index, lessThanOrEqualTo(FontWeight.w700.index));
+        expect(s.fontWeight!.value, lessThanOrEqualTo(FontWeight.w700.value));
       }
     });
 
@@ -1377,7 +1377,7 @@ void main() {
         t.textTheme.labelLarge,
       ].whereType<TextStyle>();
       for (final s in styles) {
-        expect(s.fontWeight!.index, lessThanOrEqualTo(FontWeight.w700.index));
+        expect(s.fontWeight!.value, lessThanOrEqualTo(FontWeight.w700.value));
       }
     });
   });
