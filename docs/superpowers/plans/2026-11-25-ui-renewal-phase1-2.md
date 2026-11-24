@@ -564,10 +564,29 @@ void main() {
       expect(AppColors.bronze, isNot(const Color(0xFFCD7F32)));
     });
 
-    test('금 > 은 > 동 순서로 명도가 떨어지지 않는다 — 1위가 가장 눈에 띈다', () {
+    test('셋 다 bg 위에서 3:1 이상 — 그래픽 요소 최소 대비', () {
       expect(_contrast(AppColors.gold, AppColors.bg), greaterThanOrEqualTo(3.0));
       expect(_contrast(AppColors.silver, AppColors.bg), greaterThanOrEqualTo(3.0));
       expect(_contrast(AppColors.bronze, AppColors.bg), greaterThanOrEqualTo(3.0));
+    });
+
+    test('금·동은 따뜻한 유채색이고 은은 무채색 — 셋이 구분되는 실제 근거', () {
+      // 금(L 0.505)과 은(L 0.501)은 명도가 0.8% 차이라 명도로는 구분되지
+      // 않는다. 셋을 구분하는 것은 "금·동은 따뜻한 색, 은은 회색"이라는
+      // 색상 차이다. 명도 순서를 주장하는 테스트는 값이 조금만 바뀌어도
+      // 뒤집히므로 쓰지 않는다.
+      expect(_hue(AppColors.gold), isNotNull, reason: '금은 유채색이어야 한다');
+      expect(_hue(AppColors.bronze), isNotNull, reason: '동은 유채색이어야 한다');
+      expect(_hue(AppColors.silver), isNull, reason: '은은 무채색이어야 한다');
+
+      // 따뜻한 영역(0~60도)에 있어야 금속 느낌이 난다.
+      expect(_hue(AppColors.gold)!, lessThan(60.0));
+      expect(_hue(AppColors.bronze)!, lessThan(60.0));
+    });
+
+    test('금과 동은 휘도가 1.5배 이상 차이난다 — 1·3위가 섞이지 않는다', () {
+      expect(_luminance(AppColors.gold) / _luminance(AppColors.bronze),
+          greaterThanOrEqualTo(1.5));
     });
 
     test('레전드 티어는 금색과 같다', () {
