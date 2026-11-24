@@ -57,9 +57,14 @@ void main() {
       expect(dialog.borderRadius, AppRadius.brXl);
     });
 
-    test('dividerTheme 두께가 0 에 가깝다 — 구분선 대신 간격을 쓴다', () {
+    test('dividerTheme 색이 surface3 이고 두께가 1 이하다', () {
       expect(t.dividerTheme.color, AppColors.surface3);
       expect(t.dividerTheme.thickness, lessThanOrEqualTo(1.0));
+    });
+
+    test('labelLarge 가 AppButton 라벨과 같은 무게다 — TextButton 49곳이 읽는 슬롯', () {
+      expect(t.textTheme.labelLarge?.fontSize, AppTextStyles.body.fontSize);
+      expect(t.textTheme.labelLarge?.fontWeight, FontWeight.w700);
     });
 
     test('textTheme 에 w800 이상이 없다', () {

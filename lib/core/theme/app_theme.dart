@@ -292,7 +292,14 @@ class AppTheme {
       titleMedium: s(AppTextStyles.h3, primary),
       bodyLarge: s(AppTextStyles.body, primary),
       bodyMedium: s(AppTextStyles.bodySm, secondary),
-      labelLarge: s(AppTextStyles.bodySm, primary),
+      // labelLarge 는 TextButton / OutlinedButton / FilledButton 이 읽는
+      // 슬롯이다. lib/features 에 49곳(TextButton 37 · OutlinedButton 10 ·
+      // FilledButton 2)이 있으므로 AppButton 의 라벨 스타일(body w700)과
+      // 맞춰야 한다. bodySm 으로 두면 49개 버튼이 전보다 작고 가벼워진다.
+      labelLarge: s(
+        AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+        primary,
+      ),
       labelSmall: s(AppTextStyles.label, secondary),
     );
   }
