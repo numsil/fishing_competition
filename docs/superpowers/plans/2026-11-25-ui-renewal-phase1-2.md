@@ -23,7 +23,7 @@
 - **`Border.all` / `BorderSide` 신규 사용 금지** (`lib/core/widgets/`, `lib/core/theme/` 범위).
 - **radius는 `AppRadius` 토큰 5개만**: 10 / 14 / 18 / 28 / 9999.
 - **아이콘 크기는 3개 + `EmptyState` 전용 48**: 16 / 20 / 24 / (48).
-- **fontSize는 8개만**: 40 / 28 / 20 / 17 / 15 / 13 / 12 / 10.
+- **fontSize는 7개만**: 40 / 28 / 20 / 17 / 15 / 13 / 10. 인접 쌍이 모두 2px 이상 차이나야 한다.
 - **`themeMode: ThemeMode.dark` 유지.** 라이트 모드는 Phase 7까지 보류하되, `lightTheme`이 컴파일은 되어야 한다.
 - **커밋만 하고 push하지 않는다** (CLAUDE.md). 커밋 메시지 마지막 줄: `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`
 - 테스트 실행: `flutter test`. 정적 분석: `flutter analyze`.
@@ -47,7 +47,7 @@ spec이 함의하지만 어느 Task의 테스트도 직접 다루지 않는 입�
 | 파일 | 책임 |
 |---|---|
 | `lib/core/theme/app_colors.dart` (수정) | surface 3단 + 입력, text 3단, accent, semantic(빨강 2토큰), tier 7색, medal 3색, team 6색(불변). `Color(0x…)` 리터럴이 허용되는 유일한 파일 |
-| `lib/core/theme/app_text_styles.dart` (수정) | 8단 타이포 스케일. 색은 담지 않음 |
+| `lib/core/theme/app_text_styles.dart` (수정) | 7단 타이포 스케일. 색은 담지 않음 |
 | `lib/core/theme/app_radius.dart` (수정) | radius 5종 + `all` 목록(테스트용) |
 | `lib/core/theme/app_icon_size.dart` (신규) | 아이콘 크기 3종 + `EmptyState` 전용 hero, stroke 상수 |
 | `lib/core/theme/app_spacing.dart` (수정) | `section 32` / `block 48` 추가, `card` 14→16, `listRow` 추가 |
@@ -79,7 +79,7 @@ spec이 함의하지만 어느 Task의 테스트도 직접 다루지 않는 입�
 |---|---|
 | `test/core/theme/app_colors_test.dart` | 대비비, 토큰 불변식 |
 | `test/core/theme/tier_test.dart` | 티어 경계·색 |
-| `test/core/theme/app_text_styles_test.dart` | 8단 스케일 불변식 |
+| `test/core/theme/app_text_styles_test.dart` | 7단 스케일 불변식 |
 | `test/core/theme/app_radius_test.dart` | radius·아이콘 크기 종류 수 |
 | `test/core/theme/app_theme_test.dart` | ThemeData 연결, 테두리 제거 |
 | `test/core/widgets/app_tappable_test.dart` | 탭/비활성/히트영역 |
@@ -353,7 +353,7 @@ Expected: FAIL — `AppColors.bg` 등 새 토큰이 없어 컴파일 에러
 - [ ] **Step 4: 테스트 통과 확인**
 
 Run: `flutter test test/core/theme/app_colors_test.dart`
-Expected: PASS (6 group, 14 test)
+Expected: PASS (6 group, 18 test)
 
 - [ ] **Step 5: 앱 전체 컴파일 확인**
 
@@ -428,11 +428,14 @@ double _contrast(Color a, Color b) {
 }
 
 /// 0~360. 무채색이면 null.
+///
+/// 임계값 0.05 — `tierRookie #8A8A93` 은 R·G 와 B 가 9/255(0.035) 차이나는
+/// 미세하게 찬 회색이다. 더 낮은 임계값을 쓰면 유채색으로 잡힌다.
 double? _hue(Color c) {
   final r = c.r, g = c.g, b = c.b;
   final mx = math.max(r, math.max(g, b));
   final mn = math.min(r, math.min(g, b));
-  if ((mx - mn) < 0.02) return null;
+  if ((mx - mn) < 0.05) return null;
   final d = mx - mn;
   double h;
   if (mx == r) {
@@ -651,9 +654,9 @@ MSG
 
 ---
 
-## Task 3: 타이포 8단 + Pretendard
+## Task 3: 타이포 7단 + Pretendard
 
-현재 fontSize 18종이 쓰이고 그중 80%가 11~14px에 뭉쳐 있다. 8단으로 줄이고 14→15 / 20→28 상향으로 위계를 만든다. 폰트는 시스템 기본에서 Pretendard로 바꾼다.
+현재 fontSize 18종이 쓰이고 그중 80%가 11~14px에 뭉쳐 있다. 7단으로 줄이고 14→15 / 12→13 / 20→28 상향으로 위계를 만든다. 인접 쌍은 모두 2px 이상 차이나게 한다. 폰트는 시스템 기본에서 Pretendard로 바꾼다.
 
 **Files:**
 - Create: `assets/fonts/Pretendard-Regular.ttf` `-Medium.ttf` `-SemiBold.ttf` `-Bold.ttf`
@@ -714,9 +717,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fishing_competition/core/theme/app_text_styles.dart';
 
 void main() {
-  group('8단 스케일 — 18종을 8종으로 줄인다', () {
-    test('scale 은 8개다', () {
-      expect(AppTextStyles.scale.length, 8);
+  group('7단 스케일 — 18종을 7종으로 줄인다', () {
+    test('scale 은 7개다', () {
+      expect(AppTextStyles.scale.length, 7);
     });
 
     test('fontSize 가 큰 것부터 엄격히 작아진다 — 같은 크기가 둘 있으면 위계가 없다', () {
@@ -727,17 +730,21 @@ void main() {
       }
     });
 
-    test('허용된 8개 값만 쓴다', () {
+    test('허용된 7개 값만 쓴다', () {
       expect(AppTextStyles.scale.map((s) => s.fontSize).toList(),
-          [40.0, 28.0, 20.0, 17.0, 15.0, 13.0, 12.0, 10.0]);
+          [40.0, 28.0, 20.0, 17.0, 15.0, 13.0, 10.0]);
     });
 
-    test('본문급(20px 이하)끼리 최소 2px 차이 — 1px 차이는 위계를 만들지 못한다', () {
-      final body = AppTextStyles.scale.where((s) => s.fontSize! <= 20).toList();
-      for (var i = 1; i < body.length; i++) {
-        expect(body[i - 1].fontSize! - body[i].fontSize!, greaterThanOrEqualTo(2.0),
-            reason: '${body[i - 1].fontSize} 와 ${body[i].fontSize} 가 2px 미만 차이다');
+    test('모든 인접 쌍이 최소 2px 차이 — 1px 차이는 위계를 만들지 못한다', () {
+      final sizes = AppTextStyles.scale.map((s) => s.fontSize!).toList();
+      for (var i = 1; i < sizes.length; i++) {
+        expect(sizes[i - 1] - sizes[i], greaterThanOrEqualTo(2.0),
+            reason: '${sizes[i - 1]} 와 ${sizes[i]} 가 2px 미만 차이다');
       }
+    });
+
+    test('12px 이 없다 — 13px(147건)과 1px 차이라 폐기했다', () {
+      expect(AppTextStyles.scale.map((s) => s.fontSize), isNot(contains(12.0)));
     });
   });
 
@@ -756,7 +763,6 @@ void main() {
       expect(AppTextStyles.h3.fontWeight, FontWeight.w600);
       expect(AppTextStyles.body.fontWeight, FontWeight.w500);
       expect(AppTextStyles.bodySm.fontWeight, FontWeight.w500);
-      expect(AppTextStyles.caption.fontWeight, FontWeight.w500);
     });
   });
 
@@ -803,6 +809,26 @@ void main() {
     test('badge 가 label 을 가리킨다', () {
       expect(AppTextStyles.badge, AppTextStyles.label);
     });
+
+    test('caption 이 bodySm(13) 을 가리킨다 — 12px 폐기에 따른 상향', () {
+      expect(AppTextStyles.caption, AppTextStyles.bodySm);
+      expect(AppTextStyles.caption.fontSize, 13.0);
+    });
+
+    test('captionSmall 이 label(10) 을 가리킨다 — 기존 11px', () {
+      expect(AppTextStyles.captionSmall, AppTextStyles.label);
+    });
+
+    test('폐기 토큰에도 12px 이 없다', () {
+      for (final s in [
+        AppTextStyles.caption,
+        AppTextStyles.captionBold,
+        AppTextStyles.captionSmall,
+        AppTextStyles.badge,
+      ]) {
+        expect(s.fontSize, isNot(12.0));
+      }
+    });
   });
 
   group('fontFamily', () {
@@ -823,13 +849,13 @@ Expected: FAIL — `AppTextStyles.display` 등이 없어 컴파일 에러
 ```dart
 import 'package:flutter/material.dart';
 
-/// 타이포 스케일 8단.
+/// 타이포 스케일 7단.
 ///
 /// 사이즈와 weight만 정의한다. **색은 담지 않는다** — `Theme`의
 /// `textTheme` 또는 호출부에서 `.copyWith(color:)`로 정한다.
 ///
-/// 기존 18종 fontSize를 8종으로 줄였다. 14→15, 20→28 상향으로
-/// 위계를 만든다 (spec 4.2).
+/// 기존 18종 fontSize를 7종으로 줄였다. 14→15, 12→13, 20→28 상향으로
+/// 위계를 만든다. 인접 쌍이 모두 2px 이상 차이난다 (spec 4.2).
 class AppTextStyles {
   AppTextStyles._();
 
@@ -875,18 +901,14 @@ class AppTextStyles {
     height: 1.45,
   );
 
-  /// 보조 본문, 로우 서브텍스트.
+  /// 보조 본문, 로우 서브텍스트, 메타정보, 시간, 버튼 라벨(sm).
+  ///
+  /// 기존 12px(87건)과 13px(147건)을 여기로 합쳤다. 1px 차이는 위계를
+  /// 만들지 못하면서 종류만 늘렸다.
   static const TextStyle bodySm = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w500,
     height: 1.45,
-  );
-
-  /// 메타정보, 시간, 버튼 라벨(sm).
-  static const TextStyle caption = TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w500,
-    height: 1.4,
   );
 
   /// 대문자 마이크로 라벨.
@@ -897,7 +919,9 @@ class AppTextStyles {
     height: 1.2,
   );
 
-  /// 큰 것부터 8개. 테스트와 카탈로그에서 쓴다.
+  /// 큰 것부터 7개. 테스트와 카탈로그에서 쓴다.
+  ///
+  /// 인접 쌍이 모두 2px 이상 차이난다 — 40/28/20/17/15/13/10.
   static const List<TextStyle> scale = [
     display,
     h1,
@@ -905,7 +929,6 @@ class AppTextStyles {
     h3,
     body,
     bodySm,
-    caption,
     label,
   ];
 
@@ -935,12 +958,18 @@ class AppTextStyles {
   @Deprecated('AppTextStyles.bodySm 을 쓸 것. Phase 6에서 제거된다.')
   static const TextStyle bodySmall = bodySm;
 
-  @Deprecated('AppTextStyles.caption 을 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle captionBold =
-      TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.4);
+  // 12px(87건)은 13px 과 1px 차이라 폐기했다. 이름을 가리키면 13px 로
+  // 상향된다 — 전 화면의 메타정보가 1px 커진다.
+  @Deprecated('AppTextStyles.bodySm 을 쓸 것. Phase 6에서 제거된다.')
+  static const TextStyle caption = bodySm;
 
-  @Deprecated('AppTextStyles.caption 을 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle captionSmall = caption;
+  @Deprecated('AppTextStyles.bodySm 을 쓸 것. Phase 6에서 제거된다.')
+  static const TextStyle captionBold =
+      TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.45);
+
+  // 기존 11px. 10px label 쪽이 더 가깝다.
+  @Deprecated('AppTextStyles.label 을 쓸 것. Phase 6에서 제거된다.')
+  static const TextStyle captionSmall = label;
 
   @Deprecated('AppTextStyles.label 을 쓸 것. Phase 6에서 제거된다.')
   static const TextStyle badge = label;
@@ -971,7 +1000,7 @@ Expected: 에러 없음. 폰트 파일 경로가 틀리면 여기서 잡힌다.
 - [ ] **Step 6: 테스트 통과 확인**
 
 Run: `flutter test test/core/theme/app_text_styles_test.dart`
-Expected: PASS (6 group, 14 test)
+Expected: PASS (6 group, 18 test)
 
 - [ ] **Step 7: 전체 회귀 확인**
 
@@ -985,13 +1014,13 @@ Expected: 테스트 전부 PASS, analyze 에러 0
 ```bash
 git add pubspec.yaml assets/fonts/ lib/core/theme/app_text_styles.dart test/core/theme/app_text_styles_test.dart
 git commit -m "$(cat <<'MSG'
-feat(theme): 타이포 8단 스케일 + Pretendard 탑재
+feat(theme): 타이포 7단 스케일 + Pretendard 탑재
 
 fontSize 18종이 쓰이고 그중 80%(410건)가 11~14px 에 뭉쳐 있어 크기로
 위계가 생기지 않았다. 그 보상으로 w900 과 10px 이하 라벨을 쓰고 있었다.
 
-40/28/20/17/15/13/12/10 8단으로 줄이고, 본문급은 최소 2px 간격을
-테스트로 보장한다. w700 을 상한으로 두고 w800/w900 을 폐기한다.
+40/28/20/17/15/13/10 7단으로 줄이고, 인접 쌍의 최소 2px 간격을
+테스트로 보장한다. 12px(87건)은 13px 과 1px 차이라 폐기했다. w700 을 상한으로 두고 w800/w900 을 폐기한다.
 letter-spacing 을 큰 글자는 음수, 10px 라벨은 양수로 넣는다.
 
 폰트를 시스템 기본에서 Pretendard(OFL) 4 weight 로 바꾼다. 한글을
@@ -1434,18 +1463,16 @@ class AppElevation {
           onPrimary: AppColors.onAccent,
           onSurface: AppColors.textPrimary,
         ),
-        appBarTheme: const AppBarTheme(
+        appBarTheme: AppBarTheme(
           backgroundColor: AppColors.bg,
           foregroundColor: AppColors.textPrimary,
           elevation: 0,
           scrolledUnderElevation: 0,
           centerTitle: false,
           systemOverlayStyle: SystemUiOverlayStyle.light,
-          titleTextStyle: TextStyle(
+          // fontSize 리터럴을 쓰지 않는다 — 토큰에서 파생시킨다.
+          titleTextStyle: AppTextStyles.h2.copyWith(
             fontFamily: AppTextStyles.fontFamily,
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.6,
             color: AppColors.textPrimary,
           ),
         ),
@@ -1556,7 +1583,7 @@ class AppElevation {
       titleMedium: s(AppTextStyles.h3, primary),
       bodyLarge: s(AppTextStyles.body, primary),
       bodyMedium: s(AppTextStyles.bodySm, secondary),
-      labelLarge: s(AppTextStyles.caption, primary),
+      labelLarge: s(AppTextStyles.bodySm, primary),
       labelSmall: s(AppTextStyles.label, secondary),
     );
   }
@@ -1611,7 +1638,7 @@ Pretendard 를 전 앱 기본 폰트로 걸고, 새 surface/text/radius 토큰�
 ThemeData 에 반영한다. 카드와 입력 필드의 테두리를 제거하고 배경
 밝기로 구분하게 바꾼다. 포커스 테두리는 접근성상 남긴다.
 
-textTheme 을 8단 스케일에 매핑해 Material 슬롯을 쓰는 화면도 새
+textTheme 을 7단 스케일에 매핑해 Material 슬롯을 쓰는 화면도 새
 위계를 따르게 한다.
 
 AppSpacing 에 section(32)/block(48)/listRow 를 추가하고 카드 패딩을
@@ -1986,12 +2013,18 @@ class _AppTappableState extends State<AppTappable> {
     );
 
     if (widget.minHitSize > 0) {
+      // `Center`를 쓰지 않는다 — `Center`는 가용 폭을 모두 차지해
+      // 200×60 자식도 화면 폭으로 늘어난다. 단일 자식 `Stack`은 자식
+      // 크기로 줄어들면서 `ConstrainedBox`의 최소값만 적용받는다.
       result = ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: widget.minHitSize,
           minHeight: widget.minHitSize,
         ),
-        child: Center(child: result),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [result],
+        ),
       );
     }
 
@@ -2529,7 +2562,7 @@ class AppButton extends StatelessWidget {
         AppButtonSize.md =>
           AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
         AppButtonSize.sm =>
-          AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700),
+          AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
       };
 
   static double _iconSizeOf(AppButtonSize size) =>
@@ -4489,13 +4522,13 @@ class StatBlock extends StatelessWidget {
   static TextStyle _unitStyleOf(StatEmphasis emphasis) => switch (emphasis) {
         StatEmphasis.primary => AppTextStyles.h3,
         StatEmphasis.secondary => AppTextStyles.bodySm,
-        StatEmphasis.tertiary => AppTextStyles.caption,
+        StatEmphasis.tertiary => AppTextStyles.label,
       };
 
   /// 라벨은 값보다 최소 3px 작다.
   static TextStyle _labelStyleOf(StatEmphasis emphasis) => switch (emphasis) {
         StatEmphasis.primary => AppTextStyles.bodySm,
-        StatEmphasis.secondary => AppTextStyles.caption,
+        StatEmphasis.secondary => AppTextStyles.label,
         StatEmphasis.tertiary => AppTextStyles.label,
       };
 
@@ -5002,10 +5035,9 @@ class DangerZone extends StatelessWidget {
           key: const Key('danger-zone-gap'),
           height: topSpacing ?? AppSpacing.block,
         ),
-        Padding(
-          padding: AppSpacing.pageHorizontal,
-          child: AppSectionHeader(title: title, micro: true),
-        ),
+        // 좌우 여백은 호출부가 정한다. 여기서 들여쓰면 헤더만 16px
+        // 밀려 아래 그룹과 어긋난다.
+        AppSectionHeader(title: title, micro: true),
         const SizedBox(height: AppSpacing.md),
         AppListGroup(
           children: [
@@ -5549,9 +5581,23 @@ void main() {
       expect(v, isEmpty, reason: '테두리 대신 surface 단계로 구분할 것:\n${v.join('\n')}');
     });
 
-    test('BorderSide 를 쓰지 않는다 — 입력 포커스는 ThemeData 에만 있다', () {
-      final v = violations(scanRoots, RegExp(r'\bBorderSide\s*\('));
+    test('BorderSide 를 쓰지 않는다 — 입력 포커스만 예외', () {
+      final v = violations(
+        scanRoots,
+        RegExp(r'\bBorderSide\s*\('),
+        // 입력 필드 포커스 테두리는 접근성상 필요하다. ThemeData 한
+        // 곳에만 두고 위젯에서는 쓰지 않는다.
+        allowlist: {'lib/core/theme/app_theme.dart'},
+      );
       expect(v, isEmpty, reason: '다음 줄을 제거할 것:\n${v.join('\n')}');
+    });
+
+    test('app_theme 의 BorderSide 는 포커스/에러 테두리뿐이다', () {
+      final src = File('lib/core/theme/app_theme.dart').readAsStringSync();
+      final sides = RegExp(r'\bBorderSide\s*\(').allMatches(src).length;
+      // focusedBorder / errorBorder / focusedErrorBorder × 다크·라이트 = 6
+      expect(sides, lessThanOrEqualTo(6),
+          reason: 'app_theme 에 테두리가 $sides 개다. 포커스·에러용만 남길 것');
     });
 
     test('Divider 위젯을 쓰지 않는다 — 간격 또는 AppListGroup hairline 을 쓴다', () {
@@ -5744,7 +5790,7 @@ Expected: PASS. "진행 상황 측정" 그룹이 `lib/features`의 현재 수치
 `lib/dev/widget_catalog_screen.dart`에 Phase 1~2의 산출물을 전부 추가한다. 섹션 순서:
 
 1. **토큰** — surface 4단 스와치, text 3단, accent, semantic(danger/dangerSolid/warning/info/live), tier 7색, medal 3색
-2. **타이포** — `AppTextStyles.scale` 8개를 각각 라벨과 함께
+2. **타이포** — `AppTextStyles.scale` 7개를 각각 라벨과 함께
 3. **radius** — 5종 박스
 4. **아이콘** — 3종 + hero
 5. **AppButton** — 3 size × 5 variant 전부 + loading + disabled + fullWidth + icon
@@ -5773,7 +5819,7 @@ flutter run
 - 모든 variant × size가 렌더되고 잘리지 않는다
 - 테두리가 하나도 안 보인다
 - 빨강이 어느 요소에서도 2겹이 아니다
-- 타이포 8단의 크기 차이가 눈에 보인다
+- 타이포 7단의 크기 차이가 눈에 보인다
 - 버튼이 전체폭으로 쌓이지 않는다
 - Pretendard가 적용돼 있다
 
@@ -5782,7 +5828,7 @@ flutter run
 494줄 문서 전체를 Phase 1~2 결과로 갱신한다. 교체할 섹션:
 
 - **§1 Color** — surface 3단+입력, text 3단(textTertiary 제약 명시), accent, semantic(빨강 2토큰 + 1겹 규칙), tier 7색, medal 3색. 폐기 토큰 표
-- **§2 Typography** — 8단 표 + 마이그레이션 매핑 + w700 상한 + Pretendard
+- **§2 Typography** — 7단 표 + 마이그레이션 매핑 + w700 상한 + Pretendard
 - **§3 Spacing** — `section`/`block`/`listRow` 추가, `card` 16
 - **§4 Radius** — 5종
 - **§4.5 Icon (신설)** — 3종 + hero + Lucide 단일화 + stroke 1.6
