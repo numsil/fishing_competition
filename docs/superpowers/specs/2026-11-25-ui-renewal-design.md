@@ -656,6 +656,24 @@ Phase 1의 `@Deprecated` 토큰과 `app_theme.dart`의 `elevatedButtonTheme`을 
 
 **게이트:** §1의 모든 수치 목표 달성. `flutter analyze` 경고 0. 폐기 위젯 import 0건.
 
+> **Phase 6 선행 조건 — 폐기 토큰 worklist 확보.**
+> `@Deprecated` 주석만으로는 마이그레이션 신호가 **전혀 나오지 않는다.**
+> `deprecated_member_use_from_same_package` 는 Dart 기본 진단이 아니라 린트
+> 규칙이고 `package:flutter_lints/flutter.yaml` 에 들어 있지 않다. 실측 결과
+> `lib/features` 에 구 토큰 참조가 72건 있는데 `flutter analyze` 는 0건을
+> 보고했다. Phase 6 착수 시 `analysis_options.yaml` 에 아래를 켜서 worklist 를
+> 확보한다.
+>
+> ```yaml
+> linter:
+>   rules:
+>     deprecated_member_use_from_same_package: true
+> ```
+>
+> Phase 1~5 에서는 켜지 않는다 — 72건 이상의 info 가 모든 Task 의 analyze
+> 검증을 가리는데, 그 Phase 들은 features 코드를 마이그레이션하지 않으므로
+> 아무 값도 사지 못한다. 그 구간의 실질 신호는 §8.1 의 grep 게이트다.
+
 ### Phase 7 — 라이트 모드 결정
 
 유지할지 삭제할지 결정한다. 유지하면 모든 신규 위젯에 라이트 분기를 검증하고, 삭제하면 `isDark` 분기와 `lightTheme`을 제거해 코드가 상당히 줄어든다.
