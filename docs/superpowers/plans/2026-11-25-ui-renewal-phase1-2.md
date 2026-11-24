@@ -1627,7 +1627,9 @@ class AppElevation {
   }
 ```
 
-`elevatedButtonTheme`은 그대로 둔다 (Phase 6에서 `ElevatedButton` 사용처 7건과 함께 제거).
+`elevatedButtonTheme`도 토큰 기반으로 바꾼다. 기존 값에 `fontSize: 16` 리터럴이 있어 Task 14 가드(`lib/core/theme/` 의 `fontSize:\s*[0-9]` 금지)를 위반한다. `AppTextStyles.body` 에서 w700 으로 파생시키고 radius 를 `AppRadius.md`, 색을 `accent`/`onAccent` 로 맞춘다.
+
+영향 범위는 작다 — `lib/features` 의 `ElevatedButton` 7곳 중 3곳은 인라인 `ElevatedButton.styleFrom(...)` 으로 테마를 덮어쓰므로, 테마 변경이 실제로 닿는 곳은 `league_create_screen.dart:459` 한 곳이다. 테마 자체는 Phase 6 에서 `ElevatedButton` 사용처와 함께 제거한다.
 
 - [ ] **Step 6: `app_theme.dart` 수정 — lightTheme**
 
