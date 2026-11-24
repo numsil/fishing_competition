@@ -144,9 +144,28 @@ void main() {
       expect(_luminance(AppColors.surface2), lessThan(_luminance(AppColors.surface3)));
     });
 
-    test('인접 단끼리 명암비 1.15 이상 — 테두리 없이도 경계가 보인다', () {
-      expect(contrastRatio(AppColors.bg, AppColors.surface1), greaterThanOrEqualTo(1.15));
-      expect(contrastRatio(AppColors.surface1, AppColors.surface2), greaterThanOrEqualTo(1.15));
+    test('인접 단끼리 휘도가 1.5배 이상 차이난다 — 테두리 없이도 경계가 보인다', () {
+      // WCAG 명암비는 어두운 면끼리 비교할 때 쓸 수 없다. 공식의 +0.05
+      // 항이 저휘도에서 지배해 모든 다크 ladder 가 1.0~1.15 로 압축된다
+      // (GitHub dark 1.094, Linear 1.073 도 같은 범위다). 어두운 면의
+      // 분리를 보는 지표는 휘도 배율이다.
+      final ladder = [
+        AppColors.bg,
+        AppColors.surface1,
+        AppColors.surface2,
+        AppColors.surface3,
+      ];
+      for (var i = 1; i < ladder.length; i++) {
+        final ratio = _luminance(ladder[i]) / _luminance(ladder[i - 1]);
+        expect(ratio, greaterThanOrEqualTo(1.5),
+            reason: '${i - 1}단 → $i단 휘도 배율이 ${ratio.toStringAsFixed(2)}x 다. '
+                '1.5x 미만이면 테두리 없이 구분되지 않는다');
+      }
+    });
+
+    test('가장 밝은 surface3 도 textSecondary 보다 어둡다 — 면이 글자를 덮지 않는다', () {
+      expect(_luminance(AppColors.surface3),
+          lessThan(_luminance(AppColors.textSecondary)));
     });
   });
 
