@@ -5399,12 +5399,17 @@ void main() {
     });
 
     testWidgets('bottom 이 있으면 preferredSize 에 더해진다', (tester) async {
+      // 두 TabBar 의 preferredSize 를 비교하면 순환 논증이다 — 고정 높이
+      // PreferredSize 로 산술을 직접 고정한다. (실측: 빈 TabBar 와 실제
+      // 2탭 TabBar 모두 48.0 이라 브리프의 원래 비교는 통과하긴 했다.)
       const bar = AppAppBar(
         title: '리그',
-        bottom: TabBar(tabs: [Tab(text: 'A'), Tab(text: 'B')]),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(40),
+          child: SizedBox(height: 40),
+        ),
       );
-      expect(bar.preferredSize.height,
-          AppAppBar.toolbarHeight + const TabBar(tabs: []).preferredSize.height);
+      expect(bar.preferredSize.height, AppAppBar.toolbarHeight + 40);
     });
 
     testWidgets('배경이 bg 이고 elevation 이 0 이다', (tester) async {
@@ -5596,6 +5601,9 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
+      // Material 3 는 콘텐츠가 바 아래로 스크롤될 때 surface 를 틴트한다.
+      // elevation 0 만으로는 막히지 않으므로 명시적으로 끈다.
+      surfaceTintColor: Colors.transparent,
       centerTitle: false,
       titleSpacing: showBackButton ? 0 : AppSpacing.xl,
       automaticallyImplyLeading: false,
