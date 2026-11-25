@@ -1854,11 +1854,15 @@ void main() {
 
       final gesture = await tester.startGesture(tester.getCenter(find.text('눌러')));
       await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump(const Duration(milliseconds: 60));
 
       final t = tester.widget<Transform>(
         find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
       );
-      expect(t.transform.getMaxScaleOnAxis(), lessThan(1.0));
+      // getMaxScaleOnAxis() 를 쓰면 안 된다 — Transform.scale 은 z 배율을 1.0 으로
+      // 두므로 x·y 가 0.98 로 줄어도 최대값은 1.0 이라 축소를 영원히 감지하지
+      // 못한다. x 축 배율인 storage[0] 으로 비교한다.
+      expect(t.transform.storage[0], lessThan(1.0));
 
       await gesture.up();
       await tester.pumpAndSettle();
@@ -1878,7 +1882,7 @@ void main() {
       final t = tester.widget<Transform>(
         find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
       );
-      expect(t.transform.getMaxScaleOnAxis(), closeTo(1.0, 0.001));
+      expect(t.transform.storage[0], closeTo(1.0, 0.001));
     });
 
     testWidgets('비활성이면 눌러도 scale 이 변하지 않는다', (tester) async {
@@ -1893,7 +1897,7 @@ void main() {
       final t = tester.widget<Transform>(
         find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
       );
-      expect(t.transform.getMaxScaleOnAxis(), closeTo(1.0, 0.001));
+      expect(t.transform.storage[0], closeTo(1.0, 0.001));
 
       await gesture.up();
       await tester.pumpAndSettle();
