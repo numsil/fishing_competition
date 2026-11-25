@@ -154,9 +154,12 @@ class _AppTappableState extends State<AppTappable> {
       behavior: HitTestBehavior.opaque,
       onTap: _enabled ? widget.onTap : null,
       onLongPress: _enabled ? widget.onLongPress : null,
-      onTapDown: (_) => _setPressed(true),
-      onTapUp: (_) => _releasePressed(),
-      onTapCancel: () => _releasePressed(),
+      // 비활성이면 인식기를 아예 등록하지 않는다. 등록돼 있으면 Flutter 가
+      // 시맨틱 탭 액션을 노출해 스크린리더가 비활성 컨트롤을 "활성화 가능"으로
+      // 안내한다.
+      onTapDown: _enabled ? (_) => _setPressed(true) : null,
+      onTapUp: _enabled ? (_) => _releasePressed() : null,
+      onTapCancel: _enabled ? () => _releasePressed() : null,
       child: result,
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
 import 'package:fishing_competition/core/widgets/app_tappable.dart';
@@ -300,6 +301,54 @@ void main() {
         find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
       );
       expect(t.transform.storage[0], closeTo(1.0, 0.001));
+    });
+  });
+
+  group('비활성 접근성·히트 테스트', () {
+    testWidgets('비활성은 시맨틱 탭 액션을 노출하지 않고, 활성은 노출한다', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(wrap(AppTappable(
+        enabled: false,
+        onTap: () {},
+        child: const Text('눌러'),
+      )));
+      final disabled = tester.getSemantics(find.byType(AppTappable));
+      expect(disabled.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+
+      await tester.pumpWidget(wrap(AppTappable(
+        onTap: () {},
+        child: const Text('눌러'),
+      )));
+      final enabled = tester.getSemantics(find.byType(AppTappable));
+      expect(enabled.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+      handle.dispose();
+    });
+
+    testWidgets('비활성은 아래 위젯으로 탭을 흘리지 않는다 (opaque 유지)', (tester) async {
+      var beneath = 0;
+      var disabledTaps = 0;
+      await tester.pumpWidget(wrap(Stack(
+        children: [
+          GestureDetector(
+            onTap: () => beneath++,
+            child: const SizedBox(width: 100, height: 100),
+          ),
+          AppTappable(
+            enabled: false,
+            minHitSize: 0,
+            onTap: () => disabledTaps++,
+            child: const SizedBox(width: 100, height: 100),
+          ),
+        ],
+      )));
+
+      await tester.tapAt(tester.getCenter(find.byType(AppTappable)));
+      await tester.pumpAndSettle();
+
+      expect(beneath, 0);
+      expect(disabledTaps, 0);
     });
   });
 }
