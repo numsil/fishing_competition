@@ -5095,11 +5095,15 @@ class AppSectionHeader extends StatelessWidget {
         ? AppTextStyles.label.copyWith(color: AppColors.textTertiary)
         : AppTextStyles.h3.copyWith(color: AppColors.textPrimary);
 
+    // `Expanded` 를 쓰면 안 된다 — 느슨한 폭에서도 가용 폭을 전부 차지해
+    // 인라인 헤더가 내용에 맞춰 줄어들지 못한다(Task 9·10 과 같은 계열).
     return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Expanded(
+        Flexible(
           child: Text(
             micro ? title.toUpperCase() : title,
             style: titleStyle,
@@ -5180,8 +5184,13 @@ class DangerZone extends StatelessWidget {
   Widget build(BuildContext context) {
     if (actions.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // `start` 로 두면 타이트 폭에서 그룹이 쪼그라들고, 그냥 `stretch` 로
+    // 바꾸면 느슨한 폭에서 화면 전체로 펼쳐진다. `IntrinsicWidth` 가 먼저
+    // "가장 넓은 행" 폭을 정하고 `stretch` 가 그 폭에 맞춘다
+    // (AppListGroup 과 같은 해법).
+    return IntrinsicWidth(
+      child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
