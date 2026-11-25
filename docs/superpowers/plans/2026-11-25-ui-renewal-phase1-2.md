@@ -3584,17 +3584,28 @@ class AppCard extends StatelessWidget {
     Widget body = Padding(padding: padding, child: child);
 
     if (edge != null) {
-      body = Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      // `Row` + `Expanded` 를 쓰면 안 된다 — 느슨한 폭에서도 가용 폭을 전부
+      // 차지해, `Center` 안의 카드가 내용에 맞춰 줄어들지 못한다.
+      // `Stack(fit: passthrough)` 는 타이트 제약을 그대로 넘기고(스트레치
+      // 컬럼) 느슨하면 본문 크기를 따른다. 선은 본문이 정한 높이에 맞춰
+      // 좌측에 붙는다.
+      body = Stack(
+        fit: StackFit.passthrough,
         children: [
-          SizedBox(
-            key: const Key('app-card-edge'),
-            width: 3,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: edge),
+          Padding(
+            padding: const EdgeInsets.only(left: _edgeWidth),
+            child: body,
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: _edgeWidth,
+            child: SizedBox(
+              key: const Key('app-card-edge'),
+              child: DecoratedBox(decoration: BoxDecoration(color: edge)),
             ),
           ),
-          Expanded(child: body),
         ],
       );
     }
