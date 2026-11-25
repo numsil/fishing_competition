@@ -49,8 +49,8 @@ enum AppButtonTone { accent, error, neutral }
 /// - 전체폭([fullWidth])은 화면의 주 액션 1개만. 기본값은 `false`다.
 /// - 보조 액션은 `md`(40) 인라인, 3차는 `quiet`.
 /// - 파괴적 액션은 [AppButtonVariant.danger] — 빨간 채움을 쓰지 않는다.
-/// - [icon]은 예외 3가지만 (의미 추가 / 로딩 전환 / 아이콘 전용 버튼은
-///   [AppIconButton]). 라벨을 중복하는 장식 아이콘은 넣지 않는다.
+/// - [icon]은 라벨이 전하지 못하는 의미를 더할 때만 쓴다. 라벨을 되풀이하는
+///   장식 아이콘은 넣지 않는다.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -77,7 +77,9 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final AppButtonSize size;
 
-  /// 의미를 추가하는 아이콘만 넣는다 (복사, 외부링크 등).
+  /// 라벨이 전하지 못하는 의미를 더할 때만 쓴다 (복사, 외부 링크, 공유 등).
+  /// 라벨을 되풀이하는 장식 아이콘은 넣지 않는다. 라벨 없는 아이콘 전용
+  /// 버튼은 이 위젯이 아니라 이후 Task 에서 추가될 별도 위젯의 몫이다.
   final IconData? icon;
 
   /// true면 라벨 대신 스피너를 보이고 탭을 막는다.
@@ -203,6 +205,11 @@ class AppButton extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: _padXOf(size),
+          // sm 만 세로 패딩이 작다. bodySm 줄 높이(~19) + 16 = 35 가 되어
+          // 높이 토큰 32 를 넘기 때문이다. md 는 body 줄 높이(~21.75) + 16
+          // = 37.75 로 토큰 40 까지 여유가 ~2px 뿐이다. 타입 스케일이나
+          // 이 패딩이 커지면 minHeight 토큰이 무력해지고 버튼이 토큰보다
+          // 커진다 — 높이 테스트가 잡아낸다.
           vertical: size == AppButtonSize.sm ? AppSpacing.xs : AppSpacing.md,
         ),
         child: content,
@@ -219,6 +226,10 @@ class AppButton extends StatelessWidget {
       enabled: !loading,
       radius: br,
       minHitSize: 0,
+      // 로딩은 "비활성"이 아니라 "작업 중"이다. AppTappable 의 기본 비활성
+      // 페이드(0.45)를 그대로 받으면 로딩 버튼이 꺼진 것처럼 보인다.
+      // 탭은 막되 불투명도는 유지한다.
+      disabledOpacity: loading ? 1.0 : 0.45,
       child: body,
     );
 
