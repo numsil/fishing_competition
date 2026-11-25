@@ -2224,13 +2224,22 @@ import 'package:fishing_competition/core/theme/app_theme.dart';
 import 'package:fishing_competition/core/widgets/app_button.dart';
 import 'package:fishing_competition/core/widgets/app_tappable.dart';
 
-Widget wrap(Widget child, {double? width, double textScale = 1.0}) => MaterialApp(
+// `SizedBox(width:)` 를 쓰면 안 된다 — 자식에게 **타이트한** 폭을 주므로
+// 버튼이 fullWidth 와 무관하게 그 폭을 채우고, "기본값은 전체폭이 아니다"
+// 테스트가 통과할 수 없다. 느슨한 상한을 주려면 ConstrainedBox 를 쓴다.
+// 타이트 제약 동작은 별도 테스트로 따로 검증한다.
+Widget wrap(Widget child, {double? maxWidth, double textScale = 1.0}) => MaterialApp(
       theme: AppTheme.darkTheme,
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         child: Scaffold(
           body: Center(
-            child: width == null ? child : SizedBox(width: width, child: child),
+            child: maxWidth == null
+                ? child
+                : ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxWidth),
+                    child: child,
+                  ),
           ),
         ),
       ),
@@ -2273,7 +2282,7 @@ void main() {
     testWidgets('기본값은 false 다 — 전체폭이 아니다', (tester) async {
       await tester.pumpWidget(wrap(
         AppButton(label: '저장', onPressed: () {}),
-        width: 300,
+        maxWidth: 300,
       ));
       expect(tester.getSize(find.byType(AppButton)).width, lessThan(300.0));
     });
@@ -2281,7 +2290,7 @@ void main() {
     testWidgets('fullWidth true 면 부모 폭을 채운다', (tester) async {
       await tester.pumpWidget(wrap(
         AppButton(label: '저장', fullWidth: true, onPressed: () {}),
-        width: 300,
+        maxWidth: 300,
       ));
       expect(tester.getSize(find.byType(AppButton)).width, 300.0);
     });
@@ -2507,7 +2516,7 @@ void main() {
           fullWidth: true,
           onPressed: () {},
         ),
-        width: 140,
+        maxWidth: 140,
       ));
 
       expect(tester.takeException(), isNull);
@@ -2524,7 +2533,7 @@ void main() {
         (tester) async {
       await tester.pumpWidget(wrap(
         AppButton(label: '저장', fullWidth: true, onPressed: () {}),
-        width: 300,
+        maxWidth: 300,
         textScale: 2.0,
       ));
 
@@ -2739,7 +2748,9 @@ class AppButton extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: _padXOf(size),
-          vertical: AppSpacing.md,
+          // sm 은 4 여야 한다. 균일하게 8 을 주면 내용 높이(bodySm 13 × 1.45
+          // ≈ 18.8) + 16 = 34.8 이 되어 minHeight 32 를 넘어버린다.
+          vertical: size == AppButtonSize.sm ? AppSpacing.xs : AppSpacing.md,
         ),
         child: content,
       ),
@@ -4443,7 +4454,7 @@ void main() {
           label: '누적 점수',
           emphasis: StatEmphasis.primary,
         ),
-        width: 120,
+        maxWidth: 120,
       ));
 
       expect(tester.takeException(), isNull);
@@ -4457,7 +4468,7 @@ void main() {
           label: '누적 점수',
           emphasis: StatEmphasis.primary,
         ),
-        width: 120,
+        maxWidth: 120,
       ));
 
       // 값은 FittedBox 로 축소한다 — 자르지 않는다. 숫자는 정보다.
