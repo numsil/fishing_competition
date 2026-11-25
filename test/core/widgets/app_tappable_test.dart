@@ -209,4 +209,97 @@ void main() {
       expect(taps, 1);
     });
   });
+
+  group('레이아웃·피드백 회귀', () {
+    testWidgets('타이트 제약을 보존한다 — 내용에 맞춰 줄어드는 자식이 전체폭을 채운다',
+        (tester) async {
+      final childKey = GlobalKey();
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 300,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppTappable(
+                    minHitSize: 0,
+                    onTap: () {},
+                    child: DecoratedBox(
+                      key: childKey,
+                      decoration: const BoxDecoration(color: Colors.red),
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Text('짧은 글'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ));
+
+      expect(tester.getSize(find.byKey(childKey)).width, 300.0);
+    });
+
+    testWidgets('히트영역 확장은 자식을 늘리지 않는다 — 12×12 는 44×44 안에서 12×12',
+        (tester) async {
+      final childKey = GlobalKey();
+      await tester.pumpWidget(wrap(AppTappable(
+        onTap: () {},
+        child: SizedBox(key: childKey, width: 12, height: 12),
+      )));
+
+      expect(tester.getSize(find.byType(AppTappable)), const Size(44, 44));
+      expect(tester.getSize(find.byKey(childKey)), const Size(12, 12));
+    });
+
+    testWidgets('빠른 탭에도 눌림이 화면에 그려진다', (tester) async {
+      await tester.pumpWidget(wrap(AppTappable(
+        onTap: () {},
+        child: const Text('눌러'),
+      )));
+
+      await tester.tap(find.text('눌러'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 30));
+
+      final t = tester.widget<Transform>(
+        find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
+      );
+      expect(t.transform.storage[0], lessThan(1.0));
+
+      await tester.pumpAndSettle();
+      final after = tester.widget<Transform>(
+        find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
+      );
+      expect(after.transform.storage[0], closeTo(1.0, 0.001));
+    });
+
+    testWidgets('누른 채로 비활성이 되어도 뗀 뒤 눌림이 풀린다', (tester) async {
+      Widget build(bool enabled) => wrap(AppTappable(
+            enabled: enabled,
+            onTap: () {},
+            child: const Text('눌러'),
+          ));
+
+      await tester.pumpWidget(build(true));
+      final gesture = await tester.startGesture(tester.getCenter(find.text('눌러')));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump(const Duration(milliseconds: 60));
+
+      await tester.pumpWidget(build(false));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      final t = tester.widget<Transform>(
+        find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
+      );
+      expect(t.transform.storage[0], closeTo(1.0, 0.001));
+    });
+  });
 }
