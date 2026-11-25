@@ -4102,9 +4102,15 @@ class AppListRow extends StatelessWidget {
 
     Widget body = Padding(
       padding: AppSpacing.listRow,
+      // `Expanded` 를 쓰면 안 된다 — 느슨한 폭에서도 가용 폭을 전부 차지해
+      // 행이 내용에 맞춰 줄어들지 못한다. `mainAxisSize.min` + `spaceBetween`
+      // + `Flexible` 조합은 타이트 제약에서 전체 폭을 채우고(그때 spaceBetween
+      // 이 값을 오른쪽으로 민다) 느슨하면 내용 크기를 따른다.
       child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
+          Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -4159,12 +4165,16 @@ class AppListGroup extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i++) {
       if (i > 0) {
+        // 같은 부모의 형제에 같은 Key 를 줄 수 없다 — 3행 이상이면
+        // "Duplicate keys found" 로 **런타임 예외**가 난다. Key 는 한 겹
+        // 안쪽에 둔다.
         rows.add(const SizedBox(
-          key: Key('app-list-group-hairline'),
           height: 1,
-          width: double.infinity,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: AppColors.surface3),
+          child: SizedBox(
+            key: Key('app-list-group-hairline'),
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: AppColors.surface3),
+            ),
           ),
         ));
       }
@@ -4178,9 +4188,18 @@ class AppListGroup extends StatelessWidget {
           color: AppColors.surface1,
           borderRadius: AppRadius.brMd,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: rows,
+        // `IntrinsicWidth` 가 필요하다. stretch 만 쓰면 느슨한 폭에서
+        // hairline 이 화면 전체로 펼쳐진다. IntrinsicWidth 가 먼저 "가장 넓은
+        // 행" 폭을 정하고 stretch 가 행과 hairline 을 그 폭에 맞춘다. 타이트
+        // 제약에서는 그 폭이 그대로 쓰인다.
+        // 비용: 레이아웃 패스가 한 번 더 돈다. 설정 그룹(행 10개 안팎)에는
+        // 무해하나 긴 리스트를 감싸지 말 것.
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
+          ),
         ),
       ),
     );
