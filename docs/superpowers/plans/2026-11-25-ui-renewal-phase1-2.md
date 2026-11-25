@@ -3577,7 +3577,14 @@ class AppCard extends StatelessWidget {
         return edgeColor ?? tintColor ?? AppColors.accent;
       case AppCardVariant.dangerEdge:
         return edgeColor ?? AppColors.danger;
-      default:
+      // `default:` 를 쓰지 않는다 — 전체 열거를 나열하면 variant 를 추가할 때
+      // 컴파일러가 누락을 잡아준다.
+      case AppCardVariant.plain:
+      case AppCardVariant.inset:
+      // ignore: deprecated_member_use_from_same_package
+      case AppCardVariant.surface:
+      // ignore: deprecated_member_use_from_same_package
+      case AppCardVariant.outlined:
         return null;
     }
   }
