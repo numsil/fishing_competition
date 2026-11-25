@@ -2117,9 +2117,15 @@ class _AppTappableState extends State<AppTappable> {
       behavior: HitTestBehavior.opaque,
       onTap: _enabled ? widget.onTap : null,
       onLongPress: _enabled ? widget.onLongPress : null,
-      onTapDown: (_) => _setPressed(true),
-      onTapUp: (_) => _releasePressed(),
-      onTapCancel: () => _releasePressed(),
+      // 비활성일 때 콜백을 등록하지 않는다. 등록하면 TapGestureRecognizer 가
+      // 생겨 semantics 에 tap 액션이 남고, 보조기기가 "비활성"으로 표시된
+      // 노드에 "두 번 탭하여 실행"을 제안한다. 실측: hasTapAction=true,
+      // isEnabled=false 가 동시에 보고됐다.
+      // HitTestBehavior.opaque 는 콜백 유무와 무관하므로 의도된 "탭 삼킴"은
+      // 그대로 유지된다.
+      onTapDown: _enabled ? (_) => _setPressed(true) : null,
+      onTapUp: _enabled ? (_) => _releasePressed() : null,
+      onTapCancel: _enabled ? () => _releasePressed() : null,
       child: result,
     );
   }
