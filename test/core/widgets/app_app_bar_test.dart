@@ -1,0 +1,320 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import 'package:fishing_competition/core/theme/app_colors.dart';
+import 'package:fishing_competition/core/theme/app_text_styles.dart';
+import 'package:fishing_competition/core/theme/app_theme.dart';
+import 'package:fishing_competition/core/widgets/app_app_bar.dart';
+import 'package:fishing_competition/core/widgets/app_icon_button.dart';
+
+Widget wrap(Widget appBar, {Widget? body}) => MaterialApp(
+      theme: AppTheme.darkTheme,
+      home: Scaffold(
+        appBar: appBar as PreferredSizeWidget,
+        body: body ?? const SizedBox(),
+      ),
+    );
+
+/// 라우트를 하나 더 쌓아 canPop 이 true 인 상태를 만든다.
+Widget wrapPushed(Widget appBar) => MaterialApp(
+      theme: AppTheme.darkTheme,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Builder(
+            builder: (inner) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                Navigator.of(inner).push(MaterialPageRoute(
+                  builder: (_) => Scaffold(
+                    appBar: appBar as PreferredSizeWidget,
+                    body: const SizedBox(),
+                  ),
+                ));
+              });
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+
+AppIconButton action(String key, IconData icon, String label) =>
+    AppIconButton(
+      key: Key(key),
+      icon: icon,
+      semanticLabel: label,
+      onTap: () {},
+    );
+
+void main() {
+  group('타이틀', () {
+    testWidgets('title 이 h2 스타일로 나온다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '리그 관리')));
+
+      final t = tester.widget<Text>(find.text('리그 관리'));
+      expect(t.style?.fontSize, AppTextStyles.h2.fontSize);
+      expect(t.style?.fontWeight, AppTextStyles.h2.fontWeight);
+      expect(t.style?.color, AppColors.textPrimary);
+    });
+
+    testWidgets('렌더된 타이틀에 Pretendard 가 적용된다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '리그 관리')));
+
+      final rich = tester.widget<RichText>(find.descendant(
+        of: find.byType(AppAppBar),
+        matching: find.byType(RichText),
+      ));
+      expect(rich.text.style?.fontFamily, contains(AppTextStyles.fontFamily));
+    });
+
+    testWidgets('왼쪽 정렬이다 — centerTitle false', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '리그 관리')));
+
+      final screenWidth = tester.getSize(find.byType(Scaffold)).width;
+      expect(tester.getCenter(find.text('리그 관리')).dx,
+          lessThan(screenWidth / 2));
+    });
+
+    testWidgets('titleWidget 이 title 을 이긴다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(
+        title: '리그 관리',
+        titleWidget: Text('커스텀', key: Key('custom-title')),
+      )));
+
+      expect(find.byKey(const Key('custom-title')), findsOneWidget);
+      expect(find.text('리그 관리'), findsNothing);
+    });
+
+    testWidgets('둘 다 없으면 타이틀 없이 그려진다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar()));
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+            of: find.byType(AppAppBar), matching: find.byType(Text)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('긴 타이틀이 한 줄 ellipsis 된다', (tester) async {
+      const long = '가을 감성돔 리그 참가자 조과 검수 및 순위 확정 관리';
+      await tester.pumpWidget(wrap(const AppAppBar(title: long)));
+
+      expect(tester.takeException(), isNull);
+      final t = tester.widget<Text>(find.text(long));
+      expect(t.maxLines, 1);
+      expect(t.overflow, TextOverflow.ellipsis);
+      // 실제로 한 줄 높이를 넘지 않는다.
+      expect(tester.getSize(find.text(long)).height,
+          lessThanOrEqualTo(AppAppBar.toolbarHeight));
+    });
+  });
+
+  group('높이 / 모양', () {
+    test('toolbarHeight 가 52 다', () {
+      expect(AppAppBar.toolbarHeight, 52.0);
+    });
+
+    testWidgets('preferredSize 가 toolbarHeight 다', (tester) async {
+      const bar = AppAppBar(title: '리그');
+      expect(bar.preferredSize.height, AppAppBar.toolbarHeight);
+    });
+
+    testWidgets('bottom 이 있으면 preferredSize 에 더해진다', (tester) async {
+      const bar = AppAppBar(
+        title: '리그',
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(48),
+          child: SizedBox(),
+        ),
+      );
+      expect(bar.preferredSize.height, AppAppBar.toolbarHeight + 48);
+    });
+
+    testWidgets('TabBar bottom 이 실제로 잘리지 않는다', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            appBar: const AppAppBar(
+              title: '리그',
+              bottom: TabBar(tabs: [Tab(text: 'A'), Tab(text: 'B')]),
+            ),
+            body: const SizedBox(),
+          ),
+        ),
+      ));
+
+      final barHeight = tester.getSize(find.byType(AppBar)).height;
+      final tabHeight = tester.getSize(find.byType(TabBar)).height;
+      expect(barHeight, AppAppBar.toolbarHeight + tabHeight);
+      expect(
+        tester.getBottomLeft(find.byType(TabBar)).dy,
+        lessThanOrEqualTo(tester.getBottomLeft(find.byType(AppBar)).dy),
+      );
+    });
+
+    testWidgets('배경이 bg 이고 elevation 이 0 이다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '리그')));
+
+      final bar = tester.widget<AppBar>(find.byType(AppBar));
+      expect(bar.backgroundColor, AppColors.bg);
+      expect(bar.elevation, 0);
+      expect(bar.scrolledUnderElevation, 0);
+    });
+
+    testWidgets('스크롤해도 바 색이 변하지 않는다', (tester) async {
+      await tester.pumpWidget(wrap(
+        const AppAppBar(title: '리그'),
+        body: ListView(
+          children: List.generate(
+              40, (i) => SizedBox(height: 60, child: Text('row $i'))),
+        ),
+      ));
+
+      Color? barColor() {
+        final material = tester.widget<Material>(find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byType(Material),
+        ).first);
+        return material.color;
+      }
+
+      final before = barColor();
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(barColor(), before);
+      expect(barColor(), AppColors.bg);
+    });
+  });
+
+  group('뒤로가기', () {
+    testWidgets('pop 할 수 없으면 뒤로가기를 그리지 않는다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '피드')));
+      expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
+    });
+
+    testWidgets('pop 할 수 있으면 뒤로가기가 나온다', (tester) async {
+      await tester.pumpWidget(wrapPushed(const AppAppBar(title: '상세')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('app-app-bar-back')), findsOneWidget);
+    });
+
+    testWidgets('showBack false 면 그리지 않는다', (tester) async {
+      await tester.pumpWidget(
+          wrapPushed(const AppAppBar(title: '상세', showBack: false)));
+      await tester.pumpAndSettle();
+      // 같은 구성에서 showBack 만 true 일 때 나온다는 건 위 테스트가 증명한다.
+      expect(find.text('상세'), findsOneWidget);
+      expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
+    });
+
+    testWidgets('AppIconButton 을 쓴다 — IconButton 이 아니다', (tester) async {
+      await tester.pumpWidget(wrapPushed(const AppAppBar(title: '상세')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+            of: find.byType(AppAppBar), matching: find.byType(AppIconButton)),
+        findsOneWidget,
+      );
+      expect(find.byType(IconButton), findsNothing);
+      expect(find.byType(BackButton), findsNothing);
+    });
+
+    testWidgets('onBack 을 주면 그것이 호출된다', (tester) async {
+      var backs = 0;
+      await tester.pumpWidget(wrapPushed(AppAppBar(
+        title: '상세',
+        onBack: () => backs++,
+      )));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(backs, 1);
+      // onBack 이 기본 pop 을 대체했다.
+      expect(find.text('상세'), findsOneWidget);
+    });
+
+    testWidgets('onBack 이 없으면 화면을 pop 한다', (tester) async {
+      await tester.pumpWidget(wrapPushed(const AppAppBar(title: '상세')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(find.text('상세'), findsNothing);
+    });
+
+    testWidgets('뒤로가기에 접근성 라벨이 있다', (tester) async {
+      await tester.pumpWidget(wrapPushed(const AppAppBar(title: '상세')));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('뒤로'), findsOneWidget);
+    });
+  });
+
+  group('액션', () {
+    testWidgets('actions 가 우측에 순서대로 나온다', (tester) async {
+      await tester.pumpWidget(wrap(AppAppBar(
+        title: '피드',
+        actions: [
+          action('a1', LucideIcons.search, '검색'),
+          action('a2', LucideIcons.plus, '추가'),
+        ],
+      )));
+
+      expect(tester.getCenter(find.byKey(const Key('a1'))).dx,
+          lessThan(tester.getCenter(find.byKey(const Key('a2'))).dx));
+      expect(tester.getCenter(find.byKey(const Key('a1'))).dx,
+          greaterThan(tester.getCenter(find.text('피드')).dx));
+    });
+
+    testWidgets('actions 가 비면 빈 영역이 없다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '피드')));
+      expect(
+        find.descendant(
+            of: find.byType(AppAppBar), matching: find.byType(AppIconButton)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('액션 우측 여백이 통일돼 있다', (tester) async {
+      await tester.pumpWidget(wrap(AppAppBar(
+        title: '피드',
+        actions: [action('a1', LucideIcons.plus, '추가')],
+      )));
+
+      final screenWidth = tester.getSize(find.byType(Scaffold)).width;
+      final right = tester.getTopRight(find.byKey(const Key('a1'))).dx;
+      expect(screenWidth - right, greaterThanOrEqualTo(8.0));
+      expect(screenWidth - right, lessThanOrEqualTo(16.0));
+    });
+
+    testWidgets('긴 타이틀 + 뒤로가기 + 액션 여러 개여도 넘치지 않는다', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      const long = '가을 감성돔 리그 참가자 조과 검수 및 순위 확정 관리 화면';
+      await tester.pumpWidget(wrapPushed(AppAppBar(
+        title: long,
+        actions: [
+          action('a1', LucideIcons.search, '검색'),
+          action('a2', LucideIcons.plus, '추가'),
+          action('a3', LucideIcons.settings, '설정'),
+        ],
+      )));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      // 액션이 화면 안에 남아 있다.
+      expect(tester.getTopRight(find.byKey(const Key('a3'))).dx,
+          lessThanOrEqualTo(360.0));
+      // 타이틀이 뒤로가기와 첫 액션 사이에 끼어 있다.
+      expect(tester.getTopRight(find.text(long)).dx,
+          lessThanOrEqualTo(tester.getTopLeft(find.byKey(const Key('a1'))).dx));
+      expect(tester.getTopLeft(find.text(long)).dx,
+          greaterThanOrEqualTo(
+              tester.getTopRight(find.byKey(const Key('app-app-bar-back'))).dx));
+    });
+  });
+}
