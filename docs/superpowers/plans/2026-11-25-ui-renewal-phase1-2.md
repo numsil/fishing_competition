@@ -3139,9 +3139,7 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = boxOf(size);
-    final br = BorderRadius.circular(
-      size == AppIconButtonSize.md ? AppRadius.md : AppRadius.sm,
-    );
+    final br = size == AppIconButtonSize.md ? AppRadius.brMd : AppRadius.brSm;
 
     Widget content = Center(
       child: Icon(
@@ -3175,11 +3173,17 @@ class AppIconButton extends StatelessWidget {
       );
     }
 
+    // `Align(widthFactor: 1, heightFactor: 1)` 이 필요하다. 없으면 타이트한
+    // 부모(예: 100×100) 가 버튼 면을 그대로 늘려 40×40 정사각이 깨진다.
+    // Align 이 타이트 제약을 흡수하고 자식은 제 크기를 유지한 채 중앙에 놓인다.
     return Semantics(
       label: semanticLabel,
       button: true,
       enabled: onTap != null,
-      child: AppTappable(
+      child: Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: AppTappable(
         onTap: onTap,
         radius: br,
         minHitSize: 0,
