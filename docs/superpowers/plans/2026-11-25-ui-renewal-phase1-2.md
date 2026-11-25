@@ -3566,9 +3566,15 @@ class AppCard extends StatelessWidget {
   Color? get _edge {
     switch (variant) {
       case AppCardVariant.accentEdge:
+        return edgeColor ?? AppColors.accent;
       // ignore: deprecated_member_use_from_same_package
       case AppCardVariant.tinted:
-        return edgeColor ?? AppColors.accent;
+        // 구 `tinted` 호출부는 강조색을 `tintColor` 로 넘겼다(실측: gold 4곳,
+        // accent 2곳, warning 1곳). 이를 그대로 선 색으로 받는다 — 무시하면
+        // 1위 강조 카드 4곳이 금색에서 초록으로 바뀐다. `tintAlpha` 는 배경
+        // 불투명도용이었으므로 단색 선과 무관하고 계속 무시한다.
+        // ignore: deprecated_member_use_from_same_package
+        return edgeColor ?? tintColor ?? AppColors.accent;
       case AppCardVariant.dangerEdge:
         return edgeColor ?? AppColors.danger;
       default:
