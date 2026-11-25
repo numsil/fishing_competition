@@ -2022,10 +2022,34 @@ class _AppTappableState extends State<AppTappable> {
   bool get _enabled =>
       widget.enabled && (widget.onTap != null || widget.onLongPress != null);
 
+  DateTime? _pressedAt;
+
   void _setPressed(bool v) {
-    if (!_enabled || _pressed == v) return;
-    setState(() => _pressed = v);
+    // 해제는 비활성 상태에서도 통과시켜야 한다. 누른 채로 enabled 가 false 가
+    // 되면 눌림 상태에 영원히 갇힌다.
+    if (_pressed == v || (v && !_enabled)) return;
+    setState(() {
+      _pressed = v;
+      if (v) _pressedAt = DateTime.now();
+    });
   }
+
+  /// 짧은 탭에서도 눌림이 한 프레임 이상 보이게 한다.
+  ///
+  /// `TapGestureRecognizer` 는 `kPressTimeout`(100ms) 이 지나야 `onTapDown` 을
+  /// 보내고, 그보다 짧은 탭에서는 `onTapUp` 직전에 동기적으로 보낸다. 그대로
+  /// 두면 한 이벤트 안에서 눌림이 켜졌다 꺼져 프레임이 그려지지 않는다 —
+  /// 실측: 실제 탭 8프레임 내내 scale 1.000.
+  Future<void> _releasePressed() async {
+    final held = _pressedAt == null
+        ? Duration.zero
+        : DateTime.now().difference(_pressedAt!);
+    final remain = _minPressVisible - held;
+    if (remain > Duration.zero) await Future<void>.delayed(remain);
+    if (mounted) _setPressed(false);
+  }
+
+  static const Duration _minPressVisible = Duration(milliseconds: 90);
 
   @override
   Widget build(BuildContext context) {
@@ -2035,6 +2059,13 @@ class _AppTappableState extends State<AppTappable> {
 
     // 눌림 오버레이. 자식 위에 얇게 덮는다.
     result = Stack(
+      // passthrough 가 필수다. 기본 StackFit.loose 는 부모의 타이트 제약을
+      // 느슨하게 바꿔 버리므로, 내용에 맞춰 줄어드는 자식(AppCard·AppListRow)이
+      // 전체폭을 채우지 못하고 좌상단으로 쪼그라든다. 실측: 폭 800 기대 → 58.5.
+      fit: StackFit.passthrough,
+      // 기본 Clip.hardEdge 는 자식이 경계 밖에 그리는 것(아이콘 버튼 배지,
+      // 그림자)을 잘라낸다.
+      clipBehavior: Clip.none,
       children: [
         result,
         if (_pressed)
@@ -2072,8 +2103,11 @@ class _AppTappableState extends State<AppTappable> {
           minWidth: widget.minHitSize,
           minHeight: widget.minHitSize,
         ),
+        // 여기는 loose 를 유지해야 한다 — passthrough 로 바꾸면 44 최소값이
+        // 자식에게 강제돼 12px 아이콘이 늘어난다.
         child: Stack(
           alignment: Alignment.center,
+          clipBehavior: Clip.none,
           children: [result],
         ),
       );
@@ -2084,8 +2118,8 @@ class _AppTappableState extends State<AppTappable> {
       onTap: _enabled ? widget.onTap : null,
       onLongPress: _enabled ? widget.onLongPress : null,
       onTapDown: (_) => _setPressed(true),
-      onTapUp: (_) => _setPressed(false),
-      onTapCancel: () => _setPressed(false),
+      onTapUp: (_) => _releasePressed(),
+      onTapCancel: () => _releasePressed(),
       child: result,
     );
   }
