@@ -2766,6 +2766,10 @@ class AppButton extends StatelessWidget {
       enabled: !loading,
       radius: br,
       minHitSize: 0,
+      // 로딩은 "비활성"이 아니라 "작업 중"이다. AppTappable 의 기본 비활성
+      // 페이드(0.45)를 그대로 받으면 로딩 버튼이 꺼진 것처럼 보인다.
+      // 탭은 막되 불투명도는 유지한다.
+      disabledOpacity: loading ? 1.0 : 0.45,
       child: body,
     );
 
