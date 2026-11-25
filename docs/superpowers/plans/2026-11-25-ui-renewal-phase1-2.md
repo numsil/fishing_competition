@@ -4517,7 +4517,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('값이 좁은 폭에서 축소되고 단위는 ellipsis 된다', (tester) async {
+    testWidgets('값은 축소되어 살아남고 라벨만 ellipsis 된다', (tester) async {
       await tester.pumpWidget(wrap(
         const StatBlock(
           value: '1,240,000',
@@ -4737,7 +4737,7 @@ class StatBlock extends StatelessWidget {
 
 크기 차이 검증 — 테스트의 "최소 3px" 조건을 만족하는지:
 - `primary`: 값 40 / 라벨 13 → 27 ✓
-- `secondary`: 값 20 / 라벨 12 → 8 ✓
+- `secondary`: 값 20 / 라벨 10 → 10 ✓  (12px 토큰은 Task 3 에서 폐기됐다)
 - `tertiary`: 값 15 / 라벨 10 → 5 ✓
 
 - [ ] **Step 5: 테스트 통과 확인**
