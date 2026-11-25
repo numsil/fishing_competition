@@ -15,8 +15,12 @@ import 'app_tappable.dart';
 /// |------------------|-----------------------|
 /// | `surface`        | `plain`               |
 /// | `outlined`       | `plain`               |
-/// | `tinted` (accent) | `accentEdge`          |
-/// | `tinted` (red)    | `dangerEdge`          |
+/// | `tinted`         | `accentEdge` / `dangerEdge` + 명시적 `edgeColor` |
+///
+/// `tinted` 는 호출부가 넘긴 `tintColor` 를 그대로 선 색으로 쓰고(없으면
+/// accent), 명시적 `edgeColor` 가 있으면 그쪽이 우선한다. `tintAlpha` 는
+/// 무시된다. `accentEdge` / `dangerEdge` 로 옮길 때는 `tintColor` 가 더는
+/// 읽히지 않으므로 색이 필요하면 `edgeColor` 를 직접 넘긴다.
 enum AppCardVariant {
   /// 기본. surface1 면.
   plain,
@@ -65,7 +69,7 @@ class AppCard extends StatelessWidget {
     this.borderColor,
     @Deprecated('테두리는 폐기했다. 값을 줘도 무시된다. Phase 6에서 제거된다.')
     this.borderWidth,
-    @Deprecated('틴트는 폐기했다. 값을 줘도 무시된다. accentEdge 를 쓸 것. Phase 6에서 제거된다.')
+    @Deprecated('tinted 에서만 선 색으로 쓰인다. accentEdge + edgeColor 를 쓸 것. Phase 6에서 제거된다.')
     this.tintColor,
     @Deprecated('틴트는 폐기했다. 값을 줘도 무시된다. Phase 6에서 제거된다.')
     this.tintAlpha,
@@ -96,8 +100,8 @@ class AppCard extends StatelessWidget {
   @Deprecated('테두리는 폐기했다. 값을 줘도 무시된다. Phase 6에서 제거된다.')
   final double? borderWidth;
 
-  /// 무시된다.
-  @Deprecated('틴트는 폐기했다. 값을 줘도 무시된다. accentEdge 를 쓸 것. Phase 6에서 제거된다.')
+  /// `tinted` 변형에서만 좌측 선 색으로 쓰인다(`edgeColor` 가 우선). 그 외 무시.
+  @Deprecated('tinted 에서만 선 색으로 쓰인다. accentEdge + edgeColor 를 쓸 것. Phase 6에서 제거된다.')
   final Color? tintColor;
 
   /// 무시된다.
@@ -118,9 +122,15 @@ class AppCard extends StatelessWidget {
   Color? get _edge {
     switch (variant) {
       case AppCardVariant.accentEdge:
+        return edgeColor ?? AppColors.accent;
       // ignore: deprecated_member_use_from_same_package
       case AppCardVariant.tinted:
-        return edgeColor ?? AppColors.accent;
+        // 구 `tinted` 호출부는 강조색을 `tintColor` 로 넘겼다(실측: gold 4곳,
+        // accent 2곳, warning 1곳). 이를 그대로 선 색으로 받는다 — 무시하면
+        // 1위 강조 카드 4곳이 금색에서 초록으로 바뀐다. `tintAlpha` 는 배경
+        // 불투명도용이었으므로 단색 선과 무관하고 계속 무시한다.
+        // ignore: deprecated_member_use_from_same_package
+        return edgeColor ?? tintColor ?? AppColors.accent;
       case AppCardVariant.dangerEdge:
         return edgeColor ?? AppColors.danger;
       case AppCardVariant.plain:
@@ -136,6 +146,7 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = radius;
+    // ClipRRect 가 3px 선의 모서리를 둥글게 깎는다. 의도된 모양이다.
     final br = r == null ? AppRadius.brLg : BorderRadius.circular(r);
     final edge = _edge;
 

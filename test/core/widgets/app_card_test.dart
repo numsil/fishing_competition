@@ -29,6 +29,19 @@ BoxDecoration decoOf(WidgetTester tester) {
   return box.decoration as BoxDecoration;
 }
 
+/// 카드 아래 어떤 DecoratedBox 도 테두리를 갖지 않아야 한다.
+/// 첫 박스만 보면 선 박스나 두 번째 데코레이션 층에 그려진 테두리를 놓친다.
+void expectNoBorderAnywhere(WidgetTester tester, {String? reason}) {
+  final boxes = tester.widgetList<DecoratedBox>(
+    find.descendant(of: find.byType(AppCard), matching: find.byType(DecoratedBox)),
+  );
+  expect(boxes, isNotEmpty);
+  for (final b in boxes) {
+    final d = b.decoration;
+    expect(d is BoxDecoration && d.border == null, isTrue, reason: reason);
+  }
+}
+
 Color edgeColorOf(WidgetTester tester) {
   final edgeBox = tester.widget<DecoratedBox>(
     find.descendant(
@@ -49,7 +62,7 @@ void main() {
     testWidgets('7개 variant 모두 테두리가 없다', (tester) async {
       for (final v in AppCardVariant.values) {
         await tester.pumpWidget(wrap(AppCard(variant: v, child: const Text('카드'))));
-        expect(decoOf(tester).border, isNull, reason: '$v 에 테두리가 있다');
+        expectNoBorderAnywhere(tester, reason: '$v 에 테두리가 있다');
       }
     });
 
@@ -61,19 +74,18 @@ void main() {
         borderWidth: 4,
         child: Text('카드'),
       )));
-      expect(decoOf(tester).border, isNull);
+      expectNoBorderAnywhere(tester);
     });
 
-    testWidgets('폐기된 tintColor/tintAlpha 를 줘도 배경이 틴트되지 않는다', (tester) async {
+    testWidgets('폐기된 tintAlpha 를 줘도 tinted 배경이 반투명해지지 않는다', (tester) async {
       await tester.pumpWidget(wrap(const AppCard(
-        variant: AppCardVariant.inset,
         // ignore: deprecated_member_use_from_same_package
-        tintColor: AppColors.danger,
+        variant: AppCardVariant.tinted,
         // ignore: deprecated_member_use_from_same_package
         tintAlpha: 0.5,
         child: Text('카드'),
       )));
-      expect(decoOf(tester).color, AppColors.surface2);
+      expect(decoOf(tester).color, AppColors.surface1);
     });
 
     testWidgets('그림자가 없다 — 깊이는 surface 단계로 표현한다', (tester) async {
@@ -190,6 +202,51 @@ void main() {
       )));
       expect(decoOf(tester).color, AppColors.surface1);
       expect(find.byKey(const Key('app-card-edge')), findsOneWidget);
+      expect(edgeColorOf(tester), AppColors.accent);
+    });
+  });
+
+  group('tintColor — 폐기된 tinted 에서만 선 색으로 이어진다', () {
+    testWidgets('tinted + tintColor 는 그 색의 선이고 면은 틴트되지 않는다', (tester) async {
+      await tester.pumpWidget(wrap(const AppCard(
+        // ignore: deprecated_member_use_from_same_package
+        variant: AppCardVariant.tinted,
+        // ignore: deprecated_member_use_from_same_package
+        tintColor: AppColors.gold,
+        child: Text('카드'),
+      )));
+      expect(edgeColorOf(tester), AppColors.gold);
+      expect(decoOf(tester).color, AppColors.surface1);
+    });
+
+    testWidgets('edgeColor 가 tintColor 보다 우선한다', (tester) async {
+      await tester.pumpWidget(wrap(const AppCard(
+        // ignore: deprecated_member_use_from_same_package
+        variant: AppCardVariant.tinted,
+        // ignore: deprecated_member_use_from_same_package
+        tintColor: AppColors.gold,
+        edgeColor: AppColors.danger,
+        child: Text('카드'),
+      )));
+      expect(edgeColorOf(tester), AppColors.danger);
+    });
+
+    testWidgets('tinted 에 아무 색도 없으면 accent 다', (tester) async {
+      await tester.pumpWidget(wrap(const AppCard(
+        // ignore: deprecated_member_use_from_same_package
+        variant: AppCardVariant.tinted,
+        child: Text('카드'),
+      )));
+      expect(edgeColorOf(tester), AppColors.accent);
+    });
+
+    testWidgets('accentEdge 는 tintColor 를 읽지 않는다', (tester) async {
+      await tester.pumpWidget(wrap(const AppCard(
+        variant: AppCardVariant.accentEdge,
+        // ignore: deprecated_member_use_from_same_package
+        tintColor: AppColors.gold,
+        child: Text('카드'),
+      )));
       expect(edgeColorOf(tester), AppColors.accent);
     });
   });
