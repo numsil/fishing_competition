@@ -1711,6 +1711,57 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 - Consumes: `AppBottomNav` (Task 2), `AppAppBar.leadingIcon` (Task 1)
 - Produces: 없음
 
+- [ ] **Step 0: `AppTextStyles.label` 의 자간을 고친다 (실행 중 발견한 토큰 결함)**
+
+`label` 토큰은 `letterSpacing: 0.9` (+0.09em) 를 품고 있고 주석은 "대문자 마이크로 라벨"이라고 적혀 있다. 그런데 **실사용 11곳이 전부 한글이고**, 호출부가 그 값을 되돌리고 있다:
+
+| 호출부 | 상태 |
+|---|---|
+| `lib/core/widgets/score_card.dart:81` | `.copyWith(letterSpacing: 0)` — Phase 2 에서 취소 |
+| `lib/core/widgets/score_card.dart:104` | `.copyWith(letterSpacing: 0)` — Phase 2 에서 취소 |
+| `lib/core/presentation/widgets/app_bottom_nav.dart:181` | `.copyWith(letterSpacing: 0)` — Phase 3 Task 2 에서 취소 |
+| `lib/features/league/presentation/screens/catch_review_detail_screen.dart:141` | `.copyWith(letterSpacing: 0)` — Phase 3 Task 5 에서 취소 |
+
+**토큰 값을 호출부 과반이 취소한다면 토큰이 틀린 것이다.** 영문 대문자 마이크로 라벨을 쓰는 호출부는 현재 **0곳**이다.
+
+`lib/core/theme/app_text_styles.dart` 의 `label` 을 고친다.
+
+```dart
+  /// 마이크로 라벨 (10px). 섹션 라벨, 배지, 바텀 네비 라벨.
+  ///
+  /// 자간은 0 이다. 이 앱의 라벨은 전부 한글이고, 한글에 양의 자간을 주면
+  /// 글자가 흩어져 보인다. 영문 대문자 라벨이 필요한 호출부가 생기면
+  /// 그쪽에서 `.copyWith(letterSpacing: 0.9)` 를 명시한다.
+  static const TextStyle label = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+  );
+```
+
+위 4개 호출부에서 이제 무의미해진 `letterSpacing: 0` 을 **지운다.** `copyWith` 에 다른 인자만 남으면 그대로 두고, `letterSpacing: 0` 하나뿐이었다면 `copyWith` 호출 자체를 지운다.
+
+Task 2 가 심어둔 가드가 이 변경을 강제한다 — `test/core/presentation/app_bottom_nav_test.dart` 의 `'라벨 자간을 0 으로 눌렀다'` 테스트가 `expect(AppTextStyles.label.letterSpacing, 0.9)` 로 **옛 값을 전제**하고 있으므로 먼저 실패한다. 그 단언을 아래로 바꾼다.
+
+```dart
+      // label 토큰은 자간 0 이다 (Task 7 에서 0.9 → 0). 네비 라벨은 한글이라
+      // 양의 자간을 주면 흩어져 보인다.
+      expect(AppTextStyles.label.letterSpacing, isNull);
+      expect(t.style!.letterSpacing, isNull);
+```
+
+`test/core/theme/app_text_styles_test.dart` 에도 `label` 의 자간을 단언하는 테스트가 있는지 확인하고, 있으면 같이 고친다.
+
+마지막으로 회귀 방지 테스트를 `app_text_styles_test.dart` 에 넣는다.
+
+```dart
+    test('label 의 자간은 0 이다 — 한글 라벨이 흩어지지 않게', () {
+      // 0.9 로 되돌리면 호출부 4곳이 다시 .copyWith(letterSpacing: 0) 으로
+      // 취소해야 한다. 그 반복이 이 토큰을 고치게 만든 이유다.
+      expect(AppTextStyles.label.letterSpacing, isNull);
+    });
+```
+
 - [ ] **Step 1: 수치 목표를 측정한다**
 
 ```bash
