@@ -24,5 +24,11 @@ linter:
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
 
+    # UI 리뉴얼 Phase 3~6 동안 켜 둔다.
+    # flutter_lints 에는 이 규칙이 빠져 있어서, 같은 패키지 안에서 @Deprecated
+    # 토큰을 쓰면 아무 경고도 뜨지 않는다. 구 토큰(darkSurface, AppColors.error …)
+    # 참조를 전부 찾아내 Phase 6 에서 안전하게 지우기 위해 필요하다.
+    deprecated_member_use_from_same_package: true
+
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
