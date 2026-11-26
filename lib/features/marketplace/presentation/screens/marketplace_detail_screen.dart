@@ -19,7 +19,6 @@ import '../../data/marketplace_repository.dart';
 import 'marketplace_upload_screen.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
-import '../../../../core/theme/app_text_styles.dart';
 
 class MarketplaceDetailScreen extends ConsumerWidget {
   const MarketplaceDetailScreen({super.key, required this.item});
