@@ -298,9 +298,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('app-app-bar-back')));
       await tester.pumpAndSettle();
-    expect(tapped, 1);
-    // 콜백이 pop 을 대신했으므로 화면이 그대로 남아 있다.
-    expect(find.text('조과 등록'), findsOneWidget);
+      expect(tapped, 1);
+      // 콜백이 pop 을 대신했으므로 화면이 그대로 남아 있다.
+      expect(find.text('조과 등록'), findsOneWidget);
   });
   });
 
