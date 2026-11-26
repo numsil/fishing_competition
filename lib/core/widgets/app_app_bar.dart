@@ -23,6 +23,8 @@ import 'app_icon_button.dart';
 /// | `actions: [IconButton(...)]`          | `actions: [AppIconButton(...)]`      |
 /// | `bottom: TabBar(...)`                 | `bottom: TabBar(...)` (높이 자동 반영) |
 /// | `leading: BackButton / automaticallyImplyLeading` | 자동. 숨기려면 `showBack: false` |
+/// | `leading: IconButton(chevronLeft)` (중복 뒤로가기) | **삭제한다.** 자동으로 그려진다 |
+/// | `leading: IconButton(close)` (닫기 흐름)  | `leadingIcon: LucideIcons.x` + `leadingSemanticLabel: '닫기'` |
 /// | `centerTitle`, `elevation`, `backgroundColor`, `titleTextStyle` | 지정하지 않는다 — 고정값 |
 ///
 /// 우측 끝 여백은 이 위젯이 [AppSpacing.md]로 붙이므로 `actions` 끝에
@@ -36,6 +38,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showBack = true,
     this.onBack,
     this.bottom,
+    this.leadingIcon = LucideIcons.chevronLeft,
+    this.leadingSemanticLabel = '뒤로',
   });
 
   /// h2 · textPrimary · 한 줄 ellipsis. [titleWidget]이 있으면 무시된다.
@@ -54,6 +58,15 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// 예: `TabBar`. 높이가 [preferredSize]에 더해진다.
   final PreferredSizeWidget? bottom;
+
+  /// leading 버튼의 아이콘. 기본은 뒤로가기.
+  ///
+  /// 닫기 흐름(조과 등록처럼 뒤로가 아니라 취소인 화면)에서는
+  /// `LucideIcons.x` 를 넘긴다. [showBack] 이 false 면 무시된다.
+  final IconData leadingIcon;
+
+  /// leading 버튼의 스크린리더 라벨. [leadingIcon] 을 바꾸면 같이 바꾼다.
+  final String leadingSemanticLabel;
 
   static const double toolbarHeight = 52;
 
@@ -95,8 +108,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
               padding: const EdgeInsets.only(left: AppSpacing.md),
               child: AppIconButton(
                 key: const Key('app-app-bar-back'),
-                icon: LucideIcons.chevronLeft,
-                semanticLabel: '뒤로',
+                icon: leadingIcon,
+                semanticLabel: leadingSemanticLabel,
                 color: AppColors.textPrimary,
                 onTap: onBack ?? () => Navigator.of(context).maybePop(),
               ),

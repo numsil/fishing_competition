@@ -250,6 +250,58 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('뒤로'), findsOneWidget);
     });
+
+  testWidgets('leadingIcon 을 넘기면 그 아이콘을 그린다 — 닫기 흐름용', (tester) async {
+    await tester.pumpWidget(wrapPushed(const AppAppBar(
+      title: '조과 등록',
+      leadingIcon: LucideIcons.x,
+      leadingSemanticLabel: '닫기',
+    )));
+    await tester.pumpAndSettle();
+
+    final btn = tester.widget<AppIconButton>(
+      find.byKey(const Key('app-app-bar-back')),
+    );
+    expect(btn.icon, LucideIcons.x);
+    expect(btn.semanticLabel, '닫기');
+  });
+
+  testWidgets('leadingIcon 기본값은 chevronLeft 이고 라벨은 뒤로 다', (tester) async {
+    await tester.pumpWidget(wrapPushed(const AppAppBar(title: '상세')));
+    await tester.pumpAndSettle();
+
+    final btn = tester.widget<AppIconButton>(
+      find.byKey(const Key('app-app-bar-back')),
+    );
+    expect(btn.icon, LucideIcons.chevronLeft);
+    expect(btn.semanticLabel, '뒤로');
+  });
+
+  testWidgets('leadingIcon 을 줘도 showBack false 면 그리지 않는다', (tester) async {
+    await tester.pumpWidget(wrapPushed(const AppAppBar(
+      title: '조과 등록',
+      leadingIcon: LucideIcons.x,
+      showBack: false,
+    )));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
+  });
+
+  testWidgets('onBack 을 주면 기본 maybePop 대신 그걸 부른다 — 닫기 2곳이 의존', (tester) async {
+    var tapped = 0;
+    await tester.pumpWidget(wrapPushed(AppAppBar(
+      title: '조과 등록',
+      leadingIcon: LucideIcons.x,
+      onBack: () => tapped++,
+    )));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('app-app-bar-back')));
+    await tester.pumpAndSettle();
+    expect(tapped, 1);
+    // 콜백이 pop 을 대신했으므로 화면이 그대로 남아 있다.
+    expect(find.text('조과 등록'), findsOneWidget);
+  });
   });
 
   group('액션', () {
