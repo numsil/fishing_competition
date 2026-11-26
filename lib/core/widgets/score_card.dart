@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icon_size.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/app_card.dart';
 
 ({String name, Color color, int next, int prev}) scoreTier(int score) {
@@ -36,30 +40,33 @@ class ScoreCard extends StatelessWidget {
         ? 1.0
         : (score - tier.prev) / (tier.next - tier.prev);
 
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+
     return AppCard(
-      padding: const EdgeInsets.all(14),
-      radius: 14,
-      borderColor: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+      padding: AppSpacing.card,
       child: Column(children: [
         Row(children: [
-          Icon(icon, size: 14, color: tier.color),
+          Icon(icon, size: AppIconSize.sm, color: tier.color),
           const SizedBox(width: 6),
-          Text(label,
-              style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub,
-                  fontWeight: FontWeight.w600)),
-          const Spacer(),
+          // Expanded + ellipsis: 좁은 폭(320)에서 라벨이 뱃지·점수를 밀어내
+          // 넘치지 않게 한다.
+          Expanded(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.bodySm.copyWith(
+                    color: sub, fontWeight: FontWeight.w600)),
+          ),
           _TierBadge(name: tier.name, color: tier.color),
           const SizedBox(width: 8),
           _TierScore(score: score, color: tier.color),
         ]),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: AppRadius.brSm,
           child: LinearProgressIndicator(
             value: progressInTier.clamp(0.0, 1.0),
-            backgroundColor: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+            backgroundColor: isDark ? AppColors.surface3 : AppColors.lightDivider,
             valueColor: AlwaysStoppedAnimation(tier.color),
             minHeight: 6,
           ),
@@ -70,9 +77,8 @@ class ScoreCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Text(
               '다음 티어까지 ${tier.next - score}pt',
-              style: TextStyle(
-                  fontSize: 10,
-                  color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub),
+              style: AppTextStyles.label.copyWith(
+                  color: sub, letterSpacing: 0),
             ),
           ),
         ],
@@ -92,11 +98,10 @@ class _TierBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: AppRadius.brSm,
       ),
       child: Text(name,
-          style: TextStyle(
-              fontSize: 10, fontWeight: FontWeight.w800, color: color)),
+          style: AppTextStyles.label.copyWith(color: color, letterSpacing: 0)),
     );
   }
 }
@@ -109,7 +114,7 @@ class _TierScore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text('${score}pt',
-        style: TextStyle(
-            fontSize: 16, fontWeight: FontWeight.w900, color: color));
+        style: AppTextStyles.h3.copyWith(
+            fontWeight: FontWeight.w700, color: color));
   }
 }

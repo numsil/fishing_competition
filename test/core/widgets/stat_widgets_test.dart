@@ -199,7 +199,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('값이 좁은 폭에서 축소되고 단위는 ellipsis 된다', (tester) async {
+    testWidgets('값이 좁은 폭에서 축소되고 라벨은 ellipsis 된다', (tester) async {
       await tester.pumpWidget(wrap(
         const StatBlock(
           value: '1,240,000',

@@ -25,6 +25,19 @@ enum StatEmphasis {
 ///
 /// 호출부는 `Row`로 배치하되 `Expanded`를 쓰지 않고 `emphasis`를 다르게
 /// 줘서 비대칭으로 구성한다. 세로 구분선을 넣지 않는다.
+///
+/// **대체 대상:** 폐기 위젯 `StatBox`와 `StatNumber`(`stat_widgets.dart`)를
+/// 대체한다. Phase 6에서 그 파일이 삭제된다.
+///
+/// **API가 균등분할을 막지는 못한다.** 위젯 하나가 스탯 하나만 렌더해도
+/// 호출부에서 다음 중 어느 것으로든 4등분 대시보드를 다시 만들 수 있다.
+/// 전부 금지다.
+///  - `Row(children: [Expanded(child: StatBlock…), …])`
+///  - 스탯 사이의 `Spacer`
+///  - `MainAxisAlignment.spaceEvenly` / `spaceAround`
+///  - `GridView`로 스탯 나열
+/// 코드 리뷰에서 위 패턴을 보면 `emphasis`를 섞은 비대칭 배치로 되돌린다
+/// (docs/DESIGN_SYSTEM.md 7.7).
 class StatBlock extends StatelessWidget {
   const StatBlock({
     super.key,

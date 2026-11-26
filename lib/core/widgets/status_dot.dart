@@ -49,11 +49,16 @@ class StatusDot extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Text(
-          label,
-          style: AppTextStyles.bodySm.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColors.textSecondary,
+        // Flexible + ellipsis: 좁은 Row 에서 긴 상태 문구가 넘치지 않게 한다.
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodySm.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
       ],
