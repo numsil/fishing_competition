@@ -74,6 +74,16 @@ void main() {
       }
     });
 
+    test('textHint 는 입력 필드 면(surface3) 위에서 AA 이상 — placeholder 가 읽혀야 한다', () {
+      // InputDecorationTheme.fillColor 가 surface3, hintStyle 이 textHint 다.
+      // 면을 밝히면 이 쌍이 먼저 무너지므로 수치로 고정한다.
+      expect(contrastRatio(AppColors.textHint, AppColors.surface3),
+          greaterThanOrEqualTo(4.5));
+      // textSecondary 로 되돌리면 미달한다는 사실도 함께 고정한다.
+      expect(contrastRatio(AppColors.textSecondary, AppColors.surface3),
+          lessThan(4.5));
+    });
+
     test('textTertiary는 bg 위에서만 AA를 통과한다 — 카드 안에서는 쓰지 않는다', () {
       expect(contrastRatio(AppColors.textTertiary, AppColors.bg),
           greaterThanOrEqualTo(4.5));

@@ -79,7 +79,7 @@ class AppTheme {
             borderRadius: AppRadius.brMd,
             borderSide: BorderSide(color: AppColors.danger, width: 1.5),
           ),
-          hintStyle: TextStyle(color: AppColors.textSecondary),
+          hintStyle: TextStyle(color: AppColors.textHint),
           contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
         dividerTheme: const DividerThemeData(

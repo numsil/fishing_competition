@@ -8,25 +8,36 @@ class AppColors {
   static const Color bg = Color(0xFF09090B);
 
   /// 카드, 리스트 그룹.
-  static const Color surface1 = Color(0xFF141417);
+  static const Color surface1 = Color(0xFF18181D);
 
   /// 카드 안의 박스, secondary 버튼, 눌림 상태.
-  static const Color surface2 = Color(0xFF1C1C21);
+  static const Color surface2 = Color(0xFF222228);
 
   /// 입력 필드, 꼭 필요한 hairline.
-  static const Color surface3 = Color(0xFF26262C);
+  static const Color surface3 = Color(0xFF2C2C34);
 
   // ── Text ─────────────────────────────────────────
   /// 본문, 제목. 모든 surface 위에서 AAA.
   static const Color textPrimary = Color(0xFFFAFAFA);
 
-  /// 서브텍스트, 라벨. 모든 surface 위에서 AA.
+  /// 서브텍스트, 라벨.
+  ///
+  /// `bg`(5.81:1) / `surface1`(5.17:1) / `surface2`(4.62:1) 위에서 AA.
+  /// `surface3`(4.22:1)에서는 미달하므로 **입력 필드 위에서는
+  /// [textHint]를 쓴다.**
   static const Color textSecondary = Color(0xFF8A8A93);
+
+  /// 입력 필드 placeholder 전용.
+  ///
+  /// `surface3`(입력 필드 면) 위에서 4.62:1 로 AA를 통과한다.
+  /// [textSecondary]는 같은 면에서 4.05:1 로 미달한다.
+  /// 입력 필드 밖에서는 [textSecondary]를 쓴다.
+  static const Color textHint = Color(0xFF9494A0);
 
   /// 10px 대문자 마이크로 라벨 전용.
   ///
-  /// `bg` 위에서만 AA(4.68:1)를 통과한다. `surface1`(4.33:1) /
-  /// `surface2`(4.00:1) 위에서는 미달하므로 **카드 안에서는
+  /// `bg` 위에서만 AA(4.68:1)를 통과한다. `surface1`(4.16:1) /
+  /// `surface2`(3.72:1) 위에서는 미달하므로 **카드 안에서는
   /// [textSecondary]를 쓴다.** 의미 전달에 필수적인 텍스트에 쓰지 않는다.
   static const Color textTertiary = Color(0xFF7A7A84);
 

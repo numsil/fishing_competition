@@ -19,17 +19,18 @@
 | 토큰 | 값 | 용도 |
 |---|---|---|
 | `AppColors.bg` | `#09090B` | scaffold 배경 |
-| `AppColors.surface1` | `#141417` | 카드, 리스트 그룹 |
-| `AppColors.surface2` | `#1C1C21` | 카드 안의 박스, secondary 버튼, 눌림 상태 |
-| `AppColors.surface3` | `#26262C` | 입력 필드, 꼭 필요한 hairline |
+| `AppColors.surface1` | `#18181D` | 카드, 리스트 그룹 |
+| `AppColors.surface2` | `#222228` | 카드 안의 박스, secondary 버튼, 눌림 상태 |
+| `AppColors.surface3` | `#2C2C34` | 입력 필드, 꼭 필요한 hairline |
 
-### 1.2 Text — 3단
+### 1.2 Text — 4단
 
 | 토큰 | 값 | 용도 / 제약 |
 |---|---|---|
 | `AppColors.textPrimary` | `#FAFAFA` | 본문, 제목. 모든 surface 위에서 AAA |
-| `AppColors.textSecondary` | `#8A8A93` | 서브텍스트, 라벨. 모든 surface 위에서 AA |
-| `AppColors.textTertiary` | `#7A7A84` | 10px 마이크로 라벨 전용. **`bg` 위에서만 AA(4.68:1).** `surface1`(4.28) / `surface2`(3.99) 위에서는 미달이므로 카드 안에서는 `textSecondary` 를 쓴다. 의미 전달에 필수인 글자에 쓰지 않는다 |
+| `AppColors.textSecondary` | `#8A8A93` | 서브텍스트, 라벨. `bg`(5.81) / `surface1`(5.17) / `surface2`(4.62) 위에서 AA. **`surface3`(4.05)에서는 미달** → 입력 필드 위에서는 `textHint` |
+| `AppColors.textHint` | `#9494A0` | 입력 필드 placeholder 전용. `surface3` 위에서 4.62:1. 입력 필드 밖에서는 쓰지 않는다 |
+| `AppColors.textTertiary` | `#7A7A84` | 10px 마이크로 라벨 전용. **`bg` 위에서만 AA(4.68:1).** `surface1`(4.16) / `surface2`(3.72) 위에서는 미달이므로 카드 안에서는 `textSecondary` 를 쓴다. 의미 전달에 필수인 글자에 쓰지 않는다 |
 
 ### 1.3 Accent
 
