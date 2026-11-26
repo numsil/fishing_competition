@@ -20,6 +20,7 @@ import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 /// 앨범에서 고른 여러 장을 개인 기록으로 한 번에 등록한다.
 ///
@@ -222,10 +223,7 @@ class _PersonalCatchBatchScreenState
     final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('조과 ${_entries.length}건 기록',
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-      ),
+      appBar: AppAppBar(title: '조과 ${_entries.length}건 기록'),
       body: AbsorbPointer(
         absorbing: _submitting,
         child: ListView(

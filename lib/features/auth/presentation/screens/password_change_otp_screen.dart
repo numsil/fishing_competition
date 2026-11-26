@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/auth_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 /// 2단계: OTP + 새 비밀번호 입력.
 /// 성공 시 자동 로그인 상태가 되어 피드로 이동.
@@ -100,18 +99,7 @@ class _PasswordChangeOtpScreenState
     final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: const Text('비밀번호 변경',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: const AppAppBar(title: '비밀번호 변경'),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),

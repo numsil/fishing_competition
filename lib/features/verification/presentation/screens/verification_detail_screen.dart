@@ -11,6 +11,7 @@ import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/ranking_repository.dart';
 import '../../data/verification_model.dart';
 import '../../data/verification_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class VerificationDetailScreen extends ConsumerStatefulWidget {
   const VerificationDetailScreen({super.key, required this.request});
@@ -71,12 +72,7 @@ class _VerificationDetailScreenState
     final alreadyVoted = req.myVote != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          '인증 심사',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-        ),
-      ),
+      appBar: const AppAppBar(title: '인증 심사'),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

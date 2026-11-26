@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class LeagueScreen extends ConsumerStatefulWidget {
   const LeagueScreen({super.key});
@@ -78,8 +79,8 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
     final sub = context.isDark ? const Color(0xFF555555) : const Color(0xFFCCCCCC);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('리그', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+      appBar: AppAppBar(
+        title: '리그',
         actions: [
           TextButton.icon(
             onPressed: () => context.push('/league/create'),

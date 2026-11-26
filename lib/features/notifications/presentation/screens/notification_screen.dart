@@ -10,6 +10,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/notification_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -38,22 +39,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: context.isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: Text('알림',
-            style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: context.isDark ? Colors.white : Colors.black)),
-        centerTitle: true,
-      ),
+      appBar: const AppAppBar(title: '알림'),
       body: ref.watch(notificationListProvider).when(
             skipLoadingOnReload: true,
             data: (items) {

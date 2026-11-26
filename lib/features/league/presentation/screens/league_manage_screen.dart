@@ -21,6 +21,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../widgets/catch_review_tab.dart';
 import '../widgets/league_ranking_tab.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 // ─────────────────────────────────────────────────────────────────
 //  상태 enum
@@ -316,7 +317,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
     return leagueAsync.when(
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
-        appBar: AppBar(),
+        appBar: const AppAppBar(),
         body: Center(child: Text('불러오기 실패: $e')),
       ),
       data: (league) {
@@ -326,11 +327,8 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
 
         return Scaffold(
           backgroundColor: bg,
-          appBar: AppBar(
-            backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
-            elevation: 0,
-            title: const Text('대회 관리',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+          appBar: AppAppBar(
+            title: '대회 관리',
             actions: [
               if (league.status != 'completed' && league.status != 'canceled')
                 TextButton(

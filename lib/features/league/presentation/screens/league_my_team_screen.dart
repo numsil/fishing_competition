@@ -13,6 +13,7 @@ import '../../../auth/data/auth_repository.dart';
 import '../../data/league_repository.dart';
 import '../../data/league_team_model.dart';
 import '../../data/team_capacity.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 /// 참가자가 자기 팀을 고르는 화면. 자율 선택 리그에서만 진입한다.
 ///
@@ -85,7 +86,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
     final myUserId = ref.watch(currentUserProvider)?.id;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('내 팀 선택')),
+      appBar: const AppAppBar(title: '내 팀 선택'),
       body: teamsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('팀 정보를 불러오지 못했습니다: $e')),

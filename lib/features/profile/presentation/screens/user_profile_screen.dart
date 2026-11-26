@@ -20,6 +20,7 @@ import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key, required this.userId});
@@ -177,15 +178,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     // 관리자 계정 프로필 진입 차단 — 안내 페이지 표시
     if (widget.userId == AppConstants.adminUserId) {
       return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: Icon(LucideIcons.chevronLeft,
-                color: context.isDark ? Colors.white : Colors.black),
-            onPressed: () => context.pop(),
-          ),
-          backgroundColor: context.isDark ? AppColors.darkBg : Colors.white,
-          elevation: 0,
-        ),
+        appBar: const AppAppBar(),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
