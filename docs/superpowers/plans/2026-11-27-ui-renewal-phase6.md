@@ -166,7 +166,17 @@ style: AppTextStyles.bodySm.copyWith(
 | `#0084FF` `#3B82F6` `#4A9ECC` | `AppColors.info` | 1+3+2곳 |
 | `#00376B` | `AppColors.info` | 2곳 |
 
-**라이트 모드 분기 안의 색**(`isDark ? X : Y` 의 `Y` 쪽, 밝은 회색 대부분)은 **그대로 둔다.** 앱은 `ThemeMode.dark` 고정(`main.dart:190`)이라 도달하지 않고, 라이트 모드 존폐는 Phase 7 이 정한다. 토큰으로 바꾸면 Phase 7 의 판단 근거가 사라진다.
+**라이트 모드 분기 안의 색**(`isDark ? X : Y` 의 `Y` 쪽, 밝은 회색 대부분)**도 토큰으로 바꾼다.** 라이트 토큰이 이미 있다 (`app_colors.dart:108-114`):
+
+| 기존 (라이트 쪽) | 토큰 |
+|---|---|
+| `#FFFFFF` 와 그에 가까운 흰색 — 면 | `AppColors.lightSurface` (`#FFFFFF`) |
+| `#FAFAFA` `#F8F8F8` `#F5F5F5` `#F4F4F5` `#F2F2F2` `#F0F0F0` — 면 | `AppColors.lightBg` (`#FBFAF8`) |
+| `#EEEEEE` `#DDDDDD` `#DBDBDB` `#CCCCCC` — 선 | `AppColors.lightDivider` (`#E4E4E7`) |
+| 검정에 가까운 글자 | `AppColors.lightText` (`#09090B`) |
+| 중간 회색 글자 | `AppColors.lightTextSub` (`#71717A`) |
+
+> **판정 기록 (컨트롤러, 선행 스캔).** 계획 초안은 "라이트 분기는 그대로 둔다"였으나 뒤집었다. 테스트가 `Color(0xFF…)` 를 전부 세므로 라이트 쪽을 남기면 래칫이 0이 되지 않고, "다크 분기만 센다"를 구현하려면 중첩 삼항과 변수로 분리된 경우까지 파싱해야 해서 신뢰할 수 없는 검사가 된다. 라이트 토큰이 이미 있으니 바꾸는 쪽이 싸다. 앱은 `ThemeMode.dark` 고정이라 사용자에게 보이지 않으며, Phase 7 이 라이트를 지우기로 하면 토큰 참조를 지우는 편이 하드코딩을 찾아 지우는 것보다 쉽다.
 
 ### M4. 테두리 73곳 · Divider 58곳
 
