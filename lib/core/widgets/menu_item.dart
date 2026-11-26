@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../extensions/theme_extensions.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icon_size.dart';
 import '../theme/app_text_styles.dart';
 import 'app_tappable.dart';
 
@@ -45,7 +46,10 @@ class AppMenuItem extends StatelessWidget {
             : (isDark ? AppColors.textPrimary : AppColors.lightText));
 
     if (showIcon) {
-      final Color iconColor = destructive ? AppColors.danger : context.accentColor;
+      // 빨강은 한 겹 — 파괴적 항목은 라벨만 빨갛고 아이콘은 중성색이다 (§9.7).
+      final Color iconColor = destructive
+          ? (isDark ? AppColors.textSecondary : AppColors.lightTextSub)
+          : context.accentColor;
       return AppTappable(
         onTap: onTap,
         minHitSize: 0,
@@ -53,7 +57,7 @@ class AppMenuItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
           child: Row(
             children: [
-              Icon(icon, size: 22, color: iconColor),
+              Icon(icon, size: AppIconSize.md, color: iconColor),
               const SizedBox(width: 14),
               Text(
                 label,

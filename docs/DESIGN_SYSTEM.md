@@ -437,16 +437,18 @@ AppTextStyles.body.copyWith(color: AppColors.textPrimary)
 | 색 | `Color(0x…)` (`app_colors.dart` 만 허용) · `Colors.red/green/grey…` · `AppColors.darkSurface2/darkTextSub/error` |
 | 타이포 | `FontWeight.w800/w900` · `fontSize: <숫자>` (`app_text_styles.dart` 만 허용) |
 | 탭 요소 | `GestureDetector(` · `InkWell(` (`app_tappable`, `slide_to_confirm` 만 허용) · `ElevatedButton/OutlinedButton/TextButton/IconButton/ListTile(` |
-| 아이콘 | `Icons.<소문자>` |
+| 아이콘 | `Icons.<소문자>` · `size: <숫자>` (`app_icon_size.dart` 만 허용) |
 | radius | `BorderRadius.circular(<숫자>` · `Radius.circular(<숫자>` |
 
 **검사 범위는 지금 `lib/core/widgets` 와 `lib/core/theme` 뿐이다.** Phase 3~6 에서 `lib/features` 를 옮기면서 `scanRoots` 에 추가한다. 테스트 파일은 검사하지 않는다.
 
-**`legacyWidgets` 허용 목록.** 아직 규칙을 못 지키는 기존 위젯 10개(`info_chip` · `stat_widgets` · `section_label` · `confirm_dialog` · `update_dialog` · `app_action_sheet` · `app_snack_bar` · `slide_to_confirm` · `user_avatar` · `tier_avatar`)가 파일 단위로 빠져 있다. 항목마다 날짜와 이유가 적혀 있다. **Phase 6 에서 파일을 고치거나 지울 때 목록에서도 뺀다.** 새 파일을 이 목록에 넣어 위반을 숨기지 않는다 — 고칠 수 없다면 이유를 적고 리뷰를 받는다.
+**`ratchet` — 파일별·규칙별 위반 수 기록.** 아직 규칙을 못 지키는 기존 위젯 10개(`info_chip` · `stat_widgets` · `section_label` · `confirm_dialog` · `update_dialog` · `app_action_sheet` · `app_snack_bar` · `slide_to_confirm` · `user_avatar` · `tier_avatar`)는 **파일 → 규칙 → 현재 건수**로 기록한다. 파일 전체를 면제하지 않으므로 기록에 없는 규칙은 그 파일에서도 0 으로 강제된다 (`tier_avatar` 에 새 `Border.all` 을 넣으면 실패). 건수는 **정확히** 같아야 통과한다 — 늘면 새 위반이라 실패하고, 줄면 "숫자를 낮추라"고 실패한다. 고칠 때마다 숫자를 내리고, 0 이 되면 항목을 지운다. Phase 6 에서 이 맵 전체가 사라지는 게 목표다. 키가 존재하지 않는 파일이거나 규칙 이름이 틀리면 그것도 실패한다.
+
+**가드 자체의 검증.** 스캔 루트가 존재하는지, 스캔할 파일이 있는지(경로가 틀리면 모든 규칙이 빈 통과가 된다), 규칙마다 위반 예시는 걸리고 정상 예시는 안 걸리는지를 테스트가 확인한다. 토큰 정의 파일처럼 구조상 영구 예외는 각 규칙의 `allow` 에 둔다.
 
 **진행 상황 측정.** 같은 파일의 마지막 그룹은 실패하지 않고 `lib/features` 의 현재 위반 수를 출력한다 (`flutter test test/core/design_system_guard_test.dart` 로 본다). Phase 6 목표: 직접 탭 요소 ≤15, `Border.all` 0, Color 리터럴 0, 폐기 토큰 0.
 
-**새 규칙을 추가하려면:** `main()` 안의 해당 그룹에 `violations(scanRoots, RegExp(...))` 테스트를 더한다. 추가한 뒤 스크래치 파일에 위반을 하나 심어 **정말 실패하는지** 확인하고 지운다.
+**새 규칙을 추가하려면:** `rules` 맵에 항목을 더한다 (패턴, 이유, 위반 예시 `bad`, 정상 예시 `good`). 현재 위반이 있으면 `ratchet` 에 건수를 기록한다.
 
 ### 9.6 탭 가능한 요소
 
