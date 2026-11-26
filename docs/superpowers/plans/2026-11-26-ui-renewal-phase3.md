@@ -968,7 +968,26 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ## Task 3: TabBar 로컬 오버라이드 제거 (7곳)
 
-**왜:** `app_theme.dart:97` 에 `tabBarTheme` 이 이미 있다 (`labelColor: accent`, `unselectedLabelColor: textSecondary`, `indicatorColor: accent`, `indicatorSize: tab`, `dividerColor: transparent`). 그런데 호출부 6곳이 같은 값을 로컬로 다시 지정하거나 다른 값으로 덮고 있어서, 탭 모양이 화면마다 다르다. 테마에 위임하면 한 곳에서 바뀐다.
+**왜:** `app_theme.dart:97` 에 `tabBarTheme` 이 이미 있다 (`labelColor: accent`, `unselectedLabelColor: textSecondary`, `indicatorColor: accent`, `indicatorSize: tab`, `dividerColor: transparent`). 그런데 호출부 7곳이 같은 값을 로컬로 다시 지정하거나 다른 값으로 덮고 있어서, 탭 모양이 화면마다 다르다. 테마에 위임하면 한 곳에서 바뀐다.
+
+> **계획 수정 (실행 중 발견).** 테마의 `tabBarTheme` 에는 **글씨 스타일이 없다.**
+> `_textTheme` 에 `titleSmall` 도 정의돼 있지 않아서(`grep titleSmall` → 0건),
+> 호출부의 `labelStyle` 을 그냥 지우면 `TabBar` 가 Flutter 기본값(14px / w500)으로
+> 떨어져 **탭 글씨가 커진다.** 따라서 이 Task 는 **지우기 전에 테마에 글씨 슬롯을
+> 먼저 채운다** (Step 0). 또 `ThemeData.fontFamily` 는 `textTheme` 에만 적용되고
+> 컴포넌트 테마의 명시적 `TextStyle` 에는 상속되지 않으므로, `fontFamily` 를 직접
+> 넣어야 Pretendard 를 잃지 않는다 — 같은 파일의 `chipTheme` 이 이미 그 패턴을 쓴다.
+
+**측정된 현재 값 (지웠을 때 실제로 바뀌는 것):**
+
+| 호출부 | 현재 값 | 테마 위임 후 | 외형 변화 |
+|---|---|---|---|
+| `feed_screen:594` `unselectedLabelColor` | `isDark ? Colors.white54 : Colors.black45` | `textSecondary #8A8A93` | **바뀐다** — 비활성 탭이 조금 어두워진다 (의도된 통일) |
+| `feed_screen:598` `indicatorWeight` | `2` | Flutter 기본 `2.0` | 없음 — 값이 같다 |
+| `feed/league_manage/my_league/ranking` `labelStyle` | `TextStyle(fontSize: 13, w700)` | `bodySm.copyWith(w700)` = 13 / w700 | 없음 |
+| 위 4곳 `unselectedLabelStyle` | `TextStyle(fontSize: 13, w400)` | `bodySm` = 13 / **w500** | 미세 — w400 → w500 (토큰 체계의 하한이 w500) |
+| `units_unit_screen:33` `labelStyle` | `AppTextStyles.bodyBold` (15 / w700) | `bodySm.copyWith(w700)` (13 / w700) | **바뀐다** — 이 화면만 탭 글씨가 컸다. 작아진다 (의도된 통일) |
+| `profile_screen` / `user_profile_screen` `indicatorSize` | `TabBarIndicatorSize.tab` | 테마와 동일 | 없음 |
 
 **Files:**
 
@@ -989,6 +1008,49 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 **Interfaces:**
 - Consumes: `AppTheme.darkTheme` 의 `tabBarTheme`
 - Produces: 없음 (호출부만 바뀐다)
+
+- [ ] **Step 0: 테마에 글씨 슬롯을 먼저 채운다**
+
+`lib/core/theme/app_theme.dart` 의 **darkTheme** `tabBarTheme`(97행 부근)을 아래로 바꾼다. `const` 를 떼야 한다 — `copyWith` 는 const 가 아니다.
+
+```dart
+        tabBarTheme: TabBarThemeData(
+          labelColor: AppColors.accent,
+          unselectedLabelColor: AppColors.textSecondary,
+          indicatorColor: AppColors.accent,
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          // fontFamily 를 명시해야 한다 — ThemeData.fontFamily 는 textTheme
+          // 에만 적용되고 컴포넌트 테마의 TextStyle 에는 상속되지 않는다.
+          // 같은 파일의 chipTheme 이 쓰는 패턴과 동일하다.
+          labelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+          ),
+        ),
+```
+
+**lightTheme** 의 `tabBarTheme`(228행 부근)에도 같은 두 슬롯을 더한다. 색은 그 테마의 기존 값(`AppColors.navy` / `AppColors.lightTextSub`)을 그대로 두고 글씨 스타일만 추가한다.
+
+```dart
+        tabBarTheme: TabBarThemeData(
+          labelColor: AppColors.navy,
+          unselectedLabelColor: AppColors.lightTextSub,
+          indicatorColor: AppColors.navy,
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          labelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+          ),
+        ),
+```
 
 - [ ] **Step 1: 테마가 실제로 값을 공급하는지 테스트로 고정한다**
 
