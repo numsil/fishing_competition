@@ -4,9 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// 금지 패턴을 소스에서 직접 찾는다.
 ///
-/// spec 1 의 수치 목표를 자동 측정한다. 현재 범위는 `lib/core/` 의 위젯과
-/// 테마다. Phase 3~6 에서 `lib/features/` 를 정리하면 [scanRoots] 에 추가한다.
-const scanRoots = ['lib/core/widgets', 'lib/core/theme'];
+/// spec 1 의 수치 목표를 자동 측정한다. [scanRoots] 는 규칙 대부분이 훑는
+/// 디렉터리다: 공용 위젯, 테마, 그리고 Phase 3 의 새 셸 파일
+/// (`app_bottom_nav.dart`, `main_screen.dart`) 이 있는 `lib/core/presentation`.
+/// Phase 3~6 에서 `lib/features/` 를 정리하면 여기에 추가한다.
+const scanRoots = [
+  'lib/core/widgets',
+  'lib/core/theme',
+  'lib/core/presentation',
+];
 
 /// 규칙 하나. [bad] / [good] 은 정규식 자체를 검증하는 자기 테스트용 예시다.
 class Rule {
@@ -131,6 +137,14 @@ const ratchet = <String, Map<String, int>>{
   // 옮기지 않았다. 늘면 실패한다.
   'lib/features/feed/presentation/screens/feed_screen.dart': {
     'raw-appbar': 1,
+  },
+  // ── Phase 6 소유: splash_screen 은 이 브랜치 이전부터 있던 기존 부채 ──
+  // 커스텀 애니메이션과 전용 near-black 팔레트를 쓴다. 색을 바꾸면 첫인상이
+  // 달라지므로 셸 단계에서 손대지 않고 Phase 6 에서 룩과 함께 정리한다.
+  // 규칙은 줄 단위로 센다 (:196 의 리터럴 2개는 1건). 늘면 실패한다.
+  'lib/core/presentation/screens/splash_screen.dart': {
+    'color-literal': 4,
+    'font-size-literal': 2,
   },
   // ── 폐기 예정: StatusDot / StatBlock / AppSectionHeader 로 대체됨 ──
   // lib/features 에 호출처가 남아 있어 지금은 지울 수 없다. Phase 6 에서 삭제.
