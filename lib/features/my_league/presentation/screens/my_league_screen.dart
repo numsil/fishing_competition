@@ -58,11 +58,6 @@ class _MyLeagueScreenState extends ConsumerState<MyLeagueScreen>
         title: const Text('나의 리그', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
         bottom: TabBar(
           controller: _tab,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
-          indicatorColor: context.accentColor,
-          labelColor: context.accentColor,
-          unselectedLabelColor: sub,
           tabs: const [
             Tab(text: '개인 기록'),
             Tab(text: '참여 리그'),

@@ -435,7 +435,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   // 탭
                   TabBar(
                     controller: _tab,
-                    indicatorSize: TabBarIndicatorSize.tab,
                     tabs: const [
                       Tab(icon: Icon(LucideIcons.layoutGrid, size: 20)),
                       Tab(icon: Icon(LucideIcons.shoppingBag, size: 20)),

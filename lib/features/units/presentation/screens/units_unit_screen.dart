@@ -32,12 +32,6 @@ class UnitsScreen extends StatelessWidget {
           ),
           bottom: TabBar(
             isScrollable: true,
-            labelColor: context.accentColor,
-            unselectedLabelColor:
-                isDark ? AppColors.darkTextSub : AppColors.lightTextSub,
-            indicatorColor: context.accentColor,
-            labelStyle: AppTextStyles.bodyBold,
-            unselectedLabelStyle: AppTextStyles.body,
             tabs: const [
               Tab(text: '낚시줄 호수↔lb'),
               Tab(text: '싱커 호수↔g'),

@@ -593,12 +593,6 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0,
       bottom: TabBar(
         controller: tabController,
-        indicatorColor: accent,
-        indicatorSize: TabBarIndicatorSize.tab,
-        indicatorWeight: 2,
-        labelColor: accent,
-        unselectedLabelColor: isDark ? Colors.white54 : Colors.black45,
-        labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         tabs: const [
           Tab(text: '피드'),
           Tab(text: '중고거래'),

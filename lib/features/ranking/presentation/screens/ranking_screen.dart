@@ -55,10 +55,6 @@ class _RankingScreenState extends ConsumerState<RankingScreen>
                   .whenOrNull(data: (list) => list.length) ?? 0;
               return TabBar(
                 controller: _tab,
-                labelStyle: const TextStyle(
-                    fontWeight: FontWeight.w700, fontSize: 13),
-                unselectedLabelStyle: const TextStyle(
-                    fontWeight: FontWeight.w400, fontSize: 13),
                 tabs: [
                   const Tab(text: '개인'),
                   const Tab(text: '리그'),

@@ -419,13 +419,6 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                 color: context.isDark ? AppColors.darkBg : AppColors.lightBg,
                 child: TabBar(
                   controller: _tab,
-                  labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                  unselectedLabelStyle:
-                      const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
-                  indicatorColor: context.accentColor,
-                  labelColor: context.accentColor,
-                  unselectedLabelColor: sub,
-                  indicatorSize: TabBarIndicatorSize.tab,
                   tabs: status == LeagueManageStatus.live
                       ? const [
                           Tab(text: '실시간 순위'),
