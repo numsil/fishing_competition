@@ -17,6 +17,9 @@ import '../../../report/presentation/widgets/report_reason_sheet.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
 import 'marketplace_upload_screen.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class MarketplaceDetailScreen extends ConsumerWidget {
   const MarketplaceDetailScreen({super.key, required this.item});
@@ -80,12 +83,13 @@ class MarketplaceDetailScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('중고거래'),
+      appBar: AppAppBar(
+        title: '중고거래',
         actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.moreHorizontal),
-            onPressed: () {
+          AppIconButton(
+            icon: LucideIcons.moreHorizontal,
+            semanticLabel: '더보기',
+            onTap: () {
               if (isOwner) {
                 showAppActionSheet(context, items: [
                   if (item.status != 'selling')
@@ -538,13 +542,11 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: widget.images.length > 1
+      appBar: AppAppBar(
+        titleWidget: widget.images.length > 1
             ? Text('${_current + 1} / ${widget.images.length}',
-                style: const TextStyle(fontSize: 14, color: Colors.white))
+                style: AppTextStyles.bodySm
+                    .copyWith(color: AppColors.textPrimary))
             : null,
       ),
       body: PageView.builder(

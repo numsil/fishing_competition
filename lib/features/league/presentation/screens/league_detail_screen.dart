@@ -789,6 +789,8 @@ class _FullscreenImageViewerState extends State<_FullscreenImageViewer> {
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppAppBar(
+          leadingIcon: LucideIcons.x,
+          leadingSemanticLabel: '닫기',
           title: '${_current + 1} / ${widget.imageUrls.length}'),
       body: PageView.builder(
         controller: _ctrl,

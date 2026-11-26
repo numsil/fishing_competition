@@ -18,6 +18,8 @@ import '../../../../core/utils/image_compress.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class LeagueCatchScreen extends ConsumerStatefulWidget {
   const LeagueCatchScreen({super.key, required this.league, this.initialImage});
@@ -146,32 +148,28 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
 
     return Scaffold(
       backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
-      appBar: AppBar(
-        backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
-        elevation: 0,
-        title: Column(
+      appBar: AppAppBar(
+        leadingIcon: LucideIcons.x,
+        leadingSemanticLabel: '닫기',
+        titleWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('조과 등록', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            Text('조과 등록',
+                style: AppTextStyles.h3
+                    .copyWith(color: AppColors.textPrimary)),
             Text(widget.league.title,
-                style: TextStyle(fontSize: 11, color: sub, fontWeight: FontWeight.w400)),
+                style: AppTextStyles.label
+                    .copyWith(color: AppColors.textSecondary)),
           ],
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.pop(context),
-        ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: TextButton(
-              onPressed: _submitting ? null : _submit,
-              child: _submitting
-                  ? SizedBox(width: 18, height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: context.accentColor))
-                  : Text('등록', style: TextStyle(
-                      color: context.accentColor, fontWeight: FontWeight.w800, fontSize: 15)),
-            ),
+          AppButton(
+            label: '등록',
+            size: AppButtonSize.sm,
+            variant: AppButtonVariant.quiet,
+            loading: _submitting,
+            onPressed: _submitting ? null : _submit,
           ),
         ],
       ),

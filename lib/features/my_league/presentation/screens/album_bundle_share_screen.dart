@@ -10,6 +10,8 @@ import '../../../feed/data/feed_repository.dart';
 import '../../../feed/data/post_model.dart';
 import '../../../league/data/league_repository.dart';
 import '../../../profile/data/profile_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_button.dart';
 
 class AlbumBundleShareScreen extends ConsumerStatefulWidget {
   const AlbumBundleShareScreen({super.key, required this.posts});
@@ -97,40 +99,16 @@ class _AlbumBundleShareScreenState
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: _sharing ? null : () => Navigator.of(context).pop(),
-          icon: Icon(LucideIcons.chevronLeft, color: textColor, size: 24),
-        ),
-        title: Text(
-          '피드에 공유',
-          style: TextStyle(
-              fontSize: 16, fontWeight: FontWeight.w700, color: textColor),
-        ),
-        centerTitle: true,
+      appBar: AppAppBar(
+        title: '피드에 공유',
+        onBack: _sharing ? () {} : null,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton(
-              onPressed: _sharing ? null : _share,
-              child: _sharing
-                  ? SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: accent),
-                    )
-                  : Text(
-                      '공유',
-                      style: TextStyle(
-                          color: accent,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700),
-                    ),
-            ),
+          AppButton(
+            label: '공유',
+            size: AppButtonSize.sm,
+            variant: AppButtonVariant.quiet,
+            loading: _sharing,
+            onPressed: _sharing ? null : _share,
           ),
         ],
       ),

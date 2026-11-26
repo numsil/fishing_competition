@@ -11,6 +11,8 @@ import '../../../feed/data/post_model.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../data/league_repository.dart';
 import '../widgets/measure_edit_dialog.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class CatchReviewDetailScreen extends ConsumerStatefulWidget {
   const CatchReviewDetailScreen({
@@ -124,30 +126,19 @@ class _CatchReviewDetailScreenState
 
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(
-          _post.username,
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-        ),
+      appBar: AppAppBar(
+        title: _post.username,
         actions: [
           if (_isHeld)
             Container(
-              margin: const EdgeInsets.only(right: 16),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.2),
+                color: AppColors.danger.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.error.withValues(alpha: 0.5)),
               ),
-              child: const Text(
+              child: Text(
                 '보류 중',
-                style: TextStyle(
-                  color: AppColors.error,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTextStyles.label.copyWith(color: AppColors.danger),
               ),
             ),
         ],

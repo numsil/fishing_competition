@@ -90,6 +90,39 @@ void main() {
     expect(bad, isEmpty,
         reason: 'AppAppBar 안에서는 LucideIcons 를 쓴다:\n${bad.join("\n")}');
   });
+
+  test('AppAppBar.actions 안에 raw IconButton 이 없다', () {
+    final bad = <String>[];
+    for (final f in screens) {
+      final s = f.readAsStringSync();
+      for (final m in RegExp(r'AppAppBar\(').allMatches(s)) {
+        final blk = _block(s, m.end - 1);
+        if (RegExp(r'actions:\s*\[').hasMatch(blk) &&
+            RegExp(r'(?<!App)IconButton\(').hasMatch(blk)) {
+          bad.add('${f.path}:${_lineOf(s, m.start)}');
+        }
+      }
+    }
+    expect(bad, isEmpty,
+        reason: 'actions 는 AppIconButton 을 쓴다:\n${bad.join("\n")}');
+  });
+
+  test('AppAppBar.actions 끝에 수동 여백을 넣지 않는다', () {
+    final bad = <String>[];
+    for (final f in screens) {
+      final s = f.readAsStringSync();
+      for (final m in RegExp(r'AppAppBar\(').allMatches(s)) {
+        final blk = _block(s, m.end - 1);
+        if (RegExp(r'actions:\s*\[').firstMatch(blk) == null) continue;
+        if (RegExp(r'SizedBox\(\s*width:[^)]*\)\s*,?\s*\]').hasMatch(blk)) {
+          bad.add('${f.path}:${_lineOf(s, m.start)}');
+        }
+      }
+    }
+    expect(bad, isEmpty,
+        reason: 'AppAppBar 가 우측 여백을 붙인다. actions 끝의 SizedBox 를 '
+            '지운다:\n${bad.join("\n")}');
+  });
 }
 
 /// `open` 위치의 여는 괄호부터 짝이 맞는 닫는 괄호까지 잘라낸다.

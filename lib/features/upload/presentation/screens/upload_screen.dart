@@ -18,6 +18,7 @@ import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/utils/youtube_url_parser.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 const int _kMaxMedia = 5;
 
@@ -915,34 +916,16 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: _sharing ? null : widget.onBack,
-          icon: Icon(LucideIcons.chevronLeft, color: textColor, size: 24),
-        ),
-        title: Text(
-          widget.editPost != null ? '게시물 수정' : '새 게시물',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: textColor),
-        ),
-        centerTitle: true,
+      appBar: AppAppBar(
+        title: widget.editPost != null ? '게시물 수정' : '새 게시물',
+        onBack: _sharing ? () {} : widget.onBack,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton(
-              onPressed: _sharing ? null : _share,
-              child: _sharing
-                  ? SizedBox(
-                      width: 18, height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: accent),
-                    )
-                  : Text(
-                      widget.editPost != null ? '저장' : '공유',
-                      style: TextStyle(color: accent, fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-            ),
+          AppButton(
+            label: widget.editPost != null ? '저장' : '공유',
+            size: AppButtonSize.sm,
+            variant: AppButtonVariant.quiet,
+            loading: _sharing,
+            onPressed: _sharing ? null : _share,
           ),
         ],
       ),

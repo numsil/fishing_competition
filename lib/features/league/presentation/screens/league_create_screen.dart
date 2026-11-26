@@ -23,6 +23,7 @@ import '../../data/league_repository.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class LeagueCreateScreen extends ConsumerStatefulWidget {
   const LeagueCreateScreen({super.key, this.league});
@@ -678,36 +679,14 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
         : '${_dateRange!.start.year}.${_dateRange!.start.month.toString().padLeft(2, '0')}.${_dateRange!.start.day.toString().padLeft(2, '0')}  ~  ${_dateRange!.end.year}.${_dateRange!.end.month.toString().padLeft(2, '0')}.${_dateRange!.end.day.toString().padLeft(2, '0')}';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _isEditMode ? '리그 수정' : '리그 개설',
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-        ),
-        leading: IconButton(
-          icon: const Icon(LucideIcons.chevronLeft, size: 24),
-          onPressed: () => context.pop(),
-        ),
+      appBar: AppAppBar(
+        title: _isEditMode ? '리그 수정' : '리그 개설',
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ElevatedButton(
-              onPressed: _submitting ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.accentColor,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                elevation: 0,
-              ),
-              child: _submitting
-                  ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-                  : Text(
-                      _isEditMode ? '저장' : '개설',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-                    ),
-            ),
+          AppButton(
+            label: _isEditMode ? '저장' : '개설',
+            size: AppButtonSize.sm,
+            loading: _submitting,
+            onPressed: _submitting ? null : _submit,
           ),
         ],
       ),

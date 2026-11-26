@@ -21,6 +21,7 @@ import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 
 class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key, required this.userId});
@@ -209,24 +210,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     return ref.watch(userProfileProvider(widget.userId)).when(
       skipLoadingOnReload: true,
       data: (profile) => Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: Icon(LucideIcons.chevronLeft,
-                color: context.isDark ? Colors.white : Colors.black),
-            onPressed: () => context.pop(),
-          ),
-          title: Text(
-            profile.username,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-          ),
-          backgroundColor: context.isDark ? AppColors.darkBg : Colors.white,
-          elevation: 0,
-          scrolledUnderElevation: 0,
+        appBar: AppAppBar(
+          title: profile.username,
           actions: [
-            IconButton(
-              icon: Icon(LucideIcons.moreHorizontal,
-                  color: context.isDark ? Colors.white70 : Colors.black87),
-              onPressed: () => showAppActionSheet(context, items: [
+            AppIconButton(
+              icon: LucideIcons.moreHorizontal,
+              semanticLabel: '더보기',
+              onTap: () => showAppActionSheet(context, items: [
                 AppMenuItem(
                   icon: LucideIcons.ban,
                   label: '차단하기',

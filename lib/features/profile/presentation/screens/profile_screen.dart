@@ -25,6 +25,8 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -208,13 +210,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     return ref.watch(myProfileProvider).when(
       data: (profile) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('프로필', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+          appBar: AppAppBar(
+            title: '프로필',
+            showBack: false,
             actions: [
-              IconButton(
-                icon: Icon(LucideIcons.menu,
-                    color: context.isDark ? Colors.white : Colors.black),
-                onPressed: () => _showSettingsSheet(context, profile),
+              AppIconButton(
+                icon: LucideIcons.menu,
+                semanticLabel: '메뉴',
+                onTap: () => _showSettingsSheet(context, profile),
               ),
             ],
           ),

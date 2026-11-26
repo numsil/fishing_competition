@@ -15,6 +15,9 @@ import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../marketplace/data/marketplace_model.dart';
 import '../../../marketplace/data/marketplace_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class DmChatScreen extends ConsumerStatefulWidget {
   const DmChatScreen({
@@ -186,17 +189,8 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: context.isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+      appBar: AppAppBar(
+        titleWidget: AppTappable(
           onTap: () => context.push('/user/${widget.conversation.otherUserId}'),
           child: Row(
             children: [
@@ -209,11 +203,8 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
               const SizedBox(width: 10),
               Text(
                 widget.conversation.otherUsername,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: context.isDark ? Colors.white : Colors.black,
-                ),
+                style: AppTextStyles.bodyBold
+                    .copyWith(color: AppColors.textPrimary),
               ),
             ],
           ),
