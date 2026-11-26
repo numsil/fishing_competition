@@ -123,10 +123,29 @@ void main() {
           .color;
       expect(c, AppColors.textSecondary);
     });
+
+    testWidgets('활성 탭은 라벨이 더 굵다 — 색 말고 두 번째 신호', (tester) async {
+      await tester.pumpWidget(wrap(activeIndex: 1));
+
+      FontWeight weightOf(int i) => tester
+          .widget<Text>(find.descendant(
+            of: find.byKey(Key('bottom-nav-tab-$i')),
+            matching: find.byType(Text),
+          ))
+          .style!
+          .fontWeight!;
+
+      expect(weightOf(1), FontWeight.w700);
+      for (final i in [0, 3, 4]) {
+        expect(weightOf(i), FontWeight.w500, reason: '탭 $i');
+      }
+      // 활성이 비활성보다 굵어야 한다 — 값이 바뀌어도 관계는 유지된다.
+      expect(weightOf(1).value, greaterThan(weightOf(0).value));
+    });
   });
 
   group('토큰 — 하드코딩이 남아 있지 않다', () {
-    testWidgets('라벨이 AppTextStyles.label 의 크기·굵기를 쓴다', (tester) async {
+    testWidgets('라벨이 AppTextStyles.label 의 크기를 쓴다', (tester) async {
       await tester.pumpWidget(wrap());
 
       final t = tester.widget<Text>(find.descendant(
@@ -134,7 +153,8 @@ void main() {
         matching: find.byType(Text),
       ));
       expect(t.style!.fontSize, AppTextStyles.label.fontSize);
-      expect(t.style!.fontWeight, AppTextStyles.label.fontWeight);
+      // 굵기는 활성 여부에 따라 달라지므로 여기서 고정하지 않는다 —
+      // '활성 탭은 라벨이 더 굵다' 테스트가 본다.
     });
 
     testWidgets('라벨 자간을 0 으로 눌렀다 — 한글이 벌어지면 안 된다', (tester) async {
