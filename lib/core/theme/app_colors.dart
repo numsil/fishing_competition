@@ -3,34 +3,138 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // ── 다크 모드 (기본) ──────────────────────────────
-  static const Color darkBg = Color(0xFF09090B);         // Zinc-950
-  static const Color darkSurface = Color(0xFF18181B);    // Zinc-900
-  static const Color darkSurface2 = Color(0xFF27272A);   // Zinc-800
-  static const Color neonGreen = Color(0xFF00FF88);      // 형광 녹색 (메인 포인트)
-  static const Color neonGreenDim = Color(0xFF00CC6A);   // 형광 녹색 (어두운)
-  static const Color darkText = Color(0xFFFAFAFA);       // Zinc-50
-  static const Color darkTextSub = Color(0xFFA1A1AA);    // Zinc-400
-  static const Color darkDivider = Color(0xFF27272A);    // Zinc-800
+  // ── Surface (배경) ───────────────────────────────
+  /// scaffold 배경.
+  static const Color bg = Color(0xFF09090B);
 
-  // ── 라이트 모드 ───────────────────────────────────
-  static const Color lightBg = Color(0xFFF4F4F5);        // Zinc-100
+  /// 카드, 리스트 그룹.
+  static const Color surface1 = Color(0xFF141417);
+
+  /// 카드 안의 박스, secondary 버튼, 눌림 상태.
+  static const Color surface2 = Color(0xFF1C1C21);
+
+  /// 입력 필드, 꼭 필요한 hairline.
+  static const Color surface3 = Color(0xFF26262C);
+
+  // ── Text ─────────────────────────────────────────
+  /// 본문, 제목. 모든 surface 위에서 AAA.
+  static const Color textPrimary = Color(0xFFFAFAFA);
+
+  /// 서브텍스트, 라벨. 모든 surface 위에서 AA.
+  static const Color textSecondary = Color(0xFF8A8A93);
+
+  /// 10px 대문자 마이크로 라벨 전용.
+  ///
+  /// `bg` 위에서만 AA(4.68:1)를 통과한다. `surface1`(4.33:1) /
+  /// `surface2`(4.00:1) 위에서는 미달하므로 **카드 안에서는
+  /// [textSecondary]를 쓴다.** 의미 전달에 필수적인 텍스트에 쓰지 않는다.
+  static const Color textTertiary = Color(0xFF7A7A84);
+
+  // ── Accent (브랜드) ───────────────────────────────
+  /// 브랜드 색. 에디토리얼 화면에서는 화면당 2곳 이하로 제한한다.
+  static const Color accent = Color(0xFF00FF88);
+
+  /// accent 2차 상태.
+  static const Color accentDim = Color(0xFF00CC6A);
+
+  /// accent 위에 올리는 텍스트/아이콘.
+  static const Color onAccent = Color(0xFF000000);
+
+  /// dangerSolid 면 위에 올리는 텍스트/아이콘.
+  static const Color onDanger = Color(0xFFFFFFFF);
+
+  // ── Semantic ─────────────────────────────────────
+  /// 빨강 기본값. 텍스트, 아이콘, 좌측 3px 선에 쓴다.
+  ///
+  /// 한 요소에 빨강은 **한 겹만** 적용한다. 틴트 배경 + 테두리 조합 금지.
+  static const Color danger = Color(0xFFFF8A8A);
+
+  /// 면 채움 전용 빨강. 최종 확인 다이얼로그에서만 쓴다.
+  static const Color dangerSolid = Color(0xFFC9453F);
+
+  static const Color warning = Color(0xFFE8B45A);
+
+  /// 성공 = 브랜드 색 (spec 4.1 통합 결정).
+  static const Color success = accent;
+
+  static const Color info = Color(0xFF6FA8C7);
+
+  /// 실시간 배지 점.
+  static const Color live = Color(0xFFFF6B6B);
+
+  // ── Medal (랭킹 1·2·3위) ──────────────────────────
+  static const Color gold = Color(0xFFE8B45A);
+  static const Color silver = Color(0xFFB8BCC4);
+  static const Color bronze = Color(0xFFC08552);
+
+  // ── Tier (점수 등급) ──────────────────────────────
+  // 회색 → 블루 → 바이올렛 → 로즈 → 골드의 단일 색상환 진행.
+  // 색상환 진행에 따라 서로 어울리게 한다. 단 tierRookie 는 의도적으로
+  // 거의 무채색(채도 0.035)이다 — tier_test 가 이 성질에 의존하므로
+  // 다른 티어에 맞춰 채도를 올리지 말 것. accent(녹색)와 혼동되지
+  // 않도록 녹색 계열을 쓰지 않는다.
+  static const Color tierRookie = Color(0xFF8A8A93);
+  // info 와 hex 가 같지만 서로 독립이다 — 한쪽을 바꿔도 다른 쪽을 따라 바꾸지 않는다.
+  static const Color tierAngler = Color(0xFF6FA8C7);
+  static const Color tierPro = Color(0xFF5B8FE0);
+  static const Color tierDiamond = Color(0xFF7D7BE8);
+  static const Color tierMaster = Color(0xFFA86FD4);
+  static const Color tierGrandmaster = Color(0xFFE07A9B);
+  static const Color tierLegend = gold;
+
+  /// 낮은 티어부터 7개.
+  static const List<Color> tierColors = [
+    tierRookie,
+    tierAngler,
+    tierPro,
+    tierDiamond,
+    tierMaster,
+    tierGrandmaster,
+    tierLegend,
+  ];
+
+  // ── 라이트 모드 (Phase 7까지 보류, 컴파일만 유지) ──
+  static const Color lightBg = Color(0xFFFBFAF8);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color navy = Color(0xFF1A2A6C);           // 남색 (메인)
+  static const Color navy = Color(0xFF1A2A6C);
   static const Color navyLight = Color(0xFF2E4099);
-  static const Color lightText = Color(0xFF09090B);      // Zinc-950
-  static const Color lightTextSub = Color(0xFF71717A);   // Zinc-500
-  static const Color lightDivider = Color(0xFFE4E4E7);   // Zinc-200
+  static const Color lightText = Color(0xFF09090B);
+  static const Color lightTextSub = Color(0xFF71717A);
+  static const Color lightDivider = Color(0xFFE4E4E7);
 
-  // ── 공통 ─────────────────────────────────────────
-  static const Color gold = Color(0xFFFFD700);
-  static const Color silver = Color(0xFFB0BEC5);
-  static const Color bronze = Color(0xFFCD7F32);
-  static const Color success = Color(0xFF22C55E);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
-  static const Color info = Color(0xFF3B82F6);
-  static const Color liveRed = Color(0xFFFF3B30);
+  // ── 폐기 예정 별칭 (Phase 6에서 제거) ──────────────
+  // 이름을 남겨 45개 화면의 컴파일을 유지하면서, 값은 새 토큰을
+  // 가리켜 Phase 1 완료 시점에 전 화면이 새 모습이 되게 한다.
+
+  @Deprecated('AppColors.bg 를 쓸 것. Phase 6에서 제거된다.')
+  static const Color darkBg = bg;
+
+  @Deprecated('AppColors.surface1 을 쓸 것. Phase 6에서 제거된다.')
+  static const Color darkSurface = surface1;
+
+  @Deprecated('AppColors.surface2 를 쓸 것. Phase 6에서 제거된다.')
+  static const Color darkSurface2 = surface2;
+
+  @Deprecated('AppColors.textPrimary 를 쓸 것. Phase 6에서 제거된다.')
+  static const Color darkText = textPrimary;
+
+  @Deprecated('AppColors.textSecondary 를 쓸 것. Phase 6에서 제거된다.')
+  static const Color darkTextSub = textSecondary;
+
+  @Deprecated('테두리 대신 surface 단계로 구분할 것. Phase 6에서 제거된다.')
+  static const Color darkDivider = surface3;
+
+  @Deprecated('AppColors.accent 를 쓸 것. Phase 6에서 제거된다.')
+  static const Color neonGreen = accent;
+
+  @Deprecated('AppColors.accentDim 을 쓸 것. Phase 6에서 제거된다.')
+  static const Color neonGreenDim = accentDim;
+
+  @Deprecated('AppColors.danger(텍스트) 또는 dangerSolid(면)를 쓸 것. Phase 6에서 제거된다.')
+  static const Color error = danger;
+
+  @Deprecated('AppColors.live 를 쓸 것. Phase 6에서 제거된다.')
+  static const Color liveRed = live;
 
   // ── 팀전 팀 색상 ──
   // 키는 league_teams.color 에 저장되는 값이다. 변경 금지.

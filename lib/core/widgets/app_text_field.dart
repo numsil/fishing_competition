@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
 import '../extensions/theme_extensions.dart';
 
 /// 디자인 시스템 표준 텍스트 입력 필드.
@@ -62,8 +63,7 @@ class AppTextField extends StatelessWidget {
         if (label != null) ...[
           Text(
             label!,
-            style: TextStyle(
-              fontSize: 13,
+            style: AppTextStyles.bodySm.copyWith(
               fontWeight: FontWeight.w600,
               color: labelColor,
             ),

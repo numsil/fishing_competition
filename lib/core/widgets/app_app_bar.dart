@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
+import 'app_icon_button.dart';
+
+/// 공용 AppBar.
+///
+/// AppBar 40곳이 개별 구현되어 타이틀 크기와 액션 간격이 화면마다
+/// 달랐다. 이 위젯으로 통일한다.
+///
+/// 뒤로가기는 Material `BackButton` 대신 [AppIconButton]을 쓴다 —
+/// 아이콘 체계와 탭 반응을 앱 전체와 맞추기 위해서다.
+///
+/// ## 기존 `AppBar` 치환 방법 (Phase 3)
+///
+/// | 기존 `AppBar`                         | `AppAppBar`                          |
+/// |---------------------------------------|--------------------------------------|
+/// | `title: Text('...')` (글자만)          | `title: '...'` (h2, 한 줄 ellipsis)   |
+/// | `title: Row/Column/아바타 등 커스텀`     | `titleWidget: ...` (title 보다 우선)  |
+/// | `actions: [IconButton(...)]`          | `actions: [AppIconButton(...)]`      |
+/// | `bottom: TabBar(...)`                 | `bottom: TabBar(...)` (높이 자동 반영) |
+/// | `leading: BackButton / automaticallyImplyLeading` | 자동. 숨기려면 `showBack: false` |
+/// | `centerTitle`, `elevation`, `backgroundColor`, `titleTextStyle` | 지정하지 않는다 — 고정값 |
+///
+/// 우측 끝 여백은 이 위젯이 [AppSpacing.md]로 붙이므로 `actions` 끝에
+/// `SizedBox`를 직접 넣지 않는다.
+class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const AppAppBar({
+    super.key,
+    this.title,
+    this.titleWidget,
+    this.actions = const [],
+    this.showBack = true,
+    this.onBack,
+    this.bottom,
+  });
+
+  /// h2 · textPrimary · 한 줄 ellipsis. [titleWidget]이 있으면 무시된다.
+  final String? title;
+
+  /// [title]보다 우선한다. 글자 외의 커스텀 타이틀용.
+  final Widget? titleWidget;
+
+  final List<Widget> actions;
+
+  /// `Navigator.canPop`이 false면 무시된다.
+  final bool showBack;
+
+  /// 기본 동작은 `Navigator.maybePop`.
+  final VoidCallback? onBack;
+
+  /// 예: `TabBar`. 높이가 [preferredSize]에 더해진다.
+  final PreferredSizeWidget? bottom;
+
+  static const double toolbarHeight = 52;
+
+  /// 뒤로가기 버튼 영역: 좌 여백 + md(40) 버튼.
+  static const double _leadingWidth = AppSpacing.md + 40;
+
+  @override
+  Size get preferredSize => Size.fromHeight(
+        toolbarHeight + (bottom?.preferredSize.height ?? 0),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final showBackButton = showBack && Navigator.of(context).canPop();
+
+    Widget? titleChild = titleWidget;
+    if (titleChild == null && title != null) {
+      // copyWith 로 파생한다 — 새 TextStyle 을 만들면 테마 fontFamily 를 잃는다.
+      titleChild = Text(
+        title!,
+        style: AppTextStyles.h2.copyWith(color: AppColors.textPrimary),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return AppBar(
+      toolbarHeight: toolbarHeight,
+      backgroundColor: AppColors.bg,
+      foregroundColor: AppColors.textPrimary,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      titleSpacing: showBackButton ? 0 : AppSpacing.xl,
+      automaticallyImplyLeading: false,
+      leading: showBackButton
+          ? Padding(
+              padding: const EdgeInsets.only(left: AppSpacing.md),
+              child: AppIconButton(
+                key: const Key('app-app-bar-back'),
+                icon: LucideIcons.chevronLeft,
+                semanticLabel: '뒤로',
+                color: AppColors.textPrimary,
+                onTap: onBack ?? () => Navigator.of(context).maybePop(),
+              ),
+            )
+          : null,
+      leadingWidth: showBackButton ? _leadingWidth : 0,
+      title: titleChild,
+      actions: actions.isEmpty
+          ? null
+          : [
+              ...actions,
+              const SizedBox(width: AppSpacing.md),
+            ],
+      bottom: bottom,
+    );
+  }
+}

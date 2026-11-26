@@ -2,175 +2,177 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
+import 'app_text_styles.dart';
 
+/// 토큰을 `ThemeData` 에 연결한다.
+///
+/// 테두리는 입력 필드의 focus/error 상태에만 남긴다 (접근성상 필요).
+/// 나머지 컴포넌트는 surface 단계로 구분한다.
 class AppTheme {
   AppTheme._();
 
   static ThemeData get darkTheme => ThemeData(
         useMaterial3: true,
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: AppColors.darkBg,
+        fontFamily: AppTextStyles.fontFamily,
+        scaffoldBackgroundColor: AppColors.bg,
         colorScheme: const ColorScheme.dark(
-          primary: AppColors.neonGreen,
-          secondary: AppColors.neonGreenDim,
-          surface: AppColors.darkSurface,
-          error: AppColors.error,
-          onPrimary: Colors.black,
-          onSurface: AppColors.darkText,
+          primary: AppColors.accent,
+          secondary: AppColors.accentDim,
+          surface: AppColors.surface1,
+          error: AppColors.danger,
+          onPrimary: AppColors.onAccent,
+          onSurface: AppColors.textPrimary,
         ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.darkBg,
-          foregroundColor: AppColors.darkText,
+        appBarTheme: AppBarTheme(
+          backgroundColor: AppColors.bg,
+          foregroundColor: AppColors.textPrimary,
           elevation: 0,
           scrolledUnderElevation: 0,
           centerTitle: false,
           systemOverlayStyle: SystemUiOverlayStyle.light,
+          // fontSize 리터럴을 쓰지 않는다 — 토큰에서 파생시킨다.
+          titleTextStyle: AppTextStyles.h2.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            color: AppColors.textPrimary,
+          ),
         ),
-        cardTheme: CardThemeData(
-          color: AppColors.darkSurface,
+        cardTheme: const CardThemeData(
+          color: AppColors.surface1,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.brLg,
+            side: BorderSide.none,
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.neonGreen,
-            foregroundColor: Colors.black,
+            backgroundColor: AppColors.accent,
+            foregroundColor: AppColors.onAccent,
             minimumSize: const Size(double.infinity, 52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.brMd,
             ),
-            textStyle: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
+            textStyle: _buttonText,
           ),
         ),
-        inputDecorationTheme: InputDecorationTheme(
+        inputDecorationTheme: const InputDecorationTheme(
           filled: true,
-          fillColor: AppColors.darkSurface2,
+          fillColor: AppColors.surface3,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.brMd,
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.darkDivider),
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide:
-                const BorderSide(color: AppColors.neonGreen, width: 1.5),
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide(color: AppColors.accent, width: 1.5),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.error),
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide(color: AppColors.danger),
           ),
           focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide(color: AppColors.danger, width: 1.5),
           ),
-          hintStyle: const TextStyle(color: AppColors.darkTextSub),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          hintStyle: TextStyle(color: AppColors.textSecondary),
+          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
         dividerTheme: const DividerThemeData(
-          color: AppColors.darkDivider,
+          color: AppColors.surface3,
           thickness: 1,
+          space: 1,
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: AppColors.darkSurface,
-          selectedItemColor: AppColors.neonGreen,
-          unselectedItemColor: AppColors.darkTextSub,
+          backgroundColor: AppColors.surface1,
+          selectedItemColor: AppColors.accent,
+          unselectedItemColor: AppColors.textSecondary,
           type: BottomNavigationBarType.fixed,
           elevation: 0,
         ),
         tabBarTheme: const TabBarThemeData(
-          labelColor: AppColors.neonGreen,
-          unselectedLabelColor: AppColors.darkTextSub,
-          indicatorColor: AppColors.neonGreen,
+          labelColor: AppColors.accent,
+          unselectedLabelColor: AppColors.textSecondary,
+          indicatorColor: AppColors.accent,
           indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
         ),
         chipTheme: ChipThemeData(
-          backgroundColor: AppColors.darkSurface2,
-          selectedColor: AppColors.neonGreen.withValues(alpha: 0.2),
-          labelStyle: const TextStyle(color: AppColors.darkText, fontSize: 13),
-          side: const BorderSide(color: AppColors.darkDivider),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.xl),
+          backgroundColor: AppColors.surface2,
+          selectedColor: AppColors.accent.withValues(alpha: 0.2),
+          labelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            color: AppColors.textPrimary,
           ),
+          side: BorderSide.none,
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brSm),
         ),
         dialogTheme: DialogThemeData(
-          backgroundColor: AppColors.darkSurface,
+          backgroundColor: AppColors.surface1,
           surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
-          titleTextStyle: const TextStyle(
-            color: AppColors.darkText,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brXl),
+          titleTextStyle: AppTextStyles.h3.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            color: AppColors.textPrimary,
           ),
-          contentTextStyle: const TextStyle(
-            color: AppColors.darkTextSub,
-            fontSize: 14,
-            height: 1.45,
+          contentTextStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            color: AppColors.textSecondary,
           ),
         ),
         bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: AppColors.darkSurface,
+          backgroundColor: AppColors.surface1,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.brTopXl),
         ),
         snackBarTheme: SnackBarThemeData(
-          backgroundColor: AppColors.darkSurface2,
-          contentTextStyle: const TextStyle(color: AppColors.darkText),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+          backgroundColor: AppColors.surface2,
+          contentTextStyle: AppTextStyles.body.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            color: AppColors.textPrimary,
+          ),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
           behavior: SnackBarBehavior.floating,
         ),
-        textTheme: const TextTheme(
-          displayLarge:
-              TextStyle(color: AppColors.darkText, fontWeight: FontWeight.bold),
-          headlineLarge:
-              TextStyle(color: AppColors.darkText, fontWeight: FontWeight.bold),
-          headlineMedium: TextStyle(
-              color: AppColors.darkText, fontWeight: FontWeight.w700),
-          titleLarge: TextStyle(
-              color: AppColors.darkText, fontWeight: FontWeight.w600),
-          titleMedium: TextStyle(
-              color: AppColors.darkText, fontWeight: FontWeight.w500),
-          bodyLarge: TextStyle(color: AppColors.darkText),
-          bodyMedium: TextStyle(color: AppColors.darkTextSub),
-          labelLarge: TextStyle(
-              color: AppColors.darkText, fontWeight: FontWeight.w600),
-        ),
+        textTheme: _textTheme(AppColors.textPrimary, AppColors.textSecondary),
       );
 
+  /// Phase 7까지 쓰이지 않는다. 컴파일과 dark 와의 구조 대칭만 유지한다.
   static ThemeData get lightTheme => ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,
+        fontFamily: AppTextStyles.fontFamily,
         scaffoldBackgroundColor: AppColors.lightBg,
         colorScheme: const ColorScheme.light(
           primary: AppColors.navy,
           secondary: AppColors.navyLight,
           surface: AppColors.lightSurface,
-          error: AppColors.error,
+          error: AppColors.danger,
           onPrimary: Colors.white,
           onSurface: AppColors.lightText,
         ),
-        appBarTheme: const AppBarTheme(
+        appBarTheme: AppBarTheme(
           backgroundColor: AppColors.lightBg,
           foregroundColor: AppColors.lightText,
           elevation: 0,
           scrolledUnderElevation: 0,
           centerTitle: false,
           systemOverlayStyle: SystemUiOverlayStyle.dark,
+          titleTextStyle: AppTextStyles.h2.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            color: AppColors.lightText,
+          ),
         ),
-        cardTheme: CardThemeData(
+        cardTheme: const CardThemeData(
           color: AppColors.lightSurface,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.lightDivider),
+            borderRadius: AppRadius.brLg,
+            side: BorderSide.none,
           ),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
@@ -178,38 +180,43 @@ class AppTheme {
             backgroundColor: AppColors.navy,
             foregroundColor: Colors.white,
             minimumSize: const Size(double.infinity, 52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+            shape: const RoundedRectangleBorder(
+              borderRadius: AppRadius.brMd,
             ),
-            textStyle: const TextStyle(
-                fontSize: 16, fontWeight: FontWeight.w700),
+            textStyle: _buttonText,
           ),
         ),
-        inputDecorationTheme: InputDecorationTheme(
+        inputDecorationTheme: const InputDecorationTheme(
           filled: true,
-          fillColor: const Color(0xFFF3F4F6),
+          // 라이트 전용 surface 토큰이 아직 없어 기존 구분선 색을 채움색으로 쓴다.
+          fillColor: AppColors.lightDivider,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.brMd,
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.lightDivider),
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide(color: AppColors.navy, width: 1.5),
           ),
           errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.error),
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide(color: AppColors.danger),
           ),
           focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide(color: AppColors.danger, width: 1.5),
           ),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          hintStyle: TextStyle(color: AppColors.lightTextSub),
+          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: AppColors.lightDivider,
+          thickness: 1,
+          space: 1,
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: AppColors.lightSurface,
@@ -223,20 +230,29 @@ class AppTheme {
           unselectedLabelColor: AppColors.lightTextSub,
           indicatorColor: AppColors.navy,
           indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+        ),
+        chipTheme: ChipThemeData(
+          backgroundColor: AppColors.lightDivider,
+          selectedColor: AppColors.navy.withValues(alpha: 0.15),
+          labelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            color: AppColors.lightText,
+          ),
+          side: BorderSide.none,
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brSm),
         ),
         dialogTheme: DialogThemeData(
           backgroundColor: AppColors.lightSurface,
           surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
-          titleTextStyle: const TextStyle(
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brXl),
+          titleTextStyle: AppTextStyles.h3.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
             color: AppColors.lightText,
-            fontSize: 17,
-            fontWeight: FontWeight.w800,
           ),
-          contentTextStyle: const TextStyle(
+          contentTextStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
             color: AppColors.lightTextSub,
-            fontSize: 14,
-            height: 1.45,
           ),
         ),
         bottomSheetTheme: const BottomSheetThemeData(
@@ -246,21 +262,45 @@ class AppTheme {
         ),
         snackBarTheme: SnackBarThemeData(
           backgroundColor: AppColors.lightText,
-          contentTextStyle: const TextStyle(color: Colors.white),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+          contentTextStyle: AppTextStyles.body.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            color: Colors.white,
+          ),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.brMd),
           behavior: SnackBarBehavior.floating,
         ),
-        textTheme: const TextTheme(
-          displayLarge:
-              TextStyle(color: AppColors.lightText, fontWeight: FontWeight.bold),
-          headlineLarge:
-              TextStyle(color: AppColors.lightText, fontWeight: FontWeight.bold),
-          headlineMedium: TextStyle(
-              color: AppColors.lightText, fontWeight: FontWeight.w700),
-          titleLarge: TextStyle(
-              color: AppColors.lightText, fontWeight: FontWeight.w600),
-          bodyLarge: TextStyle(color: AppColors.lightText),
-          bodyMedium: TextStyle(color: AppColors.lightTextSub),
-        ),
+        textTheme: _textTheme(AppColors.lightText, AppColors.lightTextSub),
       );
+
+  /// ElevatedButton 글자. Phase 6에서 ElevatedButton 과 함께 제거된다.
+  static final TextStyle _buttonText = AppTextStyles.body.copyWith(
+    fontFamily: AppTextStyles.fontFamily,
+    fontWeight: FontWeight.w700,
+  );
+
+  /// 토큰 스케일을 Material `TextTheme` 슬롯에 매핑한다.
+  static TextTheme _textTheme(Color primary, Color secondary) {
+    TextStyle s(TextStyle base, Color c) => base.copyWith(
+          fontFamily: AppTextStyles.fontFamily,
+          color: c,
+        );
+    return TextTheme(
+      displayLarge: s(AppTextStyles.display, primary),
+      headlineLarge: s(AppTextStyles.h1, primary),
+      headlineMedium: s(AppTextStyles.h2, primary),
+      titleLarge: s(AppTextStyles.h2, primary),
+      titleMedium: s(AppTextStyles.h3, primary),
+      bodyLarge: s(AppTextStyles.body, primary),
+      bodyMedium: s(AppTextStyles.bodySm, secondary),
+      // labelLarge 는 TextButton / OutlinedButton / FilledButton 이 읽는
+      // 슬롯이다. lib/features 에 49곳(TextButton 37 · OutlinedButton 10 ·
+      // FilledButton 2)이 있으므로 AppButton 의 라벨 스타일(body w700)과
+      // 맞춰야 한다. bodySm 으로 두면 49개 버튼이 전보다 작고 가벼워진다.
+      labelLarge: s(
+        AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+        primary,
+      ),
+      labelSmall: s(AppTextStyles.label, secondary),
+    );
+  }
 }

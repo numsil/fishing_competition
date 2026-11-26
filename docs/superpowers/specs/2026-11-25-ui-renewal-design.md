@@ -199,6 +199,18 @@ league_manage_screen.dart   1,311줄
 
 기존 `darkSurface #18181B` / `darkSurface2 #27272A`를 대체한다. 3단을 확보해 테두리 없이 깊이를 만드는 것이 핵심이다.
 
+**분리 기준은 휘도 배율 1.5배 이상.** 인접 단의 실제 값:
+
+| 단계 | 휘도 | 인접 배율 |
+|---|---|---|
+| `bg` → `surface1` | 0.00278 → 0.00711 | **2.56×** |
+| `surface1` → `surface2` | 0.00711 → 0.01187 | **1.67×** |
+| `surface2` → `surface3` | 0.01187 → 0.01980 | **1.67×** |
+
+WCAG 명암비는 **이 용도에 쓰지 않는다.** 공식의 `+0.05` 항이 저휘도에서 지배해 어떤 다크 ladder도 1.0~1.15로 압축된다 — 같은 식으로 재면 GitHub dark(`#0d1117`→`#161b22`)가 1.094, Linear(`#101012`→`#18181b`)가 1.073이고 본 ladder는 1.082다. 세 값이 사실상 구분되지 않으므로 임계값을 세울 수 없다. 휘도 배율로 재면 본 ladder가 2.56× / 1.67× / 1.67×로 GitHub(1.95×)·Linear(1.77×)보다 낫다.
+
+명암비는 **텍스트 가독성**(§ 아래 Text 표)에만 쓴다 — 그쪽은 전경·배경 휘도 차가 커서 공식이 정상 작동한다.
+
 **Text — 3단**
 
 | 토큰 | Hex | `bg` 대비 | `surface1` 대비 | `surface2` 대비 | 역할 |
@@ -643,6 +655,24 @@ Pretendard 적용, 타이포 8단, surface 3단, 빨강 2토큰, 티어색 교�
 Phase 1의 `@Deprecated` 토큰과 `app_theme.dart`의 `elevatedButtonTheme`을 제거한다. 폐기 대상 위젯(`InfoChip`, `SectionLabel`, `StatNumber`, `StatBox`)도 이 단계에서 파일째 삭제한다.
 
 **게이트:** §1의 모든 수치 목표 달성. `flutter analyze` 경고 0. 폐기 위젯 import 0건.
+
+> **Phase 6 선행 조건 — 폐기 토큰 worklist 확보.**
+> `@Deprecated` 주석만으로는 마이그레이션 신호가 **전혀 나오지 않는다.**
+> `deprecated_member_use_from_same_package` 는 Dart 기본 진단이 아니라 린트
+> 규칙이고 `package:flutter_lints/flutter.yaml` 에 들어 있지 않다. 실측 결과
+> `lib/features` 에 구 토큰 참조가 72건 있는데 `flutter analyze` 는 0건을
+> 보고했다. Phase 6 착수 시 `analysis_options.yaml` 에 아래를 켜서 worklist 를
+> 확보한다.
+>
+> ```yaml
+> linter:
+>   rules:
+>     deprecated_member_use_from_same_package: true
+> ```
+>
+> Phase 1~5 에서는 켜지 않는다 — 72건 이상의 info 가 모든 Task 의 analyze
+> 검증을 가리는데, 그 Phase 들은 features 코드를 마이그레이션하지 않으므로
+> 아무 값도 사지 못한다. 그 구간의 실질 신호는 §8.1 의 grep 게이트다.
 
 ### Phase 7 — 라이트 모드 결정
 

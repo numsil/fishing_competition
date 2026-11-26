@@ -144,9 +144,28 @@ void main() {
       expect(_luminance(AppColors.surface2), lessThan(_luminance(AppColors.surface3)));
     });
 
-    test('인접 단끼리 명암비 1.15 이상 — 테두리 없이도 경계가 보인다', () {
-      expect(contrastRatio(AppColors.bg, AppColors.surface1), greaterThanOrEqualTo(1.15));
-      expect(contrastRatio(AppColors.surface1, AppColors.surface2), greaterThanOrEqualTo(1.15));
+    test('인접 단끼리 휘도가 1.5배 이상 차이난다 — 테두리 없이도 경계가 보인다', () {
+      // WCAG 명암비는 어두운 면끼리 비교할 때 쓸 수 없다. 공식의 +0.05
+      // 항이 저휘도에서 지배해 모든 다크 ladder 가 1.0~1.15 로 압축된다
+      // (GitHub dark 1.094, Linear 1.073 도 같은 범위다). 어두운 면의
+      // 분리를 보는 지표는 휘도 배율이다.
+      final ladder = [
+        AppColors.bg,
+        AppColors.surface1,
+        AppColors.surface2,
+        AppColors.surface3,
+      ];
+      for (var i = 1; i < ladder.length; i++) {
+        final ratio = _luminance(ladder[i]) / _luminance(ladder[i - 1]);
+        expect(ratio, greaterThanOrEqualTo(1.5),
+            reason: '${i - 1}단 → $i단 휘도 배율이 ${ratio.toStringAsFixed(2)}x 다. '
+                '1.5x 미만이면 테두리 없이 구분되지 않는다');
+      }
+    });
+
+    test('가장 밝은 surface3 도 textSecondary 보다 어둡다 — 면이 글자를 덮지 않는다', () {
+      expect(_luminance(AppColors.surface3),
+          lessThan(_luminance(AppColors.textSecondary)));
     });
   });
 
@@ -545,10 +564,29 @@ void main() {
       expect(AppColors.bronze, isNot(const Color(0xFFCD7F32)));
     });
 
-    test('금 > 은 > 동 순서로 명도가 떨어지지 않는다 — 1위가 가장 눈에 띈다', () {
+    test('셋 다 bg 위에서 3:1 이상 — 그래픽 요소 최소 대비', () {
       expect(_contrast(AppColors.gold, AppColors.bg), greaterThanOrEqualTo(3.0));
       expect(_contrast(AppColors.silver, AppColors.bg), greaterThanOrEqualTo(3.0));
       expect(_contrast(AppColors.bronze, AppColors.bg), greaterThanOrEqualTo(3.0));
+    });
+
+    test('금·동은 따뜻한 유채색이고 은은 무채색 — 셋이 구분되는 실제 근거', () {
+      // 금(L 0.505)과 은(L 0.501)은 명도가 0.8% 차이라 명도로는 구분되지
+      // 않는다. 셋을 구분하는 것은 "금·동은 따뜻한 색, 은은 회색"이라는
+      // 색상 차이다. 명도 순서를 주장하는 테스트는 값이 조금만 바뀌어도
+      // 뒤집히므로 쓰지 않는다.
+      expect(_hue(AppColors.gold), isNotNull, reason: '금은 유채색이어야 한다');
+      expect(_hue(AppColors.bronze), isNotNull, reason: '동은 유채색이어야 한다');
+      expect(_hue(AppColors.silver), isNull, reason: '은은 무채색이어야 한다');
+
+      // 따뜻한 영역(0~60도)에 있어야 금속 느낌이 난다.
+      expect(_hue(AppColors.gold)!, lessThan(60.0));
+      expect(_hue(AppColors.bronze)!, lessThan(60.0));
+    });
+
+    test('금과 동은 휘도가 1.5배 이상 차이난다 — 1·3위가 섞이지 않는다', () {
+      expect(_luminance(AppColors.gold) / _luminance(AppColors.bronze),
+          greaterThanOrEqualTo(1.5));
     });
 
     test('레전드 티어는 금색과 같다', () {
@@ -751,7 +789,7 @@ void main() {
   group('Weight — Pretendard 는 w700 에서 충분히 무겁다', () {
     test('w800 / w900 을 쓰지 않는다', () {
       for (final s in AppTextStyles.scale) {
-        expect(s.fontWeight!.index, lessThanOrEqualTo(FontWeight.w700.index),
+        expect(s.fontWeight!.value, lessThanOrEqualTo(FontWeight.w700.value),
             reason: '${s.fontSize}px 가 ${s.fontWeight} 다');
       }
     });
@@ -794,7 +832,7 @@ void main() {
         AppTextStyles.heading3,
         AppTextStyles.heading4,
       ]) {
-        expect(s.fontWeight!.index, lessThanOrEqualTo(FontWeight.w700.index));
+        expect(s.fontWeight!.value, lessThanOrEqualTo(FontWeight.w700.value));
       }
     });
 
@@ -1339,7 +1377,7 @@ void main() {
         t.textTheme.labelLarge,
       ].whereType<TextStyle>();
       for (final s in styles) {
-        expect(s.fontWeight!.index, lessThanOrEqualTo(FontWeight.w700.index));
+        expect(s.fontWeight!.value, lessThanOrEqualTo(FontWeight.w700.value));
       }
     });
   });
@@ -1583,13 +1621,22 @@ class AppElevation {
       titleMedium: s(AppTextStyles.h3, primary),
       bodyLarge: s(AppTextStyles.body, primary),
       bodyMedium: s(AppTextStyles.bodySm, secondary),
-      labelLarge: s(AppTextStyles.bodySm, primary),
+      // labelLarge 는 TextButton / OutlinedButton / FilledButton 이 읽는
+      // 슬롯이다. lib/features 에 49곳(TextButton 37 · OutlinedButton 10 ·
+      // FilledButton 2)이 있으므로 AppButton 의 라벨 스타일(body w700)과
+      // 맞춰야 한다. bodySm 으로 두면 49개 버튼이 전보다 작고 가벼워진다.
+      labelLarge: s(
+        AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+        primary,
+      ),
       labelSmall: s(AppTextStyles.label, secondary),
     );
   }
 ```
 
-`elevatedButtonTheme`은 그대로 둔다 (Phase 6에서 `ElevatedButton` 사용처 7건과 함께 제거).
+`elevatedButtonTheme`도 토큰 기반으로 바꾼다. 기존 값에 `fontSize: 16` 리터럴이 있어 Task 14 가드(`lib/core/theme/` 의 `fontSize:\s*[0-9]` 금지)를 위반한다. `AppTextStyles.body` 에서 w700 으로 파생시키고 radius 를 `AppRadius.md`, 색을 `accent`/`onAccent` 로 맞춘다.
+
+영향 범위는 작다 — `lib/features` 의 `ElevatedButton` 7곳 중 3곳은 인라인 `ElevatedButton.styleFrom(...)` 으로 테마를 덮어쓰므로, 테마 변경이 실제로 닿는 곳은 `league_create_screen.dart:459` 한 곳이다. 테마 자체는 Phase 6 에서 `ElevatedButton` 사용처와 함께 제거한다.
 
 - [ ] **Step 6: `app_theme.dart` 수정 — lightTheme**
 
@@ -1807,11 +1854,15 @@ void main() {
 
       final gesture = await tester.startGesture(tester.getCenter(find.text('눌러')));
       await tester.pump(const Duration(milliseconds: 120));
+      await tester.pump(const Duration(milliseconds: 60));
 
       final t = tester.widget<Transform>(
         find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
       );
-      expect(t.transform.getMaxScaleOnAxis(), lessThan(1.0));
+      // getMaxScaleOnAxis() 를 쓰면 안 된다 — Transform.scale 은 z 배율을 1.0 으로
+      // 두므로 x·y 가 0.98 로 줄어도 최대값은 1.0 이라 축소를 영원히 감지하지
+      // 못한다. x 축 배율인 storage[0] 으로 비교한다.
+      expect(t.transform.storage[0], lessThan(1.0));
 
       await gesture.up();
       await tester.pumpAndSettle();
@@ -1831,7 +1882,7 @@ void main() {
       final t = tester.widget<Transform>(
         find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
       );
-      expect(t.transform.getMaxScaleOnAxis(), closeTo(1.0, 0.001));
+      expect(t.transform.storage[0], closeTo(1.0, 0.001));
     });
 
     testWidgets('비활성이면 눌러도 scale 이 변하지 않는다', (tester) async {
@@ -1846,7 +1897,7 @@ void main() {
       final t = tester.widget<Transform>(
         find.ancestor(of: find.text('눌러'), matching: find.byType(Transform)).first,
       );
-      expect(t.transform.getMaxScaleOnAxis(), closeTo(1.0, 0.001));
+      expect(t.transform.storage[0], closeTo(1.0, 0.001));
 
       await gesture.up();
       await tester.pumpAndSettle();
@@ -1971,10 +2022,34 @@ class _AppTappableState extends State<AppTappable> {
   bool get _enabled =>
       widget.enabled && (widget.onTap != null || widget.onLongPress != null);
 
+  DateTime? _pressedAt;
+
   void _setPressed(bool v) {
-    if (!_enabled || _pressed == v) return;
-    setState(() => _pressed = v);
+    // 해제는 비활성 상태에서도 통과시켜야 한다. 누른 채로 enabled 가 false 가
+    // 되면 눌림 상태에 영원히 갇힌다.
+    if (_pressed == v || (v && !_enabled)) return;
+    setState(() {
+      _pressed = v;
+      if (v) _pressedAt = DateTime.now();
+    });
   }
+
+  /// 짧은 탭에서도 눌림이 한 프레임 이상 보이게 한다.
+  ///
+  /// `TapGestureRecognizer` 는 `kPressTimeout`(100ms) 이 지나야 `onTapDown` 을
+  /// 보내고, 그보다 짧은 탭에서는 `onTapUp` 직전에 동기적으로 보낸다. 그대로
+  /// 두면 한 이벤트 안에서 눌림이 켜졌다 꺼져 프레임이 그려지지 않는다 —
+  /// 실측: 실제 탭 8프레임 내내 scale 1.000.
+  Future<void> _releasePressed() async {
+    final held = _pressedAt == null
+        ? Duration.zero
+        : DateTime.now().difference(_pressedAt!);
+    final remain = _minPressVisible - held;
+    if (remain > Duration.zero) await Future<void>.delayed(remain);
+    if (mounted) _setPressed(false);
+  }
+
+  static const Duration _minPressVisible = Duration(milliseconds: 90);
 
   @override
   Widget build(BuildContext context) {
@@ -1984,6 +2059,13 @@ class _AppTappableState extends State<AppTappable> {
 
     // 눌림 오버레이. 자식 위에 얇게 덮는다.
     result = Stack(
+      // passthrough 가 필수다. 기본 StackFit.loose 는 부모의 타이트 제약을
+      // 느슨하게 바꿔 버리므로, 내용에 맞춰 줄어드는 자식(AppCard·AppListRow)이
+      // 전체폭을 채우지 못하고 좌상단으로 쪼그라든다. 실측: 폭 800 기대 → 58.5.
+      fit: StackFit.passthrough,
+      // 기본 Clip.hardEdge 는 자식이 경계 밖에 그리는 것(아이콘 버튼 배지,
+      // 그림자)을 잘라낸다.
+      clipBehavior: Clip.none,
       children: [
         result,
         if (_pressed)
@@ -2021,8 +2103,11 @@ class _AppTappableState extends State<AppTappable> {
           minWidth: widget.minHitSize,
           minHeight: widget.minHitSize,
         ),
+        // 여기는 loose 를 유지해야 한다 — passthrough 로 바꾸면 44 최소값이
+        // 자식에게 강제돼 12px 아이콘이 늘어난다.
         child: Stack(
           alignment: Alignment.center,
+          clipBehavior: Clip.none,
           children: [result],
         ),
       );
@@ -2032,9 +2117,15 @@ class _AppTappableState extends State<AppTappable> {
       behavior: HitTestBehavior.opaque,
       onTap: _enabled ? widget.onTap : null,
       onLongPress: _enabled ? widget.onLongPress : null,
-      onTapDown: (_) => _setPressed(true),
-      onTapUp: (_) => _setPressed(false),
-      onTapCancel: () => _setPressed(false),
+      // 비활성일 때 콜백을 등록하지 않는다. 등록하면 TapGestureRecognizer 가
+      // 생겨 semantics 에 tap 액션이 남고, 보조기기가 "비활성"으로 표시된
+      // 노드에 "두 번 탭하여 실행"을 제안한다. 실측: hasTapAction=true,
+      // isEnabled=false 가 동시에 보고됐다.
+      // HitTestBehavior.opaque 는 콜백 유무와 무관하므로 의도된 "탭 삼킴"은
+      // 그대로 유지된다.
+      onTapDown: _enabled ? (_) => _setPressed(true) : null,
+      onTapUp: _enabled ? (_) => _releasePressed() : null,
+      onTapCancel: _enabled ? () => _releasePressed() : null,
       child: result,
     );
   }
@@ -2139,13 +2230,22 @@ import 'package:fishing_competition/core/theme/app_theme.dart';
 import 'package:fishing_competition/core/widgets/app_button.dart';
 import 'package:fishing_competition/core/widgets/app_tappable.dart';
 
-Widget wrap(Widget child, {double? width, double textScale = 1.0}) => MaterialApp(
+// `SizedBox(width:)` 를 쓰면 안 된다 — 자식에게 **타이트한** 폭을 주므로
+// 버튼이 fullWidth 와 무관하게 그 폭을 채우고, "기본값은 전체폭이 아니다"
+// 테스트가 통과할 수 없다. 느슨한 상한을 주려면 ConstrainedBox 를 쓴다.
+// 타이트 제약 동작은 별도 테스트로 따로 검증한다.
+Widget wrap(Widget child, {double? maxWidth, double textScale = 1.0}) => MaterialApp(
       theme: AppTheme.darkTheme,
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         child: Scaffold(
           body: Center(
-            child: width == null ? child : SizedBox(width: width, child: child),
+            child: maxWidth == null
+                ? child
+                : ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxWidth),
+                    child: child,
+                  ),
           ),
         ),
       ),
@@ -2188,7 +2288,7 @@ void main() {
     testWidgets('기본값은 false 다 — 전체폭이 아니다', (tester) async {
       await tester.pumpWidget(wrap(
         AppButton(label: '저장', onPressed: () {}),
-        width: 300,
+        maxWidth: 300,
       ));
       expect(tester.getSize(find.byType(AppButton)).width, lessThan(300.0));
     });
@@ -2196,7 +2296,7 @@ void main() {
     testWidgets('fullWidth true 면 부모 폭을 채운다', (tester) async {
       await tester.pumpWidget(wrap(
         AppButton(label: '저장', fullWidth: true, onPressed: () {}),
-        width: 300,
+        maxWidth: 300,
       ));
       expect(tester.getSize(find.byType(AppButton)).width, 300.0);
     });
@@ -2422,7 +2522,7 @@ void main() {
           fullWidth: true,
           onPressed: () {},
         ),
-        width: 140,
+        maxWidth: 140,
       ));
 
       expect(tester.takeException(), isNull);
@@ -2439,7 +2539,7 @@ void main() {
         (tester) async {
       await tester.pumpWidget(wrap(
         AppButton(label: '저장', fullWidth: true, onPressed: () {}),
-        width: 300,
+        maxWidth: 300,
         textScale: 2.0,
       ));
 
@@ -2654,7 +2754,9 @@ class AppButton extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(
           horizontal: _padXOf(size),
-          vertical: AppSpacing.md,
+          // sm 은 4 여야 한다. 균일하게 8 을 주면 내용 높이(bodySm 13 × 1.45
+          // ≈ 18.8) + 16 = 34.8 이 되어 minHeight 32 를 넘어버린다.
+          vertical: size == AppButtonSize.sm ? AppSpacing.xs : AppSpacing.md,
         ),
         child: content,
       ),
@@ -2670,6 +2772,10 @@ class AppButton extends StatelessWidget {
       enabled: !loading,
       radius: br,
       minHitSize: 0,
+      // 로딩은 "비활성"이 아니라 "작업 중"이다. AppTappable 의 기본 비활성
+      // 페이드(0.45)를 그대로 받으면 로딩 버튼이 꺼진 것처럼 보인다.
+      // 탭은 막되 불투명도는 유지한다.
+      disabledOpacity: loading ? 1.0 : 0.45,
       child: body,
     );
 
@@ -3039,9 +3145,7 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final box = boxOf(size);
-    final br = BorderRadius.circular(
-      size == AppIconButtonSize.md ? AppRadius.md : AppRadius.sm,
-    );
+    final br = size == AppIconButtonSize.md ? AppRadius.brMd : AppRadius.brSm;
 
     Widget content = Center(
       child: Icon(
@@ -3075,11 +3179,17 @@ class AppIconButton extends StatelessWidget {
       );
     }
 
+    // `Align(widthFactor: 1, heightFactor: 1)` 이 필요하다. 없으면 타이트한
+    // 부모(예: 100×100) 가 버튼 면을 그대로 늘려 40×40 정사각이 깨진다.
+    // Align 이 타이트 제약을 흡수하고 자식은 제 크기를 유지한 채 중앙에 놓인다.
     return Semantics(
       label: semanticLabel,
       button: true,
       enabled: onTap != null,
-      child: AppTappable(
+      child: Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: AppTappable(
         onTap: onTap,
         radius: br,
         minHitSize: 0,
@@ -3456,12 +3566,25 @@ class AppCard extends StatelessWidget {
   Color? get _edge {
     switch (variant) {
       case AppCardVariant.accentEdge:
+        return edgeColor ?? AppColors.accent;
       // ignore: deprecated_member_use_from_same_package
       case AppCardVariant.tinted:
-        return edgeColor ?? AppColors.accent;
+        // 구 `tinted` 호출부는 강조색을 `tintColor` 로 넘겼다(실측: gold 4곳,
+        // accent 2곳, warning 1곳). 이를 그대로 선 색으로 받는다 — 무시하면
+        // 1위 강조 카드 4곳이 금색에서 초록으로 바뀐다. `tintAlpha` 는 배경
+        // 불투명도용이었으므로 단색 선과 무관하고 계속 무시한다.
+        // ignore: deprecated_member_use_from_same_package
+        return edgeColor ?? tintColor ?? AppColors.accent;
       case AppCardVariant.dangerEdge:
         return edgeColor ?? AppColors.danger;
-      default:
+      // `default:` 를 쓰지 않는다 — 전체 열거를 나열하면 variant 를 추가할 때
+      // 컴파일러가 누락을 잡아준다.
+      case AppCardVariant.plain:
+      case AppCardVariant.inset:
+      // ignore: deprecated_member_use_from_same_package
+      case AppCardVariant.surface:
+      // ignore: deprecated_member_use_from_same_package
+      case AppCardVariant.outlined:
         return null;
     }
   }
@@ -3474,17 +3597,28 @@ class AppCard extends StatelessWidget {
     Widget body = Padding(padding: padding, child: child);
 
     if (edge != null) {
-      body = Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      // `Row` + `Expanded` 를 쓰면 안 된다 — 느슨한 폭에서도 가용 폭을 전부
+      // 차지해, `Center` 안의 카드가 내용에 맞춰 줄어들지 못한다.
+      // `Stack(fit: passthrough)` 는 타이트 제약을 그대로 넘기고(스트레치
+      // 컬럼) 느슨하면 본문 크기를 따른다. 선은 본문이 정한 높이에 맞춰
+      // 좌측에 붙는다.
+      body = Stack(
+        fit: StackFit.passthrough,
         children: [
-          SizedBox(
-            key: const Key('app-card-edge'),
-            width: 3,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: edge),
+          Padding(
+            padding: const EdgeInsets.only(left: _edgeWidth),
+            child: body,
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: _edgeWidth,
+            child: SizedBox(
+              key: const Key('app-card-edge'),
+              child: DecoratedBox(decoration: BoxDecoration(color: edge)),
             ),
           ),
-          Expanded(child: body),
         ],
       );
     }
@@ -3968,9 +4102,15 @@ class AppListRow extends StatelessWidget {
 
     Widget body = Padding(
       padding: AppSpacing.listRow,
+      // `Expanded` 를 쓰면 안 된다 — 느슨한 폭에서도 가용 폭을 전부 차지해
+      // 행이 내용에 맞춰 줄어들지 못한다. `mainAxisSize.min` + `spaceBetween`
+      // + `Flexible` 조합은 타이트 제약에서 전체 폭을 채우고(그때 spaceBetween
+      // 이 값을 오른쪽으로 민다) 느슨하면 내용 크기를 따른다.
       child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
+          Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -4025,12 +4165,16 @@ class AppListGroup extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i++) {
       if (i > 0) {
+        // 같은 부모의 형제에 같은 Key 를 줄 수 없다 — 3행 이상이면
+        // "Duplicate keys found" 로 **런타임 예외**가 난다. Key 는 한 겹
+        // 안쪽에 둔다.
         rows.add(const SizedBox(
-          key: Key('app-list-group-hairline'),
           height: 1,
-          width: double.infinity,
-          child: DecoratedBox(
-            decoration: BoxDecoration(color: AppColors.surface3),
+          child: SizedBox(
+            key: Key('app-list-group-hairline'),
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: AppColors.surface3),
+            ),
           ),
         ));
       }
@@ -4044,9 +4188,18 @@ class AppListGroup extends StatelessWidget {
           color: AppColors.surface1,
           borderRadius: AppRadius.brMd,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: rows,
+        // `IntrinsicWidth` 가 필요하다. stretch 만 쓰면 느슨한 폭에서
+        // hairline 이 화면 전체로 펼쳐진다. IntrinsicWidth 가 먼저 "가장 넓은
+        // 행" 폭을 정하고 stretch 가 행과 hairline 을 그 폭에 맞춘다. 타이트
+        // 제약에서는 그 폭이 그대로 쓰인다.
+        // 비용: 레이아웃 패스가 한 번 더 돈다. 설정 그룹(행 10개 안팎)에는
+        // 무해하나 긴 리스트를 감싸지 말 것.
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
+          ),
         ),
       ),
     );
@@ -4358,13 +4511,13 @@ void main() {
           label: '누적 점수',
           emphasis: StatEmphasis.primary,
         ),
-        width: 120,
+        maxWidth: 120,
       ));
 
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('값이 좁은 폭에서 축소되고 단위는 ellipsis 된다', (tester) async {
+    testWidgets('값은 축소되어 살아남고 라벨만 ellipsis 된다', (tester) async {
       await tester.pumpWidget(wrap(
         const StatBlock(
           value: '1,240,000',
@@ -4372,7 +4525,7 @@ void main() {
           label: '누적 점수',
           emphasis: StatEmphasis.primary,
         ),
-        width: 120,
+        maxWidth: 120,
       ));
 
       // 값은 FittedBox 로 축소한다 — 자르지 않는다. 숫자는 정보다.
@@ -4584,7 +4737,7 @@ class StatBlock extends StatelessWidget {
 
 크기 차이 검증 — 테스트의 "최소 3px" 조건을 만족하는지:
 - `primary`: 값 40 / 라벨 13 → 27 ✓
-- `secondary`: 값 20 / 라벨 12 → 8 ✓
+- `secondary`: 값 20 / 라벨 10 → 10 ✓  (12px 토큰은 Task 3 에서 폐기됐다)
 - `tertiary`: 값 15 / 라벨 10 → 5 ✓
 
 - [ ] **Step 5: 테스트 통과 확인**
@@ -4942,11 +5095,15 @@ class AppSectionHeader extends StatelessWidget {
         ? AppTextStyles.label.copyWith(color: AppColors.textTertiary)
         : AppTextStyles.h3.copyWith(color: AppColors.textPrimary);
 
+    // `Expanded` 를 쓰면 안 된다 — 느슨한 폭에서도 가용 폭을 전부 차지해
+    // 인라인 헤더가 내용에 맞춰 줄어들지 못한다(Task 9·10 과 같은 계열).
     return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Expanded(
+        Flexible(
           child: Text(
             micro ? title.toUpperCase() : title,
             style: titleStyle,
@@ -5027,8 +5184,13 @@ class DangerZone extends StatelessWidget {
   Widget build(BuildContext context) {
     if (actions.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // `start` 로 두면 타이트 폭에서 그룹이 쪼그라들고, 그냥 `stretch` 로
+    // 바꾸면 느슨한 폭에서 화면 전체로 펼쳐진다. `IntrinsicWidth` 가 먼저
+    // "가장 넓은 행" 폭을 정하고 `stretch` 가 그 폭에 맞춘다
+    // (AppListGroup 과 같은 해법).
+    return IntrinsicWidth(
+      child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
@@ -5237,12 +5399,17 @@ void main() {
     });
 
     testWidgets('bottom 이 있으면 preferredSize 에 더해진다', (tester) async {
+      // 두 TabBar 의 preferredSize 를 비교하면 순환 논증이다 — 고정 높이
+      // PreferredSize 로 산술을 직접 고정한다. (실측: 빈 TabBar 와 실제
+      // 2탭 TabBar 모두 48.0 이라 브리프의 원래 비교는 통과하긴 했다.)
       const bar = AppAppBar(
         title: '리그',
-        bottom: TabBar(tabs: [Tab(text: 'A'), Tab(text: 'B')]),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(40),
+          child: SizedBox(height: 40),
+        ),
       );
-      expect(bar.preferredSize.height,
-          AppAppBar.toolbarHeight + const TabBar(tabs: []).preferredSize.height);
+      expect(bar.preferredSize.height, AppAppBar.toolbarHeight + 40);
     });
 
     testWidgets('배경이 bg 이고 elevation 이 0 이다', (tester) async {
@@ -5434,6 +5601,9 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: AppColors.textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
+      // Material 3 는 콘텐츠가 바 아래로 스크롤될 때 surface 를 틴트한다.
+      // elevation 0 만으로는 막히지 않으므로 명시적으로 끈다.
+      surfaceTintColor: Colors.transparent,
       centerTitle: false,
       titleSpacing: showBackButton ? 0 : AppSpacing.xl,
       automaticallyImplyLeading: false,

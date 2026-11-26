@@ -78,7 +78,12 @@ class _SlideToConfirmState extends State<SlideToConfirm>
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.color ?? AppColors.error;
+    final color = widget.color ?? AppColors.danger;
+    // 트랙 틴트는 color 그대로(어두운 내용 뒤 배경). 흰 아이콘이 얹히는 썸만
+    // 채움 토큰으로 바꾼다.
+    final thumbFill = (color == AppColors.danger || color == AppColors.live)
+        ? AppColors.dangerSolid
+        : color;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -154,7 +159,7 @@ class _SlideToConfirmState extends State<SlideToConfirm>
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     decoration: BoxDecoration(
-                      color: color,
+                      color: thumbFill,
                       borderRadius:
                           BorderRadius.circular(_thumbSize / 2),
                     ),
@@ -273,7 +278,7 @@ class _DeleteConfirmSheet extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 260),
                 child: SlideToConfirm(
                   label: slideLabel,
-                  color: AppColors.error,
+                  color: AppColors.danger,
                   onConfirmed: onConfirmed,
                 ),
               ),
