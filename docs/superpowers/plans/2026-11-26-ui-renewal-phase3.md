@@ -26,7 +26,10 @@ spec과 `CLAUDE.md`에서 그대로 옮긴다. 모든 Task의 요구사항에 �
 - **빨강은 한 겹.** `danger`(글자) 와 `dangerSolid`(면) 를 섞지 않는다. 틴트 배경 + 테두리 + 아이콘 + 글자를 겹치지 않는다.
 - **탭되는 요소는 `AppTappable` 계열을 거친다.** `GestureDetector` / `InkWell` 직접 사용은 §5.1.1의 제스처 예외(드래그, 스와이프, 더블탭, 핀치)에만 허용한다.
 - **기능 동작은 절대 바꾸지 않는다.** 라우팅 경로, provider 읽기/쓰기, 네트워크 호출, 콜백 시점이 전과 동일해야 한다. 이 Phase는 생김새만 바꾼다.
-- **`flutter analyze` 에 에러 0.** info 는 늘어나도 된다(`deprecated_member_use_from_same_package` 가 켜져 있다) — 단 **자기가 건드린 파일의 폐기 토큰 경고는 0이 되어야 한다.**
+- **`flutter analyze` 에 에러 0.** info 는 늘어나도 된다 (`deprecated_member_use_from_same_package` 가 켜져 있다).
+- **폐기 토큰 게이트는 "줄" 단위다** — 자기가 **추가하거나 고쳐 쓴 줄**에 폐기 토큰이 없어야 하고, **재작성한 코드 안에 있던 것**은 대응표대로 바꾼다. **파일 전체를 마이그레이션하지는 않는다.**
+
+  > **계획 수정 (Task 3 실행 중 발견).** 원래 이 줄은 "건드린 파일의 폐기 토큰 경고 0" 이었다. 실측하면 Task 3 이 여는 7개 파일에만 경고가 111곳(`units_unit_screen` 35, `my_league_screen` 27, `league_manage_screen` 21 …) 있는데, Task 3 이 실제로 하는 일은 `TabBar` 인자 몇 줄을 지우는 것뿐이다. 파일 전체 마이그레이션을 요구하면 Task 3 하나가 Task 4+5 를 합친 것보다 커지고, 그 파일들은 어차피 Phase 4·5·6 에서 화면째 재작성된다. 같은 이유가 Task 4·5·6 에도 적용된다.
 - **커밋 메시지 끝에** `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>` 를 붙인다.
 - **push 하지 않는다.** 사용자가 명시적으로 요청할 때만.
 
@@ -1486,21 +1489,28 @@ Task 4의 규칙 1·4·5·6·7·8을 그대로 적용하고, 아래를 더한다
             '지운다:\n${bad.join("\n")}');
   });
 
-  test('AppAppBar 를 쓰는 파일에 Material Icons 가 남아 있지 않다', () {
+  test('AppAppBar 블록 안에 Material Icons 가 없다', () {
+    // 범위는 AppAppBar 블록 안쪽뿐이다. 화면 본문의 Material Icons 는
+    // Phase 6 이 일괄 처리한다 (실측 lib/features 전체 131곳). 여기서
+    // 당기면 Task 4·5 가 각각 42곳·52곳을 더 떠안아 본래 일(AppBar 치환)의
+    // 두 배가 된다.
     final bad = <String>[];
     for (final f in screens) {
       final s = f.readAsStringSync();
-      if (!s.contains('AppAppBar(')) continue;
-      for (final m in RegExp(r'\bIcons\.[a-zA-Z_]+').allMatches(s)) {
-        bad.add('${f.path}:${_lineOf(s, m.start)} → ${m.group(0)}');
+      for (final m in RegExp(r'AppAppBar\(').allMatches(s)) {
+        final blk = _block(s, m.end() - 1);
+        for (final im in RegExp(r'\bIcons\.[a-zA-Z_]+').allMatches(blk)) {
+          bad.add('${f.path}:${_lineOf(s, m.start)} → ${im.group(0)}');
+        }
       }
     }
     expect(bad, isEmpty,
-        reason: 'lucide 로 바꾼다:\n${bad.take(30).join("\n")}');
+        reason: 'AppAppBar 의 leading/actions/titleWidget 은 lucide 를 쓴다:\n'
+            '${bad.take(30).join("\n")}');
   });
 ```
 
-> **구현자 주의 — 마지막 테스트의 범위.** `Icons.*` 는 AppBar 밖의 화면 본문에도 많다. 이 테스트는 "AppAppBar 로 바꾼 파일 전체"를 보므로, Task 5의 15개 파일에서 **본문의 Material Icons 까지 전부** 바꿔야 통과한다. 그게 의도다 — Phase 6의 150건 중 이 파일들 몫을 여기서 끝낸다. 한 파일의 `Icons.*` 가 20개를 넘어 Task 가 너무 커지면, 그 파일만 테스트에서 제외하는 대신 **제외 목록을 테스트 안에 상수로 두고 이유를 적는다** (조용히 빼지 않는다).
+> **구현자 주의 — 마지막 테스트의 범위는 `AppAppBar(` 블록 안쪽뿐이다.** 화면 본문의 `Icons.*` 는 건드리지 않는다. 실측하면 `lib/features` 전체에 131곳이 있고 그중 101곳이 Task 4·5·6 이 여는 34개 파일에 들어 있다 — 여기서 당기면 "AppBar 를 치환한다"는 Task 가 "아이콘 101개를 바꾼다"로 변질되고, Phase 6 이 이미 그 작업을 계획·계수해 두었다. **AppBar 의 leading / actions / titleWidget 안에 있는 아이콘만** lucide 로 바꾼다.
 
 - [ ] **Step 2: 실패를 확인한다**
 
