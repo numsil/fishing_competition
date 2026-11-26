@@ -745,11 +745,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   ),
                   errorBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppColors.error),
+                    borderSide: BorderSide(color: AppColors.danger),
                   ),
                   focusedErrorBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppColors.error, width: 2),
+                    borderSide: BorderSide(color: AppColors.danger, width: 2),
                   ),
                   filled: true,
                   fillColor: context.isDark ? const Color(0xFF111111) : Colors.white,
@@ -780,7 +780,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: _dateRangeError
-                          ? AppColors.error
+                          ? AppColors.danger
                           : _dateRange != null ? context.accentColor : divColor,
                     ),
                   ),
@@ -815,7 +815,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     padding: const EdgeInsets.only(top: 6, left: 4),
                     child: Text(
                       '일정을 선택해주세요',
-                      style: TextStyle(fontSize: 12, color: AppColors.error),
+                      style: TextStyle(fontSize: 12, color: AppColors.danger),
                     ),
                   ),
                 const SizedBox(height: 10),
@@ -1726,9 +1726,9 @@ class _AssignModeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = context.accentColor;
-    final sub = context.isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final divColor =
-        context.isDark ? AppColors.darkDivider : AppColors.lightDivider;
+        context.isDark ? AppColors.surface3 : AppColors.lightDivider;
     return Semantics(
       button: true,
       selected: selected,

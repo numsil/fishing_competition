@@ -132,7 +132,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                     border: Border.all(
                       color: _filter == i
                           ? context.accentColor
-                          : (context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
+                          : (context.isDark ? AppColors.surface2 : AppColors.lightDivider),
                     ),
                   ),
                   child: Center(
@@ -283,14 +283,14 @@ class _LeagueItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFF999999);
-    final bg = context.isDark ? AppColors.darkSurface : Colors.white;
-    final border = context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider;
+    final bg = context.isDark ? AppColors.surface1 : Colors.white;
+    final border = context.isDark ? AppColors.surface2 : AppColors.lightDivider;
 
     final (statusText, statusColor) = switch (status) {
-      _Status.live => ('LIVE', AppColors.liveRed),
+      _Status.live => ('LIVE', AppColors.live),
       _Status.open => ('모집중', AppColors.success),
       _Status.ended => ('종료', sub),
-      _Status.canceled => ('취소', AppColors.error),
+      _Status.canceled => ('취소', AppColors.danger),
     };
 
     return GestureDetector(

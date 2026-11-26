@@ -498,7 +498,7 @@ class _ConsentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final divColor =
-        isDark ? AppColors.darkSurface2 : AppColors.lightDivider;
+        isDark ? AppColors.surface2 : AppColors.lightDivider;
 
     return Container(
       decoration: BoxDecoration(

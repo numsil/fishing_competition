@@ -1,0 +1,42 @@
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Phase 6 — lib/features 의 폐기 토큰 참조가 0 이어야 한다.
+///
+/// 별칭의 값은 새 토큰과 같으므로 이 치환은 화면을 바꾸지 않는다.
+/// Task 9 가 별칭 자체를 지우려면 먼저 여기가 0 이어야 한다.
+void main() {
+  const deprecated = [
+    'darkBg',
+    'darkSurface2',
+    'darkSurface',
+    'darkTextSub',
+    'darkText',
+    'darkDivider',
+    'neonGreenDim',
+    'neonGreen',
+    'liveRed',
+    'borderColor',
+  ];
+
+  test('lib/features 에 폐기 색 별칭이 없다', () {
+    final bad = <String>[];
+    for (final f in Directory('lib/features')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))) {
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        for (final d in deprecated) {
+          if (RegExp('AppColors\\.$d\\b').hasMatch(lines[i])) {
+            bad.add('${f.path}:${i + 1} → $d');
+          }
+        }
+      }
+    }
+    expect(bad, isEmpty,
+        reason: '새 이름으로 바꾼다 (값은 동일하다):\n${bad.take(40).join("\n")}');
+  });
+
+  // 글씨 별칭(caption/heading* 등) 검사는 Task 3(텍스트 스타일)이 추가한다.
+}

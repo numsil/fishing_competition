@@ -290,7 +290,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                                     horizontal: 14),
                                 side: BorderSide(
                                     color: isDark
-                                        ? AppColors.darkSurface2
+                                        ? AppColors.surface2
                                         : AppColors.lightDivider),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8)),

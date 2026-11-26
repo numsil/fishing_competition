@@ -139,15 +139,15 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divColor = context.isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     final measureLabel = _isWeightRule ? '무게 (g)' : '길이 (cm)';
     final measureHint = _isWeightRule ? '예) 1250' : '예) 42.5';
     final measureSuffix = _isWeightRule ? 'g' : 'cm';
 
     return Scaffold(
-      backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
+      backgroundColor: context.isDark ? AppColors.bg : AppColors.lightBg,
       appBar: AppAppBar(
         leadingIcon: LucideIcons.x,
         leadingSemanticLabel: '닫기',
@@ -220,7 +220,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                     height: 260,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+                      color: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: divColor),
                     ),

@@ -588,7 +588,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       toolbarHeight: 44,
-      backgroundColor: isDark ? AppColors.darkBg : Colors.white,
+      backgroundColor: isDark ? AppColors.bg : Colors.white,
       elevation: 0,
       scrolledUnderElevation: 0,
       bottom: TabBar(
@@ -732,7 +732,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
     final accent = widget.accent;
     final iconColor = isDark ? Colors.white : Colors.black;
     final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final bgColor = isDark ? AppColors.darkBg : Colors.white;
+    final bgColor = isDark ? AppColors.bg : Colors.white;
     final commentCount = p.commentsCount;
     final hashTags = extractHashtags(p.caption);
 
@@ -846,7 +846,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Icon(
                     p.isLiked ? Icons.favorite : Icons.favorite_border,
-                    color: p.isLiked ? AppColors.error : iconColor,
+                    color: p.isLiked ? AppColors.danger : iconColor,
                     size: 22,
                   ),
                 ),

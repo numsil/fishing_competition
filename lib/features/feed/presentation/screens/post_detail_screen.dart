@@ -137,7 +137,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final p = widget.post;
     final iconColor = context.isDark ? Colors.white : Colors.black;
     final subColor = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final bgColor = context.isDark ? AppColors.darkBg : Colors.white;
+    final bgColor = context.isDark ? AppColors.bg : Colors.white;
     final hashTags = extractHashtags(p.caption);
 
     return Scaffold(
@@ -273,7 +273,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Icon(
                       _isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: _isLiked ? AppColors.error : iconColor,
+                      color: _isLiked ? AppColors.danger : iconColor,
                       size: 22,
                     ),
                   ),

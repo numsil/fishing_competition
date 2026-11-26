@@ -51,11 +51,11 @@ class LeagueRankingTab extends ConsumerWidget {
           return Center(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(LucideIcons.fish, size: 48,
-                  color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub),
+                  color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
               const SizedBox(height: 12),
               Text(preStart ? '아직 참가자가 없습니다' : '아직 조과 기록이 없습니다',
                   style: TextStyle(fontSize: 14,
-                      color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub)),
+                      color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
               if (showRegisterHint && league.status == 'in_progress') ...[
                 const SizedBox(height: 8),
                 Text('아래 버튼으로 첫 조과를 등록해보세요!',
@@ -135,7 +135,7 @@ class LeagueRankCard extends StatelessWidget {
     if (rank == 1) return AppColors.gold;
     if (rank == 2) return AppColors.silver;
     if (rank == 3) return AppColors.bronze;
-    return isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    return isDark ? AppColors.textSecondary : AppColors.lightTextSub;
   }
 
   String get _mainValue {
@@ -165,7 +165,7 @@ class LeagueRankCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return GestureDetector(
       onTap: () => preStart
@@ -183,7 +183,7 @@ class LeagueRankCard extends StatelessWidget {
         tintAlpha: 0.06,
         borderColor: (rank == 1 && !preStart)
             ? AppColors.gold.withValues(alpha: 0.3)
-            : (isDark ? AppColors.darkDivider : AppColors.lightDivider),
+            : (isDark ? AppColors.surface3 : AppColors.lightDivider),
         radius: 14,
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
@@ -208,7 +208,7 @@ class LeagueRankCard extends StatelessWidget {
                         color: _rankColor,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isDark ? AppColors.darkBg : Colors.white,
+                          color: isDark ? AppColors.bg : Colors.white,
                           width: 1.5,
                         ),
                       ),

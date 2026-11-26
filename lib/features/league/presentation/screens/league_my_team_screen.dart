@@ -77,8 +77,8 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     final leagueAsync = ref.watch(leagueDetailProvider(widget.leagueId));
     final teamsAsync = ref.watch(leagueTeamsProvider(widget.leagueId));
@@ -304,7 +304,7 @@ class _Avatars extends StatelessWidget {
     if (known.isEmpty) return const SizedBox.shrink();
     final head = known.take(3).toList(growable: false);
     final rest = known.length - head.length;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Row(mainAxisSize: MainAxisSize.min, children: [
       for (final e in head)

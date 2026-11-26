@@ -46,7 +46,7 @@ class LeagueTeamRankingTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final teamsAsync = ref.watch(leagueTeamsProvider(league.id));
     final rankingAsync = ref.watch(leagueRankingProvider(league.id));
 
@@ -372,15 +372,15 @@ class _TeamRankCardState extends State<_TeamRankCard> {
     if (widget.rank == 1) return AppColors.gold;
     if (widget.rank == 2) return AppColors.silver;
     if (widget.rank == 3) return AppColors.bronze;
-    return widget.isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    return widget.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
   }
 
   @override
   Widget build(BuildContext context) {
-    final sub = widget.isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final text = widget.isDark ? AppColors.darkText : AppColors.lightText;
+    final sub = widget.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final text = widget.isDark ? AppColors.textPrimary : AppColors.lightText;
     final divider =
-        widget.isDark ? AppColors.darkDivider : AppColors.lightDivider;
+        widget.isDark ? AppColors.surface3 : AppColors.lightDivider;
     final row = widget.row;
     final isUnassigned = row.isUnassigned;
     final teamColor = isUnassigned ? sub : AppColors.teamColor(row.team!.color);

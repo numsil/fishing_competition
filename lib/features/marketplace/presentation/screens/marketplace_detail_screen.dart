@@ -251,7 +251,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
-                      color: isDark ? AppColors.neonGreen : AppColors.navy,
+                      color: isDark ? AppColors.accent : AppColors.navy,
                     ),
                   ),
 

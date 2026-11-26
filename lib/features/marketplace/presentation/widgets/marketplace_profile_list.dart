@@ -20,7 +20,7 @@ class MarketplaceProfileList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = context.isDark;
     final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
+    final cardBg = isDark ? AppColors.surface1 : Colors.white;
 
     final async = userId == null
         ? ref.watch(myMarketplaceItemsProvider)
@@ -68,7 +68,7 @@ class MarketplaceProfileList extends ConsumerWidget {
           color: cardBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+            color: isDark ? AppColors.surface2 : AppColors.lightDivider,
           ),
         ),
         child: Row(
@@ -103,7 +103,7 @@ class MarketplaceProfileList extends ConsumerWidget {
                     style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
-                        color: isDark ? AppColors.neonGreen : AppColors.navy),
+                        color: isDark ? AppColors.accent : AppColors.navy),
                   ),
                 ],
               ),
@@ -128,7 +128,7 @@ class MarketplaceProfileList extends ConsumerWidget {
   }
 
   Widget _thumbPh(bool isDark, Color sub) => Container(
-        color: isDark ? AppColors.darkSurface2 : AppColors.lightBg,
+        color: isDark ? AppColors.surface2 : AppColors.lightBg,
         child: Icon(LucideIcons.image, size: 18, color: sub),
       );
 

@@ -31,8 +31,8 @@ Future<List<String>?> showTeamMemberAddSheet({
 }) {
   final selected = <String>{};
   final ctrl = TextEditingController();
-  final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-  final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+  final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+  final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
   final teamColor = AppColors.teamColor(team.color);
   final unlimited = remaining < 0;
 

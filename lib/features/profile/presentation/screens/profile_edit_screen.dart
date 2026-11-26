@@ -236,7 +236,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                                   )
                                 : Container(
                                     color: context.isDark
-                                        ? AppColors.darkSurface2
+                                        ? AppColors.surface2
                                         : const Color(0xFFF0F0F0),
                                     child: Center(
                                       child: Text(
@@ -262,7 +262,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: context.isDark
-                                ? AppColors.darkBg
+                                ? AppColors.bg
                                 : Colors.white,
                             width: 2,
                           ),
@@ -289,12 +289,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
                 color: context.isDark
-                    ? AppColors.darkSurface
+                    ? AppColors.surface1
                     : AppColors.lightSurface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: context.isDark
-                      ? AppColors.darkSurface2
+                      ? AppColors.surface2
                       : AppColors.lightDivider,
                 ),
               ),
@@ -308,7 +308,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         color: context.isDark
-                            ? AppColors.darkText
+                            ? AppColors.textPrimary
                             : AppColors.lightText,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -354,7 +354,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             Divider(
               height: 1,
               color: context.isDark
-                  ? AppColors.darkSurface2
+                  ? AppColors.surface2
                   : AppColors.lightDivider,
             ),
             const SizedBox(height: 8),
@@ -413,7 +413,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           color: Colors.green, size: 20);
     }
     if (_userKeyAvailable == false) {
-      return const Icon(Icons.cancel_rounded, color: AppColors.error, size: 20);
+      return const Icon(Icons.cancel_rounded, color: AppColors.danger, size: 20);
     }
     return const SizedBox.shrink();
   }
@@ -426,7 +426,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     }
     if (_userKeyAvailable == false) {
       return Text('이미 사용중인 고유 이름입니다.',
-          style: const TextStyle(fontSize: 11, color: AppColors.error));
+          style: const TextStyle(fontSize: 11, color: AppColors.danger));
     }
     return Text('@고유이름은 프로필에 표시되는 고유 식별자입니다.',
         style: TextStyle(fontSize: 11, color: sub));

@@ -307,7 +307,7 @@ class _MarketplaceCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? AppColors.neonGreen : AppColors.navy,
+                      color: isDark ? AppColors.accent : AppColors.navy,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -425,7 +425,7 @@ class _MarketplaceListCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: isDark ? AppColors.neonGreen : AppColors.navy,
+                        color: isDark ? AppColors.accent : AppColors.navy,
                       ),
                     ),
                   ],

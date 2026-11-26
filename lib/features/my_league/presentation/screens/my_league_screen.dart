@@ -50,8 +50,8 @@ class _MyLeagueScreenState extends ConsumerState<MyLeagueScreen>
   @override
   Widget build(BuildContext context) {
     final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
-    final cardBg = context.isDark ? AppColors.darkSurface : Colors.white;
-    final divColor = context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider;
+    final cardBg = context.isDark ? AppColors.surface1 : Colors.white;
+    final divColor = context.isDark ? AppColors.surface2 : AppColors.lightDivider;
 
     // Scaffold는 myLeaguesProvider 밖에 위치 — AppBar/TabBar는 rebuild되지 않음
     return Scaffold(
@@ -236,7 +236,7 @@ class _ActiveTab extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.liveRed,
+                  color: AppColors.live,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text('LIVE',
@@ -333,7 +333,7 @@ class _MySummaryCard extends ConsumerWidget {
     return AppCard(
       padding: const EdgeInsets.all(16),
       radius: 16,
-      borderColor: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+      borderColor: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -421,7 +421,7 @@ class _ActiveLeagueCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.zero,
         radius: 16,
-        borderColor: isLive ? accent.withValues(alpha: 0.4) : (isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
+        borderColor: isLive ? accent.withValues(alpha: 0.4) : (isDark ? AppColors.surface2 : AppColors.lightDivider),
         borderWidth: isLive ? 1.5 : 1,
         child: Column(
         children: [
@@ -435,7 +435,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: isLive
-                        ? AppColors.liveRed.withValues(alpha: 0.12)
+                        ? AppColors.live.withValues(alpha: 0.12)
                         : isUpcoming
                             ? accent.withValues(alpha: 0.1)
                             : sub.withValues(alpha: 0.12),
@@ -448,7 +448,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                         Container(
                           width: 6, height: 6,
                           decoration: const BoxDecoration(
-                            color: AppColors.liveRed,
+                            color: AppColors.live,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -457,7 +457,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                             style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.liveRed)),
+                                color: AppColors.live)),
                       ] else if (isUpcoming) ...[
                         Text('모집중',
                             style: TextStyle(
@@ -778,7 +778,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                       imageUrl: post.imageUrl,
                                       fit: BoxFit.cover,
                                       errorWidget: (_, __, ___) => Container(
-                                        color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+                                        color: isDark ? AppColors.surface2 : AppColors.lightDivider,
                                         child: Icon(LucideIcons.image, size: 24, color: sub),
                                       ),
                                     ),
@@ -852,7 +852,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: AppColors.error.withValues(alpha: 0.9),
+                                            color: AppColors.dangerSolid.withValues(alpha: 0.9),
                                             borderRadius: BorderRadius.circular(4),
                                           ),
                                           child: const Text('거부',
@@ -950,7 +950,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                           side: BorderSide(color: accent.withValues(alpha: 0.6)),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14)),
-                          backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+                          backgroundColor: isDark ? AppColors.surface1 : Colors.white,
                         ),
                         child: Icon(Icons.photo_library_rounded, size: 22, color: accent),
                       ),
@@ -1184,7 +1184,7 @@ class _MyLeaguesTab extends StatelessWidget {
                 child: _SummaryItem(
                   value: '${leagues.where((l) => l.status == 'in_progress').length}개',
                   label: '진행중',
-                  accent: AppColors.liveRed,
+                  accent: AppColors.live,
                 ),
               ),
               Container(width: 1, height: 36, color: divColor),
@@ -1238,7 +1238,7 @@ class _MyLeagueCard extends ConsumerWidget {
     final endStr = DateFormat('yyyy.MM.dd').format(league.endTime);
 
     final statusLabel = isLive ? '진행중' : isUpcoming ? '진행 예정' : '종료';
-    final statusColor = isLive ? AppColors.liveRed : isUpcoming ? accent : sub;
+    final statusColor = isLive ? AppColors.live : isUpcoming ? accent : sub;
 
     return GestureDetector(
       onTap: () => context.push('${AppRoutes.leagueManage}/${league.id}'),
@@ -1246,7 +1246,7 @@ class _MyLeagueCard extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.zero,
         radius: 16,
-        borderColor: isLive ? AppColors.liveRed.withValues(alpha: 0.4) : (isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
+        borderColor: isLive ? AppColors.live.withValues(alpha: 0.4) : (isDark ? AppColors.surface2 : AppColors.lightDivider),
         borderWidth: isLive ? 1.5 : 1,
         child: Column(
           children: [
@@ -1268,7 +1268,7 @@ class _MyLeagueCard extends ConsumerWidget {
                           Container(
                             width: 6, height: 6,
                             decoration: const BoxDecoration(
-                              color: AppColors.liveRed,
+                              color: AppColors.live,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -1360,7 +1360,7 @@ class _MyLeagueCard extends ConsumerWidget {
                     icon: Icons.group_outlined,
                     label: '${league.participantsCount}/${league.maxParticipants}명',
                     color: isLive && league.participantsCount >= league.maxParticipants
-                        ? AppColors.liveRed
+                        ? AppColors.live
                         : accent,
                   ),
                   if (isUpcoming) ...[
@@ -1431,9 +1431,9 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
 
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
-    final border = isDark ? AppColors.darkSurface2 : AppColors.lightDivider;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final cardBg = isDark ? AppColors.surface1 : Colors.white;
+    final border = isDark ? AppColors.surface2 : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),

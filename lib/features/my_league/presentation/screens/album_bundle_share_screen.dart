@@ -91,7 +91,7 @@ class _AlbumBundleShareScreenState
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final bg = isDark ? AppColors.darkBg : Colors.white;
+    final bg = isDark ? AppColors.bg : Colors.white;
     final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
     final divColor = isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE);
     final textColor = isDark ? Colors.white : Colors.black;
@@ -160,7 +160,7 @@ class _AlbumBundleShareScreenState
                               fit: BoxFit.cover,
                               errorWidget: (_, __, ___) => Container(
                                 color: isDark
-                                    ? AppColors.darkSurface2
+                                    ? AppColors.surface2
                                     : AppColors.lightDivider,
                                 child: Icon(LucideIcons.image,
                                     size: 20, color: sub),
@@ -212,7 +212,7 @@ class _AlbumBundleShareScreenState
                             fit: BoxFit.cover,
                             errorWidget: (_, __, ___) => Container(
                               color: isDark
-                                  ? AppColors.darkSurface2
+                                  ? AppColors.surface2
                                   : AppColors.lightDivider,
                               child: Icon(LucideIcons.image,
                                   size: 28, color: sub),

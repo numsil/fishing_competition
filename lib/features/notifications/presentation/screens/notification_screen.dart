@@ -34,7 +34,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = context.isDark ? AppColors.darkBg : Colors.white;
+    final bg = context.isDark ? AppColors.bg : Colors.white;
     final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
 
     return Scaffold(

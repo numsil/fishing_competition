@@ -77,10 +77,10 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBg : Colors.white,
+      backgroundColor: isDark ? AppColors.bg : Colors.white,
       appBar: const AppAppBar(title: '차단한 사용자'),
       body: RefreshIndicator(
         onRefresh: _refresh,
@@ -138,7 +138,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                   trailing: TextButton(
                     onPressed: busy ? null : () => _unblock(u),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.error,
+                      foregroundColor: AppColors.danger,
                     ),
                     child: busy
                         ? const SizedBox(

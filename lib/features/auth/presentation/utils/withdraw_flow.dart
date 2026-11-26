@@ -50,7 +50,7 @@ Future<void> showWithdrawFlow(BuildContext context, WidgetRef ref) async {
                 ? () => Navigator.pop(ctx, true)
                 : null,
             child: const Text('탈퇴',
-                style: TextStyle(color: AppColors.error)),
+                style: TextStyle(color: AppColors.danger)),
           ),
         ),
       ],

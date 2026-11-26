@@ -220,7 +220,7 @@ class _PersonalCatchBatchScreenState
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       appBar: AppAppBar(title: '조과 ${_entries.length}건 기록'),

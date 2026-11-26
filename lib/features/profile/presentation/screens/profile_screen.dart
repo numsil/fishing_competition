@@ -126,7 +126,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       title: '로그아웃',
       content: '정말 로그아웃 하시겠어요?',
       confirmText: '로그아웃',
-      confirmColor: AppColors.error,
+      confirmColor: AppColors.danger,
       icon: Icons.logout_rounded,
     );
     if (!confirm) return;
@@ -268,7 +268,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                   color: context.accentColor,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: context.isDark ? AppColors.darkBg : Colors.white,
+                                    color: context.isDark ? AppColors.bg : Colors.white,
                                     width: 2,
                                   ),
                                 ),
@@ -350,7 +350,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 36),
                         padding: EdgeInsets.zero,
-                        side: BorderSide(color: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
+                        side: BorderSide(color: context.isDark ? AppColors.surface2 : AppColors.lightDivider),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       child: Text('프로필 수정', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.isDark ? Colors.white : Colors.black)),
@@ -361,7 +361,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(36, 36),
                         padding: EdgeInsets.zero,
-                        side: BorderSide(color: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
+                        side: BorderSide(color: context.isDark ? AppColors.surface2 : AppColors.lightDivider),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       child: Icon(LucideIcons.userPlus, size: 18, color: context.isDark ? Colors.white : Colors.black),
@@ -520,7 +520,7 @@ class _Grid extends ConsumerWidget {
                   imageUrl: post.imageUrl,
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => Container(
-                    color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+                    color: isDark ? AppColors.surface2 : AppColors.lightDivider,
                     child: Icon(LucideIcons.image, size: 24, color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFA1A1AA)),
                   ),
                 ),

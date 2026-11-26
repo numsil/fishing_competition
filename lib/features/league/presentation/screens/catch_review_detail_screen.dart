@@ -122,7 +122,7 @@ class _CatchReviewDetailScreenState
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -169,7 +169,7 @@ class _CatchReviewDetailScreenState
 
           // ── 하단 정보 + 버튼 ──────────────────────────
           Container(
-            color: isDark ? AppColors.darkSurface : Colors.white,
+            color: isDark ? AppColors.surface1 : Colors.white,
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,8 +259,8 @@ class _CatchReviewDetailScreenState
                           onPressed: _toggleHold,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isHeld
-                                ? AppColors.darkSurface2
-                                : AppColors.error,
+                                ? AppColors.surface2
+                                : AppColors.dangerSolid,
                             foregroundColor: _isHeld ? sub : Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),

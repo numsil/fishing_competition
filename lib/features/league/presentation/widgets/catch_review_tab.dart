@@ -33,7 +33,7 @@ class CatchReviewTab extends ConsumerWidget {
                       '등록된 조과가 없습니다',
                       style: TextStyle(
                         color: isDark
-                            ? AppColors.darkTextSub
+                            ? AppColors.textSecondary
                             : AppColors.lightTextSub,
                       ),
                     ),

@@ -57,9 +57,9 @@ class LeagueMyTeamBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = context.accentColor;
-    final sub = context.isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final divColor =
-        context.isDark ? AppColors.darkDivider : AppColors.lightDivider;
+        context.isDark ? AppColors.surface3 : AppColors.lightDivider;
     final team = myTeam;
 
     if (team != null) {

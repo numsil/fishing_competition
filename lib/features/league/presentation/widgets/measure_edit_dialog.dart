@@ -73,10 +73,10 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final bg = isDark ? AppColors.darkSurface : Colors.white;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divider = isDark ? AppColors.darkDivider : AppColors.lightDivider;
-    final fieldBg = isDark ? AppColors.darkSurface2 : const Color(0xFFF4F4F5);
+    final bg = isDark ? AppColors.surface1 : Colors.white;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divider = isDark ? AppColors.surface3 : AppColors.lightDivider;
+    final fieldBg = isDark ? AppColors.surface2 : const Color(0xFFF4F4F5);
 
     final step = widget.isWeight ? 50.0 : 0.5;
 
@@ -278,8 +278,8 @@ class _StepButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final border = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final border = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Expanded(
       child: InkWell(

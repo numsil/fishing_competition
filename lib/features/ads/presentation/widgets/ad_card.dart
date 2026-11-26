@@ -58,7 +58,7 @@ class _AdCardState extends ConsumerState<AdCard> {
     final ad = widget.ad;
     final isDark = context.isDark;
     final sub =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return VisibilityDetector(
       key: Key('ad_card_${widget.slotKey}'),
@@ -69,13 +69,13 @@ class _AdCardState extends ConsumerState<AdCard> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : Colors.white,
+          color: isDark ? AppColors.surface1 : Colors.white,
           border: Border(
             top: BorderSide(
-              color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+              color: isDark ? AppColors.surface2 : AppColors.lightDivider,
             ),
             bottom: BorderSide(
-              color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+              color: isDark ? AppColors.surface2 : AppColors.lightDivider,
             ),
           ),
         ),

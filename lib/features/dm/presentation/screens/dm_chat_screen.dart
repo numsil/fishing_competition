@@ -183,7 +183,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = context.isDark ? AppColors.darkBg : Colors.white;
+    final bg = context.isDark ? AppColors.bg : Colors.white;
     final divColor = context.isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE);
     final myId = ref.watch(currentUserProvider)?.id ?? '';
 

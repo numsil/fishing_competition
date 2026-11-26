@@ -139,7 +139,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
             child: const Text('취소'),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('차단'),
           ),
@@ -317,7 +317,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                                   padding: EdgeInsets.zero,
                                   side: BorderSide(
                                       color: context.isDark
-                                          ? AppColors.darkSurface2
+                                          ? AppColors.surface2
                                           : AppColors.lightDivider),
                                   shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(8)),
@@ -385,7 +385,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                           padding: EdgeInsets.zero,
                           side: BorderSide(
                               color: context.isDark
-                                  ? AppColors.darkSurface2
+                                  ? AppColors.surface2
                                   : AppColors.lightDivider),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8)),
@@ -611,7 +611,7 @@ class _UserGrid extends ConsumerWidget {
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) => Container(
                       color: isDark
-                          ? AppColors.darkSurface2
+                          ? AppColors.surface2
                           : AppColors.lightDivider,
                       child: Icon(LucideIcons.image,
                           size: 24,

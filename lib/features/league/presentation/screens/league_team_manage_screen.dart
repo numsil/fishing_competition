@@ -88,8 +88,8 @@ class _LeagueTeamManageScreenState
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
     final teamsAsync = ref.watch(leagueTeamsProvider(leagueId));
     final rankingAsync = ref.watch(leagueRankingProvider(leagueId));
     // 정원은 리그 단위다. 리그 상세는 호스트가 관리 화면으로 들어오는
@@ -512,7 +512,7 @@ class _LeagueTeamManageScreenState
                           color: AppColors.teamColors[key],
                           shape: BoxShape.circle,
                           border: key == t.color
-                              ? Border.all(color: AppColors.darkText, width: 3)
+                              ? Border.all(color: AppColors.textPrimary, width: 3)
                               : null,
                         ),
                         child: key == t.color
@@ -546,7 +546,7 @@ class _LeagueTeamManageScreenState
       content: '${t.name} 을(를) 삭제합니다.\n\n'
           '팀원들은 미배정으로 돌아가고, 등록된 조과는 그대로 유지됩니다.',
       confirmText: '삭제',
-      confirmColor: AppColors.error,
+      confirmColor: AppColors.danger,
     );
     if (!ok || !mounted) return;
     try {
@@ -668,7 +668,7 @@ class _LeagueTeamManageScreenState
     );
     final over = isOverCapacity(capacity: capacity, memberCount: memberCount);
     final sub =
-        context.isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Opacity(
       opacity: pickable ? 1 : 0.45,
@@ -825,7 +825,7 @@ class _TeamCard extends StatelessWidget {
               IconButton(
                 onPressed: onDelete,
                 icon: const Icon(LucideIcons.trash2,
-                    size: 17, color: AppColors.error),
+                    size: 17, color: AppColors.danger),
                 tooltip: '${team.name} 삭제',
               ),
               Icon(expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,

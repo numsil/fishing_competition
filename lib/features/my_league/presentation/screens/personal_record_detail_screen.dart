@@ -158,7 +158,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
 
   @override
   Widget build(BuildContext context) {
-    final bg = context.isDark ? AppColors.darkBg : Colors.white;
+    final bg = context.isDark ? AppColors.bg : Colors.white;
     final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
     final hasGps = post.lat != null && post.lng != null;
     final isOwner = ref.watch(currentUserProvider)?.id == post.userId;
@@ -273,15 +273,15 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.12),
+                        color: AppColors.danger.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+                        border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.shieldOff, size: 11, color: AppColors.error),
+                        Icon(LucideIcons.shieldOff, size: 11, color: AppColors.danger),
                         const SizedBox(width: 3),
                         Text('거부',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.error)),
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.danger)),
                       ]),
                     ),
                   ] else if (post.reviewStatus == 'pending') ...[
@@ -312,23 +312,23 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.08),
+                  color: AppColors.danger.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
+                  border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
                 ),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(LucideIcons.alertTriangle, size: 18, color: AppColors.error),
+                  Icon(LucideIcons.alertTriangle, size: 18, color: AppColors.danger),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('인증이 거부되었습니다',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.error)),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.danger)),
                         const SizedBox(height: 4),
                         Text(
                           '점수에 반영되지 않습니다. 사진이 명확하지 않거나 측정값이 부정확할 수 있습니다. 삭제 후 다시 등록해주세요.',
-                          style: TextStyle(fontSize: 12, color: AppColors.error.withValues(alpha: 0.85), height: 1.4),
+                          style: TextStyle(fontSize: 12, color: AppColors.danger.withValues(alpha: 0.85), height: 1.4),
                         ),
                       ],
                     ),
@@ -345,7 +345,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
             child: AppCard(
               padding: EdgeInsets.zero,
               radius: 14,
-              borderColor: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+              borderColor: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -509,8 +509,8 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final accent = widget.accent;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),

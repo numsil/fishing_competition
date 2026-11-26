@@ -111,7 +111,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final sentAsync = ref.watch(sentLeagueInvitesProvider(widget.leagueId));
 
     return Scaffold(
@@ -182,7 +182,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: isDark ? AppColors.darkText : AppColors.lightText,
+                color: isDark ? AppColors.textPrimary : AppColors.lightText,
               ),
             ),
             const SizedBox(height: 8),
@@ -195,7 +195,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
               error: (e, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text('불러오기 실패: $e',
-                    style: TextStyle(color: AppColors.error, fontSize: 12)),
+                    style: TextStyle(color: AppColors.danger, fontSize: 12)),
               ),
               data: (list) {
                 if (list.isEmpty) {
@@ -243,8 +243,8 @@ class _UserHitCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final border = isDark ? AppColors.darkSurface2 : AppColors.lightDivider;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final border = isDark ? AppColors.surface2 : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -299,11 +299,11 @@ class _NotFound extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       radius: 14,
-      borderColor: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+      borderColor: isDark ? AppColors.surface2 : AppColors.lightDivider,
       child: Row(
         children: [
           Icon(LucideIcons.userX, size: 18, color: sub),
@@ -335,13 +335,13 @@ class _SentInviteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: AppCard(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         radius: 12,
-        borderColor: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+        borderColor: isDark ? AppColors.surface2 : AppColors.lightDivider,
         child: Row(
         children: [
           UserAvatar(
@@ -373,7 +373,7 @@ class _SentInviteTile extends StatelessWidget {
           TextButton(
             onPressed: onCancel,
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.error,
+              foregroundColor: AppColors.danger,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               minimumSize: const Size(0, 32),
             ),

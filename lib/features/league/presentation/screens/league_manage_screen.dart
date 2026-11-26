@@ -126,7 +126,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
       title: '대회 시작',
       content: '대회를 시작하면 참가자들에게 알림이 전송되고\n순위표가 활성화됩니다.\n\n지금 시작하시겠습니까?',
       confirmText: '대회 시작',
-      confirmColor: AppColors.liveRed,
+      confirmColor: AppColors.live,
     );
     if (!confirmed || !mounted) return;
     await ref.read(leagueRepositoryProvider).updateLeagueStatus(widget.leagueId, 'in_progress');
@@ -194,7 +194,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             child: const Text('거절'),
           ),
         ],
@@ -307,9 +307,9 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
   @override
   Widget build(BuildContext context) {
     final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
-    final cardBg = context.isDark ? AppColors.darkSurface : Colors.white;
+    final cardBg = context.isDark ? AppColors.surface1 : Colors.white;
     final divColor = context.isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
-    final bg = context.isDark ? AppColors.darkBg : AppColors.lightBg;
+    final bg = context.isDark ? AppColors.bg : AppColors.lightBg;
 
     // leagueDetailProvider만 watch — ranking/pending은 각 탭 ConsumerWidget이 담당
     final leagueAsync = ref.watch(leagueDetailProvider(widget.leagueId));
@@ -334,7 +334,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                 TextButton(
                   onPressed: () => _deleteLeague(context, league),
                   child: const Text('리그삭제',
-                      style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 14)),
+                      style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700, fontSize: 14)),
                 ),
               TextButton(
                 onPressed: () async {
@@ -414,7 +414,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
 
               // ── 탭바 ───────────────────────────────────────────
               Container(
-                color: context.isDark ? AppColors.darkBg : AppColors.lightBg,
+                color: context.isDark ? AppColors.bg : AppColors.lightBg,
                 child: TabBar(
                   controller: _tab,
                   tabs: status == LeagueManageStatus.live
@@ -554,7 +554,7 @@ class _PendingTabLabel extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.liveRed,
+                color: AppColors.live,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -696,7 +696,7 @@ class _StatusCard extends StatelessWidget {
         ? ('취소됨', sub)
         : switch (status) {
             LeagueManageStatus.upcoming => ('진행 예정', accent),
-            LeagueManageStatus.live     => ('진행중', AppColors.liveRed),
+            LeagueManageStatus.live     => ('진행중', AppColors.live),
             LeagueManageStatus.ended    => ('종료', sub),
           };
 
@@ -708,7 +708,7 @@ class _StatusCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: status == LeagueManageStatus.live
-              ? AppColors.liveRed.withValues(alpha: 0.35)
+              ? AppColors.live.withValues(alpha: 0.35)
               : divColor,
           width: status == LeagueManageStatus.live ? 1.5 : 1,
         ),
@@ -983,7 +983,7 @@ class _ParticipantRow extends ConsumerWidget {
                         color: _rankColor,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isDark ? AppColors.darkBg : Colors.white,
+                          color: isDark ? AppColors.bg : Colors.white,
                           width: 1.5,
                         ),
                       ),
@@ -1276,9 +1276,9 @@ class _EndButton extends StatelessWidget {
       width: double.infinity,
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.error,
-          backgroundColor: AppColors.error.withValues(alpha: 0.14),
-          side: BorderSide(color: AppColors.error.withValues(alpha: 0.6)),
+          foregroundColor: AppColors.danger,
+          backgroundColor: AppColors.danger.withValues(alpha: 0.14),
+          side: BorderSide(color: AppColors.danger.withValues(alpha: 0.6)),
           padding: const EdgeInsets.symmetric(vertical: 13),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -1286,13 +1286,13 @@ class _EndButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(LucideIcons.x, size: 16, color: AppColors.error),
+            const Icon(LucideIcons.x, size: 16, color: AppColors.danger),
             const SizedBox(width: 8),
             const Text('대회 종료',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.error,
+                  color: AppColors.danger,
                 )),
           ],
         ),

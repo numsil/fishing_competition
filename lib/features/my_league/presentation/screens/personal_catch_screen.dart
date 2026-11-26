@@ -200,11 +200,11 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divColor = context.isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Scaffold(
-      backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
+      backgroundColor: context.isDark ? AppColors.bg : AppColors.lightBg,
       appBar: AppAppBar(
         leadingIcon: LucideIcons.x,
         leadingSemanticLabel: '닫기',
@@ -277,7 +277,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                     height: 260,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+                      color: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: divColor),
                     ),

@@ -17,7 +17,7 @@ class DmListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bg = context.isDark ? AppColors.darkBg : Colors.white;
+    final bg = context.isDark ? AppColors.bg : Colors.white;
     final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
 
     return Scaffold(
@@ -128,7 +128,7 @@ class DmListScreen extends ConsumerWidget {
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: context.isDark
-                                                ? AppColors.darkBg
+                                                ? AppColors.bg
                                                 : Colors.white,
                                             width: 2,
                                           ),

@@ -24,9 +24,9 @@ class CatchReviewItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final surface = isDark ? AppColors.darkSurface : Colors.white;
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final surface = isDark ? AppColors.surface1 : Colors.white;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Opacity(
       opacity: _isHeld ? 0.6 : 1.0,
@@ -39,7 +39,7 @@ class CatchReviewItem extends StatelessWidget {
             color: surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: _isHeld ? AppColors.error.withValues(alpha: 0.4) : divColor,
+              color: _isHeld ? AppColors.danger.withValues(alpha: 0.4) : divColor,
             ),
           ),
           child: Row(
@@ -54,7 +54,7 @@ class CatchReviewItem extends StatelessWidget {
                     imageUrl: post.imageUrl,
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) => Container(
-                      color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+                      color: isDark ? AppColors.surface2 : AppColors.lightDivider,
                       child: const Icon(Icons.image_not_supported_outlined,
                           color: Colors.grey, size: 20),
                     ),
@@ -104,7 +104,7 @@ class CatchReviewItem extends StatelessWidget {
                           '보류 중',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.error,
+                            color: AppColors.danger,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -118,7 +118,7 @@ class CatchReviewItem extends StatelessWidget {
                           Icon(LucideIcons.pencil,
                               size: 10,
                               color: isDark
-                                  ? AppColors.darkTextSub
+                                  ? AppColors.textSecondary
                                   : AppColors.lightTextSub),
                           const SizedBox(width: 3),
                           Text(
@@ -127,7 +127,7 @@ class CatchReviewItem extends StatelessWidget {
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                               color: isDark
-                                  ? AppColors.darkTextSub
+                                  ? AppColors.textSecondary
                                   : AppColors.lightTextSub,
                             ),
                           ),
@@ -144,11 +144,11 @@ class CatchReviewItem extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
                     color: _isHeld
-                        ? AppColors.error.withValues(alpha: 0.15)
-                        : (isDark ? AppColors.darkSurface2 : const Color(0xFFF0F0F0)),
+                        ? AppColors.danger.withValues(alpha: 0.15)
+                        : (isDark ? AppColors.surface2 : const Color(0xFFF0F0F0)),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: _isHeld ? AppColors.error : divColor,
+                      color: _isHeld ? AppColors.danger : divColor,
                     ),
                   ),
                   child: Text(
@@ -156,7 +156,7 @@ class CatchReviewItem extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: _isHeld ? AppColors.error : sub,
+                      color: _isHeld ? AppColors.danger : sub,
                     ),
                   ),
                 ),

@@ -95,7 +95,7 @@ class _UploadScreenState extends State<UploadScreen> {
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: context.isDark ? AppColors.darkBg : Colors.black,
+          backgroundColor: context.isDark ? AppColors.bg : Colors.black,
           body: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -369,8 +369,8 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    final bg = isDark ? AppColors.darkBg : Colors.black;
-    final accent = isDark ? AppColors.neonGreen : AppColors.navy;
+    final bg = isDark ? AppColors.bg : Colors.black;
+    final accent = isDark ? AppColors.accent : AppColors.navy;
     final sub = Colors.white.withValues(alpha: 0.5);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -901,8 +901,8 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    final accent = isDark ? AppColors.neonGreen : AppColors.navy;
-    final bg = isDark ? AppColors.darkBg : Colors.white;
+    final accent = isDark ? AppColors.accent : AppColors.navy;
+    final bg = isDark ? AppColors.bg : Colors.white;
     final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
     final divColor = isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE);
     final textColor = isDark ? Colors.white : Colors.black;

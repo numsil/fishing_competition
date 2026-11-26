@@ -238,10 +238,10 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
 
   Color get _statusColor {
     switch (widget.league.status) {
-      case 'in_progress': return AppColors.liveRed;
+      case 'in_progress': return AppColors.live;
       case 'recruiting':  return AppColors.success;
       case 'completed':   return Colors.grey;
-      case 'canceled':    return AppColors.error;
+      case 'canceled':    return AppColors.danger;
       default:            return Colors.grey;
     }
   }
@@ -370,7 +370,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                                 '리그 개설자',
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub,
+                                  color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -406,7 +406,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                     const SizedBox(width: 4),
                     Text(league.location,
                         style: TextStyle(fontSize: 13,
-                            color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub)),
+                            color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
                   ]),
                   const SizedBox(height: 4),
                   Row(children: [
@@ -415,7 +415,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                     Text(
                       '${DateFormat('yyyy.MM.dd').format(league.startTime)}  ~  ${DateFormat('yyyy.MM.dd').format(league.endTime)}',
                       style: TextStyle(fontSize: 13,
-                          color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub),
+                          color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                     ),
                   ]),
                   if (league.startTime.hour != 0 || league.startTime.minute != 0 ||
@@ -427,7 +427,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                       Text(
                         '${DateFormat('HH:mm').format(league.startTime)}  ~  ${DateFormat('HH:mm').format(league.endTime)}',
                         style: TextStyle(fontSize: 13,
-                            color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub),
+                            color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                       ),
                     ]),
                   ],
@@ -506,7 +506,7 @@ class _StickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: isDark ? AppColors.darkBg : Colors.white,
+      color: isDark ? AppColors.bg : Colors.white,
       child: tabBar,
     );
   }
@@ -526,7 +526,7 @@ class _InfoTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final feeStr = formatEntryFee(league.entryFee);
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
@@ -647,7 +647,7 @@ class _InfoTab extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.7,
-                  color: isDark ? AppColors.darkText : AppColors.lightText,
+                  color: isDark ? AppColors.textPrimary : AppColors.lightText,
                 ),
               ),
             ),
@@ -929,7 +929,7 @@ class _BottomBar extends ConsumerWidget {
                           padding: EdgeInsets.zero,
                           side: BorderSide(color: accent.withValues(alpha: 0.6)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+                          backgroundColor: isDark ? AppColors.surface1 : Colors.white,
                         ),
                         child: Icon(Icons.photo_library_rounded, size: 22, color: accent),
                       ),
@@ -1031,16 +1031,16 @@ class _BottomBar extends ConsumerWidget {
                 height: 54,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.08),
+                  color: AppColors.danger.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                  border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
                 ),
                 child: const Text(
                   '참가가 거절되었습니다',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.error,
+                    color: AppColors.danger,
                   ),
                 ),
               );
@@ -1146,7 +1146,7 @@ class _StatBox extends StatelessWidget {
           const SizedBox(height: 2),
           Text(label,
               style: TextStyle(fontSize: 11,
-                  color: context.isDark ? AppColors.darkTextSub : AppColors.lightTextSub)),
+                  color: context.isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
         ]),
       ),
     );

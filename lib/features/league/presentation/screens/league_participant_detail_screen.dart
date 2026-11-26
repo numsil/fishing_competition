@@ -61,7 +61,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
     if (rank == 1) return AppColors.gold;
     if (rank == 2) return AppColors.silver;
     if (rank == 3) return AppColors.bronze;
-    return isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    return isDark ? AppColors.textSecondary : AppColors.lightTextSub;
   }
 
   String get _mainValue {
@@ -130,7 +130,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                               color: _rankColor(context.isDark),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: context.isDark ? AppColors.darkBg : Colors.white,
+                                color: context.isDark ? AppColors.bg : Colors.white,
                                 width: 2,
                               ),
                             ),
@@ -240,14 +240,14 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                       Icon(LucideIcons.fish,
                           size: 48,
                           color: context.isDark
-                              ? AppColors.darkTextSub
+                              ? AppColors.textSecondary
                               : AppColors.lightTextSub),
                       const SizedBox(height: 12),
                       Text(
                         '등록된 조과가 없습니다',
                         style: TextStyle(
                             color: context.isDark
-                                ? AppColors.darkTextSub
+                                ? AppColors.textSecondary
                                 : AppColors.lightTextSub),
                       ),
                     ],
@@ -389,8 +389,8 @@ class _CatchCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -420,7 +420,7 @@ class _CatchCard extends StatelessWidget {
                         imageUrl: post.imageUrl,
                         fit: BoxFit.cover,
                         errorWidget: (_, __, ___) => Container(
-                          color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+                          color: isDark ? AppColors.surface2 : AppColors.lightDivider,
                           child: const Center(
                             child: Icon(Icons.image_not_supported_outlined, color: Colors.grey),
                           ),
@@ -435,7 +435,7 @@ class _CatchCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.88),
+                        color: AppColors.dangerSolid.withValues(alpha: 0.88),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text('보류',
@@ -448,7 +448,7 @@ class _CatchCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.88),
+                        color: AppColors.dangerSolid.withValues(alpha: 0.88),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text('거부',
@@ -512,15 +512,15 @@ class _CatchCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
-                              color: AppColors.error.withValues(alpha: 0.12),
+                              color: AppColors.danger.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+                              border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(LucideIcons.shieldOff, size: 10, color: AppColors.error),
+                              Icon(LucideIcons.shieldOff, size: 10, color: AppColors.danger),
                               const SizedBox(width: 3),
                               Text('거부',
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.error)),
+                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.danger)),
                             ]),
                           ),
                         ],
@@ -631,8 +631,8 @@ class _CatchMemoEditSheetState extends ConsumerState<_CatchMemoEditSheet> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final accent = widget.accent;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),

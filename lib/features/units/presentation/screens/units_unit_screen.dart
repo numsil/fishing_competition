@@ -15,7 +15,7 @@ class UnitsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final bg = isDark ? AppColors.darkBg : Colors.white;
+    final bg = isDark ? AppColors.bg : Colors.white;
 
     return DefaultTabController(
       length: 4,
@@ -57,7 +57,7 @@ class _ConverterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor =
-        context.isDark ? AppColors.darkText : AppColors.lightText;
+        context.isDark ? AppColors.textPrimary : AppColors.lightText;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,9 +88,9 @@ class _NumberField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final textColor = isDark ? AppColors.textPrimary : AppColors.lightText;
     final subColor =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -136,11 +136,11 @@ class _ReferenceTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final textColor = isDark ? AppColors.textPrimary : AppColors.lightText;
     final subColor =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final dividerColor =
-        isDark ? AppColors.darkDivider : AppColors.lightDivider;
+        isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return AppCard(
       child: Column(
@@ -432,11 +432,11 @@ class _SegmentSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final bg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
     final border =
-        isDark ? AppColors.darkDivider : AppColors.lightDivider;
+        isDark ? AppColors.surface3 : AppColors.lightDivider;
     final inactive =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Container(
       decoration: BoxDecoration(
@@ -650,8 +650,8 @@ class _OzGramTabState extends State<_OzGramTab> {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final subColor =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final textColor = isDark ? AppColors.textPrimary : AppColors.lightText;
 
     const List<double> rows = [
       1 / 32, 1 / 16, 1 / 8, 1 / 4, 3 / 8, 1 / 2, 5 / 8, 3 / 4, 1.0, 1.5, 2.0, 3.0
@@ -987,11 +987,11 @@ class _TappableRefTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final textColor = isDark ? AppColors.textPrimary : AppColors.lightText;
     final subColor =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final dividerColor =
-        isDark ? AppColors.darkDivider : AppColors.lightDivider;
+        isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return AppCard(
       child: Column(
