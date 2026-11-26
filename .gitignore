@@ -55,3 +55,6 @@ supabase_old/
 
 # superpowers 실행 스크래치 (원장/브리프/리뷰 패키지)
 .superpowers/
+
+# Playwright MCP 스크린샷 (디자인 검증용 일회성 산출물)
+.playwright-mcp/
