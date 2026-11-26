@@ -520,11 +520,11 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       // userProfileProvider 는 keepAlive + 3분 캐시라 첫 진입은 항상
       // 로딩을 거친다 — 즉 이 분기는 매번 지나간다.
       loading: () => Scaffold(
-        appBar: _backOnlyAppBar(context),
+        appBar: const AppAppBar(),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Scaffold(
-        appBar: _backOnlyAppBar(context),
+        appBar: const AppAppBar(),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -535,18 +535,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       ),
     );
   }
-
-  /// 뒤로가기만 있는 AppBar. 데이터 분기의 AppBar 와 같은 색·같은 아이콘.
-  AppBar _backOnlyAppBar(BuildContext context) => AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: context.isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        backgroundColor: context.isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      );
 }
 
 class _LunkerBadge extends StatelessWidget {

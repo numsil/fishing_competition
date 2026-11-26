@@ -343,7 +343,7 @@ appBar: AppAppBar(title: '리그', actions: [AppIconButton(...)])
 appBar: AppAppBar(titleWidget: _Header(), bottom: TabBar(...))
 ```
 
-`AppBar` 38곳의 개별 구현을 대체했다 (`lib/features` 의 `appBar: AppBar(` 는 0곳). 타이틀은 h2 한 줄 ellipsis, 뒤로가기는 자동(`showBack: false` 로 끈다), `bottom` 높이는 자동 반영. `centerTitle` / `elevation` / `backgroundColor` / `titleTextStyle` 은 지정하지 않는다.
+`appBar: AppBar(` 38곳을 전부 전환했다. **`feed_screen.dart` 의 `_FeedAppBar` 래퍼 안에 `AppBar` 1곳이 남아 있고, Phase 4 (feed 분해) 가 소유한다** — 가드 래칫에 선언돼 있어 늘 수 없다. 타이틀은 h2 한 줄 ellipsis, 뒤로가기는 자동(`showBack: false` 로 끈다), `bottom` 높이는 자동 반영. `centerTitle` / `elevation` / `backgroundColor` / `titleTextStyle` 은 지정하지 않는다.
 
 | 인자 | 기본값 | 용도 |
 |---|---|---|
@@ -462,10 +462,9 @@ AppTextStyles.body.copyWith(color: AppColors.textPrimary)
 | 탭 요소 | `GestureDetector(` · `InkWell(` (`app_tappable`, `slide_to_confirm` 만 허용) · `ElevatedButton/OutlinedButton/TextButton/IconButton/ListTile(` |
 | 아이콘 | `Icons.<소문자>` · `size: <숫자>` (`app_icon_size.dart` 만 허용) |
 | radius | `BorderRadius.circular(<숫자>` · `Radius.circular(<숫자>` |
-| 셸 (`raw-appbar`) | `appBar: AppBar(` — `AppAppBar` 를 쓴다. **`lib` 전체를 스캔하며 위반 0** |
-| 셸 (`tabbar-local-style`) | `TabBar(` 안의 `labelColor` / `indicatorColor` / `labelStyle` — 모양은 `app_theme` 의 `tabBarTheme`. **`lib` 전체를 스캔하며 위반 0** |
+| 셸 (`raw-appbar`) | `lib` 전체에서 `AppAppBar(` / `SliverAppBar(` 가 아닌 `AppBar(` (`appBar:` 형태뿐 아니라 `=> AppBar(` · `return AppBar(` 도). `feed_screen` 1건은 래칫에 기록 (Phase 4 소유). `TabBar` 로컬 스타일은 이 가드가 아니라 `test/core/theme/app_theme_tabbar_test.dart` 의 괄호 균형 스캔이 권위 있는 검사다 |
 
-**검사 범위는 규칙마다 `roots` 로 정한다.** 기본은 `lib/core/widgets` 와 `lib/core/theme` 이고, Phase 3 의 `raw-appbar` / `tabbar-local-style` 은 `lib` 전체다. 나머지 규칙은 Phase 3~6 에서 `lib/features` 를 옮기면서 `scanRoots` 에 추가한다. 테스트 파일은 검사하지 않는다.
+**검사 범위는 규칙마다 `roots` 로 정한다.** 기본은 `lib/core/widgets` 와 `lib/core/theme` 이고, Phase 3 의 `raw-appbar` 는 `lib` 전체다. 나머지 규칙은 Phase 3~6 에서 `lib/features` 를 옮기면서 `scanRoots` 에 추가한다. 테스트 파일은 검사하지 않는다.
 
 **`ratchet` — 파일별·규칙별 위반 수 기록.** 아직 규칙을 못 지키는 기존 위젯 10개(`info_chip` · `stat_widgets` · `section_label` · `confirm_dialog` · `update_dialog` · `app_action_sheet` · `app_snack_bar` · `slide_to_confirm` · `user_avatar` · `tier_avatar`)는 **파일 → 규칙 → 현재 건수**로 기록한다. 파일 전체를 면제하지 않으므로 기록에 없는 규칙은 그 파일에서도 0 으로 강제된다 (`tier_avatar` 에 새 `Border.all` 을 넣으면 실패). 건수는 **정확히** 같아야 통과한다 — 늘면 새 위반이라 실패하고, 줄면 "숫자를 낮추라"고 실패한다. 고칠 때마다 숫자를 내리고, 0 이 되면 항목을 지운다. Phase 6 에서 이 맵 전체가 사라지는 게 목표다. 키가 존재하지 않는 파일이거나 규칙 이름이 틀리면 그것도 실패한다.
 

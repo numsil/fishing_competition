@@ -103,16 +103,15 @@ final rules = <String, Rule>{
       good: 'Radius.circular(r)',
       allow: {'lib/core/theme/app_radius.dart'}),
   // ── Phase 3 — 셸. lib 전체를 스캔한다 (lib/features 포함). ──
-  'raw-appbar': Rule(r'appBar:\s*AppBar\(',
+  // AppAppBar / SliverAppBar / `_FeedAppBar(` 같은 이름 일부는 잡지 않고,
+  // `appBar: AppBar(` · `=> AppBar(` · `return AppBar(` 는 잡는다.
+  // TabBar 로컬 스타일은 app_theme_tabbar_test.dart 가 괄호 균형 스캔으로 본다.
+  'raw-appbar': Rule(r'(?<![A-Za-z])(?<!App)(?<!Sliver)AppBar\(',
       'AppAppBar 를 쓴다. 타이틀 크기와 우측 여백이 화면마다 달라진다',
       bad: 'appBar: AppBar(title: const Text("리그"))',
       good: "appBar: const AppAppBar(title: '리그')",
-      roots: ['lib']),
-  'tabbar-local-style': Rule(
-      r'TabBar\([^)]*\b(labelColor|indicatorColor|labelStyle)\s*:',
-      'TabBar 모양은 app_theme 의 tabBarTheme 에서 온다',
-      bad: 'TabBar(labelColor: AppColors.accent, tabs: [])',
-      good: 'TabBar(tabs: [])',
+      // AppAppBar 자신이 Material AppBar 를 감싼다 — 구조상 영구 예외.
+      allow: {'lib/core/widgets/app_app_bar.dart'},
       roots: ['lib']),
 };
 
@@ -127,6 +126,12 @@ final rules = <String, Rule>{
 /// `deprecated-color-alias` 는 별칭 10종 전부를 센다 (최종 리뷰에서 3종 → 10종).
 /// confirm_dialog·slide_to_confirm 은 `error` 를 채움 토큰으로 바꿔 각각 줄었다.
 const ratchet = <String, Map<String, int>>{
+  // ── Phase 4 소유: feed_screen 분해(feed_app_bar) 때 AppAppBar 로 옮긴다 ──
+  // `_FeedAppBar` 래퍼 안의 AppBar 1곳. 피드 탭·검색 구조와 얽혀 있어 Phase 3 에서
+  // 옮기지 않았다. 늘면 실패한다.
+  'lib/features/feed/presentation/screens/feed_screen.dart': {
+    'raw-appbar': 1,
+  },
   // ── 폐기 예정: StatusDot / StatBlock / AppSectionHeader 로 대체됨 ──
   // lib/features 에 호출처가 남아 있어 지금은 지울 수 없다. Phase 6 에서 삭제.
   'lib/core/widgets/info_chip.dart': {
