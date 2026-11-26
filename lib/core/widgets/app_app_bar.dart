@@ -80,7 +80,12 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showBackButton = showBack && Navigator.of(context).canPop();
+    // onBack 을 넘겼다는 것은 호출부가 "뒤로가 어디인지" 안다는 뜻이므로
+    // 네비게이터 스택이 비어 있어도 버튼을 그린다. go() 로 진입해
+    // canPop 이 false 인 화면(signup 등)이 돌아갈 길을 잃지 않게 한다.
+    // showBack: false 는 여전히 절대적 차단이다.
+    final showBackButton =
+        showBack && (Navigator.of(context).canPop() || onBack != null);
 
     Widget? titleChild = titleWidget;
     if (titleChild == null && title != null) {

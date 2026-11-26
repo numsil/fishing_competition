@@ -787,7 +787,7 @@ class _FullscreenImageViewerState extends State<_FullscreenImageViewer> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.bg,
       appBar: AppAppBar(
           title: '${_current + 1} / ${widget.imageUrls.length}'),
       body: PageView.builder(

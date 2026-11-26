@@ -302,6 +302,37 @@ void main() {
       // 콜백이 pop 을 대신했으므로 화면이 그대로 남아 있다.
       expect(find.text('조과 등록'), findsOneWidget);
     });
+
+    testWidgets('pop 할 수 없어도 onBack 이 있으면 뒤로가기를 그린다 — go() 로 진입한 화면',
+        (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(wrap(AppAppBar(
+        title: '회원가입',
+        onBack: () => tapped++,
+      )));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('app-app-bar-back')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+    });
+
+    testWidgets('pop 할 수 없고 onBack 도 없으면 그리지 않는다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '피드')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
+    });
+
+    testWidgets('showBack false 는 onBack 이 있어도 막는다 — 절대적 차단', (tester) async {
+      await tester.pumpWidget(wrap(AppAppBar(
+        title: '회원가입',
+        showBack: false,
+        onBack: () {},
+      )));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
+    });
   });
 
   group('액션', () {
