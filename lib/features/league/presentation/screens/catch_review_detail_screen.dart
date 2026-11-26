@@ -125,7 +125,7 @@ class _CatchReviewDetailScreenState
     final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.bg,
       appBar: AppAppBar(
         title: _post.username,
         actions: [
@@ -138,7 +138,8 @@ class _CatchReviewDetailScreenState
               ),
               child: Text(
                 '보류 중',
-                style: AppTextStyles.label.copyWith(color: AppColors.danger),
+                style: AppTextStyles.label
+                    .copyWith(color: AppColors.danger, letterSpacing: 0),
               ),
             ),
         ],

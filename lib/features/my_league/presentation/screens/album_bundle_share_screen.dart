@@ -101,7 +101,7 @@ class _AlbumBundleShareScreenState
       backgroundColor: bg,
       appBar: AppAppBar(
         title: '피드에 공유',
-        onBack: _sharing ? () {} : null,
+        leadingEnabled: !_sharing,
         actions: [
           AppButton(
             label: '공유',

@@ -918,7 +918,8 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
       backgroundColor: bg,
       appBar: AppAppBar(
         title: widget.editPost != null ? '게시물 수정' : '새 게시물',
-        onBack: _sharing ? () {} : widget.onBack,
+        onBack: widget.onBack,
+        leadingEnabled: !_sharing,
         actions: [
           AppButton(
             label: widget.editPost != null ? '저장' : '공유',

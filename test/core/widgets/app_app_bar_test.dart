@@ -333,6 +333,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
     });
+
+    testWidgets('leadingEnabled false 면 버튼은 보이되 눌리지 않는다', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(wrapPushed(AppAppBar(
+        title: '피드에 공유',
+        leadingEnabled: false,
+        onBack: () => tapped++,
+      )));
+      await tester.pumpAndSettle();
+
+      // 자리를 지킨다 — 사라지면 titleSpacing 이 바뀌어 타이틀이 점프한다.
+      expect(find.byKey(const Key('app-app-bar-back')), findsOneWidget);
+
+      final btn = tester.widget<AppIconButton>(
+        find.byKey(const Key('app-app-bar-back')),
+      );
+      expect(btn.onTap, isNull, reason: '비활성이면 콜백이 등록되지 않는다');
+
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(tapped, 0);
+    });
+
+    testWidgets('leadingEnabled 기본값은 true 다', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(wrapPushed(AppAppBar(
+        title: '상세',
+        onBack: () => tapped++,
+      )));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+    });
   });
 
   group('액션', () {

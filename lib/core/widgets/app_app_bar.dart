@@ -40,6 +40,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.leadingIcon = LucideIcons.chevronLeft,
     this.leadingSemanticLabel = '뒤로',
+    this.leadingEnabled = true,
   });
 
   /// h2 · textPrimary · 한 줄 ellipsis. [titleWidget]이 있으면 무시된다.
@@ -67,6 +68,13 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// leading 버튼의 스크린리더 라벨. [leadingIcon] 을 바꾸면 같이 바꾼다.
   final String leadingSemanticLabel;
+
+  /// false 면 leading 을 비활성으로 그린다 — 자리는 그대로 차지하므로
+  /// 타이틀이 움직이지 않는다.
+  ///
+  /// 업로드·공유가 진행 중일 때 이탈을 막는 용도다. [showBack] `false` 와
+  /// 달리 버튼이 사라지지 않아, 사용자는 "지금은 못 나간다"를 보게 된다.
+  final bool leadingEnabled;
 
   static const double toolbarHeight = 52;
 
@@ -116,7 +124,9 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
                 icon: leadingIcon,
                 semanticLabel: leadingSemanticLabel,
                 color: AppColors.textPrimary,
-                onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                onTap: leadingEnabled
+                    ? (onBack ?? () => Navigator.of(context).maybePop())
+                    : null,
               ),
             )
           : null,

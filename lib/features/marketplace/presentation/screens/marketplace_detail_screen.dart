@@ -541,7 +541,7 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.bg,
       appBar: AppAppBar(
         titleWidget: widget.images.length > 1
             ? Text('${_current + 1} / ${widget.images.length}',
