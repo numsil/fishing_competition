@@ -20,6 +20,8 @@ import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 
 class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key, required this.userId});
@@ -177,15 +179,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     // 관리자 계정 프로필 진입 차단 — 안내 페이지 표시
     if (widget.userId == AppConstants.adminUserId) {
       return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: Icon(LucideIcons.chevronLeft,
-                color: context.isDark ? Colors.white : Colors.black),
-            onPressed: () => context.pop(),
-          ),
-          backgroundColor: context.isDark ? AppColors.darkBg : Colors.white,
-          elevation: 0,
-        ),
+        appBar: const AppAppBar(),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -216,24 +210,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
     return ref.watch(userProfileProvider(widget.userId)).when(
       skipLoadingOnReload: true,
       data: (profile) => Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: Icon(LucideIcons.chevronLeft,
-                color: context.isDark ? Colors.white : Colors.black),
-            onPressed: () => context.pop(),
-          ),
-          title: Text(
-            profile.username,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-          ),
-          backgroundColor: context.isDark ? AppColors.darkBg : Colors.white,
-          elevation: 0,
-          scrolledUnderElevation: 0,
+        appBar: AppAppBar(
+          title: profile.username,
           actions: [
-            IconButton(
-              icon: Icon(LucideIcons.moreHorizontal,
-                  color: context.isDark ? Colors.white70 : Colors.black87),
-              onPressed: () => showAppActionSheet(context, items: [
+            AppIconButton(
+              icon: LucideIcons.moreHorizontal,
+              semanticLabel: '더보기',
+              onTap: () => showAppActionSheet(context, items: [
                 AppMenuItem(
                   icon: LucideIcons.ban,
                   label: '차단하기',
@@ -513,7 +496,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                     // 탭 헤더
                     TabBar(
                       controller: _tab,
-                      indicatorSize: TabBarIndicatorSize.tab,
                       tabs: const [
                         Tab(icon: Icon(LucideIcons.layoutGrid, size: 20)),
                         Tab(icon: Icon(LucideIcons.shoppingBag, size: 20)),
@@ -538,11 +520,11 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       // userProfileProvider 는 keepAlive + 3분 캐시라 첫 진입은 항상
       // 로딩을 거친다 — 즉 이 분기는 매번 지나간다.
       loading: () => Scaffold(
-        appBar: _backOnlyAppBar(context),
+        appBar: const AppAppBar(),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Scaffold(
-        appBar: _backOnlyAppBar(context),
+        appBar: const AppAppBar(),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -553,18 +535,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
       ),
     );
   }
-
-  /// 뒤로가기만 있는 AppBar. 데이터 분기의 AppBar 와 같은 색·같은 아이콘.
-  AppBar _backOnlyAppBar(BuildContext context) => AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: context.isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        backgroundColor: context.isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      );
 }
 
 class _LunkerBadge extends StatelessWidget {

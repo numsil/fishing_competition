@@ -23,6 +23,8 @@ import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../utils/feed_search_utils.dart';
 import '../../../report/presentation/widgets/report_reason_sheet.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   const PostDetailScreen({super.key, required this.post});
@@ -140,19 +142,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
 
     return Scaffold(
       backgroundColor: bgColor,
-      appBar: AppBar(
-        backgroundColor: bgColor,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text('게시물', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft, color: iconColor),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: AppAppBar(
+        title: '게시물',
         actions: [
-          IconButton(
-            icon: Icon(LucideIcons.moreHorizontal, color: iconColor),
-            onPressed: () {
+          AppIconButton(
+            icon: LucideIcons.moreHorizontal,
+            semanticLabel: '더보기',
+            onTap: () {
               final currentUserId = ref.read(currentUserProvider)?.id;
               final isOwner =
                   currentUserId != null && currentUserId == p.userId;

@@ -62,11 +62,14 @@ class AppTextStyles {
     height: 1.45,
   );
 
-  /// 대문자 마이크로 라벨.
+  /// 마이크로 라벨 (10px). 섹션 라벨, 배지, 바텀 네비 라벨.
+  ///
+  /// 자간은 0 이다. 이 앱의 라벨은 전부 한글이고, 한글에 양의 자간을 주면
+  /// 글자가 흩어져 보인다. 영문 대문자 라벨이 필요한 호출부가 생기면
+  /// 그쪽에서 `.copyWith(letterSpacing: 0.9)` 를 명시한다.
   static const TextStyle label = TextStyle(
     fontSize: 10,
     fontWeight: FontWeight.w700,
-    letterSpacing: 0.9, // +0.09em
     height: 1.2,
   );
 

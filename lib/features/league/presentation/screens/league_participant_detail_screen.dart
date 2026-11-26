@@ -22,6 +22,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/utils/image_downloader.dart';
 import '../../../my_league/data/my_league_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 // ── 라우터에서 extras로 전달할 args ─────────────────────────
 class LeagueParticipantArgs {
@@ -100,10 +101,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
     final isMyPost = currentUserId != null && currentUserId == userId;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${entry.username}의 조과'),
-        centerTitle: true,
-      ),
+      appBar: AppAppBar(title: '${entry.username}의 조과'),
       body: postsAsync.when(
         data: (posts) => CustomScrollView(
           slivers: [

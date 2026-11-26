@@ -26,7 +26,10 @@ spec과 `CLAUDE.md`에서 그대로 옮긴다. 모든 Task의 요구사항에 �
 - **빨강은 한 겹.** `danger`(글자) 와 `dangerSolid`(면) 를 섞지 않는다. 틴트 배경 + 테두리 + 아이콘 + 글자를 겹치지 않는다.
 - **탭되는 요소는 `AppTappable` 계열을 거친다.** `GestureDetector` / `InkWell` 직접 사용은 §5.1.1의 제스처 예외(드래그, 스와이프, 더블탭, 핀치)에만 허용한다.
 - **기능 동작은 절대 바꾸지 않는다.** 라우팅 경로, provider 읽기/쓰기, 네트워크 호출, 콜백 시점이 전과 동일해야 한다. 이 Phase는 생김새만 바꾼다.
-- **`flutter analyze` 에 에러 0.** info 는 늘어나도 된다(`deprecated_member_use_from_same_package` 가 켜져 있다) — 단 **자기가 건드린 파일의 폐기 토큰 경고는 0이 되어야 한다.**
+- **`flutter analyze` 에 에러 0.** info 는 늘어나도 된다 (`deprecated_member_use_from_same_package` 가 켜져 있다).
+- **폐기 토큰 게이트는 "줄" 단위다** — 자기가 **추가하거나 고쳐 쓴 줄**에 폐기 토큰이 없어야 하고, **재작성한 코드 안에 있던 것**은 대응표대로 바꾼다. **파일 전체를 마이그레이션하지는 않는다.**
+
+  > **계획 수정 (Task 3 실행 중 발견).** 원래 이 줄은 "건드린 파일의 폐기 토큰 경고 0" 이었다. 실측하면 Task 3 이 여는 7개 파일에만 경고가 111곳(`units_unit_screen` 35, `my_league_screen` 27, `league_manage_screen` 21 …) 있는데, Task 3 이 실제로 하는 일은 `TabBar` 인자 몇 줄을 지우는 것뿐이다. 파일 전체 마이그레이션을 요구하면 Task 3 하나가 Task 4+5 를 합친 것보다 커지고, 그 파일들은 어차피 Phase 4·5·6 에서 화면째 재작성된다. 같은 이유가 Task 4·5·6 에도 적용된다.
 - **커밋 메시지 끝에** `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>` 를 붙인다.
 - **push 하지 않는다.** 사용자가 명시적으로 요청할 때만.
 
@@ -968,7 +971,26 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ## Task 3: TabBar 로컬 오버라이드 제거 (7곳)
 
-**왜:** `app_theme.dart:97` 에 `tabBarTheme` 이 이미 있다 (`labelColor: accent`, `unselectedLabelColor: textSecondary`, `indicatorColor: accent`, `indicatorSize: tab`, `dividerColor: transparent`). 그런데 호출부 6곳이 같은 값을 로컬로 다시 지정하거나 다른 값으로 덮고 있어서, 탭 모양이 화면마다 다르다. 테마에 위임하면 한 곳에서 바뀐다.
+**왜:** `app_theme.dart:97` 에 `tabBarTheme` 이 이미 있다 (`labelColor: accent`, `unselectedLabelColor: textSecondary`, `indicatorColor: accent`, `indicatorSize: tab`, `dividerColor: transparent`). 그런데 호출부 7곳이 같은 값을 로컬로 다시 지정하거나 다른 값으로 덮고 있어서, 탭 모양이 화면마다 다르다. 테마에 위임하면 한 곳에서 바뀐다.
+
+> **계획 수정 (실행 중 발견).** 테마의 `tabBarTheme` 에는 **글씨 스타일이 없다.**
+> `_textTheme` 에 `titleSmall` 도 정의돼 있지 않아서(`grep titleSmall` → 0건),
+> 호출부의 `labelStyle` 을 그냥 지우면 `TabBar` 가 Flutter 기본값(14px / w500)으로
+> 떨어져 **탭 글씨가 커진다.** 따라서 이 Task 는 **지우기 전에 테마에 글씨 슬롯을
+> 먼저 채운다** (Step 0). 또 `ThemeData.fontFamily` 는 `textTheme` 에만 적용되고
+> 컴포넌트 테마의 명시적 `TextStyle` 에는 상속되지 않으므로, `fontFamily` 를 직접
+> 넣어야 Pretendard 를 잃지 않는다 — 같은 파일의 `chipTheme` 이 이미 그 패턴을 쓴다.
+
+**측정된 현재 값 (지웠을 때 실제로 바뀌는 것):**
+
+| 호출부 | 현재 값 | 테마 위임 후 | 외형 변화 |
+|---|---|---|---|
+| `feed_screen:594` `unselectedLabelColor` | `isDark ? Colors.white54 : Colors.black45` | `textSecondary #8A8A93` | **바뀐다** — 비활성 탭이 조금 어두워진다 (의도된 통일) |
+| `feed_screen:598` `indicatorWeight` | `2` | Flutter 기본 `2.0` | 없음 — 값이 같다 |
+| `feed/league_manage/my_league/ranking` `labelStyle` | `TextStyle(fontSize: 13, w700)` | `bodySm.copyWith(w700)` = 13 / w700 | 없음 |
+| 위 4곳 `unselectedLabelStyle` | `TextStyle(fontSize: 13, w400)` | `bodySm` = 13 / **w500** | 미세 — w400 → w500 (토큰 체계의 하한이 w500) |
+| `units_unit_screen:33` `labelStyle` | `AppTextStyles.bodyBold` (15 / w700) | `bodySm.copyWith(w700)` (13 / w700) | **바뀐다** — 이 화면만 탭 글씨가 컸다. 작아진다 (의도된 통일) |
+| `profile_screen` / `user_profile_screen` `indicatorSize` | `TabBarIndicatorSize.tab` | 테마와 동일 | 없음 |
 
 **Files:**
 
@@ -989,6 +1011,49 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 **Interfaces:**
 - Consumes: `AppTheme.darkTheme` 의 `tabBarTheme`
 - Produces: 없음 (호출부만 바뀐다)
+
+- [ ] **Step 0: 테마에 글씨 슬롯을 먼저 채운다**
+
+`lib/core/theme/app_theme.dart` 의 **darkTheme** `tabBarTheme`(97행 부근)을 아래로 바꾼다. `const` 를 떼야 한다 — `copyWith` 는 const 가 아니다.
+
+```dart
+        tabBarTheme: TabBarThemeData(
+          labelColor: AppColors.accent,
+          unselectedLabelColor: AppColors.textSecondary,
+          indicatorColor: AppColors.accent,
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          // fontFamily 를 명시해야 한다 — ThemeData.fontFamily 는 textTheme
+          // 에만 적용되고 컴포넌트 테마의 TextStyle 에는 상속되지 않는다.
+          // 같은 파일의 chipTheme 이 쓰는 패턴과 동일하다.
+          labelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+          ),
+        ),
+```
+
+**lightTheme** 의 `tabBarTheme`(228행 부근)에도 같은 두 슬롯을 더한다. 색은 그 테마의 기존 값(`AppColors.navy` / `AppColors.lightTextSub`)을 그대로 두고 글씨 스타일만 추가한다.
+
+```dart
+        tabBarTheme: TabBarThemeData(
+          labelColor: AppColors.navy,
+          unselectedLabelColor: AppColors.lightTextSub,
+          indicatorColor: AppColors.navy,
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          labelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+          ),
+        ),
+```
 
 - [ ] **Step 1: 테마가 실제로 값을 공급하는지 테스트로 고정한다**
 
@@ -1424,21 +1489,28 @@ Task 4의 규칙 1·4·5·6·7·8을 그대로 적용하고, 아래를 더한다
             '지운다:\n${bad.join("\n")}');
   });
 
-  test('AppAppBar 를 쓰는 파일에 Material Icons 가 남아 있지 않다', () {
+  test('AppAppBar 블록 안에 Material Icons 가 없다', () {
+    // 범위는 AppAppBar 블록 안쪽뿐이다. 화면 본문의 Material Icons 는
+    // Phase 6 이 일괄 처리한다 (실측 lib/features 전체 131곳). 여기서
+    // 당기면 Task 4·5 가 각각 42곳·52곳을 더 떠안아 본래 일(AppBar 치환)의
+    // 두 배가 된다.
     final bad = <String>[];
     for (final f in screens) {
       final s = f.readAsStringSync();
-      if (!s.contains('AppAppBar(')) continue;
-      for (final m in RegExp(r'\bIcons\.[a-zA-Z_]+').allMatches(s)) {
-        bad.add('${f.path}:${_lineOf(s, m.start)} → ${m.group(0)}');
+      for (final m in RegExp(r'AppAppBar\(').allMatches(s)) {
+        final blk = _block(s, m.end() - 1);
+        for (final im in RegExp(r'\bIcons\.[a-zA-Z_]+').allMatches(blk)) {
+          bad.add('${f.path}:${_lineOf(s, m.start)} → ${im.group(0)}');
+        }
       }
     }
     expect(bad, isEmpty,
-        reason: 'lucide 로 바꾼다:\n${bad.take(30).join("\n")}');
+        reason: 'AppAppBar 의 leading/actions/titleWidget 은 lucide 를 쓴다:\n'
+            '${bad.take(30).join("\n")}');
   });
 ```
 
-> **구현자 주의 — 마지막 테스트의 범위.** `Icons.*` 는 AppBar 밖의 화면 본문에도 많다. 이 테스트는 "AppAppBar 로 바꾼 파일 전체"를 보므로, Task 5의 15개 파일에서 **본문의 Material Icons 까지 전부** 바꿔야 통과한다. 그게 의도다 — Phase 6의 150건 중 이 파일들 몫을 여기서 끝낸다. 한 파일의 `Icons.*` 가 20개를 넘어 Task 가 너무 커지면, 그 파일만 테스트에서 제외하는 대신 **제외 목록을 테스트 안에 상수로 두고 이유를 적는다** (조용히 빼지 않는다).
+> **구현자 주의 — 마지막 테스트의 범위는 `AppAppBar(` 블록 안쪽뿐이다.** 화면 본문의 `Icons.*` 는 건드리지 않는다. 실측하면 `lib/features` 전체에 131곳이 있고 그중 101곳이 Task 4·5·6 이 여는 34개 파일에 들어 있다 — 여기서 당기면 "AppBar 를 치환한다"는 Task 가 "아이콘 101개를 바꾼다"로 변질되고, Phase 6 이 이미 그 작업을 계획·계수해 두었다. **AppBar 의 leading / actions / titleWidget 안에 있는 아이콘만** lucide 로 바꾼다.
 
 - [ ] **Step 2: 실패를 확인한다**
 
@@ -1638,6 +1710,57 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 **Interfaces:**
 - Consumes: `AppBottomNav` (Task 2), `AppAppBar.leadingIcon` (Task 1)
 - Produces: 없음
+
+- [ ] **Step 0: `AppTextStyles.label` 의 자간을 고친다 (실행 중 발견한 토큰 결함)**
+
+`label` 토큰은 `letterSpacing: 0.9` (+0.09em) 를 품고 있고 주석은 "대문자 마이크로 라벨"이라고 적혀 있다. 그런데 **실사용 11곳이 전부 한글이고**, 호출부가 그 값을 되돌리고 있다:
+
+| 호출부 | 상태 |
+|---|---|
+| `lib/core/widgets/score_card.dart:81` | `.copyWith(letterSpacing: 0)` — Phase 2 에서 취소 |
+| `lib/core/widgets/score_card.dart:104` | `.copyWith(letterSpacing: 0)` — Phase 2 에서 취소 |
+| `lib/core/presentation/widgets/app_bottom_nav.dart:181` | `.copyWith(letterSpacing: 0)` — Phase 3 Task 2 에서 취소 |
+| `lib/features/league/presentation/screens/catch_review_detail_screen.dart:141` | `.copyWith(letterSpacing: 0)` — Phase 3 Task 5 에서 취소 |
+
+**토큰 값을 호출부 과반이 취소한다면 토큰이 틀린 것이다.** 영문 대문자 마이크로 라벨을 쓰는 호출부는 현재 **0곳**이다.
+
+`lib/core/theme/app_text_styles.dart` 의 `label` 을 고친다.
+
+```dart
+  /// 마이크로 라벨 (10px). 섹션 라벨, 배지, 바텀 네비 라벨.
+  ///
+  /// 자간은 0 이다. 이 앱의 라벨은 전부 한글이고, 한글에 양의 자간을 주면
+  /// 글자가 흩어져 보인다. 영문 대문자 라벨이 필요한 호출부가 생기면
+  /// 그쪽에서 `.copyWith(letterSpacing: 0.9)` 를 명시한다.
+  static const TextStyle label = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w700,
+    height: 1.2,
+  );
+```
+
+위 4개 호출부에서 이제 무의미해진 `letterSpacing: 0` 을 **지운다.** `copyWith` 에 다른 인자만 남으면 그대로 두고, `letterSpacing: 0` 하나뿐이었다면 `copyWith` 호출 자체를 지운다.
+
+Task 2 가 심어둔 가드가 이 변경을 강제한다 — `test/core/presentation/app_bottom_nav_test.dart` 의 `'라벨 자간을 0 으로 눌렀다'` 테스트가 `expect(AppTextStyles.label.letterSpacing, 0.9)` 로 **옛 값을 전제**하고 있으므로 먼저 실패한다. 그 단언을 아래로 바꾼다.
+
+```dart
+      // label 토큰은 자간 0 이다 (Task 7 에서 0.9 → 0). 네비 라벨은 한글이라
+      // 양의 자간을 주면 흩어져 보인다.
+      expect(AppTextStyles.label.letterSpacing, isNull);
+      expect(t.style!.letterSpacing, isNull);
+```
+
+`test/core/theme/app_text_styles_test.dart` 에도 `label` 의 자간을 단언하는 테스트가 있는지 확인하고, 있으면 같이 고친다.
+
+마지막으로 회귀 방지 테스트를 `app_text_styles_test.dart` 에 넣는다.
+
+```dart
+    test('label 의 자간은 0 이다 — 한글 라벨이 흩어지지 않게', () {
+      // 0.9 로 되돌리면 호출부 4곳이 다시 .copyWith(letterSpacing: 0) 으로
+      // 취소해야 한다. 그 반복이 이 토큰을 고치게 만든 이유다.
+      expect(AppTextStyles.label.letterSpacing, isNull);
+    });
+```
 
 - [ ] **Step 1: 수치 목표를 측정한다**
 

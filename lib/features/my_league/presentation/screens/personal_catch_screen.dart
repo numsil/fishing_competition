@@ -21,6 +21,8 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/services/location_consent_service.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class PersonalCatchScreen extends ConsumerStatefulWidget {
   const PersonalCatchScreen({super.key, this.initialImage});
@@ -203,32 +205,28 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
 
     return Scaffold(
       backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
-      appBar: AppBar(
-        backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
-        elevation: 0,
-        title: const Column(
+      appBar: AppAppBar(
+        leadingIcon: LucideIcons.x,
+        leadingSemanticLabel: '닫기',
+        titleWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text('개인 기록', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            Text('개인 기록',
+                style: AppTextStyles.h3
+                    .copyWith(color: AppColors.textPrimary)),
             Text('내 조과 앨범에 저장',
-                style: TextStyle(fontSize: 11, color: Color(0xFF888888), fontWeight: FontWeight.w400)),
+                style: AppTextStyles.label
+                    .copyWith(color: AppColors.textSecondary)),
           ],
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.pop(context),
-        ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: TextButton(
-              onPressed: _submitting ? null : _submit,
-              child: _submitting
-                  ? SizedBox(width: 18, height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: context.accentColor))
-                  : Text('등록',
-                      style: TextStyle(color: context.accentColor, fontWeight: FontWeight.w800, fontSize: 15)),
-            ),
+          AppButton(
+            label: '등록',
+            size: AppButtonSize.sm,
+            variant: AppButtonVariant.quiet,
+            loading: _submitting,
+            onPressed: _submitting ? null : _submit,
           ),
         ],
       ),

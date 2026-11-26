@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
@@ -10,6 +9,7 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../dm/data/dm_repository.dart';
 import '../../../feed/data/feed_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 /// 본인이 차단한 사용자 목록 + 해제 화면.
 /// Play Store UGC 정책상 사용자가 본인 차단 내역을 직접 확인·해제할 수 있어야 한다.
@@ -81,20 +81,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: const Text(
-          '차단한 사용자',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-        ),
-        backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: const AppAppBar(title: '차단한 사용자'),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder<List<BlockedUser>>(

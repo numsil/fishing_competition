@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_svg.dart';
 import '../../../../core/router/app_router.dart';
@@ -12,6 +11,7 @@ import '../../data/auth_repository.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -216,15 +216,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              size: 24, color: context.isDark ? Colors.white : Colors.black),
-          onPressed: () => context.go(AppRoutes.login),
-        ),
-      ),
+      appBar: AppAppBar(onBack: () => context.go(AppRoutes.login)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 28),

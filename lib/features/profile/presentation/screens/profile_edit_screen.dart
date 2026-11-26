@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/presentation/utils/withdraw_flow.dart';
 import '../../data/profile_repository.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key, required this.profile});
@@ -173,9 +174,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     final profile = ref.watch(myProfileProvider).valueOrNull ?? widget.profile;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('프로필 수정',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+      appBar: AppAppBar(
+        title: '프로필 수정',
         actions: [
           TextButton(
             onPressed: _loading ? null : _save,

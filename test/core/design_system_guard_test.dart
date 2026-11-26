@@ -4,9 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// 금지 패턴을 소스에서 직접 찾는다.
 ///
-/// spec 1 의 수치 목표를 자동 측정한다. 현재 범위는 `lib/core/` 의 위젯과
-/// 테마다. Phase 3~6 에서 `lib/features/` 를 정리하면 [scanRoots] 에 추가한다.
-const scanRoots = ['lib/core/widgets', 'lib/core/theme'];
+/// spec 1 의 수치 목표를 자동 측정한다. [scanRoots] 는 규칙 대부분이 훑는
+/// 디렉터리다: 공용 위젯, 테마, 그리고 Phase 3 의 새 셸 파일
+/// (`app_bottom_nav.dart`, `main_screen.dart`) 이 있는 `lib/core/presentation`.
+/// Phase 3~6 에서 `lib/features/` 를 정리하면 여기에 추가한다.
+const scanRoots = [
+  'lib/core/widgets',
+  'lib/core/theme',
+  'lib/core/presentation',
+];
 
 /// 규칙 하나. [bad] / [good] 은 정규식 자체를 검증하는 자기 테스트용 예시다.
 class Rule {
@@ -16,6 +22,7 @@ class Rule {
     required this.bad,
     required this.good,
     this.allow = const {},
+    this.roots = scanRoots,
   });
 
   final String pattern;
@@ -26,6 +33,10 @@ class Rule {
   /// 이 규칙에서 **영구히** 제외하는 파일 — 토큰 정의처럼 구조상 예외인 곳.
   /// 아직 못 고친 기존 코드는 여기가 아니라 [ratchet] 에 둔다.
   final Set<String> allow;
+
+  /// 이 규칙이 스캔하는 루트. 기본은 [scanRoots]. Phase 3 규칙은 `lib/features`
+  /// 가 대상이라 `lib` 전체를 본다.
+  final List<String> roots;
 }
 
 /// 폐기된 색 별칭 10종 전부. app_colors.dart 의 @Deprecated 목록과 같아야 한다.
@@ -97,6 +108,17 @@ final rules = <String, Rule>{
       bad: 'Radius.circular(8)',
       good: 'Radius.circular(r)',
       allow: {'lib/core/theme/app_radius.dart'}),
+  // ── Phase 3 — 셸. lib 전체를 스캔한다 (lib/features 포함). ──
+  // AppAppBar / SliverAppBar / `_FeedAppBar(` 같은 이름 일부는 잡지 않고,
+  // `appBar: AppBar(` · `=> AppBar(` · `return AppBar(` 는 잡는다.
+  // TabBar 로컬 스타일은 app_theme_tabbar_test.dart 가 괄호 균형 스캔으로 본다.
+  'raw-appbar': Rule(r'(?<![A-Za-z])(?<!App)(?<!Sliver)AppBar\(',
+      'AppAppBar 를 쓴다. 타이틀 크기와 우측 여백이 화면마다 달라진다',
+      bad: 'appBar: AppBar(title: const Text("리그"))',
+      good: "appBar: const AppAppBar(title: '리그')",
+      // AppAppBar 자신이 Material AppBar 를 감싼다 — 구조상 영구 예외.
+      allow: {'lib/core/widgets/app_app_bar.dart'},
+      roots: ['lib']),
 };
 
 /// 아직 규칙을 못 지키는 기존 코드의 **현재 위반 수** (파일 → 규칙 → 건수).
@@ -110,6 +132,20 @@ final rules = <String, Rule>{
 /// `deprecated-color-alias` 는 별칭 10종 전부를 센다 (최종 리뷰에서 3종 → 10종).
 /// confirm_dialog·slide_to_confirm 은 `error` 를 채움 토큰으로 바꿔 각각 줄었다.
 const ratchet = <String, Map<String, int>>{
+  // ── Phase 4 소유: feed_screen 분해(feed_app_bar) 때 AppAppBar 로 옮긴다 ──
+  // `_FeedAppBar` 래퍼 안의 AppBar 1곳. 피드 탭·검색 구조와 얽혀 있어 Phase 3 에서
+  // 옮기지 않았다. 늘면 실패한다.
+  'lib/features/feed/presentation/screens/feed_screen.dart': {
+    'raw-appbar': 1,
+  },
+  // ── Phase 6 소유: splash_screen 은 이 브랜치 이전부터 있던 기존 부채 ──
+  // 커스텀 애니메이션과 전용 near-black 팔레트를 쓴다. 색을 바꾸면 첫인상이
+  // 달라지므로 셸 단계에서 손대지 않고 Phase 6 에서 룩과 함께 정리한다.
+  // 규칙은 줄 단위로 센다 (:196 의 리터럴 2개는 1건). 늘면 실패한다.
+  'lib/core/presentation/screens/splash_screen.dart': {
+    'color-literal': 4,
+    'font-size-literal': 2,
+  },
   // ── 폐기 예정: StatusDot / StatBlock / AppSectionHeader 로 대체됨 ──
   // lib/features 에 호출처가 남아 있어 지금은 지울 수 없다. Phase 6 에서 삭제.
   'lib/core/widgets/info_chip.dart': {
@@ -296,7 +332,7 @@ void main() {
   group('금지 패턴 — 래칫', () {
     for (final e in rules.entries) {
       test('${e.key}: ${e.value.reason}', () {
-        final found = violationsByFile(scanRoots, RegExp(e.value.pattern),
+        final found = violationsByFile(e.value.roots, RegExp(e.value.pattern),
             allow: e.value.allow);
         final problems = <String>[];
         final files = {...found.keys, ...ratchet.keys};

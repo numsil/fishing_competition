@@ -77,8 +77,7 @@ class ScoreCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Text(
               '다음 티어까지 ${tier.next - score}pt',
-              style: AppTextStyles.label.copyWith(
-                  color: sub, letterSpacing: 0),
+              style: AppTextStyles.label.copyWith(color: sub),
             ),
           ),
         ],
@@ -101,7 +100,7 @@ class _TierBadge extends StatelessWidget {
         borderRadius: AppRadius.brSm,
       ),
       child: Text(name,
-          style: AppTextStyles.label.copyWith(color: color, letterSpacing: 0)),
+          style: AppTextStyles.label.copyWith(color: color)),
     );
   }
 }

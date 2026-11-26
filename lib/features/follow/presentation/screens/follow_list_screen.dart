@@ -12,6 +12,8 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../data/follow_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 enum FollowListType { followers, following }
 
@@ -176,28 +178,22 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
         widget.type == FollowListType.followers ? '팔로워' : '팔로잉';
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: Column(
+      appBar: AppAppBar(
+        titleWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(title,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 16)),
+                style: AppTextStyles.h3
+                    .copyWith(color: AppColors.textPrimary)),
             if (widget.username != null)
               Text(
                 '@${widget.username}',
-                style: TextStyle(fontSize: 11, color: sub),
+                style: AppTextStyles.label
+                    .copyWith(color: AppColors.textSecondary),
               ),
           ],
         ),
-        backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
       ),
       body: _buildBody(isDark, sub, me),
     );

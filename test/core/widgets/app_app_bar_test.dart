@@ -185,6 +185,48 @@ void main() {
       expect(barColor(), before);
       expect(barColor(), AppColors.bg);
     });
+
+    test('bottom 이 있으면 preferredSize 가 52 + bottom 높이다', () {
+      const tabs = TabBar(tabs: [Tab(text: 'A'), Tab(text: 'B')]);
+      const bar = AppAppBar(title: '랭킹', bottom: tabs);
+
+      expect(bar.preferredSize.height,
+          AppAppBar.toolbarHeight + tabs.preferredSize.height);
+    });
+
+    testWidgets('bottom 의 TabBar 가 실제로 그려지고 본문과 겹치지 않는다',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: const DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            appBar: AppAppBar(
+              title: '랭킹',
+              bottom: TabBar(tabs: [Tab(text: '전체'), Tab(text: '진행')]),
+            ),
+            body: Center(child: Text('본문')),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('전체'), findsOneWidget);
+      expect(find.text('진행'), findsOneWidget);
+
+      final tabBottom = tester.getRect(find.byType(TabBar)).bottom;
+      final bodyTop = tester.getRect(find.text('본문')).top;
+      expect(bodyTop, greaterThanOrEqualTo(tabBottom),
+          reason: '본문이 TabBar 아래로 들어갔다');
+    });
+
+    testWidgets('bottom 이 없으면 전체 높이가 정확히 52 다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '피드')));
+      await tester.pumpAndSettle();
+
+      final h = tester.getSize(find.byType(AppBar)).height;
+      expect(h, AppAppBar.toolbarHeight);
+    });
   });
 
   group('뒤로가기', () {
@@ -249,6 +291,140 @@ void main() {
       await tester.pumpWidget(wrapPushed(const AppAppBar(title: '상세')));
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('뒤로'), findsOneWidget);
+    });
+
+    testWidgets('leadingIcon 을 넘기면 그 아이콘을 그린다 — 닫기 흐름용', (tester) async {
+      await tester.pumpWidget(wrapPushed(const AppAppBar(
+        title: '조과 등록',
+        leadingIcon: LucideIcons.x,
+        leadingSemanticLabel: '닫기',
+      )));
+      await tester.pumpAndSettle();
+
+      final btn = tester.widget<AppIconButton>(
+        find.byKey(const Key('app-app-bar-back')),
+      );
+      expect(btn.icon, LucideIcons.x);
+      expect(btn.semanticLabel, '닫기');
+    });
+
+    testWidgets('leadingIcon 기본값은 chevronLeft 이고 라벨은 뒤로 다', (tester) async {
+      await tester.pumpWidget(wrapPushed(const AppAppBar(title: '상세')));
+      await tester.pumpAndSettle();
+
+      final btn = tester.widget<AppIconButton>(
+        find.byKey(const Key('app-app-bar-back')),
+      );
+      expect(btn.icon, LucideIcons.chevronLeft);
+      expect(btn.semanticLabel, '뒤로');
+    });
+
+    testWidgets('leadingIcon 을 줘도 showBack false 면 그리지 않는다', (tester) async {
+      await tester.pumpWidget(wrapPushed(const AppAppBar(
+        title: '조과 등록',
+        leadingIcon: LucideIcons.x,
+        showBack: false,
+      )));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
+    });
+
+    testWidgets('onBack 을 주면 기본 maybePop 대신 그걸 부른다 — 닫기 2곳이 의존', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(wrapPushed(AppAppBar(
+        title: '조과 등록',
+        leadingIcon: LucideIcons.x,
+        onBack: () => tapped++,
+      )));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+      // 콜백이 pop 을 대신했으므로 화면이 그대로 남아 있다.
+      expect(find.text('조과 등록'), findsOneWidget);
+    });
+
+    testWidgets('pop 할 수 없어도 onBack 이 있으면 뒤로가기를 그린다 — go() 로 진입한 화면',
+        (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(wrap(AppAppBar(
+        title: '회원가입',
+        onBack: () => tapped++,
+      )));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('app-app-bar-back')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+    });
+
+    testWidgets('pop 할 수 없고 onBack 도 없으면 그리지 않는다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '피드')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
+    });
+
+    testWidgets('showBack false 는 onBack 이 있어도 막는다 — 절대적 차단', (tester) async {
+      await tester.pumpWidget(wrap(AppAppBar(
+        title: '회원가입',
+        showBack: false,
+        onBack: () {},
+      )));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('app-app-bar-back')), findsNothing);
+    });
+
+    testWidgets('leadingEnabled false 면 버튼은 보이되 눌리지 않는다', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(wrapPushed(AppAppBar(
+        title: '피드에 공유',
+        leadingEnabled: false,
+        onBack: () => tapped++,
+      )));
+      await tester.pumpAndSettle();
+
+      // 자리를 지킨다 — 사라지면 titleSpacing 이 바뀌어 타이틀이 점프한다.
+      expect(find.byKey(const Key('app-app-bar-back')), findsOneWidget);
+
+      final btn = tester.widget<AppIconButton>(
+        find.byKey(const Key('app-app-bar-back')),
+      );
+      expect(btn.onTap, isNull, reason: '비활성이면 콜백이 등록되지 않는다');
+
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(tapped, 0);
+    });
+
+    testWidgets('leadingEnabled 기본값은 true 다', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(wrapPushed(AppAppBar(
+        title: '상세',
+        onBack: () => tapped++,
+      )));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('app-app-bar-back')));
+      await tester.pumpAndSettle();
+      expect(tapped, 1);
+    });
+
+    testWidgets('leadingEnabled false + onBack 없음 — 버튼은 남고 눌리지 않는다',
+        (tester) async {
+      // album_bundle_share_screen 이 쓰는 형태다. onBack 없이 비활성만 거는 경우
+      // 버튼이 사라지면 titleSpacing 이 바뀌어 타이틀이 점프한다.
+      await tester.pumpWidget(wrapPushed(const AppAppBar(
+        title: '피드에 공유',
+        leadingEnabled: false,
+      )));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('app-app-bar-back')), findsOneWidget);
+      final btn = tester.widget<AppIconButton>(
+        find.byKey(const Key('app-app-bar-back')),
+      );
+      expect(btn.onTap, isNull);
     });
   });
 

@@ -26,6 +26,7 @@ import '../widgets/league_team_ranking_tab.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/slide_to_confirm.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class LeagueDetailScreen extends ConsumerWidget {
   const LeagueDetailScreen({super.key, required this.leagueId});
@@ -42,7 +43,7 @@ class LeagueDetailScreen extends ConsumerWidget {
       ),
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(
-        appBar: AppBar(),
+        appBar: const AppAppBar(),
         body: Center(child: Text('불러오기 실패: $e')),
       ),
     );
@@ -786,13 +787,11 @@ class _FullscreenImageViewerState extends State<_FullscreenImageViewer> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text('${_current + 1} / ${widget.imageUrls.length}',
-            style: const TextStyle(color: Colors.white)),
-      ),
+      backgroundColor: AppColors.bg,
+      appBar: AppAppBar(
+          leadingIcon: LucideIcons.x,
+          leadingSemanticLabel: '닫기',
+          title: '${_current + 1} / ${widget.imageUrls.length}'),
       body: PageView.builder(
         controller: _ctrl,
         itemCount: widget.imageUrls.length,

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/auth_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 /// 1단계: 이메일 입력 → OTP 발송.
 /// 로그인 상태면 이메일 자동 채움 + 잠금 (다른 사람 계정 비번 변경 방지).
@@ -64,17 +63,8 @@ class _PasswordChangeEmailScreenState
     final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(_isLoggedIn ? '비밀번호 변경' : '비밀번호 찾기',
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
+      appBar: AppAppBar(
+        title: _isLoggedIn ? '비밀번호 변경' : '비밀번호 찾기',
       ),
       body: SafeArea(
         child: SingleChildScrollView(

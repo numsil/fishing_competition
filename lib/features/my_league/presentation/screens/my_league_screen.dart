@@ -10,6 +10,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/info_chip.dart';
 import '../../data/my_league_repository.dart';
@@ -54,15 +55,10 @@ class _MyLeagueScreenState extends ConsumerState<MyLeagueScreen>
 
     // Scaffold는 myLeaguesProvider 밖에 위치 — AppBar/TabBar는 rebuild되지 않음
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('나의 리그', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+      appBar: AppAppBar(
+        title: '나의 리그',
         bottom: TabBar(
           controller: _tab,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
-          indicatorColor: context.accentColor,
-          labelColor: context.accentColor,
-          unselectedLabelColor: sub,
           tabs: const [
             Tab(text: '개인 기록'),
             Tab(text: '참여 리그'),

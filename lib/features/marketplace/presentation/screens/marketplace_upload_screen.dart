@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 const _categories = ['낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -161,7 +162,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
     final isDark = context.isDark;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? '중고거래 수정' : '중고거래 등록')),
+      appBar: AppAppBar(title: _isEdit ? '중고거래 수정' : '중고거래 등록'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

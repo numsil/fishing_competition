@@ -94,12 +94,21 @@ class AppTheme {
           type: BottomNavigationBarType.fixed,
           elevation: 0,
         ),
-        tabBarTheme: const TabBarThemeData(
+        tabBarTheme: TabBarThemeData(
           labelColor: AppColors.accent,
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.accent,
           indicatorSize: TabBarIndicatorSize.tab,
           dividerColor: Colors.transparent,
+          // fontFamily 를 명시해야 한다 — ThemeData.fontFamily 는 textTheme
+          // 에만 적용되고 컴포넌트 테마의 TextStyle 에는 상속되지 않는다.
+          labelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+          ),
         ),
         chipTheme: ChipThemeData(
           backgroundColor: AppColors.surface2,
@@ -225,12 +234,21 @@ class AppTheme {
           type: BottomNavigationBarType.fixed,
           elevation: 0,
         ),
-        tabBarTheme: const TabBarThemeData(
+        tabBarTheme: TabBarThemeData(
           labelColor: AppColors.navy,
           unselectedLabelColor: AppColors.lightTextSub,
           indicatorColor: AppColors.navy,
           indicatorSize: TabBarIndicatorSize.tab,
           dividerColor: Colors.transparent,
+          // fontFamily 를 명시해야 한다 — ThemeData.fontFamily 는 textTheme
+          // 에만 적용되고 컴포넌트 테마의 TextStyle 에는 상속되지 않는다.
+          labelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelStyle: AppTextStyles.bodySm.copyWith(
+            fontFamily: AppTextStyles.fontFamily,
+          ),
         ),
         chipTheme: ChipThemeData(
           backgroundColor: AppColors.lightDivider,

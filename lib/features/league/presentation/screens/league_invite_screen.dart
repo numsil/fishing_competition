@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/league_invite_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 class LeagueInviteScreen extends ConsumerStatefulWidget {
   const LeagueInviteScreen({
@@ -114,7 +115,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
     final sentAsync = ref.watch(sentLeagueInvitesProvider(widget.leagueId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('유저 초대')),
+      appBar: const AppAppBar(title: '유저 초대'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(sentLeagueInvitesProvider(widget.leagueId));

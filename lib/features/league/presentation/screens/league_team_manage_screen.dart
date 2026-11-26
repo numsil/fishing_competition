@@ -17,6 +17,7 @@ import '../../data/team_assign_options.dart';
 import '../../data/team_capacity.dart';
 import '../widgets/team_member_add_sheet.dart';
 import '../widgets/team_name_dialog.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 
 /// 셔플 되돌리기가 실패했을 때 스냅샷을 버려야 하는가.
 ///
@@ -102,7 +103,7 @@ class _LeagueTeamManageScreenState
     final capacity = _capacityDraft ?? serverCapacity;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('팀 관리')),
+      appBar: const AppAppBar(title: '팀 관리'),
       body: teamsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('팀 정보를 불러오지 못했습니다: $e')),

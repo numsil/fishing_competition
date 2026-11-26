@@ -6,6 +6,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 
 class UnitsScreen extends StatelessWidget {
@@ -15,29 +16,15 @@ class UnitsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final bg = isDark ? AppColors.darkBg : Colors.white;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
 
     return DefaultTabController(
       length: 4,
       child: Scaffold(
         backgroundColor: bg,
-        appBar: AppBar(
-          backgroundColor: bg,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          iconTheme: IconThemeData(color: textColor),
-          title: Text(
-            '단위 변환',
-            style: AppTextStyles.heading3.copyWith(color: textColor),
-          ),
+        appBar: AppAppBar(
+          title: '단위 변환',
           bottom: TabBar(
             isScrollable: true,
-            labelColor: context.accentColor,
-            unselectedLabelColor:
-                isDark ? AppColors.darkTextSub : AppColors.lightTextSub,
-            indicatorColor: context.accentColor,
-            labelStyle: AppTextStyles.bodyBold,
-            unselectedLabelStyle: AppTextStyles.body,
             tabs: const [
               Tab(text: '낚시줄 호수↔lb'),
               Tab(text: '싱커 호수↔g'),

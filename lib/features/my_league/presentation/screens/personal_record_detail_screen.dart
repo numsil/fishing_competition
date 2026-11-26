@@ -21,6 +21,8 @@ import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/utils/image_downloader.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 
 class PersonalRecordDetailScreen extends ConsumerStatefulWidget {
   const PersonalRecordDetailScreen({super.key, required this.post});
@@ -158,36 +160,26 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
   Widget build(BuildContext context) {
     final bg = context.isDark ? AppColors.darkBg : Colors.white;
     final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final iconColor = context.isDark ? Colors.white : Colors.black;
     final hasGps = post.lat != null && post.lng != null;
     final isOwner = ref.watch(currentUserProvider)?.id == post.userId;
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text('내 기록', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft, color: iconColor),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: AppAppBar(
+        title: '내 기록',
         actions: [
           if (isOwner)
             (_sharing || _downloading)
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Center(
-                      child: SizedBox(
-                        width: 18, height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: context.accentColor),
-                      ),
+                ? Center(
+                    child: SizedBox(
+                      width: 18, height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: context.accentColor),
                     ),
                   )
-                : IconButton(
-                    icon: Icon(LucideIcons.moreHorizontal, color: iconColor),
-                    onPressed: () => _openMoreMenu(context.isDark, context.accentColor),
+                : AppIconButton(
+                    icon: LucideIcons.moreHorizontal,
+                    semanticLabel: '더보기',
+                    onTap: () => _openMoreMenu(context.isDark, context.accentColor),
                   ),
         ],
       ),

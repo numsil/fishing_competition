@@ -52,14 +52,16 @@ void main() {
     });
   });
 
-  group('letter-spacing — 큰 글자는 좁히고 마이크로 라벨은 넓힌다', () {
+  group('letter-spacing — 큰 글자는 좁히고 마이크로 라벨은 0', () {
     test('28px 이상은 음수 트래킹', () {
       expect(AppTextStyles.display.letterSpacing, lessThan(0));
       expect(AppTextStyles.h1.letterSpacing, lessThan(0));
     });
 
-    test('label(10px) 은 양수 트래킹 — 대문자 마이크로 라벨', () {
-      expect(AppTextStyles.label.letterSpacing, greaterThan(0));
+    test('label 의 자간은 0 이다 — 한글 라벨이 흩어지지 않게', () {
+      // 0.9 로 되돌리면 호출부 4곳이 다시 .copyWith(letterSpacing: 0) 으로
+      // 취소해야 한다. 그 반복이 이 토큰을 고치게 만든 이유다.
+      expect(AppTextStyles.label.letterSpacing, isNull);
       expect(AppTextStyles.label.fontWeight, FontWeight.w700);
     });
   });
