@@ -101,8 +101,8 @@ class AppTextStyles {
   @Deprecated('AppTextStyles.h3 를 쓸 것. Phase 6에서 제거된다.')
   static const TextStyle heading3 = h3;
 
-  @Deprecated('AppTextStyles.body 를 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle heading4 = body;
+  @Deprecated('AppTextStyles.bodyBold 를 쓸 것. Phase 6에서 제거된다.')
+  static const TextStyle heading4 = bodyBold;
 
   @Deprecated('AppTextStyles.body 를 쓸 것. Phase 6에서 제거된다.')
   static const TextStyle bodyBold =

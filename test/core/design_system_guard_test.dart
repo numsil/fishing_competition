@@ -28,6 +28,10 @@ class Rule {
   final Set<String> allow;
 }
 
+/// 폐기된 색 별칭 10종 전부. app_colors.dart 의 @Deprecated 목록과 같아야 한다.
+const aliasPattern =
+    r'\bAppColors\.(darkBg|darkSurface|darkSurface2|darkText|darkTextSub|darkDivider|neonGreen|neonGreenDim|error|liveRed)\b';
+
 final rules = <String, Rule>{
   // ── 테두리 — spec 3.2 ──
   'border-all': Rule(r'\bBorder\.all\s*\(', '테두리 대신 surface 단계로 구분할 것',
@@ -50,7 +54,7 @@ final rules = <String, Rule>{
       bad: 'color: Colors.red',
       good: 'color: Colors.transparent'),
   'deprecated-color-alias': Rule(
-      r'\bAppColors\.(darkSurface2|darkTextSub|error)\b', '새 토큰을 쓸 것',
+      aliasPattern, '새 토큰을 쓸 것',
       bad: 'AppColors.darkTextSub', good: 'AppColors.textSecondary'),
   // ── 타이포 — spec 4.2 ──
   'font-weight-heavy': Rule(r'FontWeight\.(w800|w900)\b', 'w700 상한',
@@ -103,6 +107,8 @@ final rules = <String, Rule>{
 /// 비면 파일 항목을 지운다. Phase 6 에서 이 맵 전체가 사라지는 게 목표다.
 ///
 /// 이유는 파일마다 적는다 (2026-11-26).
+/// `deprecated-color-alias` 는 별칭 10종 전부를 센다 (최종 리뷰에서 3종 → 10종).
+/// confirm_dialog·slide_to_confirm 은 `error` 를 채움 토큰으로 바꿔 각각 줄었다.
 const ratchet = <String, Map<String, int>>{
   // ── 폐기 예정: StatusDot / StatBlock / AppSectionHeader 로 대체됨 ──
   // lib/features 에 호출처가 남아 있어 지금은 지울 수 없다. Phase 6 에서 삭제.
@@ -113,7 +119,7 @@ const ratchet = <String, Map<String, int>>{
   },
   'lib/core/widgets/stat_widgets.dart': {
     'border-all': 2,
-    'deprecated-color-alias': 3,
+    'deprecated-color-alias': 4,
     'font-weight-heavy': 3,
     'font-size-literal': 6,
     'icon-size-literal': 1,
@@ -130,7 +136,7 @@ const ratchet = <String, Map<String, int>>{
   'lib/core/widgets/confirm_dialog.dart': {
     'border-side': 1,
     'divider': 1,
-    'deprecated-color-alias': 2,
+    'deprecated-color-alias': 3,
     'font-weight-heavy': 1,
     'font-size-literal': 2,
     'material-button': 2,
@@ -140,7 +146,7 @@ const ratchet = <String, Map<String, int>>{
   'lib/core/widgets/update_dialog.dart': {
     'border-side': 1,
     'divider': 1,
-    'deprecated-color-alias': 2,
+    'deprecated-color-alias': 5,
     'font-weight-heavy': 1,
     'font-size-literal': 5,
     'material-button': 2,
@@ -162,7 +168,7 @@ const ratchet = <String, Map<String, int>>{
   'lib/core/widgets/slide_to_confirm.dart': {
     'border-all': 1,
     'color-literal': 3,
-    'deprecated-color-alias': 5,
+    'deprecated-color-alias': 3,
     'font-weight-heavy': 1,
     'font-size-literal': 4,
     'material-button': 1,
@@ -170,6 +176,10 @@ const ratchet = <String, Map<String, int>>{
     'icon-size-literal': 5,
     'border-radius-literal': 1,
     'radius-literal': 1,
+  },
+  // 입력 위젯의 텍스트색 별칭 1건. 래칫 확장(별칭 10종 전부) 으로 새로 잡혔다.
+  'lib/core/widgets/app_text_field.dart': {
+    'deprecated-color-alias': 1,
   },
   // Border.all 링 + borderColor 계약 때문에 호출처가 많다. Phase 6 에서 TierAvatar 와 통합.
   'lib/core/widgets/user_avatar.dart': {
@@ -257,6 +267,19 @@ void main() {
       });
     }
 
+    test('deprecated-color-alias 가 app_colors.dart 의 @Deprecated 색을 빠짐없이 덮는다', () {
+      final src = File('lib/core/theme/app_colors.dart').readAsStringSync();
+      final names = RegExp(r"@Deprecated\([^\n]*\)\s*static const Color (\w+)\s*=")
+          .allMatches(src)
+          .map((m) => m.group(1)!)
+          .toList();
+      expect(names.length, 10, reason: '폐기 색 수가 바뀌었다. aliasPattern 도 갱신할 것');
+      final re = RegExp(aliasPattern);
+      for (final n in names) {
+        expect(re.hasMatch('AppColors.$n'), isTrue, reason: '$n 이 패턴에 없다');
+      }
+    });
+
     test('radius 규칙은 변수 인자를 허용하고 숫자 리터럴만 잡는다', () {
       final br = RegExp(rules['border-radius-literal']!.pattern);
       expect(br.hasMatch('BorderRadius.circular(r)'), isFalse);
@@ -330,7 +353,7 @@ void main() {
     test('lib/features 의 폐기 토큰 참조 수를 출력한다', () {
       final v = violations(
         ['lib/features'],
-        RegExp(r'\bAppColors\.(darkSurface2|darkTextSub|error)\b'),
+        RegExp(aliasPattern),
       );
       // ignore: avoid_print
       print('[guard] lib/features 폐기 색 별칭(일부): ${v.length}건 (Phase 6 목표 0)');

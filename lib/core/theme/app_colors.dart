@@ -25,8 +25,8 @@ class AppColors {
 
   /// 10px 대문자 마이크로 라벨 전용.
   ///
-  /// `bg` 위에서만 AA(4.68:1)를 통과한다. `surface1`(4.28:1) /
-  /// `surface2`(3.99:1) 위에서는 미달하므로 **카드 안에서는
+  /// `bg` 위에서만 AA(4.68:1)를 통과한다. `surface1`(4.33:1) /
+  /// `surface2`(4.00:1) 위에서는 미달하므로 **카드 안에서는
   /// [textSecondary]를 쓴다.** 의미 전달에 필수적인 텍스트에 쓰지 않는다.
   static const Color textTertiary = Color(0xFF7A7A84);
 
@@ -69,9 +69,12 @@ class AppColors {
 
   // ── Tier (점수 등급) ──────────────────────────────
   // 회색 → 블루 → 바이올렛 → 로즈 → 골드의 단일 색상환 진행.
-  // 명도·채도를 맞춰 서로 어울리게 한다. accent(녹색)와 혼동되지
+  // 색상환 진행에 따라 서로 어울리게 한다. 단 tierRookie 는 의도적으로
+  // 거의 무채색(채도 0.035)이다 — tier_test 가 이 성질에 의존하므로
+  // 다른 티어에 맞춰 채도를 올리지 말 것. accent(녹색)와 혼동되지
   // 않도록 녹색 계열을 쓰지 않는다.
   static const Color tierRookie = Color(0xFF8A8A93);
+  // info 와 hex 가 같지만 서로 독립이다 — 한쪽을 바꿔도 다른 쪽을 따라 바꾸지 않는다.
   static const Color tierAngler = Color(0xFF6FA8C7);
   static const Color tierPro = Color(0xFF5B8FE0);
   static const Color tierDiamond = Color(0xFF7D7BE8);

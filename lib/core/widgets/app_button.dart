@@ -233,9 +233,17 @@ class AppButton extends StatelessWidget {
       child: body,
     );
 
+    // AppTappable 은 Semantics 를 갖지 않는다. 버튼 역할과 활성 상태는 여기서
+    // 노출한다 (AppIconButton 과 같은 계약). 로딩 중에는 탭이 막히므로 비활성.
+    final Widget semantic = Semantics(
+      button: true,
+      enabled: onPressed != null && !loading,
+      child: tappable,
+    );
+
     return fullWidth
-        ? SizedBox(width: double.infinity, child: tappable)
-        : tappable;
+        ? SizedBox(width: double.infinity, child: semantic)
+        : semantic;
   }
 }
 

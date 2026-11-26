@@ -24,13 +24,14 @@ double _contrast(Color a, Color b) {
 
 /// 0~360. 무채색이면 null.
 ///
-/// 임계값 0.05 — `tierRookie #8A8A93` 은 R·G 와 B 가 9/255(0.035) 차이나는
-/// 미세하게 찬 회색이다. 더 낮은 임계값을 쓰면 유채색으로 잡힌다.
+/// 임계값 0.08 — 무채색에 가까운 두 티어가 이 아래에 있어야 한다:
+/// `tierRookie #8A8A93`(채도 0.035)과 `tierSilver #B8BCC4`(0.047, 더 빠듯한 쪽).
+/// 가장 낮은 유채색 티어 angler 는 0.345 라 여유가 크다.
 double? _hue(Color c) {
   final r = c.r, g = c.g, b = c.b;
   final mx = math.max(r, math.max(g, b));
   final mn = math.min(r, math.min(g, b));
-  if ((mx - mn) < 0.05) return null;
+  if ((mx - mn) < 0.08) return null;
   final d = mx - mn;
   double h;
   if (mx == r) {

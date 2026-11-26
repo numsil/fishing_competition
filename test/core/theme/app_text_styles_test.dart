@@ -84,6 +84,15 @@ void main() {
       }
     });
 
+    test('heading1~4 는 각각 h2/h3/h3/bodyBold 를 가리킨다 — 강조(굵기)를 잃지 않는다', () {
+      expect(AppTextStyles.heading1, AppTextStyles.h2);
+      expect(AppTextStyles.heading2, AppTextStyles.h3);
+      expect(AppTextStyles.heading3, AppTextStyles.h3);
+      // 구 heading4 는 15/w800 이었다. body(w500)를 가리키면 본문과 구분이 안 된다.
+      expect(AppTextStyles.heading4, AppTextStyles.bodyBold);
+      expect(AppTextStyles.heading4.fontWeight, FontWeight.w700);
+    });
+
     test('body 가 15px 로 상향됐다 — spec 4.2 의 14→15', () {
       expect(AppTextStyles.body.fontSize, 15.0);
     });

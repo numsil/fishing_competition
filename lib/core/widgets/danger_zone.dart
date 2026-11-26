@@ -37,6 +37,10 @@ class DangerAction {
 /// **라벨 텍스트 1겹**뿐이고 배경·테두리에는 쓰지 않는다. 결과는
 /// [DangerAction.description] 에 중성색으로 적는다.
 ///
+/// **`micro` 헤더 예외.** [AppSectionHeader] 의 `micro`(textTertiary)는 관리 화면에
+/// 쓰지 않는 게 원칙이나, 이 위젯은 `bg` 위에 직접 렌더되므로(AA 4.68) 쓴다.
+/// 카드(surface1~3) 안에 넣으면 대비가 4.33/4.00/3.54 로 미달이니 넣지 말 것.
+///
 /// 좌우 여백은 호출부가 정한다. 여기서 들여쓰면 헤더만 밀려 아래 그룹과
 /// 어긋난다. 폭: 타이트하면 전체 폭, 느슨하면 가장 넓은 행에 맞춘다.
 class DangerZone extends StatelessWidget {

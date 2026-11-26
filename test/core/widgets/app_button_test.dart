@@ -1,3 +1,4 @@
+import 'dart:ui' show Tristate;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fishing_competition/core/theme/app_colors.dart';
@@ -536,6 +537,30 @@ void main() {
         wrap(AppButton(label: '저장', size: AppButtonSize.sm, onPressed: () {})),
       );
       expect(tester.getSize(find.byType(AppButton)).height, 32.0);
+    });
+  });
+
+  group('시맨틱 — 버튼 역할과 활성 상태', () {
+    testWidgets('onPressed 가 있으면 활성 버튼으로 노출된다', (tester) async {
+      await tester.pumpWidget(wrap(AppButton(label: '저장', onPressed: () {})));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('저장')),
+        matchesSemantics(
+          label: '저장',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+          isFocusable: false,
+        ),
+      );
+    });
+
+    testWidgets('onPressed 가 null 이면 비활성 버튼으로 노출된다', (tester) async {
+      await tester.pumpWidget(wrap(const AppButton(label: '저장', onPressed: null)));
+      final node = tester.getSemantics(find.bySemanticsLabel('저장'));
+      expect(node.flagsCollection.isButton, isTrue);
+      expect(node.flagsCollection.isEnabled, Tristate.isFalse);
     });
   });
 }

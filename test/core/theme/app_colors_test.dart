@@ -1,8 +1,11 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fishing_competition/core/theme/app_colors.dart';
+import 'package:fishing_competition/core/widgets/app_snack_bar.dart';
+import 'package:fishing_competition/core/widgets/confirm_dialog.dart';
+import 'package:fishing_competition/core/widgets/slide_to_confirm.dart';
 
 /// WCAG 2.1 상대 휘도.
 double _luminance(Color c) {
@@ -58,7 +61,6 @@ void main() {
     });
   });
 
-
   group('Text — WCAG AA (4.5:1)', () {
     test('textPrimary는 3개 surface 위에서 AAA(7:1) 이상', () {
       for (final bg in [AppColors.bg, AppColors.surface1, AppColors.surface2]) {
@@ -94,8 +96,8 @@ void main() {
       }
     });
 
-    test('dangerSolid 위의 흰 텍스트가 AA 이상 — 면 채움 전용이므로', () {
-      expect(contrastRatio(const Color(0xFFFFFFFF), AppColors.dangerSolid),
+    test('dangerSolid 위의 onDanger 가 AA 이상 — AppButton·ConfirmDialog·SlideToConfirm 이 의존', () {
+      expect(contrastRatio(AppColors.onDanger, AppColors.dangerSolid),
           greaterThanOrEqualTo(4.5));
     });
 
@@ -128,6 +130,100 @@ void main() {
     test('구 divider가 surface3을 가리킨다', () {
       expect(AppColors.darkDivider, AppColors.surface3);
     });
+  });
+
+  group('채움 위의 글자 — 시맨틱 토큰을 면으로 쓰지 않는다', () {
+    // danger/accent 등은 어두운 면 위의 "글자색"이다. 이걸 면으로 쓰고 흰 글자를
+    // 얹으면 1.3~2.6:1 로 무너진다. 아래는 실제 위젯이 칠하는 색을 읽어 검증한다.
+    const dangerLike = [
+      AppColors.danger,
+      AppColors.error,
+      AppColors.live,
+      AppColors.liveRed,
+    ];
+
+    testWidgets('ConfirmDialog 확인 버튼 면 위 글자가 AA 이상 — 기본값과 호출부가 넘기는 빨강 모두',
+        (tester) async {
+      for (final c in <Color?>[null, ...dangerLike]) {
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: ConfirmDialog(
+                title: '삭제', content: '내용', confirmText: '확인', confirmColor: c),
+          ),
+        ));
+        final btn = tester.widget<TextButton>(
+            find.widgetWithText(TextButton, '확인'));
+        final bg = btn.style!.backgroundColor!.resolve({})!;
+        final fg = btn.style!.foregroundColor!.resolve({})!;
+        expect(bg, AppColors.dangerSolid, reason: 'confirmColor=$c');
+        expect(contrastRatio(fg, bg), greaterThanOrEqualTo(4.5),
+            reason: 'confirmColor=$c');
+      }
+    });
+
+    testWidgets('SlideToConfirm 썸 면 위 아이콘이 AA 이상 — 기본값과 danger 를 넘길 때',
+        (tester) async {
+      for (final c in <Color?>[null, ...dangerLike]) {
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: SlideToConfirm(label: '밀어서 삭제', color: c, onConfirmed: () {}),
+          ),
+        ));
+        final thumb = tester.widget<AnimatedContainer>(
+            find.byType(AnimatedContainer).first);
+        final bg = (thumb.decoration! as BoxDecoration).color!;
+        final icon = tester.widget<Icon>(find
+            .descendant(
+                of: find.byType(AnimatedContainer), matching: find.byType(Icon))
+            .first);
+        expect(bg, AppColors.dangerSolid, reason: 'color=$c');
+        expect(contrastRatio(icon.color!, bg), greaterThanOrEqualTo(4.5),
+            reason: 'color=$c');
+      }
+    });
+
+    for (final kind in ['success', 'error', 'warning', 'info']) {
+      testWidgets('AppSnackBar.$kind — 글자와 아이콘이 면(surface2) 위에서 AA 이상',
+          (tester) async {
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () {
+                  switch (kind) {
+                    case 'success':
+                      AppSnackBar.success(context, '메시지');
+                    case 'error':
+                      AppSnackBar.error(context, '메시지');
+                    case 'warning':
+                      AppSnackBar.warning(context, '메시지');
+                    default:
+                      AppSnackBar.info(context, '메시지');
+                  }
+                },
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ));
+        await tester.tap(find.text('go'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+
+        final box = tester.widget<Container>(find
+            .ancestor(of: find.text('메시지'), matching: find.byType(Container))
+            .first);
+        final bg = (box.decoration! as BoxDecoration).color!;
+        final text = tester.widget<Text>(find.text('메시지'));
+        final icon = tester.widget<Icon>(find.byType(Icon));
+        expect(bg, AppColors.surface2);
+        expect(contrastRatio(text.style!.color!, bg), greaterThanOrEqualTo(4.5));
+        expect(contrastRatio(icon.color!, bg), greaterThanOrEqualTo(4.5));
+
+        await tester.pump(const Duration(seconds: 3));
+        await tester.pumpAndSettle();
+      });
+    }
   });
 
   group('팀 색상 — DB에 저장되는 키라 변경 금지', () {

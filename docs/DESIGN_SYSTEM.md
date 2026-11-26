@@ -74,7 +74,7 @@ AppColors.gold / silver / bronze   // 랭킹 1·2·3위
 | `error` | 글자는 `danger`, 면은 `dangerSolid` |
 | `liveRed` | `live` |
 
-> **Phase 6 선행 조건.** `@Deprecated` 는 이 프로젝트에서 **마이그레이션 신호를 전혀 내지 않는다.** `deprecated_member_use_from_same_package` 는 린트 규칙이고 `flutter_lints` 에 없다. 실측: `lib/features` 의 구 토큰 참조 72건, analyze 경고 0건. Phase 6 착수 시 `analysis_options.yaml` 의 `linter: rules:` 에 `deprecated_member_use_from_same_package: true` 를 켜서 worklist 를 얻는다. **지금 켜지 않는다** — 남은 작업 전체의 analyze 신호가 묻힌다.
+> **Phase 6 선행 조건.** `@Deprecated` 는 이 프로젝트에서 **마이그레이션 신호를 전혀 내지 않는다.** `deprecated_member_use_from_same_package` 는 린트 규칙이고 `flutter_lints` 에 없다. 실측(2026-11-26): `lib/features` 의 구 색 별칭 참조 237줄 / 44개 파일 (`grep -rEn 'AppColors\.(darkBg|darkSurface|darkSurface2|darkText|darkTextSub|darkDivider|neonGreen|neonGreenDim|error|liveRed)\b' lib/features`, 주석 줄 제외), 구 텍스트 스타일 별칭 52건 (`heading1~4|bodyBold|bodySmall|caption|captionSmall|badge`), 폐기 버튼 variant/tone 18건 — 합계 약 307건. analyze 경고 0건. Phase 6 착수 시 `analysis_options.yaml` 의 `linter: rules:` 에 `deprecated_member_use_from_same_package: true` 를 켜서 worklist 를 얻는다. **지금 켜지 않는다** — 남은 작업 전체의 analyze 신호가 묻힌다.
 
 ### 1.7 라이트 모드
 
@@ -323,6 +323,8 @@ AppSectionHeader(title: 'LEAGUE', micro: true)       // 10px 대문자, 에디�
 
 `SectionLabel` 을 대체한다. `micro` 는 `textTertiary` 를 쓰므로 **`bg` 위에서만** 쓴다(§1.2). 관리·리스트 화면에는 쓰지 않는다.
 
+**예외: `DangerZone`.** 관리 화면 맨 아래에 놓이지만 `bg` 위에 직접 렌더되므로(카드 안에 넣지 않는다) 헤더에 `micro` 를 쓴다. 카드(surface1~3) 안에서는 대비가 4.33 / 4.00 / 3.54 로 AA 미달이므로, Phase 5 이관 시 DangerZone 을 카드 안에 넣는다면 `micro` 를 쓰면 안 된다.
+
 ### 7.9 DangerZone
 
 ```dart
@@ -429,7 +431,7 @@ AppTextStyles.body.copyWith(color: AppColors.textPrimary)
 
 ### 9.5 금지 패턴과 가드 테스트
 
-`test/core/design_system_guard_test.dart` 가 소스를 직접 읽어 금지 패턴을 찾고, 있으면 **CI 를 실패**시킵니다. 줄 단위 정규식이고 `//` 로 시작하는 주석 줄은 건너뜁니다.
+`test/core/design_system_guard_test.dart` 가 소스를 직접 읽어 금지 패턴을 찾고, 있으면 `flutter test` 가 실패합니다. **현재 CI(`.github/workflows/build.yml`)는 `flutter test` 를 실행하지 않으므로 로컬에서만 동작합니다.** CI 에 `flutter test` 단계를 추가하는 것을 권장합니다(후속 작업). 줄 단위 정규식이고 `//` 로 시작하는 주석 줄은 건너뜁니다.
 
 | 규칙 | 패턴 |
 |---|---|
