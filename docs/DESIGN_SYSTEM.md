@@ -350,6 +350,8 @@ appBar: AppAppBar(titleWidget: _Header(), bottom: TabBar(...))
 | `leadingIcon` | `LucideIcons.chevronLeft` | 닫기 흐름(모달성 화면)에서 `LucideIcons.x` 로 바꾼다 |
 | `leadingSemanticLabel` | `'뒤로'` | 스크린리더 라벨. 아이콘을 바꾸면 `'닫기'` 처럼 함께 바꾼다 |
 | `leadingEnabled` | `true` | `false` 면 뒤로가기를 비활성 표시로 그린다 (진행 중이라 나갈 수 없을 때) |
+| `showBack` | `true` | `false` 면 항상 숨긴다. `true` 여도 `Navigator.canPop()` 이 false 이고 `onBack` 도 없으면 그리지 않는다 |
+| `onBack` | `Navigator.maybePop` | 뒤로가기 동작. **넘기면 `canPop` 이 false 인 화면(`go` 로 진입한 signup 등)에서도 leading 이 그려진다** — 그런 호출부에서 지우지 말 것 |
 
 ```dart
 // 닫기 흐름 — league_catch_screen, personal_catch_screen, league_detail_screen(내부 시트)

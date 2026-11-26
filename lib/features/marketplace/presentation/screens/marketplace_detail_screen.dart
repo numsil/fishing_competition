@@ -543,10 +543,10 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppAppBar(
-        titleWidget: widget.images.length > 1
-            ? Text('${_current + 1} / ${widget.images.length}',
-                style: AppTextStyles.bodySm
-                    .copyWith(color: AppColors.textPrimary))
+        leadingIcon: LucideIcons.x,
+        leadingSemanticLabel: '닫기',
+        title: widget.images.length > 1
+            ? '${_current + 1} / ${widget.images.length}'
             : null,
       ),
       body: PageView.builder(

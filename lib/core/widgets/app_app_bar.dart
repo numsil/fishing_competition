@@ -8,8 +8,8 @@ import 'app_icon_button.dart';
 
 /// 공용 AppBar.
 ///
-/// AppBar 40곳이 개별 구현되어 타이틀 크기와 액션 간격이 화면마다
-/// 달랐다. 이 위젯으로 통일한다.
+/// 화면마다 개별 구현되던 AppBar(리터럴 `appBar: AppBar(` 38곳 + 헬퍼 1곳)는
+/// 타이틀 크기와 액션 간격이 달랐다. 이 위젯으로 통일한다.
 ///
 /// 뒤로가기는 Material `BackButton` 대신 [AppIconButton]을 쓴다 —
 /// 아이콘 체계와 탭 반응을 앱 전체와 맞추기 위해서다.
@@ -51,10 +51,16 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final List<Widget> actions;
 
-  /// `Navigator.canPop`이 false면 무시된다.
+  /// 뒤로가기(leading) 표시 여부. `false` 면 항상 숨긴다(절대적 차단).
+  ///
+  /// `true` 일 때는 `Navigator.canPop()` 이 true **이거나** [onBack] 이
+  /// 있으면 그린다. `context.go` 로 진입해 스택이 비어 있어도 [onBack] 을
+  /// 넘기면 버튼이 나온다 (signup 이 로그인으로 돌아가는 경로). 따라서
+  /// 그런 호출부의 [onBack] 은 중복이 아니므로 지우지 않는다.
   final bool showBack;
 
-  /// 기본 동작은 `Navigator.maybePop`.
+  /// 기본 동작은 `Navigator.maybePop`. 넘기면 `canPop` 이 false 인 화면에서도
+  /// 뒤로가기가 그려진다 ([showBack] 참고).
   final VoidCallback? onBack;
 
   /// 예: `TabBar`. 높이가 [preferredSize]에 더해진다.
