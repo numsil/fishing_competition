@@ -95,7 +95,7 @@ AppColors.gold / silver / bronze   // 랭킹 1·2·3위
 | `h3` | 17 | w600 | 리스트 섹션 헤더, 로우 제목 |
 | `body` | 15 | w500 | 기본 본문, 버튼 라벨(lg/md) |
 | `bodySm` | 13 | w500 | 보조 본문, 메타정보, 버튼 라벨(sm) |
-| `label` | 10 | w700 | 대문자 마이크로 라벨 (`letterSpacing` +0.09em) |
+| `label` | 10 | w700 | 마이크로 라벨. 자간 0 (한글 라벨이라 양의 자간은 글자를 흩는다. 영문 대문자가 필요하면 호출부에서 `copyWith(letterSpacing: 0.9)`) |
 
 - 인접 단이 모두 2px 이상 차이난다 (40/28/20/17/15/13/10). 위계는 크기 차이로 만든다.
 - **`FontWeight` 상한은 w700.** w800/w900 금지. `FontWeight` 의 숫자는 `.value` 로 읽는다 (`.index` 는 0부터 세는 순번이라 틀린다).
@@ -343,7 +343,27 @@ appBar: AppAppBar(title: '리그', actions: [AppIconButton(...)])
 appBar: AppAppBar(titleWidget: _Header(), bottom: TabBar(...))
 ```
 
-`AppBar` 40곳의 개별 구현을 대체한다. 타이틀은 h2 한 줄 ellipsis, 뒤로가기는 자동(`showBack: false` 로 끈다), `bottom` 높이는 자동 반영. `centerTitle` / `elevation` / `backgroundColor` / `titleTextStyle` 은 지정하지 않는다.
+`AppBar` 38곳의 개별 구현을 대체했다 (`lib/features` 의 `appBar: AppBar(` 는 0곳). 타이틀은 h2 한 줄 ellipsis, 뒤로가기는 자동(`showBack: false` 로 끈다), `bottom` 높이는 자동 반영. `centerTitle` / `elevation` / `backgroundColor` / `titleTextStyle` 은 지정하지 않는다.
+
+| 인자 | 기본값 | 용도 |
+|---|---|---|
+| `leadingIcon` | `LucideIcons.chevronLeft` | 닫기 흐름(모달성 화면)에서 `LucideIcons.x` 로 바꾼다 |
+| `leadingSemanticLabel` | `'뒤로'` | 스크린리더 라벨. 아이콘을 바꾸면 `'닫기'` 처럼 함께 바꾼다 |
+| `leadingEnabled` | `true` | `false` 면 뒤로가기를 비활성 표시로 그린다 (진행 중이라 나갈 수 없을 때) |
+
+```dart
+// 닫기 흐름 — league_catch_screen, personal_catch_screen, league_detail_screen(내부 시트)
+appBar: AppAppBar(title: '조과 등록', leadingIcon: LucideIcons.x, leadingSemanticLabel: '닫기')
+```
+
+### 7.10.1 AppBottomNav
+
+`lib/core/presentation/widgets/app_bottom_nav.dart`. 메인 셸의 하단 네비. 활성 탭은 `accent` 색과 w700, 비활성은 `textSecondary` 와 w500 — 색만으로 표시하지 않는다 (WCAG 1.4.1). 바탕은 `surface1` 단계로 배경에서 떠 보이게 하며 테두리는 쓰지 않는다.
+
+- **인덱스 규약:** `activeIndex` / `onTabTap` 의 인덱스는 0(홈) · 1(리그) · 3(랭킹) · 4(프로필). **2 는 중앙 원형 버튼 자리라 탭이 없다.** 중앙 버튼은 `onCenterTap` 으로 따로 받는다.
+- **본문 하단 계약:** 네비가 본문 위에 떠 있으므로 본문은 `AppBottomNav.reservedHeight(context)` (`navBarHeight` 60 + 하단 세이프에어리어) 만큼 하단을 비운다. 중앙 버튼은 `fabSize` 68, 세이프에어리어 위로 `fabOffsetFromBottom` 8 만큼 뜬다.
+- **glow 금지:** 중앙 버튼에 네온 번짐(`BoxShadow` glow)을 쓰지 않는다. 깊이는 surface 단계로만 만든다.
+- **라벨 자간:** 라벨은 한글이라 `AppTextStyles.label` 의 자간 0 을 그대로 쓴다.
 
 ### 7.11 아직 개편되지 않은 위젯
 
@@ -442,8 +462,10 @@ AppTextStyles.body.copyWith(color: AppColors.textPrimary)
 | 탭 요소 | `GestureDetector(` · `InkWell(` (`app_tappable`, `slide_to_confirm` 만 허용) · `ElevatedButton/OutlinedButton/TextButton/IconButton/ListTile(` |
 | 아이콘 | `Icons.<소문자>` · `size: <숫자>` (`app_icon_size.dart` 만 허용) |
 | radius | `BorderRadius.circular(<숫자>` · `Radius.circular(<숫자>` |
+| 셸 (`raw-appbar`) | `appBar: AppBar(` — `AppAppBar` 를 쓴다. **`lib` 전체를 스캔하며 위반 0** |
+| 셸 (`tabbar-local-style`) | `TabBar(` 안의 `labelColor` / `indicatorColor` / `labelStyle` — 모양은 `app_theme` 의 `tabBarTheme`. **`lib` 전체를 스캔하며 위반 0** |
 
-**검사 범위는 지금 `lib/core/widgets` 와 `lib/core/theme` 뿐이다.** Phase 3~6 에서 `lib/features` 를 옮기면서 `scanRoots` 에 추가한다. 테스트 파일은 검사하지 않는다.
+**검사 범위는 규칙마다 `roots` 로 정한다.** 기본은 `lib/core/widgets` 와 `lib/core/theme` 이고, Phase 3 의 `raw-appbar` / `tabbar-local-style` 은 `lib` 전체다. 나머지 규칙은 Phase 3~6 에서 `lib/features` 를 옮기면서 `scanRoots` 에 추가한다. 테스트 파일은 검사하지 않는다.
 
 **`ratchet` — 파일별·규칙별 위반 수 기록.** 아직 규칙을 못 지키는 기존 위젯 10개(`info_chip` · `stat_widgets` · `section_label` · `confirm_dialog` · `update_dialog` · `app_action_sheet` · `app_snack_bar` · `slide_to_confirm` · `user_avatar` · `tier_avatar`)는 **파일 → 규칙 → 현재 건수**로 기록한다. 파일 전체를 면제하지 않으므로 기록에 없는 규칙은 그 파일에서도 0 으로 강제된다 (`tier_avatar` 에 새 `Border.all` 을 넣으면 실패). 건수는 **정확히** 같아야 통과한다 — 늘면 새 위반이라 실패하고, 줄면 "숫자를 낮추라"고 실패한다. 고칠 때마다 숫자를 내리고, 0 이 되면 항목을 지운다. Phase 6 에서 이 맵 전체가 사라지는 게 목표다. 키가 존재하지 않는 파일이거나 규칙 이름이 틀리면 그것도 실패한다.
 

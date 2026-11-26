@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/presentation/widgets/app_bottom_nav.dart';
 import '../core/services/app_update_service.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_durations.dart';
@@ -409,6 +410,20 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
                 ),
               ),
             ),
+          ]),
+          _Section(title: 'AppBottomNav — 활성 탭별', children: [
+            for (final i in [0, 1, 3, 4])
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: SizedBox(
+                  height: AppBottomNav.navBarHeight + AppBottomNav.fabSize,
+                  child: AppBottomNav(
+                    activeIndex: i,
+                    onTabTap: (_) {},
+                    onCenterTap: () {},
+                  ),
+                ),
+              ),
           ]),
 
           // ── 개편 대기 ───────────────────────────────────

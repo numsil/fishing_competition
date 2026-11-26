@@ -16,6 +16,7 @@ class Rule {
     required this.bad,
     required this.good,
     this.allow = const {},
+    this.roots = scanRoots,
   });
 
   final String pattern;
@@ -26,6 +27,10 @@ class Rule {
   /// 이 규칙에서 **영구히** 제외하는 파일 — 토큰 정의처럼 구조상 예외인 곳.
   /// 아직 못 고친 기존 코드는 여기가 아니라 [ratchet] 에 둔다.
   final Set<String> allow;
+
+  /// 이 규칙이 스캔하는 루트. 기본은 [scanRoots]. Phase 3 규칙은 `lib/features`
+  /// 가 대상이라 `lib` 전체를 본다.
+  final List<String> roots;
 }
 
 /// 폐기된 색 별칭 10종 전부. app_colors.dart 의 @Deprecated 목록과 같아야 한다.
@@ -97,6 +102,18 @@ final rules = <String, Rule>{
       bad: 'Radius.circular(8)',
       good: 'Radius.circular(r)',
       allow: {'lib/core/theme/app_radius.dart'}),
+  // ── Phase 3 — 셸. lib 전체를 스캔한다 (lib/features 포함). ──
+  'raw-appbar': Rule(r'appBar:\s*AppBar\(',
+      'AppAppBar 를 쓴다. 타이틀 크기와 우측 여백이 화면마다 달라진다',
+      bad: 'appBar: AppBar(title: const Text("리그"))',
+      good: "appBar: const AppAppBar(title: '리그')",
+      roots: ['lib']),
+  'tabbar-local-style': Rule(
+      r'TabBar\([^)]*\b(labelColor|indicatorColor|labelStyle)\s*:',
+      'TabBar 모양은 app_theme 의 tabBarTheme 에서 온다',
+      bad: 'TabBar(labelColor: AppColors.accent, tabs: [])',
+      good: 'TabBar(tabs: [])',
+      roots: ['lib']),
 };
 
 /// 아직 규칙을 못 지키는 기존 코드의 **현재 위반 수** (파일 → 규칙 → 건수).
@@ -296,7 +313,7 @@ void main() {
   group('금지 패턴 — 래칫', () {
     for (final e in rules.entries) {
       test('${e.key}: ${e.value.reason}', () {
-        final found = violationsByFile(scanRoots, RegExp(e.value.pattern),
+        final found = violationsByFile(e.value.roots, RegExp(e.value.pattern),
             allow: e.value.allow);
         final problems = <String>[];
         final files = {...found.keys, ...ratchet.keys};
