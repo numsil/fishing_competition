@@ -185,6 +185,48 @@ void main() {
       expect(barColor(), before);
       expect(barColor(), AppColors.bg);
     });
+
+    test('bottom 이 있으면 preferredSize 가 52 + bottom 높이다', () {
+      const tabs = TabBar(tabs: [Tab(text: 'A'), Tab(text: 'B')]);
+      const bar = AppAppBar(title: '랭킹', bottom: tabs);
+
+      expect(bar.preferredSize.height,
+          AppAppBar.toolbarHeight + tabs.preferredSize.height);
+    });
+
+    testWidgets('bottom 의 TabBar 가 실제로 그려지고 본문과 겹치지 않는다',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: const DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            appBar: AppAppBar(
+              title: '랭킹',
+              bottom: TabBar(tabs: [Tab(text: '전체'), Tab(text: '진행')]),
+            ),
+            body: Center(child: Text('본문')),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('전체'), findsOneWidget);
+      expect(find.text('진행'), findsOneWidget);
+
+      final tabBottom = tester.getRect(find.byType(TabBar)).bottom;
+      final bodyTop = tester.getRect(find.text('본문')).top;
+      expect(bodyTop, greaterThanOrEqualTo(tabBottom),
+          reason: '본문이 TabBar 아래로 들어갔다');
+    });
+
+    testWidgets('bottom 이 없으면 전체 높이가 정확히 52 다', (tester) async {
+      await tester.pumpWidget(wrap(const AppAppBar(title: '피드')));
+      await tester.pumpAndSettle();
+
+      final h = tester.getSize(find.byType(AppBar)).height;
+      expect(h, AppAppBar.toolbarHeight);
+    });
   });
 
   group('뒤로가기', () {
@@ -366,6 +408,23 @@ void main() {
       await tester.tap(find.byKey(const Key('app-app-bar-back')));
       await tester.pumpAndSettle();
       expect(tapped, 1);
+    });
+
+    testWidgets('leadingEnabled false + onBack 없음 — 버튼은 남고 눌리지 않는다',
+        (tester) async {
+      // album_bundle_share_screen 이 쓰는 형태다. onBack 없이 비활성만 거는 경우
+      // 버튼이 사라지면 titleSpacing 이 바뀌어 타이틀이 점프한다.
+      await tester.pumpWidget(wrapPushed(const AppAppBar(
+        title: '피드에 공유',
+        leadingEnabled: false,
+      )));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('app-app-bar-back')), findsOneWidget);
+      final btn = tester.widget<AppIconButton>(
+        find.byKey(const Key('app-app-bar-back')),
+      );
+      expect(btn.onTap, isNull);
     });
   });
 
