@@ -139,7 +139,7 @@ class _CatchReviewDetailScreenState
               child: Text(
                 '보류 중',
                 style: AppTextStyles.label
-                    .copyWith(color: AppColors.danger, letterSpacing: 0),
+                    .copyWith(color: AppColors.danger),
               ),
             ),
         ],

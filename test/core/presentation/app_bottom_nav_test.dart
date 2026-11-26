@@ -164,10 +164,10 @@ void main() {
         of: find.byKey(const Key('bottom-nav-tab-0')),
         matching: find.byType(Text),
       ));
-      // label 토큰은 대문자 마이크로 라벨용이라 0.9 를 품고 있다.
-      expect(AppTextStyles.label.letterSpacing, 0.9,
-          reason: '토큰이 바뀌었다면 이 테스트의 전제를 다시 본다');
-      expect(t.style!.letterSpacing, 0);
+      // label 토큰은 자간 0 이다 (Task 7 에서 0.9 → 0). 네비 라벨은 한글이라
+      // 양의 자간을 주면 흩어져 보인다.
+      expect(AppTextStyles.label.letterSpacing, isNull);
+      expect(t.style!.letterSpacing, isNull);
     });
 
     testWidgets('네비바 면이 surface1 이다', (tester) async {

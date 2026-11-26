@@ -170,17 +170,12 @@ class _NavTab extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 label,
-                // label 은 대문자 마이크로 라벨용이라 letterSpacing 0.9 를
-                // 품고 있다. 한글 라벨(홈/리그/랭킹/프로필)에서는 자간이
-                // 벌어져 보이므로 0 으로 눌러 쓴다.
-                //
                 // 굵기는 활성 상태의 두 번째 신호다. 색만으로 표시하면
                 // 색각이상 사용자에게 활성 탭이 보이지 않는다 (WCAG 1.4.1).
                 // lucide 는 아웃라인 전용이라 채운 아이콘 변형이 없으므로
                 // 굵기가 색 외의 유일한 선택지다.
                 style: AppTextStyles.label.copyWith(
                   color: color,
-                  letterSpacing: 0,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
