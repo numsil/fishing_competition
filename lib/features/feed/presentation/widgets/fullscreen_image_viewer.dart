@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// 피드 이미지를 풀스크린으로 띄우는 뷰어.
 /// - 핀치 줌 / 더블탭 줌 / 드래그 이동
@@ -351,7 +352,7 @@ class _ZoomableImageState extends State<_ZoomableImage>
             ),
             errorWidget: (_, __, ___) => const Center(
               child: Icon(LucideIcons.image,
-                  size: 60, color: Color(0xFF3F3F46)),
+                  size: 60, color: AppColors.surface3),
             ),
           ),
         ),

@@ -137,7 +137,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   Widget build(BuildContext context) {
     final p = widget.post;
     final iconColor = context.isDark ? Colors.white : Colors.black;
-    final subColor = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final subColor = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final bgColor = context.isDark ? AppColors.bg : Colors.white;
     final hashTags = extractHashtags(p.caption);
 
@@ -319,7 +319,6 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   decoration: BoxDecoration(
                     color: context.accentColor.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: context.accentColor.withValues(alpha: 0.2)),
                   ),
                   child: Row(children: [
                     Icon(LucideIcons.fish, size: AppIconSize.sm, color: context.accentColor),
@@ -352,7 +351,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 child: Text(
                   hashTags.join('  '),
                   style: TextStyle(fontSize: 13,
-                      color: context.isDark ? const Color(0xFF4A9ECC) : const Color(0xFF00376B)),
+                      color: context.isDark ? AppColors.info : AppColors.info),
                 ),
               ),
 
@@ -505,9 +504,9 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final accent = widget.accent;
-    final bg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
+    final subColor = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -523,13 +522,13 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
             const SizedBox(height: 10),
             Container(width: 36, height: 4,
                 decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF444444) : const Color(0xFFCCCCCC),
+                    color: isDark ? AppColors.surface3 : AppColors.lightDivider,
                     borderRadius: BorderRadius.circular(2))),
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 14),
               child: Text('댓글', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             ),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             Expanded(
               child: _isLoading
                   ? Center(child: CircularProgressIndicator(color: accent, strokeWidth: 2))
@@ -581,7 +580,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                           },
                         ),
             ),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             SafeArea(
               top: false,
               child: Padding(

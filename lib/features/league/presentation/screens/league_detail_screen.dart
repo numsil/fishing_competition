@@ -573,7 +573,7 @@ class _InfoTab extends StatelessWidget {
             value: league.maxParticipants > 0
                 ? league.participantsCount / league.maxParticipants
                 : 0,
-            backgroundColor: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
+            backgroundColor: isDark ? AppColors.surface3 : AppColors.lightDivider,
             valueColor: AlwaysStoppedAnimation(accent),
             minHeight: 8,
           ),
@@ -612,7 +612,6 @@ class _InfoTab extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.gold.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.gold.withValues(alpha: 0.2)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -993,9 +992,6 @@ class _BottomBar extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: AppColors.warning.withValues(alpha: 0.4),
-                      ),
                     ),
                     child: Row(
                       children: [
@@ -1034,7 +1030,6 @@ class _BottomBar extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: AppColors.danger.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.danger.withValues(alpha: 0.3)),
                 ),
                 child: const Text(
                   '참가가 거절되었습니다',
@@ -1064,25 +1059,22 @@ class _BottomBar extends ConsumerWidget {
                 height: 54,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
+                  color: isDark ? AppColors.surface3 : AppColors.lightDivider,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD),
-                  ),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(LucideIcons.lock,
                         size: AppIconSize.sm,
-                        color: isDark ? const Color(0xFF888888) : const Color(0xFF888888)),
+                        color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                     const SizedBox(width: 8),
                     Text(
                       '초대받은 사람만 참여할 수 있어요',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? const Color(0xFF999999) : const Color(0xFF666666),
+                        color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
                       ),
                     ),
                   ],
@@ -1098,9 +1090,9 @@ class _BottomBar extends ConsumerWidget {
                 onPressed: null,
                 icon: LucideIcons.ban,
                 disabledColor:
-                    isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
+                    isDark ? AppColors.surface3 : AppColors.lightDivider,
                 disabledLabelColor:
-                    isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA),
+                    isDark ? AppColors.textSecondary : AppColors.lightTextSub,
               );
             }
             return AppButton(
@@ -1139,7 +1131,6 @@ class _StatBox extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.accentColor.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.accentColor.withValues(alpha: 0.2)),
         ),
         child: Column(children: [
           Text(value,
@@ -1215,7 +1206,6 @@ class _InviteResponseSectionState
           decoration: BoxDecoration(
             color: accent.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: accent.withValues(alpha: 0.35)),
           ),
           child: Row(
             children: [

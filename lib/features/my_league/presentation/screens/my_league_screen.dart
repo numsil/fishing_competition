@@ -531,7 +531,7 @@ class _ActiveLeagueCard extends StatelessWidget {
           ),
 
           const SizedBox(height: 12),
-          Divider(height: 1, color: divColor),
+          const Divider(height: 1),
 
           // 내 기록
           Padding(
@@ -596,7 +596,6 @@ class _RecordChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.surface1 : AppColors.lightBg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: divColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1352,7 +1351,7 @@ class _MyLeagueCard extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
               child: Row(
@@ -1442,7 +1441,6 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

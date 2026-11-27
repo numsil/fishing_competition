@@ -467,7 +467,7 @@ class _TeamRankCardState extends State<_TeamRankCard> {
             ]),
           ),
         if (_expanded && row.members.isNotEmpty) ...[
-          Divider(height: 1, color: divider),
+          const Divider(height: 1),
           for (final m in row.members)
             InkWell(
               onTap: () => widget.preStart

@@ -126,8 +126,6 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
     final textColor = isDark ? Colors.white : Colors.black;
     final subColor =
         isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-    final divColor =
-        isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Container(
       decoration: BoxDecoration(
@@ -173,7 +171,7 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
                       ? null
                       : () => setState(() => _selected = r),
                 ),
-                Divider(height: 1, color: divColor),
+                const Divider(height: 1),
               ],
               const SizedBox(height: 16),
               AppButton(

@@ -1,0 +1,56 @@
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Phase 6 — 테두리와 구분선.
+///
+/// 테두리는 기본적으로 지우고 배경을 한 단계 올려 경계를 만든다
+/// (spec §5 — 틴트 배경 + 테두리 + 글자는 세 겹이다). 73곳 중 51곳을
+/// 지웠다. 남은 22곳은 **배경을 올릴 수 없는 자리**다:
+///   · 색 요소를 배경에서 떼어내는 고리(순위 메달·아바타 점·선택 번호) 8곳
+///   · 이미지 위의 선택/대표 표시 12곳 — 사진 위엔 면을 올릴 수 없다
+///   · 팀 색 스와치의 선택 표시 1곳
+///   · 다이얼로그 입력 필드의 "수정됨" 표시 1곳
+/// 늘어나면 테스트가 잡는다.
+const borderRatchet = 22;
+
+void main() {
+  test('Border.all 이 선언된 수와 정확히 같다', () {
+    var n = 0;
+    final where = <String>[];
+    for (final f in _dartFiles()) {
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].trimLeft().startsWith('//')) continue;
+        if (lines[i].contains('Border.all(')) {
+          n++;
+          where.add('${f.path}:${i + 1}');
+        }
+      }
+    }
+    expect(n, borderRatchet,
+        reason: '배경을 올려 경계를 만든다:\n${where.join("\n")}');
+  });
+
+  test('Divider 가 색·두께를 직접 지정하지 않는다', () {
+    // app_theme.dart 의 dividerTheme 이 surface3 / 1px 를 준다.
+    // 호출부가 색을 다시 쓰면 테마를 바꿔도 안 따라온다.
+    final bad = <String>[];
+    for (final f in _dartFiles()) {
+      final src = f.readAsStringSync();
+      for (final m in RegExp(r'\bDivider\(([^)]*)\)').allMatches(src)) {
+        final args = m.group(1)!;
+        if (args.contains('color:') || args.contains('thickness:')) {
+          final line = src.substring(0, m.start).split('\n').length;
+          bad.add('${f.path}:$line → ${args.trim()}');
+        }
+      }
+    }
+    expect(bad, isEmpty,
+        reason: 'color/thickness 를 지우고 테마에 맡긴다:\n${bad.join("\n")}');
+  });
+}
+
+Iterable<File> _dartFiles() => Directory('lib/features')
+    .listSync(recursive: true)
+    .whereType<File>()
+    .where((f) => f.path.endsWith('.dart'));

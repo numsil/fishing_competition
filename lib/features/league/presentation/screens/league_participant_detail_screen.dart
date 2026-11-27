@@ -278,7 +278,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                 showModalBottomSheet(
                                   context: context,
                                   isScrollControlled: true,
-                                  backgroundColor: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                                  backgroundColor: isDark ? AppColors.surface1 : AppColors.lightSurface,
                                   shape: const RoundedRectangleBorder(
                                     borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                                   ),
@@ -499,7 +499,6 @@ class _CatchCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: Colors.green.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: Colors.green.withValues(alpha: 0.4)),
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
@@ -515,7 +514,6 @@ class _CatchCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: AppColors.danger.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               Icon(LucideIcons.shieldOff, size: 10, color: AppColors.danger),
@@ -638,7 +636,7 @@ class _CatchMemoEditSheetState extends ConsumerState<_CatchMemoEditSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: isDark ? AppColors.surface1 : AppColors.lightSurface,
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -655,7 +653,7 @@ class _CatchMemoEditSheetState extends ConsumerState<_CatchMemoEditSheet> {
                       child: Text('저장', style: TextStyle(color: accent, fontWeight: FontWeight.w700)),
                     ),
             ]),
-            Divider(height: 24, color: divColor),
+            const Divider(height: 24),
             Text('메모', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sub)),
             const SizedBox(height: 8),
             TextField(

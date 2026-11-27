@@ -19,7 +19,7 @@ class DmListScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bg = context.isDark ? AppColors.bg : Colors.white;
-    final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       backgroundColor: bg,
@@ -35,7 +35,7 @@ class DmListScreen extends ConsumerWidget {
                   Icon(
                     LucideIcons.messageCircle,
                     size: 56,
-                    color: context.isDark ? const Color(0xFF333333) : const Color(0xFFCCCCCC),
+                    color: context.isDark ? AppColors.surface3 : AppColors.lightDivider,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -62,9 +62,6 @@ class DmListScreen extends ConsumerWidget {
               itemCount: conversations.length,
               itemBuilder: (context, i) {
                 final conv = conversations[i];
-                final dividerColor = context.isDark
-                    ? const Color(0xFF222222)
-                    : const Color(0xFFEEEEEE);
 
                 return Slidable(
                   key: ValueKey(conv.id),
@@ -125,7 +122,7 @@ class DmListScreen extends ConsumerWidget {
                                         width: 12,
                                         height: 12,
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF0084FF),
+                                          color: AppColors.info,
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: context.isDark
@@ -157,8 +154,8 @@ class DmListScreen extends ConsumerWidget {
                                         fontSize: 13,
                                         color: conv.lastMessage != null
                                             ? (context.isDark
-                                                ? const Color(0xFFAAAAAA)
-                                                : const Color(0xFF888888))
+                                                ? AppColors.textSecondary
+                                                : AppColors.lightTextSub)
                                             : sub,
                                       ),
                                       maxLines: 1,
@@ -177,12 +174,7 @@ class DmListScreen extends ConsumerWidget {
                         ),
                       ),
                       if (i < conversations.length - 1)
-                        Divider(
-                          height: 0.5,
-                          thickness: 0.5,
-                          indent: 76,
-                          color: dividerColor,
-                        ),
+                        const Divider(height: 1, indent: 76),
                     ],
                   ),
                 );

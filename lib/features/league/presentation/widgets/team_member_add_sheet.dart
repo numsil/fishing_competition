@@ -32,7 +32,6 @@ Future<List<String>?> showTeamMemberAddSheet({
   final selected = <String>{};
   final ctrl = TextEditingController();
   final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-  final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
   final teamColor = AppColors.teamColor(team.color);
   final unlimited = remaining < 0;
 
@@ -180,7 +179,7 @@ Future<List<String>?> showTeamMemberAddSheet({
                       },
                     ),
                   ),
-                Divider(height: 1, color: divColor),
+                const Divider(height: 1),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                   child: Column(children: [

@@ -116,12 +116,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
             return ListView.separated(
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: users.length,
-              separatorBuilder: (_, __) => Divider(
-                height: 1,
-                color: isDark
-                    ? AppColors.surface3
-                    : AppColors.lightDivider,
-              ),
+              separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (_, i) {
                 final u = users[i];
                 final busy = _unblocking.contains(u.id);

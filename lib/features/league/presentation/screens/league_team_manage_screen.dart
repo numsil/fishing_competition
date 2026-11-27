@@ -836,7 +836,7 @@ class _TeamCard extends StatelessWidget {
           ),
         ),
         if (expanded) ...[
-          Divider(height: 1, color: divColor),
+          const Divider(height: 1),
           for (final m in members)
             _MemberRow(
               username: m.username,

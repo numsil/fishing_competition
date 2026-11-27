@@ -192,7 +192,7 @@ class _AlbumBundleShareScreenState
                   },
                 ),
               ),
-              Divider(height: 1, color: divColor),
+              const Divider(height: 1),
             ],
 
             // ── 첫 번째 썸네일 + 캡션 ──
@@ -266,7 +266,7 @@ class _AlbumBundleShareScreenState
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
 
             // ── 위치 추가 ──
             Padding(
@@ -286,7 +286,7 @@ class _AlbumBundleShareScreenState
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             const SizedBox(height: 20),
 
             // ── 길이 / 무게 ──
@@ -380,7 +380,7 @@ class _AlbumBundleShareScreenState
             ),
 
             const SizedBox(height: 20),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
 
             // ── 리그 태그 ──
             Padding(
@@ -478,7 +478,7 @@ class _AlbumBundleShareScreenState
             ),
 
             const SizedBox(height: 8),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(children: [
@@ -492,7 +492,7 @@ class _AlbumBundleShareScreenState
                     size: AppIconSize.sm, color: sub),
               ]),
             ),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
           ],
         ),
       ),

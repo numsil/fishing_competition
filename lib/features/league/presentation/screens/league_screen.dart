@@ -77,7 +77,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF555555) : const Color(0xFFCCCCCC);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       appBar: AppAppBar(
@@ -128,13 +128,8 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                   margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: _filter == i ? context.accentColor : Colors.transparent,
+                    color: _filter == i ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: _filter == i
-                          ? context.accentColor
-                          : (context.isDark ? AppColors.surface2 : AppColors.lightDivider),
-                    ),
                   ),
                   child: Center(
                     child: Text(
@@ -144,7 +139,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                         fontWeight: FontWeight.w600,
                         color: _filter == i
                             ? (context.isDark ? Colors.black : Colors.white)
-                            : const Color(0xFF888888),
+                            : AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -283,9 +278,8 @@ class _LeagueItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFF999999);
-    final bg = context.isDark ? AppColors.surface1 : Colors.white;
-    final border = context.isDark ? AppColors.surface2 : AppColors.lightDivider;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final bg = context.isDark ? AppColors.surface1 : AppColors.lightSurface;
 
     final (statusText, statusColor) = switch (status) {
       _Status.live => ('LIVE', AppColors.live),
@@ -302,7 +296,6 @@ class _LeagueItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: border, width: 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,8 +388,8 @@ class _LeagueItem extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: participants / max,
                           backgroundColor: context.isDark
-                              ? const Color(0xFF2A2A2A)
-                              : const Color(0xFFF0F0F0),
+                              ? AppColors.surface2
+                              : AppColors.lightBg,
                           valueColor: AlwaysStoppedAnimation(context.accentColor),
                           minHeight: 3,
                         ),

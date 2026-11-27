@@ -14,6 +14,7 @@ import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
 
 const _categories = ['낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -210,9 +211,8 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                 child: Container(
                   height: 116,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+                    color: isDark ? AppColors.surface1 : AppColors.lightBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD)),
                   ),
                   child: const Center(
                     child: Column(
@@ -256,11 +256,8 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                           height: 130,
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+                            color: isDark ? AppColors.surface1 : AppColors.lightBg,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD),
-                            ),
                           ),
                           child: const Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -277,7 +274,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                     // 실제 이미지 타일
                     final img = _images[i];
                     final accentColor = context.accentColor;
-                    final divColor = isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD);
+                    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
                     return GestureDetector(
                       key: ValueKey(img is NewImageFile ? img.file.path : (img as ExistingImageUrl).url),
                       onTap: () => _openFullscreen(i),
@@ -482,7 +479,7 @@ class _TradeTypeToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final trackColor = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0);
+    final trackColor = isDark ? AppColors.surface1 : AppColors.lightBg;
 
     Widget seg(String v, String label) {
       final selected = v == value;

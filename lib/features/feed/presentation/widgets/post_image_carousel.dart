@@ -185,8 +185,8 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
           child: Container(
             width: double.infinity,
             color: widget.isDark
-                ? const Color(0xFF0A0A0A)
-                : const Color(0xFFF2F2F2),
+                ? AppColors.bg
+                : AppColors.lightBg,
             child: AspectRatio(
               aspectRatio: _computeAspect(context),
               child: Stack(
@@ -203,8 +203,8 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                       child: Icon(LucideIcons.image,
                           size: 60,
                           color: widget.isDark
-                              ? const Color(0xFF3F3F46)
-                              : const Color(0xFFA1A1AA)),
+                              ? AppColors.surface3
+                              : AppColors.lightTextSub),
                     )
                   else if (!_isMulti)
                     _buildPage(media.first, 0, useContain: false)
@@ -296,8 +296,8 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                         : (isVideoDot
                             ? widget.accent.withValues(alpha: 0.5)
                             : (widget.isDark
-                                ? const Color(0xFF555555)
-                                : const Color(0xFFCCCCCC))),
+                                ? AppColors.surface3
+                                : AppColors.lightDivider)),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 );
@@ -333,8 +333,8 @@ class _NetImage extends StatelessWidget {
         child: Icon(LucideIcons.image,
             size: 60,
             color: isDark
-                ? const Color(0xFF3F3F46)
-                : const Color(0xFFA1A1AA)),
+                ? AppColors.surface3
+                : AppColors.lightTextSub),
       ),
     );
   }

@@ -102,11 +102,8 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: selected ? accent : Colors.transparent,
+                    color: selected ? accent : (isDark ? AppColors.surface2 : AppColors.lightBg),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: selected ? accent : (isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD)),
-                    ),
                   ),
                   child: Text(
                     cat,
@@ -201,15 +198,15 @@ class _MarketplaceCard extends StatelessWidget {
   Color get _statusColor {
     // 삽니다(구매중)는 파랑으로 판매중(초록)과 구분
     if (item.isBuy && item.status == 'selling') {
-      return const Color(0xFF3B82F6); // 구매중 - 파랑
+      return AppColors.info; // 구매중 - 파랑
     }
     switch (item.status) {
       case 'reserved':
-        return const Color(0xFFFF9500); // 예약중 - 주황
+        return AppColors.warning; // 예약중 - 주황
       case 'sold':
-        return const Color(0xFF8E8E93); // 판매완료/구매완료 - 회색
+        return AppColors.textSecondary; // 판매완료/구매완료 - 회색
       default:
-        return const Color(0xFF34C759); // 판매중 - 초록
+        return AppColors.success; // 판매중 - 초록
     }
   }
 
@@ -217,7 +214,7 @@ class _MarketplaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final sold = item.status == 'sold';
     final placeholder = Container(
-      color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0),
+      color: isDark ? AppColors.surface2 : AppColors.lightBg,
       child: const Icon(LucideIcons.image, color: Colors.grey),
     );
     Widget image = item.imageUrls.isNotEmpty
@@ -244,11 +241,8 @@ class _MarketplaceCard extends StatelessWidget {
       onTap: () => context.push('/marketplace/${item.id}', extra: item),
       child: Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
+          color: isDark ? AppColors.surface1 : AppColors.lightSurface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
-          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,15 +332,15 @@ class _MarketplaceCard extends StatelessWidget {
 /// 카드/리스트 공통 상태 색 (판매중 초록 / 구매중 파랑 / 예약중 주황 / 완료 회색)
 Color _marketplaceStatusColor(MarketplaceItem item) {
   if (item.isBuy && item.status == 'selling') {
-    return const Color(0xFF3B82F6); // 구매중 - 파랑
+    return AppColors.info; // 구매중 - 파랑
   }
   switch (item.status) {
     case 'reserved':
-      return const Color(0xFFFF9500);
+      return AppColors.warning;
     case 'sold':
-      return const Color(0xFF8E8E93);
+      return AppColors.textSecondary;
     default:
-      return const Color(0xFF34C759);
+      return AppColors.success;
   }
 }
 
@@ -360,7 +354,7 @@ class _MarketplaceListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusColor = _marketplaceStatusColor(item);
     final placeholder = Container(
-      color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0),
+      color: isDark ? AppColors.surface2 : AppColors.lightBg,
       child: const Icon(LucideIcons.image, color: Colors.grey),
     );
     Widget image = item.imageUrls.isNotEmpty
@@ -389,11 +383,8 @@ class _MarketplaceListCard extends StatelessWidget {
       child: Container(
         height: 76,
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
+          color: isDark ? AppColors.surface1 : AppColors.lightSurface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
-          ),
         ),
         child: Row(
           children: [

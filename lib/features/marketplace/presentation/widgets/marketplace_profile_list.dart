@@ -20,7 +20,7 @@ class MarketplaceProfileList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = context.isDark;
-    final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final cardBg = isDark ? AppColors.surface1 : Colors.white;
 
     final async = userId == null
@@ -39,8 +39,8 @@ class MarketplaceProfileList extends ConsumerWidget {
                 Icon(LucideIcons.shoppingBag,
                     size: 48,
                     color: isDark
-                        ? const Color(0xFF3F3F46)
-                        : const Color(0xFFA1A1AA)),
+                        ? AppColors.surface3
+                        : AppColors.lightTextSub),
                 const SizedBox(height: 12),
                 Text('등록한 중고거래 상품이 없어요',
                     style: TextStyle(color: sub, fontSize: 14)),
@@ -68,9 +68,6 @@ class MarketplaceProfileList extends ConsumerWidget {
         decoration: BoxDecoration(
           color: cardBg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? AppColors.surface2 : AppColors.lightDivider,
-          ),
         ),
         child: Row(
           children: [
@@ -136,15 +133,15 @@ class MarketplaceProfileList extends ConsumerWidget {
   // 판매중 초록 / 구매중 파랑 / 예약중 주황 / 완료 회색
   Color _statusColor(MarketplaceItem item) {
     if (item.isBuy && item.status == 'selling') {
-      return const Color(0xFF3B82F6);
+      return AppColors.info;
     }
     switch (item.status) {
       case 'reserved':
-        return const Color(0xFFFF9500);
+        return AppColors.warning;
       case 'sold':
-        return const Color(0xFF8E8E93);
+        return AppColors.textSecondary;
       default:
-        return const Color(0xFF34C759);
+        return AppColors.success;
     }
   }
 }

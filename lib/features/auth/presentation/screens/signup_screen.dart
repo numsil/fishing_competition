@@ -499,12 +499,10 @@ class _ConsentSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final divColor =
-        isDark ? AppColors.surface2 : AppColors.lightDivider;
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: divColor),
+        color: isDark ? AppColors.surface1 : AppColors.lightSurface,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -515,13 +513,13 @@ class _ConsentSection extends StatelessWidget {
             label: '전체 동의',
             bold: true,
           ),
-          Divider(height: 1, color: divColor),
+          const Divider(height: 1),
           _ConsentRow(
             value: agreeAge,
             onChanged: onAgreeAge,
             label: '[필수] 만 14세 이상입니다',
           ),
-          Divider(height: 1, color: divColor, indent: 12, endIndent: 12),
+          const Divider(height: 1, indent: 12, endIndent: 12),
           _ConsentRow(
             value: agreeTerms,
             onChanged: onAgreeTerms,
@@ -529,7 +527,7 @@ class _ConsentSection extends StatelessWidget {
             trailingLabel: '보기',
             onTrailingTap: onTapTerms,
           ),
-          Divider(height: 1, color: divColor, indent: 12, endIndent: 12),
+          const Divider(height: 1, indent: 12, endIndent: 12),
           _ConsentRow(
             value: agreePrivacy,
             onChanged: onAgreePrivacy,
@@ -537,7 +535,7 @@ class _ConsentSection extends StatelessWidget {
             trailingLabel: '보기',
             onTrailingTap: onTapPrivacy,
           ),
-          Divider(height: 1, color: divColor, indent: 12, endIndent: 12),
+          const Divider(height: 1, indent: 12, endIndent: 12),
           _ConsentRow(
             value: agreeMarketing,
             onChanged: onAgreeMarketing,

@@ -203,11 +203,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   // [trailing]을 주면 검색창을 줄이고 오른쪽에 버튼을 배치(중고거래 보기 토글 등).
   Widget _buildSearchBar(BuildContext context, {Widget? trailing}) {
     final isDark = context.isDark;
-    final hint = isDark ? const Color(0xFF888888) : const Color(0xFFAAAAAA);
+    final hint = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final field = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0),
+        color: isDark ? AppColors.surface1 : AppColors.lightBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -259,10 +259,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   Widget _marketplaceViewToggle() {
     final isDark = context.isDark;
     final isList = ref.watch(marketplaceListViewProvider);
-    final track = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0);
-    final activeBg = isDark ? const Color(0xFF3A3A3C) : Colors.white;
+    final track = isDark ? AppColors.surface1 : AppColors.lightBg;
+    final activeBg = isDark ? AppColors.surface3 : AppColors.lightSurface;
     final activeFg = isDark ? Colors.white : Colors.black;
-    final inactiveFg = isDark ? const Color(0xFF888888) : const Color(0xFF999999);
+    final inactiveFg = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     Widget btn(IconData icon, bool listMode) {
       final selected = isList == listMode;
@@ -468,12 +468,12 @@ class _SearchResultBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+      color: isDark ? AppColors.surface1 : AppColors.lightBg,
       child: Text(
         '결과 $count개',
         style: TextStyle(
           fontSize: 12,
-          color: isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373),
+          color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
         ),
       ),
     );
@@ -732,7 +732,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
     final isDark = widget.isDark;
     final accent = widget.accent;
     final iconColor = isDark ? Colors.white : Colors.black;
-    final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final subColor = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final bgColor = isDark ? AppColors.bg : Colors.white;
     final commentCount = p.commentsCount;
     final hashTags = extractHashtags(p.caption);
@@ -921,7 +921,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               hashTags.join('  '),
               style: TextStyle(
                 fontSize: 13,
-                color: isDark ? const Color(0xFF4A9ECC) : const Color(0xFF00376B),
+                color: isDark ? AppColors.info : AppColors.info,
               ),
             ),
           ),
@@ -974,11 +974,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
           ),
         ),
 
-        Divider(
-          height: 0.5,
-          thickness: 0.5,
-          color: isDark ? const Color(0xFF262626) : const Color(0xFFDBDBDB),
-        ),
+        const Divider(height: 1),
       ],
     );
   }
@@ -1230,9 +1226,9 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final accent = widget.accent;
-    final bg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
+    final subColor = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -1251,7 +1247,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
               Container(
                 width: 36, height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF444444) : const Color(0xFFCCCCCC),
+                  color: isDark ? AppColors.surface3 : AppColors.lightDivider,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1263,7 +1259,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
               ),
-              Divider(height: 1, color: divColor),
+              const Divider(height: 1),
 
               // 댓글 목록
               Expanded(
@@ -1297,7 +1293,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
               // 답글 대상 표시
               if (_replyTo != null)
                 Container(
-                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF5F5F5),
+                  color: isDark ? AppColors.surface2 : AppColors.lightBg,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
@@ -1317,7 +1313,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
               // 수정 중 표시
               if (_editingId != null)
                 Container(
-                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF5F5F5),
+                  color: isDark ? AppColors.surface2 : AppColors.lightBg,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
@@ -1336,7 +1332,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   ),
                 ),
 
-              Divider(height: 1, color: divColor),
+              const Divider(height: 1),
 
               // 댓글 입력창
               SafeArea(
@@ -1354,7 +1350,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         width: 32, height: 32,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
+                          color: isDark ? AppColors.surface3 : AppColors.lightDivider,
                         ),
                         child: Center(
                           child: Text(

@@ -11,10 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// `lightText`/`lightTextSub`/`lightDivider`)이 이미 있으므로 갈 곳이
 /// 있고, "다크 분기만 센다"는 중첩 삼항까지 파싱해야 해서 못 믿는다.
 const ratchet = <String, int>{
-  'league': 44,
-  'feed': 59,
-  'marketplace': 44,
-  'dm': 44,
+  // Task 4 에서 0 이 되었다. 새로 들어오면 테스트가 잡는다.
 };
 
 void main() {

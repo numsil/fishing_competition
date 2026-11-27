@@ -224,7 +224,6 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                 decoration: BoxDecoration(
                   color: context.accentColor.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: context.accentColor.withValues(alpha: 0.25)),
                 ),
                 child: Row(children: [
                   Icon(LucideIcons.fish, size: AppIconSize.lg, color: context.accentColor),
@@ -260,7 +259,6 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       decoration: BoxDecoration(
                         color: Colors.green.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.green.withValues(alpha: 0.4)),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(LucideIcons.badgeCheck, size: 11, color: Colors.green[700]),
@@ -276,7 +274,6 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       decoration: BoxDecoration(
                         color: AppColors.danger.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.danger.withValues(alpha: 0.4)),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(LucideIcons.shieldOff, size: 11, color: AppColors.danger),
@@ -292,7 +289,6 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       decoration: BoxDecoration(
                         color: Colors.orange.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(LucideIcons.clock, size: 11, color: Colors.orange[700]),
@@ -315,7 +311,6 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                 decoration: BoxDecoration(
                   color: AppColors.danger.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
                 ),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Icon(LucideIcons.alertTriangle, size: AppIconSize.md, color: AppColors.danger),
@@ -533,7 +528,7 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
                       child: Text('저장', style: TextStyle(color: accent, fontWeight: FontWeight.w700)),
                     ),
             ]),
-            Divider(height: 24, color: divColor),
+            const Divider(height: 24),
             Text('장소', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sub)),
             const SizedBox(height: 8),
             TextField(

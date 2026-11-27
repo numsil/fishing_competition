@@ -223,7 +223,6 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                     decoration: BoxDecoration(
                       color: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: divColor),
                     ),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Container(
@@ -307,7 +306,6 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
               decoration: BoxDecoration(
                 color: AppColors.gold.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.gold.withValues(alpha: 0.25)),
               ),
               child: Row(children: [
                 Icon(LucideIcons.award, size: AppIconSize.sm, color: AppColors.gold),

@@ -307,9 +307,9 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final cardBg = context.isDark ? AppColors.surface1 : Colors.white;
-    final divColor = context.isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
     final bg = context.isDark ? AppColors.bg : AppColors.lightBg;
 
     // leagueDetailProvider만 watch — ranking/pending은 각 탭 ConsumerWidget이 담당
@@ -707,12 +707,6 @@ class _StatusCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: status == LeagueManageStatus.live
-              ? AppColors.live.withValues(alpha: 0.35)
-              : divColor,
-          width: status == LeagueManageStatus.live ? 1.5 : 1,
-        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
@@ -782,7 +776,7 @@ class _StatusCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+                color: isDark ? AppColors.surface1 : AppColors.lightBg,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
@@ -903,7 +897,7 @@ class _ParticipantsTab extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       itemCount: participants.length,
-      separatorBuilder: (_, __) => Divider(height: 1, color: divColor),
+      separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (_, i) {
         final p = participants[i];
         return _ParticipantRow(
@@ -1141,7 +1135,7 @@ class _PendingTab extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
         itemCount: pending.length + 1,
-        separatorBuilder: (_, i) => i == 0 ? const SizedBox.shrink() : Divider(height: 1, color: divColor),
+        separatorBuilder: (_, i) => i == 0 ? const SizedBox.shrink() : const Divider(height: 1),
         itemBuilder: (_, i) {
           if (i == 0) {
             return Padding(
@@ -1225,7 +1219,7 @@ class _StartButton extends StatelessWidget {
       child: Ink(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFFF3B30), Color(0xFFFF6B35)],
+            colors: [AppColors.dangerSolid, AppColors.warning],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),

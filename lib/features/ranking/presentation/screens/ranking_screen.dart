@@ -280,7 +280,6 @@ class _SeasonDropdown extends StatelessWidget {
         decoration: BoxDecoration(
           color: accent.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: accent.withValues(alpha: 0.3)),
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<int>(

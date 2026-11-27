@@ -434,8 +434,6 @@ class _SegmentSwitch extends StatelessWidget {
     final isDark = context.isDark;
     final accent = context.accentColor;
     final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
-    final border =
-        isDark ? AppColors.surface3 : AppColors.lightDivider;
     final inactive =
         isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
@@ -443,7 +441,6 @@ class _SegmentSwitch extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: border),
       ),
       padding: const EdgeInsets.all(4),
       child: Row(

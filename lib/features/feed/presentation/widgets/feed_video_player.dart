@@ -9,6 +9,7 @@ import '../../data/post_model.dart';
 import '../providers/video_mute_provider.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class FeedVideoPlayer extends ConsumerStatefulWidget {
   const FeedVideoPlayer({
@@ -238,10 +239,10 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
             CachedNetworkImage(
               imageUrl: _thumbUrl,
               fit: widget.fit,
-              errorWidget: (_, __, ___) => Container(color: const Color(0xFF1A1A1A)),
+              errorWidget: (_, __, ___) => Container(color: AppColors.surface1),
             )
           else
-            Container(color: const Color(0xFF1A1A1A)),
+            Container(color: AppColors.surface1),
 
           // 좌/우 탭 영역
           //  - 단일 탭: 재생/일시정지

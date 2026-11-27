@@ -519,7 +519,6 @@ class _PickButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1026,7 +1025,6 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                           decoration: BoxDecoration(
                             color: isDark ? AppColors.surface1 : AppColors.lightBg,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: divColor),
                           ),
                           child: _addingMedia
                               ? Center(
@@ -1114,7 +1112,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                   },
                 ),
               ),
-              Divider(height: 1, color: divColor),
+              const Divider(height: 1),
             ],
 
             // ── 첫 번째 썸네일 + 캡션 ──
@@ -1184,7 +1182,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
 
             // ── 위치 추가 ──
             Padding(
@@ -1203,7 +1201,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
 
             // ── 태그 ──
             Padding(
@@ -1226,7 +1224,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             _SettingRow(label: '공개 범위', value: '전체 공개', sub: sub, textColor: textColor, divColor: divColor),
           ],
         ),
@@ -1304,7 +1302,7 @@ class _SettingRow extends StatelessWidget {
             ],
           ),
         ),
-        Divider(height: 1, color: divColor),
+        const Divider(height: 1),
       ],
     );
   }

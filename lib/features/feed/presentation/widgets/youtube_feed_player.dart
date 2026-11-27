@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../../core/utils/youtube_url_parser.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// 피드 카드 안에서 유튜브 영상을 보여주는 위젯.
 /// - 처음에는 썸네일 + ▶ (가벼움)
@@ -65,8 +66,8 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
         showVideoProgressIndicator: true,
         aspectRatio: isYoutubeShortsUrl(widget.youtubeUrl) ? 9 / 16 : 16 / 9,
         progressColors: const ProgressBarColors(
-          playedColor: Color(0xFFFF0000),
-          handleColor: Color(0xFFFF0000),
+          playedColor: AppColors.dangerSolid,
+          handleColor: AppColors.dangerSolid,
         ),
         // 영상 끝나면 패키지 기본 동작이 무한 스피너로 멈춰서,
         // 처음으로 되감고 일시정지 → 재생 버튼이 다시 나타나서 다시 누르면 처음부터 재생.
@@ -98,8 +99,8 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           ProgressBar(
             isExpanded: true,
             colors: const ProgressBarColors(
-              playedColor: Color(0xFFFF0000),
-              handleColor: Color(0xFFFF0000),
+              playedColor: AppColors.dangerSolid,
+              handleColor: AppColors.dangerSolid,
             ),
           ),
           RemainingDuration(),
@@ -143,7 +144,7 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFFFF0000),
+                color: AppColors.dangerSolid,
                 borderRadius: BorderRadius.circular(4),
               ),
               child: const Text(

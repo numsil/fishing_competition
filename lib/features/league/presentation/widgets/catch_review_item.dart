@@ -26,8 +26,7 @@ class CatchReviewItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-    final surface = isDark ? AppColors.surface1 : Colors.white;
-    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
+    final surface = isDark ? AppColors.surface1 : AppColors.lightSurface;
 
     return Opacity(
       opacity: _isHeld ? 0.6 : 1.0,
@@ -39,9 +38,6 @@ class CatchReviewItem extends StatelessWidget {
           decoration: BoxDecoration(
             color: surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: _isHeld ? AppColors.danger.withValues(alpha: 0.4) : divColor,
-            ),
           ),
           child: Row(
             children: [
@@ -86,7 +82,6 @@ class CatchReviewItem extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: Colors.green.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(5),
-                              border: Border.all(color: Colors.green.withValues(alpha: 0.4)),
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
@@ -146,11 +141,8 @@ class CatchReviewItem extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: _isHeld
                         ? AppColors.danger.withValues(alpha: 0.15)
-                        : (isDark ? AppColors.surface2 : const Color(0xFFF0F0F0)),
+                        : (isDark ? AppColors.surface2 : AppColors.lightBg),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: _isHeld ? AppColors.danger : divColor,
-                    ),
                   ),
                   child: Text(
                     _isHeld ? '해지' : '보류',

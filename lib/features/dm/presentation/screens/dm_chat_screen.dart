@@ -185,7 +185,6 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
   @override
   Widget build(BuildContext context) {
     final bg = context.isDark ? AppColors.bg : Colors.white;
-    final divColor = context.isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE);
     final myId = ref.watch(currentUserProvider)?.id ?? '';
 
     return Scaffold(
@@ -213,11 +212,11 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
       ),
       body: Column(
         children: [
-          Divider(height: 0.5, thickness: 0.5, color: divColor),
+          const Divider(height: 1),
           Expanded(child: _buildMessageList(context.isDark, context.accentColor, myId)),
-          Divider(height: 0.5, thickness: 0.5, color: divColor),
-          if (_pending != null) _buildPendingBar(context.isDark, divColor),
-          _buildInput(context.isDark, context.accentColor, divColor),
+          const Divider(height: 1),
+          if (_pending != null) _buildPendingBar(context.isDark),
+          _buildInput(context.isDark, context.accentColor),
         ],
       ),
     );
@@ -233,7 +232,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
         child: Text(
           '첫 메시지를 보내보세요 🎣',
           style: TextStyle(
-            color: isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA),
+            color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
             fontSize: 14,
           ),
         ),
@@ -273,13 +272,13 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
     );
   }
 
-  Widget _buildPendingBar(bool isDark, Color divColor) {
+  Widget _buildPendingBar(bool isDark) {
     final p = _pending!;
-    final sub = isDark ? const Color(0xFF999999) : const Color(0xFF888888);
-    final thumbBg = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final thumbBg = isDark ? AppColors.surface2 : AppColors.lightBg;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-      color: isDark ? const Color(0xFF141414) : const Color(0xFFFAFAFA),
+      color: isDark ? AppColors.bg : AppColors.lightBg,
       child: Row(
         children: [
           ClipRRect(
@@ -337,9 +336,9 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
     );
   }
 
-  Widget _buildInput(bool isDark, Color accent, Color divColor) {
+  Widget _buildInput(bool isDark, Color accent) {
     final sub =
-        isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return SafeArea(
       top: false,
@@ -365,8 +364,8 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                   hintStyle: TextStyle(color: sub, fontSize: 14),
                   filled: true,
                   fillColor: isDark
-                      ? const Color(0xFF1A1A1A)
-                      : const Color(0xFFF5F5F5),
+                      ? AppColors.surface1
+                      : AppColors.lightBg,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(22),
                     borderSide: BorderSide.none,
@@ -395,8 +394,8 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                       color: canSend
                           ? accent
                           : (isDark
-                              ? const Color(0xFF2A2A2A)
-                              : const Color(0xFFEEEEEE)),
+                              ? AppColors.surface3
+                              : AppColors.lightDivider),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -405,8 +404,8 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                       color: canSend
                           ? (isDark ? Colors.black : Colors.white)
                           : (isDark
-                              ? const Color(0xFF555555)
-                              : const Color(0xFFAAAAAA)),
+                              ? AppColors.textTertiary
+                              : AppColors.lightTextSub),
                     ),
                   ),
                 );
@@ -430,14 +429,12 @@ class _DateDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sub =
-        isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
-    final divColor =
-        isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
         children: [
-          Expanded(child: Divider(color: divColor)),
+          Expanded(child: const Divider()),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
@@ -445,7 +442,7 @@ class _DateDivider extends StatelessWidget {
               style: TextStyle(fontSize: 11, color: sub),
             ),
           ),
-          Expanded(child: Divider(color: divColor)),
+          Expanded(child: const Divider()),
         ],
       ),
     );
@@ -496,7 +493,7 @@ class _MessageBubble extends StatelessWidget {
     final marketId = _marketLinkRe.firstMatch(msg.content)?.group(1);
     if (marketId != null) {
       final subColor =
-          isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+          isDark ? AppColors.textSecondary : AppColors.lightTextSub;
       return Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(
@@ -526,12 +523,12 @@ class _MessageBubble extends StatelessWidget {
 
     final bubbleBg = isMe
         ? accent
-        : (isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF0F0F0));
+        : (isDark ? AppColors.surface1 : AppColors.lightBg);
     final textColor = isMe
         ? (isDark ? Colors.black : Colors.white)
         : (isDark ? Colors.white : Colors.black);
     final subColor =
-        isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     final parsed = _parseContent(msg.content);
     final hasLeagueLink = parsed.leagueId != null;
@@ -660,11 +657,9 @@ class _MarketItemCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(marketplaceItemProvider(itemId));
-    final cardBg = isDark ? const Color(0xFF1A1A1A) : Colors.white;
-    final borderColor =
-        isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
-    final sub = isDark ? const Color(0xFF999999) : const Color(0xFF888888);
-    final thumbBg = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0);
+    final cardBg = isDark ? AppColors.surface1 : AppColors.lightSurface;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final thumbBg = isDark ? AppColors.surface2 : AppColors.lightBg;
 
     Widget shell({required Widget child, VoidCallback? onTap}) {
       return GestureDetector(
@@ -674,7 +669,6 @@ class _MarketItemCard extends ConsumerWidget {
           decoration: BoxDecoration(
             color: cardBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: borderColor),
           ),
           child: child,
         ),

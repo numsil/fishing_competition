@@ -289,9 +289,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: sel ? context.accentColor : Colors.transparent,
+          color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: sel ? context.accentColor : divColor),
         ),
         child: Text(
           label,
@@ -527,7 +526,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
 
   // ── 소개 이미지 팝업 ──
   Future<void> _openImagePopup() async {
-    final divColor = context.isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     await showDialog(
       context: context,
@@ -673,8 +672,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = context.isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
     final dateText = _dateRange == null
         ? null
         : '${_dateRange!.start.year}.${_dateRange!.start.month.toString().padLeft(2, '0')}.${_dateRange!.start.day.toString().padLeft(2, '0')}  ~  ${_dateRange!.end.year}.${_dateRange!.end.month.toString().padLeft(2, '0')}.${_dateRange!.end.day.toString().padLeft(2, '0')}';
@@ -705,7 +704,6 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 decoration: BoxDecoration(
                   color: Colors.orange.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
                 ),
                 child: Row(children: [
                   const Icon(LucideIcons.lock, size: AppIconSize.sm, color: Colors.orange),
@@ -753,7 +751,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     borderSide: BorderSide(color: AppColors.danger, width: 2),
                   ),
                   filled: true,
-                  fillColor: context.isDark ? const Color(0xFF111111) : Colors.white,
+                  fillColor: context.isDark ? AppColors.bg : AppColors.lightSurface,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 ),
                 validator: (v) => v?.isEmpty == true ? '대회명을 입력해주세요' : null,
@@ -777,13 +775,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
-                    color: context.isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF8F8F8),
+                    // 오류는 배경 틴트 한 겹으로만 알린다 — 빨간 테두리 금지
+                    color: _dateRangeError
+                        ? AppColors.danger.withValues(alpha: 0.12)
+                        : (context.isDark ? AppColors.surface1 : AppColors.lightBg),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _dateRangeError
-                          ? AppColors.danger
-                          : _dateRange != null ? context.accentColor : divColor,
-                    ),
                   ),
                   child: Row(
                     children: [
@@ -964,9 +960,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: sel ? context.accentColor : Colors.transparent,
+                            color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: sel ? context.accentColor : divColor),
                           ),
                           child: Text(
                             rule,
@@ -1006,9 +1001,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
-                              color: _customLimitMode ? context.accentColor : Colors.transparent,
+                              color: _customLimitMode ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
                               borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: _customLimitMode ? context.accentColor : divColor),
                             ),
                             child: Text(
                               _customLimitMode ? '${_catchLimit}마리' : '직접 입력',
@@ -1066,7 +1060,6 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       decoration: BoxDecoration(
                         color: context.accentColor.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: context.accentColor.withValues(alpha: 0.3)),
                       ),
                       child: Row(children: [
                         Icon(LucideIcons.info, size: AppIconSize.sm, color: context.accentColor),
@@ -1133,7 +1126,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               }),
                     ),
                     if (_isTeamMode) ...[
-                      Divider(height: 1, color: divColor),
+                      const Divider(height: 1),
 
                       // 팀 선택 방식
                       Padding(
@@ -1304,9 +1297,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           margin: const EdgeInsets.only(right: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                           decoration: BoxDecoration(
-                            color: sel ? context.accentColor : Colors.transparent,
+                            color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: sel ? context.accentColor : divColor),
                           ),
                           child: Text(
                             t,
@@ -1490,9 +1482,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: context.isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+                        color: context.isDark ? AppColors.surface1 : AppColors.lightBg,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: divColor),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -1577,7 +1568,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     activeColor: context.accentColor,
                     onChanged: _isEnded ? null : (v) => setState(() => _isPublic = v),
                   ),
-                  Divider(height: 1, color: divColor),
+                  const Divider(height: 1),
                   SwitchListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     title: Text(
@@ -1658,7 +1649,6 @@ class _ImgBtn extends StatelessWidget {
         decoration: BoxDecoration(
           color: accent.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: accent.withValues(alpha: 0.4)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1728,8 +1718,6 @@ class _AssignModeChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = context.accentColor;
     final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-    final divColor =
-        context.isDark ? AppColors.surface3 : AppColors.lightDivider;
     return Semantics(
       button: true,
       selected: selected,
@@ -1740,8 +1728,9 @@ class _AssignModeChip extends StatelessWidget {
           height: 54,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? accent.withValues(alpha: 0.1) : null,
-            border: Border.all(color: selected ? accent : divColor),
+            color: selected
+                ? accent.withValues(alpha: 0.1)
+                : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
             borderRadius: BorderRadius.circular(11),
           ),
           child: Text(

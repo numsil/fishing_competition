@@ -362,8 +362,8 @@ class _TradeDisclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5);
-    final fg = isDark ? const Color(0xFF9A9A9A) : const Color(0xFF777777);
+    final bg = isDark ? AppColors.surface1 : AppColors.lightBg;
+    final fg = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -577,7 +577,6 @@ class _Badge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withOpacity(0.15),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.4)),
       ),
       child: Text(
         label,

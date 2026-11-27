@@ -293,11 +293,6 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                     ? AppColors.surface1
                     : AppColors.lightSurface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: context.isDark
-                      ? AppColors.surface2
-                      : AppColors.lightDivider,
-                ),
               ),
               child: Row(
                 children: [
@@ -352,12 +347,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             _buildUserKeyStatus(sub),
 
             const SizedBox(height: 40),
-            Divider(
-              height: 1,
-              color: context.isDark
-                  ? AppColors.surface2
-                  : AppColors.lightDivider,
-            ),
+            const Divider(height: 1),
             const SizedBox(height: 8),
             _BottomMenuItem(
               icon: LucideIcons.fileText,
