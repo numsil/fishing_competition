@@ -11,6 +11,42 @@ import 'package:flutter_test/flutter_test.dart';
 /// 남기고 이 숫자를 올린다 — 조용히 늘어나지는 않게.
 const _allowed = 0;
 
+/// `AppButton(` 호출부 하나의 범위를 괄호 균형으로 잡는다.
+/// 줄 수로 자르면 창이 다음 위젯까지 넘어가 `AppIconButton` 의 아이콘을
+/// `AppButton` 것으로 잘못 신고한다 (실제로 겪었다).
+List<String> _iconArgsIn(List<String> lines) {
+  final found = <String>[];
+  // `AppIconButton(` 이 `AppButton(` 을 품으므로 앞 글자를 막는다.
+  final head = RegExp(r'(?<![A-Za-z])AppButton\(');
+  final iconArg = RegExp(r'^\s*icon:\s*LucideIcons\.\w+,\s*$');
+
+  for (var i = 0; i < lines.length; i++) {
+    final m = head.firstMatch(lines[i]);
+    if (m == null) continue;
+
+    var depth = 0;
+    var started = false;
+    for (var j = i; j < lines.length; j++) {
+      // 첫 줄은 `AppButton(` 의 여는 괄호부터 센다.
+      final from = j == i ? m.end - 1 : 0;
+      for (var k = from; k < lines[j].length; k++) {
+        final ch = lines[j][k];
+        if (ch == '(') {
+          depth++;
+          started = true;
+        } else if (ch == ')') {
+          depth--;
+        }
+      }
+      if (j > i && iconArg.hasMatch(lines[j])) {
+        found.add('${j + 1} → ${lines[j].trim()}');
+      }
+      if (started && depth <= 0) break;
+    }
+  }
+  return found;
+}
+
 void main() {
   test('lib/features 의 AppButton 은 장식 아이콘을 받지 않는다', () {
     final found = <String>[];
@@ -18,17 +54,8 @@ void main() {
         .listSync(recursive: true)
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart'))) {
-      final lines = f.readAsLinesSync();
-      for (var i = 0; i < lines.length; i++) {
-        if (!lines[i].contains('AppButton(')) continue;
-        // 한 호출부 안(최대 14줄)에서 icon: 인자를 찾는다.
-        final end = (i + 14).clamp(0, lines.length);
-        for (var j = i + 1; j < end; j++) {
-          if (RegExp(r'^\s*icon:\s*LucideIcons\.\w+,\s*$').hasMatch(lines[j])) {
-            found.add('${f.path}:${j + 1} → ${lines[j].trim()}');
-            break;
-          }
-        }
+      for (final hit in _iconArgsIn(f.readAsLinesSync())) {
+        found.add('${f.path}:$hit');
       }
     }
     expect(

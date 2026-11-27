@@ -24,6 +24,8 @@ import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../widgets/profile_stat_tile.dart';
 import '../../../../core/widgets/stat_block.dart';
 
@@ -310,98 +312,29 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                         style: AppTextStyles.bodySm.copyWith(color: sub)),
                     const SizedBox(height: 14),
 
-                    // 팔로우 / 메시지 버튼
+                    // 테두리 대신 면으로 구분한다 (spec §3.2). 로딩 스피너는
+                    // AppButton 이 처리한다 — 직접 그리지 않는다.
                     Row(children: [
                       Expanded(
-                        child: profile.isFollowing
-                            ? OutlinedButton(
-                                onPressed: _followLoading
-                                    ? null
-                                    : () => _toggleFollow(profile),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size(0, 36),
-                                  padding: EdgeInsets.zero,
-                                  side: BorderSide(
-                                      color: context.isDark
-                                          ? AppColors.surface2
-                                          : AppColors.lightDivider),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8)),
-                                ),
-                                child: _followLoading
-                                    ? SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: context.accentColor,
-                                        ),
-                                      )
-                                    : Text(
-                                        '팔로잉',
-                                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: context.isDark
-                                                ? Colors.white
-                                                : Colors.black),
-                                      ),
-                              )
-                            : FilledButton(
-                                onPressed: _followLoading
-                                    ? null
-                                    : () => _toggleFollow(profile),
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: context.accentColor,
-                                  minimumSize: const Size(0, 36),
-                                  padding: EdgeInsets.zero,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8)),
-                                ),
-                                child: _followLoading
-                                    ? SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: context.isDark
-                                              ? Colors.black
-                                              : Colors.white,
-                                        ),
-                                      )
-                                    : Text(
-                                        '팔로우',
-                                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: context.isDark
-                                                ? Colors.black
-                                                : Colors.white),
-                                      ),
-                              ),
-                      ),
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: _dmLoading
-                            ? null
-                            : () => _openDm(
-                                profile.username, profile.avatarUrl),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(36, 36),
-                          padding: EdgeInsets.zero,
-                          side: BorderSide(
-                              color: context.isDark
-                                  ? AppColors.surface2
-                                  : AppColors.lightDivider),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8)),
+                        child: AppButton(
+                          label: profile.isFollowing ? '팔로잉' : '팔로우',
+                          variant: profile.isFollowing
+                              ? AppButtonVariant.secondary
+                              : AppButtonVariant.primary,
+                          size: AppButtonSize.md,
+                          fullWidth: true,
+                          loading: _followLoading,
+                          onPressed: () => _toggleFollow(profile),
                         ),
-                        child: _dmLoading
-                            ? SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: context.accentColor,
-                                ),
-                              )
-                            : Icon(LucideIcons.messageCircle,
-                                size: AppIconSize.md,
-                                color: context.isDark ? Colors.white : Colors.black),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      AppIconButton(
+                        icon: LucideIcons.messageCircle,
+                        filled: true,
+                        semanticLabel: '메시지 보내기',
+                        onTap: _dmLoading
+                            ? null
+                            : () => _openDm(profile.username, profile.avatarUrl),
                       ),
                     ]),
                     const SizedBox(height: 16),

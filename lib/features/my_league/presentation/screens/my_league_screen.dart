@@ -10,6 +10,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../data/my_league_repository.dart';
@@ -900,81 +901,65 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                 )
               : Row(
                   children: [
-                    // 앨범 버튼
-                    SizedBox(
-                      width: 54, height: 54,
-                      child: OutlinedButton(
+                    // 테두리 대신 면으로 구분한다 (spec §3.2). 높이 48 은
+                    // 옆 AppButton 과 같다.
+                    AppIconButton(
+                      icon: LucideIcons.folderOpen,
+                      size: AppIconButtonSize.lg,
+                      filled: true,
+                      semanticLabel: '갤러리에서 사진 선택',
+                      onTap: () async {
+                        // 여러 장 선택 가능. 1장이면 기존 단일 화면,
+                        // 2장 이상이면 사진별로 길이를 받는 일괄 등록 화면으로.
+                        List<File> picked = const [];
+                        try {
+                          final imgs = await ImagePicker().pickMultiImage(
+                            imageQuality: 85,
+                            maxWidth: 1280,
+                            limit: _kMaxBatchPhotos,
+                          );
+                          picked = imgs.map((x) => File(x.path)).toList();
+                        } catch (e) {
+                          if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
+                          return;
+                        }
+                        if (picked.isEmpty || !context.mounted) return;
+                        if (picked.length > _kMaxBatchPhotos) {
+                          picked = picked.sublist(0, _kMaxBatchPhotos);
+                          AppSnackBar.warning(
+                              context, '한 번에 최대 $_kMaxBatchPhotos장까지 등록할 수 있습니다');
+                        }
+                        if (picked.length == 1) {
+                          await context.push(AppRoutes.personalCatch, extra: picked.first);
+                        } else {
+                          await context.push(AppRoutes.personalCatchBatch, extra: picked);
+                        }
+                      },
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    // 그림자(elevation 6 + 초록 shadowColor)를 지웠다 —
+                    // 버튼은 그림자를 쓰지 않는다 (spec §3.2). 라벨이
+                    // "사진 촬영"을 이미 말하므로 카메라 아이콘도 뺀다.
+                    Expanded(
+                      child: AppButton(
+                        label: '사진 촬영하기',
+                        fullWidth: true,
                         onPressed: () async {
-                          // 여러 장 선택 가능. 1장이면 기존 단일 화면,
-                          // 2장 이상이면 사진별로 길이를 받는 일괄 등록 화면으로.
-                          List<File> picked = const [];
+                          File? captured;
                           try {
-                            final imgs = await ImagePicker().pickMultiImage(
+                            final picked = await ImagePicker().pickImage(
+                              source: ImageSource.camera,
                               imageQuality: 85,
                               maxWidth: 1280,
-                              limit: _kMaxBatchPhotos,
                             );
-                            picked = imgs.map((x) => File(x.path)).toList();
+                            if (picked != null) captured = File(picked.path);
                           } catch (e) {
-                            if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
+                            if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
                             return;
                           }
-                          if (picked.isEmpty || !context.mounted) return;
-                          if (picked.length > _kMaxBatchPhotos) {
-                            picked = picked.sublist(0, _kMaxBatchPhotos);
-                            AppSnackBar.warning(
-                                context, '한 번에 최대 $_kMaxBatchPhotos장까지 등록할 수 있습니다');
-                          }
-                          if (picked.length == 1) {
-                            await context.push(AppRoutes.personalCatch, extra: picked.first);
-                          } else {
-                            await context.push(AppRoutes.personalCatchBatch, extra: picked);
-                          }
-                        },
-                        style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          side: BorderSide(color: accent.withValues(alpha: 0.6)),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
-                          backgroundColor: isDark ? AppColors.surface1 : Colors.white,
-                        ),
-                        child: Icon(LucideIcons.folderOpen, size: AppIconSize.lg, color: accent),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    // 카메라 버튼
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: ElevatedButton.icon(
-                          onPressed: () async {
-                            File? captured;
-                            try {
-                              final picked = await ImagePicker().pickImage(
-                                source: ImageSource.camera,
-                                imageQuality: 85,
-                                maxWidth: 1280,
-                              );
-                              if (picked != null) captured = File(picked.path);
-                            } catch (e) {
-                              if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
-                              return;
-                            }
-                            if (captured == null || !context.mounted) return;
-                            await context.push(AppRoutes.personalCatch, extra: captured);
-                          },
-                          icon: const Icon(LucideIcons.camera, size: AppIconSize.lg),
-                          label: Text('사진 촬영하기',
-                              style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: accent,
-                            foregroundColor: isDark ? Colors.black : Colors.white,
-                            elevation: 6,
-                            shadowColor: accent.withValues(alpha: 0.4),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
-                          ),
-                        ),
+                          if (captured == null || !context.mounted) return;
+                          await context.push(AppRoutes.personalCatch, extra: captured);
+                      },
                       ),
                     ),
                   ],
