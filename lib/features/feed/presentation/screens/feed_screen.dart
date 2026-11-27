@@ -831,9 +831,15 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
         ),
 
         // ── 액션 버튼 ──
+        //
+        // 간격이 0 인 것은 의도다. AppTappable 이 각 아이콘을 44px 최소
+        // 터치 영역으로 감싸므로(spec 5.1.1) 아이콘 좌우에 10px 씩 여백이
+        // 이미 생긴다. 여기에 SizedBox(16) 을 더하면 아이콘 중심 간격이
+        // 40dp → 68dp 로 벌어져 액션들이 흩어져 보인다 (실기기 확인,
+        // 2026-11-27). 0 을 주면 44dp 가 되어 원래 40dp 와 거의 같다.
         Container(
           color: bgColor,
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
           child: Row(
             children: [
               // 좋아요
@@ -850,26 +856,26 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                 ),
               ),
               if (p.likeCount > 0) ...[
-                const SizedBox(width: 4),
+                const SizedBox(width: 0),
                 Text(
                   '${p.likeCount}',
                   style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor),
                 ),
               ],
-              const SizedBox(width: 16),
+              const SizedBox(width: 0),
               // 댓글
               AppTappable(
                 onTap: _openComments,
                 child: Icon(LucideIcons.messageCircle, color: iconColor, size: AppIconSize.lg),
               ),
               if (commentCount > 0) ...[
-                const SizedBox(width: 4),
+                const SizedBox(width: 0),
                 Text(
                   '$commentCount',
                   style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor),
                 ),
               ],
-              const SizedBox(width: 16),
+              const SizedBox(width: 0),
               // 공유
               AppTappable(
                 onTap: () {

@@ -264,10 +264,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               accent: context.accentColor,
             ),
 
-            // 액션 버튼
+            // 액션 버튼 — 간격 0 은 의도다 (피드와 같은 이유).
+            // AppTappable 의 44px 최소 터치 영역이 아이콘 좌우에 10px 씩
+            // 여백을 만든다. SizedBox(16) 을 더하면 아이콘 중심 간격이
+            // 40dp → 68dp 로 벌어져 액션들이 흩어져 보인다.
             Container(
               color: bgColor,
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
               child: Row(children: [
                 AppTappable(
                   onTap: _toggleLike,
@@ -281,21 +284,21 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   ),
                 ),
                 if (_likeCount > 0) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 0),
                   Text('$_likeCount',
                       style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor)),
                 ],
-                const SizedBox(width: 16),
+                const SizedBox(width: 0),
                 AppTappable(
                   onTap: _openComments,
                   child: Icon(LucideIcons.messageCircle, color: iconColor, size: AppIconSize.lg),
                 ),
                 if (p.commentsCount > 0) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 0),
                   Text('${p.commentsCount}',
                       style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor)),
                 ],
-                const SizedBox(width: 16),
+                const SizedBox(width: 0),
                 AppTappable(
                   onTap: () {
                     final link = 'https://nakstar.app/post/${p.id}';

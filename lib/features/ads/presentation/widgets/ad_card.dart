@@ -69,18 +69,12 @@ class _AdCardState extends ConsumerState<AdCard> {
       child: AppTappable(
         onTap: _onTap,
         child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.surface1 : Colors.white,
-          border: Border(
-            top: BorderSide(
-              color: isDark ? AppColors.surface2 : AppColors.lightDivider,
-            ),
-            bottom: BorderSide(
-              color: isDark ? AppColors.surface2 : AppColors.lightDivider,
-            ),
+          margin: const EdgeInsets.only(bottom: 8),
+          // 위아래 hairline 을 지웠다 — surface1 면이 이미 피드 배경(bg)
+          // 에서 카드를 띄운다 (spec §3.2, 테두리 대신 밝기 차이).
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surface1 : Colors.white,
           ),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

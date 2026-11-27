@@ -382,14 +382,16 @@ class _ScorePodium extends StatelessWidget {
               Container(
                 height: barH,
                 margin: const EdgeInsets.symmetric(horizontal: 4),
+                // 테두리를 지웠다. 위 3px 과 좌우 1px 의 색이 달라
+                // `borderRadius` 와 함께 쓸 수 없고(Flutter 는 균일한 색만
+                // 허용한다), 실제로 paint() 가 어서션으로 터지면서 바 안의
+                // "N위" 글자가 통째로 안 그려지고 있었다 — 실기기에서
+                // 발견(2026-11-27). 메달 틴트 배경과 높이가 이미 순위를
+                // 전달하므로 선은 필요 없다.
                 decoration: BoxDecoration(
-                  color: medal.withValues(alpha: isDark ? 0.15 : 0.1),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                  border: Border(
-                    top: BorderSide(color: medal, width: 3),
-                    left: BorderSide(color: medal.withValues(alpha: 0.3), width: 1),
-                    right: BorderSide(color: medal.withValues(alpha: 0.3), width: 1),
-                  ),
+                  color: medal.withValues(alpha: isDark ? 0.18 : 0.12),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(10)),
                 ),
                 child: Center(
                   child: Text(
