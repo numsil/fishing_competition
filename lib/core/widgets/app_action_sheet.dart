@@ -15,12 +15,12 @@ Future<T?> showAppActionSheet<T>(
   bool isScrollControlled = false,
 }) {
   final isDark = context.isDark;
-  final Color cardColor = isDark ? AppColors.darkSurface2 : Colors.white;
+  final Color cardColor = isDark ? AppColors.surface2 : Colors.white;
   final Color divColor = isDark
       ? Colors.white.withValues(alpha: 0.08)
       : Colors.black.withValues(alpha: 0.08);
   final Color titleColor =
-      isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+      isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
   // items를 AppMenuDivider 기준으로 그룹(카드) 분할
   final groups = <List<Widget>>[];

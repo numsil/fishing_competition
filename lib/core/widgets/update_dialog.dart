@@ -80,10 +80,10 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final bg = isDark ? AppColors.darkSurface : Colors.white;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divider = isDark ? AppColors.darkDivider : AppColors.lightDivider;
-    const accent = AppColors.neonGreen;
+    final bg = isDark ? AppColors.surface1 : Colors.white;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divider = isDark ? AppColors.surface3 : AppColors.lightDivider;
+    const accent = AppColors.accent;
 
     return PopScope(
       canPop: !widget.info.forceUpdate && !_downloading,
@@ -157,7 +157,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                 Text(
                   _error!,
                   style: const TextStyle(
-                    color: AppColors.error,
+                    color: AppColors.danger,
                     fontSize: 13,
                   ),
                   textAlign: TextAlign.center,

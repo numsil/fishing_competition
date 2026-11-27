@@ -55,7 +55,7 @@ class AppTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelColor =
-        context.isDark ? AppColors.darkText : AppColors.lightText;
+        context.isDark ? AppColors.textPrimary : AppColors.lightText;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

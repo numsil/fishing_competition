@@ -30,9 +30,9 @@ class ConfirmDialog extends StatelessWidget {
     final fill = (accent == AppColors.danger || accent == AppColors.live)
         ? AppColors.dangerSolid
         : accent;
-    final bg = isDark ? AppColors.darkSurface : Colors.white;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divider = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final bg = isDark ? AppColors.surface1 : Colors.white;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divider = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Dialog(
       backgroundColor: bg,

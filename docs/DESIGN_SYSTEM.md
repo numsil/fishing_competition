@@ -4,7 +4,23 @@
 
 앱은 **다크 전용**입니다(`themeMode: ThemeMode.dark`). 라이트 모드는 Phase 7까지 보류했고 컴파일만 유지합니다. 토큰은 `lib/core/theme/`, 공용 위젯은 `lib/core/widgets/`, 시각 확인은 `lib/dev/widget_catalog_screen.dart`(프로필 화면에서 길게 눌러 진입), 자동 검증은 `test/core/design_system_guard_test.dart` 에 있습니다.
 
-**상태 (2026-11-26).** Phase 1(토큰)과 Phase 2(공용 위젯)가 끝났습니다. 토큰이 `ThemeData`에 연결되어 45개 화면의 모습이 한 번에 바뀌었고, 화면 파일은 건드리지 않았습니다. Phase 3~6에서 `lib/features`를 새 위젯으로 옮깁니다. 아직 옮기지 않은 화면은 폐기 별칭(`@Deprecated`)으로 컴파일만 유지됩니다.
+**상태 (2026-11-27).** Phase 1(토큰) · Phase 2(공용 위젯) · Phase 3(셸: 상단바·바텀네비·탭바) · Phase 6(잔여 화면 토큰 일괄 정리)이 끝났습니다. **폐기 별칭은 전부 삭제되었습니다** — 구 토큰으로 되돌아갈 길이 없습니다.
+
+`lib/features` 실측 (Phase 6 완료 시점):
+
+| 항목 | 전 | 후 |
+|---|---|---|
+| 하드코딩 색 `Color(0xFF…)` | 279 | **0** |
+| `fontSize` 숫자 리터럴 | 476 | **0** |
+| `FontWeight.w800/w900` | 68 | **0** |
+| Material `Icons.*` | 129 | **0** |
+| `Border.all(` | 73 | **22** (배경을 올릴 수 없는 자리 — §9.5) |
+| raw `GestureDetector`/`InkWell` | 137 | **5** (진짜 제스처만) |
+| `Divider(color:/thickness:)` | 40 | **0** (테마가 정한다) |
+| 폐기 토큰 참조 | 222 | **0** |
+| `TextStyle(` 직접 생성 | 504 | **26** (크기 없는 부분 덮어쓰기 — §9.5) |
+
+`flutter analyze` info 486 → 19. 남은 작업은 Phase 4(feed 분해) · Phase 5(Material 버튼 → `AppButton`) · Phase 7(라이트 모드 존폐)입니다.
 
 ---
 
@@ -62,20 +78,11 @@ AppColors.gold / silver / bronze   // 랭킹 1·2·3위
 
 티어는 낮은 쪽이 회색에 가깝고 위로 갈수록 채도가 올라갑니다. Material 무지개 색을 쓰지 않습니다.
 
-### 1.6 폐기된 토큰 (Phase 6에서 제거)
+### 1.6 폐기된 토큰 — Phase 6에서 삭제 완료
 
-이름은 남기고 값은 새 토큰을 가리킵니다. **새 코드에서 쓰지 않습니다.**
+`darkBg` · `darkSurface` · `darkSurface2` · `darkText` · `darkTextSub` · `darkDivider` · `neonGreen` · `neonGreenDim` · `error` · `liveRed` 와 글씨 별칭 `heading1~4` · `bodyBold` · `bodySmall` · `caption` · `captionBold` · `captionSmall` · `badge` 는 **삭제되었습니다.** 각각 `bg` / `surface1` / `surface2` / `textPrimary` / `textSecondary` / `surface3` / `accent` / `accentDim` / `danger`(글자) 또는 `dangerSolid`(면) / `live` 와 7단 타이포 토큰을 직접 씁니다.
 
-| 폐기 | 대체 |
-|---|---|
-| `darkBg` · `darkSurface` · `darkSurface2` | `bg` · `surface1` · `surface2` |
-| `darkText` · `darkTextSub` | `textPrimary` · `textSecondary` |
-| `darkDivider` | 없음 — surface 단계로 구분 |
-| `neonGreen` · `neonGreenDim` | `accent` · `accentDim` |
-| `error` | 글자는 `danger`, 면은 `dangerSolid` |
-| `liveRed` | `live` |
-
-> **Phase 6 선행 조건.** `@Deprecated` 는 이 프로젝트에서 **마이그레이션 신호를 전혀 내지 않는다.** `deprecated_member_use_from_same_package` 는 린트 규칙이고 `flutter_lints` 에 없다. 실측(2026-11-26): `lib/features` 의 구 색 별칭 참조 237줄 / 44개 파일 (`grep -rEn 'AppColors\.(darkBg|darkSurface|darkSurface2|darkText|darkTextSub|darkDivider|neonGreen|neonGreenDim|error|liveRed)\b' lib/features`, 주석 줄 제외), 구 텍스트 스타일 별칭 52건 (`heading1~4|bodyBold|bodySmall|caption|captionSmall|badge`), 폐기 버튼 variant/tone 18건 — 합계 약 307건. analyze 경고 0건. Phase 6 착수 시 `analysis_options.yaml` 의 `linter: rules:` 에 `deprecated_member_use_from_same_package: true` 를 켜서 worklist 를 얻는다. **지금 켜지 않는다** — 남은 작업 전체의 analyze 신호가 묻힌다.
+`deprecated_member_use_from_same_package` 린트과 가드의 `deprecated-color-alias` 규칙도 함께 제거했습니다 — 감시할 대상이 없습니다. 대신 가드가 **`app_colors.dart`/`app_text_styles.dart` 에 `@Deprecated` 가 다시 생기지 않는지** 검사합니다. 새 별칭을 놓고 싶다면 린트와 규칙을 같이 되살려야 합니다.
 
 ### 1.7 라이트 모드
 
@@ -381,13 +388,17 @@ appBar: AppAppBar(title: '조과 등록', leadingIcon: LucideIcons.x, leadingSem
 | `UserAvatar` / `TierAvatar` | Border.all 링, Color 리터럴 |
 | `ScoreCard` / `EmptyState` / `AppTextField` | 토큰으로 정리됨 (2026-11-26) |
 
-### 7.12 폐기 위젯 (Phase 6에서 파일째 삭제)
+### 7.12 폐기 위젯 — Phase 6에서 삭제 완료
+
+`info_chip.dart` 와 `section_label.dart` 는 파일째 삭제, `stat_widgets.dart` 의 `StatNumber`/`StatBox` 는 클래스만 삭제했습니다 (`StatBoxTinted` 는 남아 있습니다 — 틴트 카드는 시각 컨셉이 달라 Phase 7 판단).
 
 | 폐기 | 대체 |
 |---|---|
-| `InfoChip` / `InfoChipFilled` | `StatusDot` |
-| `StatBox` / `StatNumber` | `StatBlock` |
 | `SectionLabel` | `AppSectionHeader` |
+| `StatBox` / `StatNumber` | `StatBlock` (프로필 4칸은 `ProfileStatTile`) |
+| `InfoChip` / `InfoChipFilled` | 쓰던 화면의 전용 헬퍼 (`_inlineChip` / `_filledChip`) |
+
+`InfoChip` 두 종은 각각 화면 하나에서만 쓰여서 공용 위젯으로 올리지 않았습니다. 세 번째 호출처가 생기면 `core/widgets` 로 올립니다.
 
 ---
 
@@ -459,20 +470,34 @@ AppTextStyles.body.copyWith(color: AppColors.textPrimary)
 | 규칙 | 패턴 |
 |---|---|
 | 테두리 | `Border.all(` · `BorderSide(` · `Divider(` · `VerticalDivider(` (`app_theme.dart` 의 `BorderSide` 는 6개까지) |
-| 색 | `Color(0x…)` (`app_colors.dart` 만 허용) · `Colors.red/green/grey…` · `AppColors.darkSurface2/darkTextSub/error` |
+| 색 | `Color(0x…)` (`app_colors.dart` 와 `splash_screen.dart` 만 허용 — 스플래시는 브랜드 전용 near-black 팔레트를 `_SplashPalette` 로 이름 붙여 쓴다) · `Colors.red/green/grey…` |
 | 타이포 | `FontWeight.w800/w900` · `fontSize: <숫자>` (`app_text_styles.dart` 만 허용) |
 | 탭 요소 | `GestureDetector(` · `InkWell(` (`app_tappable`, `slide_to_confirm` 만 허용) · `ElevatedButton/OutlinedButton/TextButton/IconButton/ListTile(` |
 | 아이콘 | `Icons.<소문자>` · `size: <숫자>` (`app_icon_size.dart` 만 허용) |
 | radius | `BorderRadius.circular(<숫자>` · `Radius.circular(<숫자>` |
 | 셸 (`raw-appbar`) | `lib` 전체에서 `AppAppBar(` / `SliverAppBar(` 가 아닌 `AppBar(` (`appBar:` 형태뿐 아니라 `=> AppBar(` · `return AppBar(` 도). `feed_screen` 1건은 래칫에 기록 (Phase 4 소유). `TabBar` 로컬 스타일은 이 가드가 아니라 `test/core/theme/app_theme_tabbar_test.dart` 의 괄호 균형 스캔이 권위 있는 검사다 |
 
-**검사 범위는 규칙마다 `roots` 로 정한다.** 기본은 `lib/core/widgets` 와 `lib/core/theme` 이고, Phase 3 의 `raw-appbar` 는 `lib` 전체다. 나머지 규칙은 Phase 3~6 에서 `lib/features` 를 옮기면서 `scanRoots` 에 추가한다. 테스트 파일은 검사하지 않는다.
+**검사 범위는 규칙마다 `roots` 로 정한다.** 기본(`scanRoots`)은 `lib/core/widgets` · `lib/core/theme` · `lib/core/presentation` 이고, `raw-appbar` 는 `lib` 전체다. 테스트 파일은 검사하지 않는다.
 
-**`ratchet` — 파일별·규칙별 위반 수 기록.** 아직 규칙을 못 지키는 기존 위젯 10개(`info_chip` · `stat_widgets` · `section_label` · `confirm_dialog` · `update_dialog` · `app_action_sheet` · `app_snack_bar` · `slide_to_confirm` · `user_avatar` · `tier_avatar`)는 **파일 → 규칙 → 현재 건수**로 기록한다. 파일 전체를 면제하지 않으므로 기록에 없는 규칙은 그 파일에서도 0 으로 강제된다 (`tier_avatar` 에 새 `Border.all` 을 넣으면 실패). 건수는 **정확히** 같아야 통과한다 — 늘면 새 위반이라 실패하고, 줄면 "숫자를 낮추라"고 실패한다. 고칠 때마다 숫자를 내리고, 0 이 되면 항목을 지운다. Phase 6 에서 이 맵 전체가 사라지는 게 목표다. 키가 존재하지 않는 파일이거나 규칙 이름이 틀리면 그것도 실패한다.
+**`lib/features` 는 이 가드가 아니라 `test/features/phase6/` 의 7개 테스트가 지킨다.** 가드의 `scanRoots` 에 `lib/features` 를 넣지 않은 이유: 가드의 16개 규칙 중 `material-button`(IconButton/TextButton/ListTile 74곳) · `border-radius-literal` · `icon-size-literal`(대역 밖 77곳) · `material-color` 는 Phase 6 의 범위가 아니다. 넣으면 수백 줄짜리 래칫을 선언해야 하고, 그 래칫은 "무엇이 부채인지"를 가리는 잡음이 된다. Phase 6 이 실제로 끝낸 것만 전용 테스트가 **0 또는 선언된 수**로 강제한다:
+
+| 테스트 | 강제하는 것 |
+|---|---|
+| `deprecated_token_test.dart` | 폐기 색·글씨 별칭 0 |
+| `color_test.dart` | 영역별 `Color(0xFF…)` 0 (래칫 비어 있음) |
+| `text_style_test.dart` | `fontSize` 숫자 0 · `w800/w900` 0 · `TextStyle(` 영역별 래칫(합 26) |
+| `icon_test.dart` | Material `Icons.*` 0 |
+| `border_divider_test.dart` | `Border.all` 정확히 22 · `Divider` 의 `color`/`thickness` 0 |
+| `tappable_test.dart` | raw 탭 요소는 `// 제스처 예외:` 주석 필수 + 그 주석이 실제 제스처 콜백과 함께만 쓰임 |
+| `obsolete_widget_test.dart` | 폐기 위젯 참조 0 |
+
+**남긴 22곳의 `Border.all` 과 26곳의 `TextStyle(`.** 테두리는 배경을 올릴 수 없는 자리다 — 색 원을 배경에서 떼어내는 고리 8곳(순위 메달·아바타 점·선택 번호), 사진 위의 선택/대표 표시 12곳, 팀 색 스와치 1곳, 다이얼로그 "수정됨" 1곳. `TextStyle(` 은 크기를 갖지 않는 부분 덮어쓰기다 — `Text('…', style: TextStyle(color: sub))` 처럼 크기를 테마(`bodyMedium` = `bodySm`)에서 물려받는다. 토큰으로 바꾸면 크기가 명시되면서 `ListTile`(title 은 `titleMedium`)·`TextSpan`(부모 상속)에서 상속이 끊긴다.
+
+**`ratchet` — 파일별·규칙별 위반 수 기록.** 아직 규칙을 못 지키는 기존 위젯(`stat_widgets` · `confirm_dialog` · `update_dialog` · `app_action_sheet` · `app_snack_bar` · `slide_to_confirm` · `user_avatar` · `tier_avatar`)은 **파일 → 규칙 → 현재 건수**로 기록한다. 파일 전체를 면제하지 않으므로 기록에 없는 규칙은 그 파일에서도 0 으로 강제된다 (`tier_avatar` 에 새 `Border.all` 을 넣으면 실패). 건수는 **정확히** 같아야 통과한다 — 늘면 새 위반이라 실패하고, 줄면 "숫자를 낮추라"고 실패한다. 고칠 때마다 숫자를 내리고, 0 이 되면 항목을 지운다. Phase 6 에서 이 맵 전체가 사라지는 게 목표다. 키가 존재하지 않는 파일이거나 규칙 이름이 틀리면 그것도 실패한다.
 
 **가드 자체의 검증.** 스캔 루트가 존재하는지, 스캔할 파일이 있는지(경로가 틀리면 모든 규칙이 빈 통과가 된다), 규칙마다 위반 예시는 걸리고 정상 예시는 안 걸리는지를 테스트가 확인한다. 토큰 정의 파일처럼 구조상 영구 예외는 각 규칙의 `allow` 에 둔다.
 
-**진행 상황 측정.** 같은 파일의 마지막 그룹은 실패하지 않고 `lib/features` 의 현재 위반 수를 출력한다 (`flutter test test/core/design_system_guard_test.dart` 로 본다). Phase 6 목표: 직접 탭 요소 ≤15, `Border.all` 0, Color 리터럴 0, 폐기 토큰 0.
+**진행 상황 측정.** 같은 파일의 마지막 그룹은 실패하지 않고 `lib/features` 의 현재 위반 수를 출력한다 (`flutter test test/core/design_system_guard_test.dart` 로 본다). Phase 6 완료 시점: Color 리터럴 0 · `Border.all` 22 · `TextStyle(` 26 · 직접 탭 요소 79(제스처 예외 5 + Material 버튼 74, 후자는 Phase 5 소유).
 
 **새 규칙을 추가하려면:** `rules` 맵에 항목을 더한다 (패턴, 이유, 위반 예시 `bad`, 정상 예시 `good`). 현재 위반이 있으면 `ratchet` 에 건수를 기록한다.
 
@@ -577,7 +602,7 @@ lib/core/
     app_text_field.dart · app_snack_bar.dart · app_action_sheet.dart · menu_item.dart
     confirm_dialog.dart · slide_to_confirm.dart · update_dialog.dart
     empty_state.dart · user_avatar.dart · tier_avatar.dart · score_card.dart · app_svg.dart
-    info_chip.dart · stat_widgets.dart · section_label.dart   ← 폐기 예정
+    stat_widgets.dart      ← StatBoxTinted 만 남음 (StatNumber/StatBox 는 Phase 6 에서 삭제)
 lib/dev/widget_catalog_screen.dart   ← 시각 검증
 test/core/design_system_guard_test.dart   ← 금지 패턴 가드
 ```

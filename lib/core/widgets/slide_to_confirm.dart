@@ -229,7 +229,7 @@ class _DeleteConfirmSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return SafeArea(
       child: Padding(
@@ -252,10 +252,10 @@ class _DeleteConfirmSheet extends StatelessWidget {
             Container(
               width: 52, height: 52,
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.1),
+                color: AppColors.danger.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.error, size: 26),
+              child: Icon(icon, color: AppColors.danger, size: 26),
             ),
             const SizedBox(height: 14),
             // 제목

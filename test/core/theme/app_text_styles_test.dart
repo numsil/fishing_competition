@@ -74,59 +74,8 @@ void main() {
     });
   });
 
-  group('폐기 토큰 — 이름은 남기고 새 스케일을 가리킨다', () {
-    test('제목 토큰이 w800 을 벗어난다', () {
-      for (final s in [
-        AppTextStyles.heading1,
-        AppTextStyles.heading2,
-        AppTextStyles.heading3,
-        AppTextStyles.heading4,
-      ]) {
-        expect(s.fontWeight!.value, lessThanOrEqualTo(FontWeight.w700.value));
-      }
-    });
-
-    test('heading1~4 는 각각 h2/h3/h3/bodyBold 를 가리킨다 — 강조(굵기)를 잃지 않는다', () {
-      expect(AppTextStyles.heading1, AppTextStyles.h2);
-      expect(AppTextStyles.heading2, AppTextStyles.h3);
-      expect(AppTextStyles.heading3, AppTextStyles.h3);
-      // 구 heading4 는 15/w800 이었다. body(w500)를 가리키면 본문과 구분이 안 된다.
-      expect(AppTextStyles.heading4, AppTextStyles.bodyBold);
-      expect(AppTextStyles.heading4.fontWeight, FontWeight.w700);
-    });
-
-    test('body 가 15px 로 상향됐다 — spec 4.2 의 14→15', () {
-      expect(AppTextStyles.body.fontSize, 15.0);
-    });
-
-    test('bodySmall 이 bodySm 을 가리킨다', () {
-      expect(AppTextStyles.bodySmall, AppTextStyles.bodySm);
-    });
-
-    test('badge 가 label 을 가리킨다', () {
-      expect(AppTextStyles.badge, AppTextStyles.label);
-    });
-
-    test('caption 이 bodySm(13) 을 가리킨다 — 12px 폐기에 따른 상향', () {
-      expect(AppTextStyles.caption, AppTextStyles.bodySm);
-      expect(AppTextStyles.caption.fontSize, 13.0);
-    });
-
-    test('captionSmall 이 label(10) 을 가리킨다 — 기존 11px', () {
-      expect(AppTextStyles.captionSmall, AppTextStyles.label);
-    });
-
-    test('폐기 토큰에도 12px 이 없다', () {
-      for (final s in [
-        AppTextStyles.caption,
-        AppTextStyles.captionBold,
-        AppTextStyles.captionSmall,
-        AppTextStyles.badge,
-      ]) {
-        expect(s.fontSize, isNot(12.0));
-      }
-    });
-  });
+  // 폐기 글씨 별칭 10종은 Phase 6 에서 삭제했다 — 검증할 대상이 없다.
+  // body 가 15px 인 것은 위 '7단 스케일' 그룹이 검증한다.
 
   group('fontFamily', () {
     test('Pretendard 다', () {

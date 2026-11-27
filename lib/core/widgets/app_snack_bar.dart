@@ -11,7 +11,7 @@ class AppSnackBar {
       _show(context, message, AppColors.success, Icons.check_circle_outline_rounded);
 
   static void error(BuildContext context, String message) =>
-      _show(context, message, AppColors.error, Icons.error_outline_rounded);
+      _show(context, message, AppColors.danger, Icons.error_outline_rounded);
 
   static void warning(BuildContext context, String message) =>
       _show(context, message, AppColors.warning, Icons.warning_amber_rounded);

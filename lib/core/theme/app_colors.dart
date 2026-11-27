@@ -113,40 +113,6 @@ class AppColors {
   static const Color lightTextSub = Color(0xFF71717A);
   static const Color lightDivider = Color(0xFFE4E4E7);
 
-  // ── 폐기 예정 별칭 (Phase 6에서 제거) ──────────────
-  // 이름을 남겨 45개 화면의 컴파일을 유지하면서, 값은 새 토큰을
-  // 가리켜 Phase 1 완료 시점에 전 화면이 새 모습이 되게 한다.
-
-  @Deprecated('AppColors.bg 를 쓸 것. Phase 6에서 제거된다.')
-  static const Color darkBg = bg;
-
-  @Deprecated('AppColors.surface1 을 쓸 것. Phase 6에서 제거된다.')
-  static const Color darkSurface = surface1;
-
-  @Deprecated('AppColors.surface2 를 쓸 것. Phase 6에서 제거된다.')
-  static const Color darkSurface2 = surface2;
-
-  @Deprecated('AppColors.textPrimary 를 쓸 것. Phase 6에서 제거된다.')
-  static const Color darkText = textPrimary;
-
-  @Deprecated('AppColors.textSecondary 를 쓸 것. Phase 6에서 제거된다.')
-  static const Color darkTextSub = textSecondary;
-
-  @Deprecated('테두리 대신 surface 단계로 구분할 것. Phase 6에서 제거된다.')
-  static const Color darkDivider = surface3;
-
-  @Deprecated('AppColors.accent 를 쓸 것. Phase 6에서 제거된다.')
-  static const Color neonGreen = accent;
-
-  @Deprecated('AppColors.accentDim 을 쓸 것. Phase 6에서 제거된다.')
-  static const Color neonGreenDim = accentDim;
-
-  @Deprecated('AppColors.danger(텍스트) 또는 dangerSolid(면)를 쓸 것. Phase 6에서 제거된다.')
-  static const Color error = danger;
-
-  @Deprecated('AppColors.live 를 쓸 것. Phase 6에서 제거된다.')
-  static const Color liveRed = live;
-
   // ── 팀전 팀 색상 ──
   // 키는 league_teams.color 에 저장되는 값이다. 변경 금지.
   // 색상만으로 구분되지 않도록 UI 에서 팀명을 항상 함께 표시한다.

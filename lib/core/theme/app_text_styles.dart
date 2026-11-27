@@ -85,48 +85,4 @@ class AppTextStyles {
     bodySm,
     label,
   ];
-
-  // ── 폐기 예정 별칭 (Phase 6에서 제거) ──────────────
-  // 이름을 남겨 45개 화면의 컴파일을 유지하면서, 값은 새 스케일을
-  // 가리켜 Phase 1 완료 시점에 전 화면의 타이포가 정리되게 한다.
-  //
-  // 화면 제목(heading1)은 h2(20)로 매핑한다. spec 4.2의 20→28 상향은
-  // 화면마다 무엇이 제목인지 판단해야 하므로 Phase 3~6에서 개별 적용한다.
-  //
-  // `body` 는 이름이 겹쳐 별칭을 만들 수 없다. 값만 14→15 로 올렸다.
-
-  @Deprecated('AppTextStyles.h2 를 쓸 것. 화면 제목이면 h1. Phase 6에서 제거된다.')
-  static const TextStyle heading1 = h2;
-
-  @Deprecated('AppTextStyles.h3 를 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle heading2 = h3;
-
-  @Deprecated('AppTextStyles.h3 를 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle heading3 = h3;
-
-  @Deprecated('AppTextStyles.bodyBold 를 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle heading4 = bodyBold;
-
-  @Deprecated('AppTextStyles.body 를 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle bodyBold =
-      TextStyle(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.15, height: 1.45);
-
-  @Deprecated('AppTextStyles.bodySm 을 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle bodySmall = bodySm;
-
-  // 12px(87건)은 13px 과 1px 차이라 폐기했다. 이름을 가리키면 13px 로
-  // 상향된다 — 전 화면의 메타정보가 1px 커진다.
-  @Deprecated('AppTextStyles.bodySm 을 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle caption = bodySm;
-
-  @Deprecated('AppTextStyles.bodySm 을 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle captionBold =
-      TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.45);
-
-  // 기존 11px. 10px label 쪽이 더 가깝다.
-  @Deprecated('AppTextStyles.label 을 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle captionSmall = label;
-
-  @Deprecated('AppTextStyles.label 을 쓸 것. Phase 6에서 제거된다.')
-  static const TextStyle badge = label;
 }

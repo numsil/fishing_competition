@@ -39,9 +39,8 @@ class Rule {
   final List<String> roots;
 }
 
-/// 폐기된 색 별칭 10종 전부. app_colors.dart 의 @Deprecated 목록과 같아야 한다.
-const aliasPattern =
-    r'\bAppColors\.(darkBg|darkSurface|darkSurface2|darkText|darkTextSub|darkDivider|neonGreen|neonGreenDim|error|liveRed)\b';
+// 폐기 색 별칭 규칙(`deprecated-color-alias`)은 Phase 6 에서 지웠다 —
+// 별칭 자체가 app_colors.dart 에서 사라져 감시할 대상이 없다.
 
 final rules = <String, Rule>{
   // ── 테두리 — spec 3.2 ──
@@ -58,15 +57,18 @@ final rules = <String, Rule>{
   'color-literal': Rule(r'Color\(0x[0-9A-Fa-f]{8}\)', 'AppColors 토큰을 쓸 것',
       bad: 'const Color(0xFF123456)',
       good: 'AppColors.accent',
-      allow: {'lib/core/theme/app_colors.dart'}),
+      // splash_screen 은 녹색 기운이 도는 전용 near-black 팔레트를 쓴다.
+      // 중성 회색 토큰으로 바꾸면 앱의 첫인상에서 브랜드 색조가 사라진다.
+      // `_SplashPalette` 로 이름을 붙여 의도를 코드에도 남겼다.
+      allow: {
+        'lib/core/theme/app_colors.dart',
+        'lib/core/presentation/screens/splash_screen.dart',
+      }),
   'material-color': Rule(
       r'\bColors\.(red|green|grey|gray|blue|orange|amber|yellow|purple|pink|cyan|teal|indigo)\b',
       'AppColors 토큰을 쓸 것',
       bad: 'color: Colors.red',
       good: 'color: Colors.transparent'),
-  'deprecated-color-alias': Rule(
-      aliasPattern, '새 토큰을 쓸 것',
-      bad: 'AppColors.darkTextSub', good: 'AppColors.textSecondary'),
   // ── 타이포 — spec 4.2 ──
   'font-weight-heavy': Rule(r'FontWeight\.(w800|w900)\b', 'w700 상한',
       bad: 'fontWeight: FontWeight.w800', good: 'fontWeight: FontWeight.w700'),
@@ -138,31 +140,13 @@ const ratchet = <String, Map<String, int>>{
   'lib/features/feed/presentation/screens/feed_screen.dart': {
     'raw-appbar': 1,
   },
-  // ── Phase 6 소유: splash_screen 은 이 브랜치 이전부터 있던 기존 부채 ──
-  // 커스텀 애니메이션과 전용 near-black 팔레트를 쓴다. 색을 바꾸면 첫인상이
-  // 달라지므로 셸 단계에서 손대지 않고 Phase 6 에서 룩과 함께 정리한다.
-  // 규칙은 줄 단위로 센다 (:196 의 리터럴 2개는 1건). 늘면 실패한다.
-  'lib/core/presentation/screens/splash_screen.dart': {
-    'color-literal': 4,
-    'font-size-literal': 2,
-  },
-  // ── 폐기 예정: StatusDot / StatBlock / AppSectionHeader 로 대체됨 ──
-  // lib/features 에 호출처가 남아 있어 지금은 지울 수 없다. Phase 6 에서 삭제.
-  'lib/core/widgets/info_chip.dart': {
-    'font-size-literal': 2,
-    'icon-size-literal': 2,
-    'border-radius-literal': 1,
-  },
+  // StatNumber / StatBox 는 Phase 6 에서 삭제했다. StatBoxTinted 만 남았고
+  // 그 위반이 여기 숫자다 — 이것도 StatBlock 으로 흡수할 수 있으나
+  // 틴트 카드는 시각 컨셉이 달라 Phase 7 의 판단으로 넘긴다.
   'lib/core/widgets/stat_widgets.dart': {
-    'border-all': 2,
-    'deprecated-color-alias': 4,
-    'font-weight-heavy': 3,
-    'font-size-literal': 6,
-    'icon-size-literal': 1,
-    'border-radius-literal': 2,
-  },
-  'lib/core/widgets/section_label.dart': {
-    'font-size-literal': 1,
+    'border-all': 1,
+    'font-weight-heavy': 1,
+    'font-size-literal': 2,
     'border-radius-literal': 1,
   },
   // ── 재설계가 필요한 기존 위젯 ──
@@ -172,7 +156,6 @@ const ratchet = <String, Map<String, int>>{
   'lib/core/widgets/confirm_dialog.dart': {
     'border-side': 1,
     'divider': 1,
-    'deprecated-color-alias': 3,
     'font-weight-heavy': 1,
     'font-size-literal': 2,
     'material-button': 2,
@@ -182,7 +165,6 @@ const ratchet = <String, Map<String, int>>{
   'lib/core/widgets/update_dialog.dart': {
     'border-side': 1,
     'divider': 1,
-    'deprecated-color-alias': 5,
     'font-weight-heavy': 1,
     'font-size-literal': 5,
     'material-button': 2,
@@ -190,12 +172,10 @@ const ratchet = <String, Map<String, int>>{
   },
   'lib/core/widgets/app_action_sheet.dart': {
     'divider': 2,
-    'deprecated-color-alias': 2,
     'font-size-literal': 1,
     'border-radius-literal': 2,
   },
   'lib/core/widgets/app_snack_bar.dart': {
-    'deprecated-color-alias': 1,
     'gesture-detector': 1,
     'material-icons': 4,
     'icon-size-literal': 1,
@@ -204,7 +184,6 @@ const ratchet = <String, Map<String, int>>{
   'lib/core/widgets/slide_to_confirm.dart': {
     'border-all': 1,
     'color-literal': 3,
-    'deprecated-color-alias': 3,
     'font-weight-heavy': 1,
     'font-size-literal': 4,
     'material-button': 1,
@@ -215,7 +194,6 @@ const ratchet = <String, Map<String, int>>{
   },
   // 입력 위젯의 텍스트색 별칭 1건. 래칫 확장(별칭 10종 전부) 으로 새로 잡혔다.
   'lib/core/widgets/app_text_field.dart': {
-    'deprecated-color-alias': 1,
   },
   // Border.all 링 + borderColor 계약 때문에 호출처가 많다. Phase 6 에서 TierAvatar 와 통합.
   'lib/core/widgets/user_avatar.dart': {
@@ -303,16 +281,17 @@ void main() {
       });
     }
 
-    test('deprecated-color-alias 가 app_colors.dart 의 @Deprecated 색을 빠짐없이 덮는다', () {
-      final src = File('lib/core/theme/app_colors.dart').readAsStringSync();
-      final names = RegExp(r"@Deprecated\([^\n]*\)\s*static const Color (\w+)\s*=")
-          .allMatches(src)
-          .map((m) => m.group(1)!)
-          .toList();
-      expect(names.length, 10, reason: '폐기 색 수가 바뀌었다. aliasPattern 도 갱신할 것');
-      final re = RegExp(aliasPattern);
-      for (final n in names) {
-        expect(re.hasMatch('AppColors.$n'), isTrue, reason: '$n 이 패턴에 없다');
+    test('토큰 파일에 @Deprecated 가 남아 있지 않다', () {
+      // Phase 6 이 별칭을 전부 지웠다. 다시 생기면 다리를 새로 놓는 셈이므로
+      // 그때는 가드 규칙과 린트를 함께 되살려야 한다 — 그 결정을 테스트가 요구한다.
+      for (final path in [
+        'lib/core/theme/app_colors.dart',
+        'lib/core/theme/app_text_styles.dart',
+      ]) {
+        final src = File(path).readAsStringSync();
+        expect(src.contains('@Deprecated'), isFalse,
+            reason: '폐기 토큰이 생겼다: $path — 가드 규칙과 '
+                'deprecated_member_use_from_same_package 린트를 같이 되살릴 것');
       }
     });
 
@@ -370,7 +349,10 @@ void main() {
             r'\b(GestureDetector|InkWell|IconButton|TextButton|OutlinedButton|ElevatedButton|ListTile)\s*\('),
       );
       // ignore: avoid_print
-      print('[guard] lib/features 직접 탭 요소: ${v.length}건 (Phase 6 목표 ≤15)');
+      print('[guard] lib/features 직접 탭 요소: ${v.length}건 — '
+          'GestureDetector/InkWell 은 제스처 예외 5곳만 남았고(Phase 6 완료), '
+          '나머지는 Material 버튼(IconButton/TextButton/ListTile) 이다 '
+          '(AppButton 전환은 Phase 6 범위 밖)');
     });
 
     test('lib/features 의 Border.all 수를 출력한다', () {
@@ -386,13 +368,16 @@ void main() {
       print('[guard] lib/features Color 리터럴: ${v.length}건 (Phase 6 목표 0)');
     });
 
-    test('lib/features 의 폐기 토큰 참조 수를 출력한다', () {
+    test('lib/features 의 TextStyle 직접 생성 수를 출력한다', () {
+      // 폐기 별칭 측정은 Phase 6 에서 지웠다 — 별칭 자체가 없다.
+      // 대신 남은 부채(크기 없는 부분 덮어쓰기)를 찍는다.
       final v = violations(
         ['lib/features'],
-        RegExp(aliasPattern),
+        RegExp(r'(?<![A-Za-z.])TextStyle\('),
       );
       // ignore: avoid_print
-      print('[guard] lib/features 폐기 색 별칭(일부): ${v.length}건 (Phase 6 목표 0)');
+      print('[guard] lib/features TextStyle 직접 생성: ${v.length}건 '
+          '(크기 없는 부분 덮어쓰기만 남는다 — text_style_test 가 래칫)');
     });
   });
 }

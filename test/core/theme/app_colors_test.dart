@@ -121,35 +121,14 @@ void main() {
     });
   });
 
-  group('폐기 토큰 — 이름은 남기고 값은 새 토큰을 가리킨다', () {
-    test('구 surface 토큰이 새 값을 가리킨다', () {
-      expect(AppColors.darkBg, AppColors.bg);
-      expect(AppColors.darkSurface, AppColors.surface1);
-      expect(AppColors.darkSurface2, AppColors.surface2);
-    });
-
-    test('구 텍스트 토큰이 새 값을 가리킨다', () {
-      expect(AppColors.darkText, AppColors.textPrimary);
-      expect(AppColors.darkTextSub, AppColors.textSecondary);
-    });
-
-    test('구 error가 danger를 가리킨다 — 빨강 진동 제거가 45개 화면에 즉시 적용된다', () {
-      expect(AppColors.error, AppColors.danger);
-    });
-
-    test('구 divider가 surface3을 가리킨다', () {
-      expect(AppColors.darkDivider, AppColors.surface3);
-    });
-  });
+  // 폐기 색 별칭 10종은 Phase 6 에서 삭제했다 — 검증할 대상이 없다.
 
   group('채움 위의 글자 — 시맨틱 토큰을 면으로 쓰지 않는다', () {
     // danger/accent 등은 어두운 면 위의 "글자색"이다. 이걸 면으로 쓰고 흰 글자를
     // 얹으면 1.3~2.6:1 로 무너진다. 아래는 실제 위젯이 칠하는 색을 읽어 검증한다.
     const dangerLike = [
       AppColors.danger,
-      AppColors.error,
       AppColors.live,
-      AppColors.liveRed,
     ];
 
     testWidgets('ConfirmDialog 확인 버튼 면 위 글자가 AA 이상 — 기본값과 호출부가 넘기는 빨강 모두',
