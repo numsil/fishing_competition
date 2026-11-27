@@ -644,7 +644,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _ImgBtn(
-                          icon: LucideIcons.galleryThumbnails,
+                          icon: LucideIcons.folderOpen,
                           label: '갤러리 (복수)',
                           accent: context.accentColor,
                           isDark: context.isDark,

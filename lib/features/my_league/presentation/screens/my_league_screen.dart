@@ -938,7 +938,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                               borderRadius: BorderRadius.circular(14)),
                           backgroundColor: isDark ? AppColors.surface1 : Colors.white,
                         ),
-                        child: Icon(LucideIcons.galleryThumbnails, size: AppIconSize.lg, color: accent),
+                        child: Icon(LucideIcons.folderOpen, size: AppIconSize.lg, color: accent),
                       ),
                     ),
                     const SizedBox(width: 10),

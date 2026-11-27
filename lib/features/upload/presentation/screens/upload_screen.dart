@@ -287,7 +287,7 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
           runSpacing: 12,
           children: [
             _PickButton(
-              icon: LucideIcons.galleryThumbnails,
+              icon: LucideIcons.folderOpen,
               label: '보관함',
               accent: accent,
               onTap: _pickFromGallery,

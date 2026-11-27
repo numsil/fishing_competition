@@ -849,9 +849,11 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Icon(
-                    p.isLiked ? LucideIcons.heart : LucideIcons.heart,
+                    // 아이콘 예외: lucide 에는 채워진 하트가 없다.
+                    // 좋아요 on/off 를 채움으로 구분해야 해서 Material 을 쓴다.
+                    p.isLiked ? Icons.favorite : Icons.favorite_border,
                     color: p.isLiked ? AppColors.danger : iconColor,
-                    size: AppIconSize.lg,
+                    size: 22,
                   ),
                 ),
               ),
