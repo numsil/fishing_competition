@@ -375,9 +375,9 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
               builder: (_, val, __) {
                 final canSend =
                     val.text.trim().isNotEmpty || _pending != null;
-                return GestureDetector(
-                  onTap: canSend && !_sending ? _send : null,
-                  child: Container(
+                return AppTappable(
+   onTap: canSend && !_sending ? _send : null,
+   child: Container(
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
@@ -398,7 +398,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                               : AppColors.lightTextSub),
                     ),
                   ),
-                );
+ );
               },
             ),
           ],
@@ -538,14 +538,14 @@ class _MessageBubble extends StatelessWidget {
           ),
         if (hasLeagueLink) ...[
           if (parsed.text.isNotEmpty) const SizedBox(height: 8),
-          InkWell(
+          AppTappable(
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) =>
                     LeagueDetailScreen(leagueId: parsed.leagueId!),
               ),
             ),
-            borderRadius: BorderRadius.circular(10),
+            radius: BorderRadius.circular(10),
             child: Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: 12, vertical: 8),
@@ -583,17 +583,16 @@ class _MessageBubble extends StatelessWidget {
             SizedBox(
               width: 32,
               child: showAvatar
-                  ? GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => context
+                  ? AppTappable(
+   onTap: () => context
                           .push('/user/${conversation.otherUserId}'),
-                      child: UserAvatar(
+   child: UserAvatar(
                         username: conversation.otherUsername,
                         avatarUrl: conversation.otherAvatarUrl,
                         radius: 14,
                         isDark: isDark,
                       ),
-                    )
+ )
                   : null,
             ),
             const SizedBox(width: 6),
@@ -648,9 +647,9 @@ class _MarketItemCard extends ConsumerWidget {
     final thumbBg = isDark ? AppColors.surface2 : AppColors.lightBg;
 
     Widget shell({required Widget child, VoidCallback? onTap}) {
-      return GestureDetector(
-        onTap: onTap,
-        child: Container(
+      return AppTappable(
+   onTap: onTap,
+   child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: cardBg,
@@ -658,7 +657,7 @@ class _MarketItemCard extends ConsumerWidget {
           ),
           child: child,
         ),
-      );
+ );
     }
 
     return async.when(

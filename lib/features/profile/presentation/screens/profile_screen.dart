@@ -29,6 +29,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -239,7 +240,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   // 프로필 행
                   Row(
                     children: [
-                      GestureDetector(
+                      AppTappable(
                         onTap: _uploadingAvatar ? null : _pickAndUploadAvatar,
                         child: Stack(
                           children: [
@@ -290,16 +291,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             StatNumber(value: '${profile.postCount}', label: '게시물', subColor: sub),
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
+                            AppTappable(
                               onTap: () => context.push(
                                 '${AppRoutes.userProfile}/${profile.id}/followers',
                                 extra: profile.username,
                               ),
                               child: StatNumber(value: '${profile.followerCount}', label: '팔로워', subColor: sub),
                             ),
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
+                            AppTappable(
                               onTap: () => context.push(
                                 '${AppRoutes.userProfile}/${profile.id}/following',
                                 extra: profile.username,
@@ -324,9 +323,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                           if (!snap.hasData) return const SizedBox();
                           final versionText = Text('v${snap.data!.version}', style: AppTextStyles.bodySm.copyWith(color: sub));
                           if (!kDebugMode) return versionText;
-                          return GestureDetector(
-                            onLongPress: () => context.push(AppRoutes.widgetCatalog),
-                            child: Container(
+                          return AppTappable(
+   onLongPress: () => context.push(AppRoutes.widgetCatalog),
+   child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                               decoration: BoxDecoration(
                                 color: AppColors.warning.withValues(alpha: 0.12),
@@ -334,7 +333,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                               ),
                               child: Text('v${snap.data!.version} DEV', style: AppTextStyles.bodySm.copyWith(color: AppColors.warning)),
                             ),
-                          );
+ );
                         },
                       ),
                     ],
@@ -513,9 +512,9 @@ class _Grid extends ConsumerWidget {
           itemCount: posts.length,
           itemBuilder: (_, i) {
             final post = posts[i];
-            return GestureDetector(
-              onTap: () => context.push(AppRoutes.postDetail, extra: post),
-              child: Stack(
+            return AppTappable(
+   onTap: () => context.push(AppRoutes.postDetail, extra: post),
+   child: Stack(
               fit: StackFit.expand,
               children: [
                 CachedNetworkImage(
@@ -554,7 +553,7 @@ class _Grid extends ConsumerWidget {
                   ),
               ],
             ),
-            );
+ );
           },
         );
       },

@@ -16,6 +16,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 const _categories = ['낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -203,7 +204,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
             // 사진 영역
             if (_images.isEmpty)
               // 빈 상태: 추가 버튼
-              GestureDetector(
+              AppTappable(
                 onTap: _addImages,
                 child: Container(
                   height: 116,
@@ -245,10 +246,10 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                   itemBuilder: (ctx, i) {
                     // 마지막 아이템: "+ 사진 추가" 타일
                     if (i == _images.length) {
-                      return GestureDetector(
-                        key: const ValueKey('__add_tile__'),
-                        onTap: _addImages,
-                        child: Container(
+                      return AppTappable(
+   key: const ValueKey('__add_tile__'),
+   onTap: _addImages,
+   child: Container(
                           width: 110,
                           height: 130,
                           margin: const EdgeInsets.only(right: 8),
@@ -265,17 +266,17 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                             ],
                           ),
                         ),
-                      );
+ );
                     }
 
                     // 실제 이미지 타일
                     final img = _images[i];
                     final accentColor = context.accentColor;
                     final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
-                    return GestureDetector(
-                      key: ValueKey(img is NewImageFile ? img.file.path : (img as ExistingImageUrl).url),
-                      onTap: () => _openFullscreen(i),
-                      child: Stack(
+                    return AppTappable(
+   key: ValueKey(img is NewImageFile ? img.file.path : (img as ExistingImageUrl).url),
+   onTap: () => _openFullscreen(i),
+   child: Stack(
                         children: [
                           Container(
                             width: 110,
@@ -317,9 +318,9 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                             ),
                           Positioned(
                             top: 4, right: 12,
-                            child: GestureDetector(
-                              onTap: () => _removeImage(i),
-                              child: Container(
+                            child: AppTappable(
+   onTap: () => _removeImage(i),
+   child: Container(
                                 width: 28, height: 28,
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.6),
@@ -327,11 +328,11 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                                 ),
                                 child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
                               ),
-                            ),
+ ),
                           ),
                         ],
                       ),
-                    );
+ );
                   },
                 ),
               ),
@@ -411,9 +412,9 @@ class _ImageFullscreen extends StatelessWidget {
           Positioned(
             top: MediaQuery.of(context).padding.top + 8,
             right: 12,
-            child: GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
+            child: AppTappable(
+   onTap: () => Navigator.of(context).pop(),
+   child: Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
@@ -422,7 +423,7 @@ class _ImageFullscreen extends StatelessWidget {
                 ),
                 child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
               ),
-            ),
+ ),
           ),
         ],
       ),
@@ -481,9 +482,9 @@ class _TradeTypeToggle extends StatelessWidget {
     Widget seg(String v, String label) {
       final selected = v == value;
       return Expanded(
-        child: GestureDetector(
-          onTap: () => onChanged(v),
-          child: AnimatedContainer(
+        child: AppTappable(
+   onTap: () => onChanged(v),
+   child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             height: 40,
             alignment: Alignment.center,
@@ -498,7 +499,7 @@ class _TradeTypeToggle extends StatelessWidget {
                     : (isDark ? Colors.white70 : Colors.black54)),
             ),
           ),
-        ),
+ ),
       );
     }
 

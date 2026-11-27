@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../feed/data/post_model.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class CatchReviewItem extends StatelessWidget {
   const CatchReviewItem({
@@ -31,9 +32,9 @@ class CatchReviewItem extends StatelessWidget {
 
     return Opacity(
       opacity: _isHeld ? 0.6 : 1.0,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
+      child: AppTappable(
+   onTap: onTap,
+   child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
@@ -127,7 +128,7 @@ class CatchReviewItem extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               // 보류 / 해지 버튼
-              GestureDetector(
+              AppTappable(
                 onTap: _isHeld ? onUnhold : onHold,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -146,7 +147,7 @@ class CatchReviewItem extends StatelessWidget {
             ],
           ),
         ),
-      ),
+ ),
     );
   }
 

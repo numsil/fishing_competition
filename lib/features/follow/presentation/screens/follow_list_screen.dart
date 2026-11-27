@@ -14,6 +14,7 @@ import '../../../profile/data/profile_repository.dart';
 import '../../data/follow_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 enum FollowListType { followers, following }
 
@@ -244,9 +245,9 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
           final u = _items[i];
           final isMe = me == u.userId;
           final loading = _toggling.contains(u.userId);
-          return InkWell(
-            onTap: () => context.push('${AppRoutes.userProfile}/${u.userId}'),
-            child: Padding(
+          return AppTappable(
+   onTap: () => context.push('${AppRoutes.userProfile}/${u.userId}'),
+   child: Padding(
               padding: const EdgeInsets.symmetric(
                   horizontal: 16, vertical: 8),
               child: Row(
@@ -343,7 +344,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                 ],
               ),
             ),
-          );
+ );
         },
       ),
     );

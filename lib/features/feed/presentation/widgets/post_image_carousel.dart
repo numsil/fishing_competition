@@ -176,6 +176,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         // ── 미디어 영역 ──────────────────────────
+        // 제스처 예외: 사진 더블탭으로 좋아요를 누른다.
         GestureDetector(
           onTap: (p.youtubeUrl != null || currentIsVideo)
               ? null

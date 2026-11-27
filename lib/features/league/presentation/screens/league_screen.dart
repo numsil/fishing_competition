@@ -11,6 +11,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LeagueScreen extends ConsumerStatefulWidget {
   const LeagueScreen({super.key});
@@ -123,9 +124,9 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _filters.length,
-              itemBuilder: (_, i) => GestureDetector(
-                onTap: () => setState(() => _filter = i),
-                child: Container(
+              itemBuilder: (_, i) => AppTappable(
+   onTap: () => setState(() => _filter = i),
+   child: Container(
                   margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
@@ -141,7 +142,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                     ),
                   ),
                 ),
-              ),
+ ),
             ),
           ),
           const SizedBox(height: 16),
@@ -285,9 +286,9 @@ class _LeagueItem extends StatelessWidget {
       _Status.canceled => ('취소', AppColors.danger),
     };
 
-    return GestureDetector(
-      onTap: () => context.push('/league/detail/$id'),
-      child: Container(
+    return AppTappable(
+   onTap: () => context.push('/league/detail/$id'),
+   child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -406,7 +407,7 @@ class _LeagueItem extends StatelessWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }
 

@@ -15,6 +15,7 @@ import '../../data/league_team_model.dart';
 import '../../data/team_capacity.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 참가자가 자기 팀을 고르는 화면. 자율 선택 리그에서만 진입한다.
 ///
@@ -177,12 +178,12 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                         borderColor: isMine ? accent : divColor,
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: EdgeInsets.zero,
-                        child: InkWell(
-                          onTap: (full || _busy || isMine)
+                        child: AppTappable(
+   onTap: (full || _busy || isMine)
                               ? null
                               : () => _pick(t.id),
-                          borderRadius: BorderRadius.circular(14),
-                          child: Padding(
+   radius: BorderRadius.circular(14),
+   child: Padding(
                             padding: const EdgeInsets.all(14),
                             child: Row(children: [
                               Container(
@@ -236,7 +237,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                                     size: AppIconSize.md, color: sub),
                             ]),
                           ),
-                        ),
+ ),
                       ),
                     );
                   },

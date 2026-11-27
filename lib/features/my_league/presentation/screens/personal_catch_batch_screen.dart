@@ -23,6 +23,7 @@ import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 앨범에서 고른 여러 장을 개인 기록으로 한 번에 등록한다.
 ///
@@ -315,7 +316,7 @@ class _EntryCard extends StatelessWidget {
         child: Row(
           children: [
             // 길이를 적기 전에 사진을 확인해야 하므로 탭하면 크게 본다.
-            GestureDetector(
+            AppTappable(
               onTap: () => showDialog<void>(
                 context: context,
                 barrierColor: Colors.black,
@@ -391,14 +392,14 @@ class _PhotoViewer extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: InteractiveViewer(
+            child: AppTappable(
+   onTap: () => Navigator.pop(context),
+   child: InteractiveViewer(
                 minScale: 0.8,
                 maxScale: 4.0,
                 child: Center(child: Image.file(file, fit: BoxFit.contain)),
               ),
-            ),
+ ),
           ),
           Positioned(
             top: 8,

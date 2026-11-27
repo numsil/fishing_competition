@@ -12,6 +12,7 @@ import '../../data/league_team_model.dart';
 import '../screens/league_participant_detail_screen.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LeagueRankingTab extends ConsumerWidget {
   const LeagueRankingTab({
@@ -167,15 +168,15 @@ class LeagueRankCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
-    return GestureDetector(
-      onTap: () => preStart
+    return AppTappable(
+   onTap: () => preStart
           ? context.push('${AppRoutes.userProfile}/${entry.userId}')
           : context.push(
               '/league/participant/$leagueId/${entry.userId}',
               extra: LeagueParticipantArgs(
                   entry: entry, rule: rule, catchLimit: catchLimit, rank: rank),
             ),
-      child: AppCard(
+   child: AppCard(
         variant: (rank == 1 && !preStart)
             ? AppCardVariant.tinted
             : AppCardVariant.surface,
@@ -188,7 +189,7 @@ class LeagueRankCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         child: Row(children: [
-          GestureDetector(
+          AppTappable(
             onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
             child: Stack(
               clipBehavior: Clip.none,
@@ -287,7 +288,7 @@ class LeagueRankCard extends StatelessWidget {
             Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
         ]),
       ),
-    );
+ );
   }
 }
 

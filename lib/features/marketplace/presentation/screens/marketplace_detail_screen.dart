@@ -21,6 +21,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class MarketplaceDetailScreen extends ConsumerWidget {
   const MarketplaceDetailScreen({super.key, required this.item});
@@ -209,8 +210,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 12),
                       // 등록자 (탭 → 프로필 보기)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
+                      AppTappable(
                         onTap: () => context.push('/user/${item.userId}'),
                         child: SizedBox(
                           width: 64,
@@ -410,8 +410,8 @@ class _ImageCarouselState extends State<_ImageCarousel> {
             controller: _controller,
             onPageChanged: (i) => setState(() => _current = i),
             itemCount: images.length,
-            itemBuilder: (_, i) => GestureDetector(
-              onTap: () => Navigator.of(context).push(
+            itemBuilder: (_, i) => AppTappable(
+   onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   fullscreenDialog: true,
                   builder: (_) => _FullScreenGallery(
@@ -420,13 +420,13 @@ class _ImageCarouselState extends State<_ImageCarousel> {
                   ),
                 ),
               ),
-              child: Image.network(
+   child: Image.network(
                 images[i],
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: 300,
               ),
-            ),
+ ),
           ),
           if (multi) ...[
             // 장수 카운터
@@ -485,9 +485,9 @@ class _ArrowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return AppTappable(
+   onTap: onTap,
+   child: Container(
         width: 32,
         height: 32,
         decoration: BoxDecoration(
@@ -496,7 +496,7 @@ class _ArrowButton extends StatelessWidget {
         ),
         child: Icon(icon, color: Colors.white, size: 20),
       ),
-    );
+ );
   }
 }
 

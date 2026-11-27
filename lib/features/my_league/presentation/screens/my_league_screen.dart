@@ -21,6 +21,7 @@ import '../../../profile/data/profile_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 개인 기록 일괄 등록 시 한 번에 고를 수 있는 최대 사진 수.
 /// 순차 업로드라 장수가 늘수록 대기 시간이 길어져 상한을 둔다.
@@ -415,11 +416,11 @@ class _ActiveLeagueCard extends StatelessWidget {
     final startStr = DateFormat('yyyy.MM.dd').format(league.startTime);
     final endStr = DateFormat('yyyy.MM.dd').format(league.endTime);
 
-    return GestureDetector(
-      onTap: () => context.push(
+    return AppTappable(
+   onTap: () => context.push(
         '${AppRoutes.myLeagueDetail}/${league.id}?type=$type',
       ),
-      child: AppCard(
+   child: AppCard(
         margin: const EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.zero,
         radius: 16,
@@ -564,7 +565,7 @@ class _ActiveLeagueCard extends StatelessWidget {
         ],
       ),
       ),
-    );
+ );
   }
 }
 
@@ -711,7 +712,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                               style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
                           const Spacer(),
                           if (posts.isNotEmpty)
-                            GestureDetector(
+                            AppTappable(
                               onTap: () {
                                 if (_selectMode) {
                                   _exitSelectMode();
@@ -749,8 +750,8 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                             final maxReached = _orderedSelected.length >= 5;
                             final dimmed = _selectMode && !isSelected && maxReached;
 
-                            return GestureDetector(
-                              onTap: () {
+                            return AppTappable(
+   onTap: () {
                                 if (_selectMode) {
                                   if (!isSelected && maxReached) return;
                                   _toggleSelect(post);
@@ -758,7 +759,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                   context.push(AppRoutes.personalRecordDetail, extra: post);
                                 }
                               },
-                              child: Opacity(
+   child: Opacity(
                                 opacity: dimmed ? 0.4 : 1.0,
                                 child: Stack(
                                   fit: StackFit.expand,
@@ -860,7 +861,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                   ],
                                 ),
                               ),
-                            );
+ );
                           },
                           childCount: posts.length,
                         ),
@@ -1225,9 +1226,9 @@ class _MyLeagueCard extends ConsumerWidget {
     final statusLabel = isLive ? '진행중' : isUpcoming ? '진행 예정' : '종료';
     final statusColor = isLive ? AppColors.live : isUpcoming ? accent : sub;
 
-    return GestureDetector(
-      onTap: () => context.push('${AppRoutes.leagueManage}/${league.id}'),
-      child: AppCard(
+    return AppTappable(
+   onTap: () => context.push('${AppRoutes.leagueManage}/${league.id}'),
+   child: AppCard(
         margin: const EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.zero,
         radius: 16,
@@ -1360,7 +1361,7 @@ class _MyLeagueCard extends ConsumerWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }
 
@@ -1437,11 +1438,11 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
           for (final inv in invites)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: InkWell(
-                onTap: () =>
+              child: AppTappable(
+   onTap: () =>
                     context.push('/league/detail/${inv.leagueId}'),
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
+   radius: BorderRadius.circular(8),
+   child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
@@ -1488,7 +1489,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
                     ],
                   ),
                 ),
-              ),
+ ),
             ),
           Container(
             margin: const EdgeInsets.only(top: 6),

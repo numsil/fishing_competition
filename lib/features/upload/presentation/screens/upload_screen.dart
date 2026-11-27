@@ -21,6 +21,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 const int _kMaxMedia = 5;
 
@@ -478,9 +479,9 @@ class _ModeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
+      child: AppTappable(
+   onTap: onTap,
+   child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 40,
           decoration: BoxDecoration(
@@ -494,7 +495,7 @@ class _ModeTab extends StatelessWidget {
             ),
           ),
         ),
-      ),
+ ),
     );
   }
 }
@@ -508,9 +509,9 @@ class _PickButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return AppTappable(
+   onTap: onTap,
+   child: Container(
         width: 110,
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
@@ -526,7 +527,7 @@ class _PickButton extends StatelessWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }
 
@@ -927,9 +928,9 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
           ),
         ],
       ),
-      body: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        child: ListView(
+      body: AppTappable(
+   onTap: () => FocusScope.of(context).unfocus(),
+   child: ListView(
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 40),
           children: [
             // ── 업로드 진행 표시 ──
@@ -1012,10 +1013,10 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                   itemBuilder: (_, i) {
                     // 마지막: "+ 추가" 타일
                     if (i == _items.length) {
-                      return GestureDetector(
-                        key: const ValueKey('__add_tile__'),
-                        onTap: _addingMedia ? null : _addMedia,
-                        child: Container(
+                      return AppTappable(
+   key: const ValueKey('__add_tile__'),
+   onTap: _addingMedia ? null : _addMedia,
+   child: Container(
                           width: 110,
                           height: 130,
                           margin: const EdgeInsets.only(right: 8),
@@ -1039,15 +1040,15 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                   ],
                                 ),
                         ),
-                      );
+ );
                     }
                     final item = _items[i];
-                    return GestureDetector(
-                      key: ValueKey(item.file.path),
-                      onTap: item.isImage
+                    return AppTappable(
+   key: ValueKey(item.file.path),
+   onTap: item.isImage
                           ? () => _openLocalFullscreen(context, item, accent)
                           : null,
-                      child: Stack(
+   child: Stack(
                         children: [
                           Container(
                             width: 110,
@@ -1091,9 +1092,9 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                             ),
                           Positioned(
                             top: 4, right: 12,
-                            child: GestureDetector(
-                              onTap: () => _removeItem(i),
-                              child: Container(
+                            child: AppTappable(
+   onTap: () => _removeItem(i),
+   child: Container(
                                 width: 28, height: 28,
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.6),
@@ -1101,11 +1102,11 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                 ),
                                 child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
                               ),
-                            ),
+ ),
                           ),
                         ],
                       ),
-                    );
+ );
                   },
                 ),
               ),
@@ -1145,16 +1146,16 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                       // edit 모드: 사진 교체 오버레이 (유튜브/영상 게시물은 제외)
                       if (hasOnlyImagesEditable)
                         Positioned.fill(
-                          child: GestureDetector(
-                            onTap: _replaceImages,
-                            child: Container(
+                          child: AppTappable(
+   onTap: _replaceImages,
+   child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.35),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: const Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.md),
                             ),
-                          ),
+ ),
                         ),
                     ],
                   ),
@@ -1225,7 +1226,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
             _SettingRow(label: '공개 범위', value: '전체 공개', sub: sub, textColor: textColor, divColor: divColor),
           ],
         ),
-      ),
+ ),
     );
   }
 }
@@ -1252,9 +1253,9 @@ class _LocalImageFullscreen extends StatelessWidget {
           Positioned(
             top: MediaQuery.of(context).padding.top + 8,
             right: 12,
-            child: GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
+            child: AppTappable(
+   onTap: () => Navigator.of(context).pop(),
+   child: Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
@@ -1263,7 +1264,7 @@ class _LocalImageFullscreen extends StatelessWidget {
                 ),
                 child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
               ),
-            ),
+ ),
           ),
         ],
       ),

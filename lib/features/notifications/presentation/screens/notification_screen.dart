@@ -13,6 +13,7 @@ import '../../data/notification_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -92,13 +93,13 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                           ),
                         ],
                       ),
-                      child: InkWell(
-                      onTap: () {
+                      child: AppTappable(
+   onTap: () {
                         final route = routeFromNotification(n.type, n.targetId,
                             actorId: n.actorId);
                         if (route != null) context.push(route);
                       },
-                      child: Padding(
+   child: Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
                         child: Row(
@@ -130,7 +131,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                           ],
                         ),
                       ),
-                      ),
+ ),
                     );
                   },
                 ),

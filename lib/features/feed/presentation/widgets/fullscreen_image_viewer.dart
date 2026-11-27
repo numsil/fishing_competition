@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 피드 이미지를 풀스크린으로 띄우는 뷰어.
 /// - 핀치 줌 / 더블탭 줌 / 드래그 이동
@@ -192,14 +193,13 @@ class _CircleIconBtn extends StatelessWidget {
     return Material(
       color: Colors.black.withValues(alpha: 0.55),
       shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Padding(
+      child: AppTappable(
+   onTap: onTap,
+   child: Padding(
           padding: const EdgeInsets.all(8),
           child: Icon(icon, size: 20, color: Colors.white),
         ),
-      ),
+ ),
     );
   }
 }
@@ -322,6 +322,7 @@ class _ZoomableImageState extends State<_ZoomableImage>
 
   @override
   Widget build(BuildContext context) {
+    // 제스처 예외: 더블탭한 지점을 기준으로 확대/축소한다.
     return GestureDetector(
       onDoubleTapDown: (d) => _doubleTapDetails = d,
       onDoubleTap: _onDoubleTap,

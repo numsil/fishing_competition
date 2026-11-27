@@ -13,6 +13,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class DmListScreen extends ConsumerWidget {
   const DmListScreen({super.key});
@@ -94,7 +95,7 @@ class DmListScreen extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      InkWell(
+                      AppTappable(
                         onTap: () =>
                             context.push(AppRoutes.dmChat, extra: conv),
                         child: Padding(

@@ -9,6 +9,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class UnitsScreen extends StatelessWidget {
   const UnitsScreen({super.key});
@@ -447,10 +448,9 @@ class _SegmentSwitch extends StatelessWidget {
         children: List.generate(labels.length, (i) {
           final selected = i == value;
           return Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(i),
-              child: AnimatedContainer(
+            child: AppTappable(
+   onTap: () => onChanged(i),
+   child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
@@ -467,7 +467,7 @@ class _SegmentSwitch extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+ ),
           );
         }),
       ),
@@ -1018,9 +1018,9 @@ class _TappableRefTable extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Container(height: 1, color: dividerColor),
-          ...rows.map((r) => InkWell(
-                onTap: () => onTap(r.$1),
-                child: Padding(
+          ...rows.map((r) => AppTappable(
+   onTap: () => onTap(r.$1),
+   child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
@@ -1038,7 +1038,7 @@ class _TappableRefTable extends StatelessWidget {
                     ],
                   ),
                 ),
-              )),
+ )),
         ],
       ),
     );

@@ -24,6 +24,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key, required this.userId});
@@ -265,8 +266,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                                   value: '${profile.postCount}',
                                   label: '게시물',
                                   subColor: sub),
-                              GestureDetector(
-                                behavior: HitTestBehavior.opaque,
+                              AppTappable(
                                 onTap: () => context.push(
                                   '${AppRoutes.userProfile}/${profile.id}/followers',
                                   extra: profile.username,
@@ -276,8 +276,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                                     label: '팔로워',
                                     subColor: sub),
                               ),
-                              GestureDetector(
-                                behavior: HitTestBehavior.opaque,
+                              AppTappable(
                                 onTap: () => context.push(
                                   '${AppRoutes.userProfile}/${profile.id}/following',
                                   extra: profile.username,
@@ -586,9 +585,9 @@ class _UserGrid extends ConsumerWidget {
           itemCount: posts.length,
           itemBuilder: (_, i) {
             final post = posts[i];
-            return GestureDetector(
-              onTap: () => context.push(AppRoutes.postDetail, extra: post),
-              child: Stack(
+            return AppTappable(
+   onTap: () => context.push(AppRoutes.postDetail, extra: post),
+   child: Stack(
                 fit: StackFit.expand,
                 children: [
                   CachedNetworkImage(
@@ -639,7 +638,7 @@ class _UserGrid extends ConsumerWidget {
                     ),
                 ],
               ),
-            );
+ );
           },
         );
       },

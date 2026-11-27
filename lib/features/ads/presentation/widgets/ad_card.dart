@@ -14,6 +14,7 @@ import '../../data/ad_repository.dart';
 import 'ad_video_player.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 피드 광고 카드.
 /// - 카드 가시 영역이 50%+ 들어왔을 때 view 이벤트 기록 (세션 내 1회만)
@@ -65,10 +66,9 @@ class _AdCardState extends ConsumerState<AdCard> {
     return VisibilityDetector(
       key: Key('ad_card_${widget.slotKey}'),
       onVisibilityChanged: _onVisibilityChanged,
-      child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _onTap,
-      child: Container(
+      child: AppTappable(
+   onTap: _onTap,
+   child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: isDark ? AppColors.surface1 : Colors.white,
@@ -147,7 +147,7 @@ class _AdCardState extends ConsumerState<AdCard> {
           ],
         ),
       ),
-      ),
+ ),
     );
   }
 }

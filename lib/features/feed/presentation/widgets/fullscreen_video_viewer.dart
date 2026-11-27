@@ -8,6 +8,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../providers/video_mute_provider.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 동영상 풀스크린 뷰어.
 /// - 가로/세로 회전 지원 (디바이스 회전에 맞춰 동영상이 채워짐)
@@ -207,6 +208,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
       _controller?.setVolume(muted ? 0.0 : 1.0);
     });
 
+    // 제스처 예외: 아래로 끌어내려 닫는다 (드래그 거리 추적).
     return GestureDetector(
       onVerticalDragStart: (_) => setState(() => _dragging = true),
       onVerticalDragUpdate: (d) => setState(() => _dragDy += d.delta.dy),
@@ -287,9 +289,9 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
 
               // 중앙: 재생/일시정지
               Center(
-                child: GestureDetector(
-                  onTap: _togglePlay,
-                  child: Container(
+                child: AppTappable(
+   onTap: _togglePlay,
+   child: Container(
                     width: 72, height: 72,
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.45),
@@ -305,7 +307,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                       size: 44,
                     ),
                   ),
-                ),
+ ),
               ),
 
               // 하단: ±5초 + 시크바
@@ -402,9 +404,9 @@ class _FsCtrlButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return AppTappable(
+   onTap: onTap,
+   child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.5),
@@ -412,6 +414,6 @@ class _FsCtrlButton extends StatelessWidget {
         ),
         child: Icon(icon, color: Colors.white, size: 20),
       ),
-    );
+ );
   }
 }

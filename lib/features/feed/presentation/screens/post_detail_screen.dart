@@ -27,6 +27,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   const PostDetailScreen({super.key, required this.post});
@@ -228,7 +229,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               color: bgColor,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(children: [
-                GestureDetector(
+                AppTappable(
                   onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
                   child: UserAvatar(
                     username: p.username,
@@ -239,9 +240,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GestureDetector(
-                    onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  child: AppTappable(
+   onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
+   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Text(p.username,
                             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
@@ -251,7 +252,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       if (p.location != null)
                         Text(p.location!, style: AppTextStyles.bodySm.copyWith(color: subColor)),
                     ]),
-                  ),
+ ),
                 ),
               ]),
             ),
@@ -268,8 +269,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               color: bgColor,
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
               child: Row(children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                AppTappable(
                   onTap: _toggleLike,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
@@ -286,8 +286,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor)),
                 ],
                 const SizedBox(width: 16),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                AppTappable(
                   onTap: _openComments,
                   child: Icon(LucideIcons.messageCircle, color: iconColor, size: AppIconSize.lg),
                 ),
@@ -297,8 +296,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor)),
                 ],
                 const SizedBox(width: 16),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                AppTappable(
                   onTap: () {
                     final link = 'https://nakstar.app/post/${p.id}';
                     Clipboard.setData(ClipboardData(text: link));
@@ -354,7 +352,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               ),
 
             // 댓글 보기
-            GestureDetector(
+            AppTappable(
               onTap: _openComments,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -547,7 +545,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                             return Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                GestureDetector(
+                                AppTappable(
                                   onTap: goToProfile,
                                   child: UserAvatar(
                                     username: c.user,
@@ -561,11 +559,11 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                                   WidgetSpan(
                                     alignment: PlaceholderAlignment.baseline,
                                     baseline: TextBaseline.alphabetic,
-                                    child: GestureDetector(
-                                      onTap: goToProfile,
-                                      child: Text(c.user,
+                                    child: AppTappable(
+   onTap: goToProfile,
+   child: Text(c.user,
                                           style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700)),
-                                    ),
+ ),
                                   ),
                                   const TextSpan(text: '  '),
                                   TextSpan(
@@ -614,11 +612,11 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   const SizedBox(width: 8),
                   ValueListenableBuilder(
                     valueListenable: _ctrl,
-                    builder: (_, val, __) => GestureDetector(
-                      onTap: val.text.trim().isNotEmpty ? _submit : null,
-                      child: Text('게시',
+                    builder: (_, val, __) => AppTappable(
+   onTap: val.text.trim().isNotEmpty ? _submit : null,
+   child: Text('게시',
                           style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: val.text.trim().isNotEmpty ? context.accentColor : subColor)),
-                    ),
+ ),
                   ),
                 ]),
               ),

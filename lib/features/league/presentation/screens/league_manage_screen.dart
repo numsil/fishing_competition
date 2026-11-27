@@ -24,6 +24,7 @@ import '../widgets/league_ranking_tab.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 // ─────────────────────────────────────────────────────────────────
 //  상태 enum
@@ -945,9 +946,9 @@ class _ParticipantRow extends ConsumerWidget {
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final isMe = currentUserId == participant.id;
 
-    return InkWell(
-      onTap: isMe ? null : () => context.push('/user/${participant.id}'),
-      child: Padding(
+    return AppTappable(
+   onTap: isMe ? null : () => context.push('/user/${participant.id}'),
+   child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
@@ -1050,7 +1051,7 @@ class _ParticipantRow extends ConsumerWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }
 
@@ -1144,7 +1145,7 @@ class _PendingTab extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                GestureDetector(
+                AppTappable(
                   onTap: () => context.push('/user/${p.id}'),
                   child: UserAvatar(
                     username: p.name,
@@ -1205,9 +1206,9 @@ class _StartButton extends StatelessWidget {
             end: Alignment.centerRight,
           ),
         ),
-        child: InkWell(
-          onTap: onPressed,
-          child: Container(
+        child: AppTappable(
+   onTap: onPressed,
+   child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 15),
             child: Row(
@@ -1230,7 +1231,7 @@ class _StartButton extends StatelessWidget {
               ],
             ),
           ),
-        ),
+ ),
       ),
     );
   }

@@ -6,6 +6,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 리그 조과 수치 수정 다이얼로그.
 ///
@@ -259,10 +260,10 @@ class _StepButton extends StatelessWidget {
     final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
+      child: AppTappable(
+   onTap: onTap,
+   radius: BorderRadius.circular(10),
+   child: Container(
           height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -274,7 +275,7 @@ class _StepButton extends StatelessWidget {
             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub),
           ),
         ),
-      ),
+ ),
     );
   }
 }

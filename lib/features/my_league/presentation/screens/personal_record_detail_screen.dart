@@ -25,6 +25,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class PersonalRecordDetailScreen extends ConsumerStatefulWidget {
   const PersonalRecordDetailScreen({super.key, required this.post});
@@ -188,7 +189,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
       body: ListView(
         children: [
           // ── 사진 ───────────────────────────────
-          GestureDetector(
+          AppTappable(
             onTap: post.imageUrl.isEmpty
                 ? null
                 : () => FullscreenImageViewer.open(

@@ -10,6 +10,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -160,7 +161,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text('계정이 없으신가요?  ', style: AppTextStyles.bodySm.copyWith(color: sub)),
-                  GestureDetector(
+                  AppTappable(
                     onTap: () => context.go(AppRoutes.signup),
                     child: Text('회원가입', style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700)),
                   ),

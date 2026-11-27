@@ -19,6 +19,7 @@ import '../widgets/team_member_add_sheet.dart';
 import '../widgets/team_name_dialog.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 셔플 되돌리기가 실패했을 때 스냅샷을 버려야 하는가.
 ///
@@ -503,10 +504,9 @@ class _LeagueTeamManageScreenState
                     label: key,
                     button: true,
                     selected: key == t.color,
-                    child: InkWell(
-                      onTap: () => Navigator.pop(ctx, key),
-                      customBorder: const CircleBorder(),
-                      child: Container(
+                    child: AppTappable(
+   onTap: () => Navigator.pop(ctx, key),
+   child: Container(
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
@@ -521,7 +521,7 @@ class _LeagueTeamManageScreenState
                                 size: AppIconSize.md, color: Colors.white)
                             : null,
                       ),
-                    ),
+ ),
                   ),
               ],
             ),
@@ -776,7 +776,7 @@ class _TeamCard extends StatelessWidget {
       borderColor: divColor,
       padding: EdgeInsets.zero,
       child: Column(children: [
-        InkWell(
+        AppTappable(
           onTap: onToggle,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
@@ -784,10 +784,9 @@ class _TeamCard extends StatelessWidget {
               Semantics(
                 label: '${team.name} 색 변경',
                 button: true,
-                child: InkWell(
-                  onTap: onRecolor,
-                  customBorder: const CircleBorder(),
-                  child: Padding(
+                child: AppTappable(
+   onTap: onRecolor,
+   child: Padding(
                     padding: const EdgeInsets.all(6),
                     child: Container(
                       width: 14,
@@ -797,7 +796,7 @@ class _TeamCard extends StatelessWidget {
                           shape: BoxShape.circle),
                     ),
                   ),
-                ),
+ ),
               ),
               const SizedBox(width: 4),
               Expanded(
@@ -891,9 +890,9 @@ class _MemberRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
+    return AppTappable(
+   onTap: onTap,
+   child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(children: [
           UserAvatar(
@@ -913,6 +912,6 @@ class _MemberRow extends StatelessWidget {
           Icon(LucideIcons.chevronDown, size: AppIconSize.sm, color: trailingColor),
         ]),
       ),
-    );
+ );
   }
 }

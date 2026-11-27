@@ -29,6 +29,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LeagueDetailScreen extends ConsumerWidget {
   const LeagueDetailScreen({super.key, required this.leagueId});
@@ -362,7 +363,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                       ),
                       if (league.hostUsername.isNotEmpty) ...[
                         const SizedBox(width: 12),
-                        GestureDetector(
+                        AppTappable(
                           onTap: () => context.push('${AppRoutes.userProfile}/${league.hostId}'),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
@@ -705,9 +706,9 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
               controller: _pageController,
               itemCount: urls.length,
               onPageChanged: (i) => setState(() => _currentIndex = i),
-              itemBuilder: (_, i) => GestureDetector(
-                onTap: () => _openFullscreen(i),
-                child: CachedNetworkImage(
+              itemBuilder: (_, i) => AppTappable(
+   onTap: () => _openFullscreen(i),
+   child: CachedNetworkImage(
                   imageUrl: urls[i],
                   fit: BoxFit.cover,
                   placeholder: (_, __) => const Center(child: CircularProgressIndicator()),
@@ -718,7 +719,7 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
                     ),
                   ),
                 ),
-              ),
+ ),
             ),
           ),
         ),

@@ -24,6 +24,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class PersonalCatchScreen extends ConsumerStatefulWidget {
   const PersonalCatchScreen({super.key, this.initialImage});
@@ -235,7 +236,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
         children: [
           // ── 사진 촬영 영역 ──────────────────────────
-          GestureDetector(
+          AppTappable(
             onTap: _showSourceSheet,
             child: _image != null
                 ? Container(
@@ -253,9 +254,9 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                         ),
                         Positioned(
                           bottom: 12, right: 12,
-                          child: GestureDetector(
-                            onTap: _showSourceSheet,
-                            child: Container(
+                          child: AppTappable(
+   onTap: _showSourceSheet,
+   child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
@@ -268,7 +269,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                                     style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
                               ]),
                             ),
-                          ),
+ ),
                         ),
                       ]),
                     ),
@@ -358,7 +359,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                   ),
                 ])
               else if (_image != null)
-                GestureDetector(
+                AppTappable(
                   onTap: _captureCurrentLocation,
                   child: Row(children: [
                     Icon(LucideIcons.locate, size: 12, color: sub),

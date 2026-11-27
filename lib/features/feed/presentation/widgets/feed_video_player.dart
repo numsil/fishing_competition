@@ -11,6 +11,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class FeedVideoPlayer extends ConsumerStatefulWidget {
   const FeedVideoPlayer({
@@ -251,6 +252,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
           Row(
             children: [
               Expanded(
+                // 제스처 예외: 화면 좌측 더블탭으로 5초 뒤로 감는다.
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _hasEnded ? null : _togglePlay,
@@ -259,6 +261,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                 ),
               ),
               Expanded(
+                // 제스처 예외: 화면 우측 더블탭으로 5초 앞으로 감는다.
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _hasEnded ? null : _togglePlay,
@@ -297,9 +300,9 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
           // 재생 버튼
           if (!isPlaying && !_hasEnded)
             Center(
-              child: GestureDetector(
-                onTap: _togglePlay,
-                child: Container(
+              child: AppTappable(
+   onTap: _togglePlay,
+   child: Container(
                   width: 60, height: 60,
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.45),
@@ -307,15 +310,15 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                   ),
                   child: const Icon(LucideIcons.play, color: Colors.white, size: 38),
                 ),
-              ),
+ ),
             ),
 
           // 재생 완료 버튼
           if (_hasEnded)
             Center(
-              child: GestureDetector(
-                onTap: _replay,
-                child: Container(
+              child: AppTappable(
+   onTap: _replay,
+   child: Container(
                   width: 60, height: 60,
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.45),
@@ -323,7 +326,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                   ),
                   child: const Icon(LucideIcons.rotateCcw, color: Colors.white, size: 38),
                 ),
-              ),
+ ),
             ),
 
           // 로딩 스피너
@@ -439,9 +442,9 @@ class _CtrlIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return AppTappable(
+   onTap: onTap,
+   child: Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.5),
@@ -449,7 +452,7 @@ class _CtrlIconButton extends StatelessWidget {
         ),
         child: Icon(icon, color: Colors.white, size: 16),
       ),
-    );
+ );
   }
 }
 

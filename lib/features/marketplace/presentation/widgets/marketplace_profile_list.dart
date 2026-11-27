@@ -8,6 +8,7 @@ import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 프로필(내/타인)에서 해당 유저가 등록한 중고거래 목록.
 /// [userId]가 null이면 내 목록(myMarketplaceItemsProvider),
@@ -61,9 +62,9 @@ class MarketplaceProfileList extends ConsumerWidget {
   Widget _row(BuildContext context, MarketplaceItem item, bool isDark,
       Color sub, Color cardBg) {
     final statusColor = _statusColor(item);
-    return GestureDetector(
-      onTap: () => context.push('/marketplace/${item.id}', extra: item),
-      child: Container(
+    return AppTappable(
+   onTap: () => context.push('/marketplace/${item.id}', extra: item),
+   child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -116,7 +117,7 @@ class MarketplaceProfileList extends ConsumerWidget {
           ],
         ),
       ),
-    );
+ );
   }
 
   Widget _thumbPh(bool isDark, Color sub) => Container(

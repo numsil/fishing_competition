@@ -21,6 +21,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LeagueCatchScreen extends ConsumerStatefulWidget {
   const LeagueCatchScreen({super.key, required this.league, this.initialImage});
@@ -179,7 +180,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
         children: [
 
           // ── 사진 촬영 영역 ──────────────────────────
-          GestureDetector(
+          AppTappable(
             onTap: _takePhoto,
             child: _image != null
                 ? Container(
@@ -197,9 +198,9 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                         ),
                         Positioned(
                           bottom: 12, right: 12,
-                          child: GestureDetector(
-                            onTap: _takePhoto,
-                            child: Container(
+                          child: AppTappable(
+   onTap: _takePhoto,
+   child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
@@ -211,7 +212,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                                 Text('다시 촬영', style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
                               ]),
                             ),
-                          ),
+ ),
                         ),
                       ]),
                     ),

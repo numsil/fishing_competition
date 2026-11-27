@@ -20,6 +20,7 @@ import 'league_my_team_banner.dart';
 import 'team_name_dialog.dart';
 import '../screens/league_participant_detail_screen.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 팀 순위 탭.
 ///
@@ -399,7 +400,7 @@ class _TeamRankCardState extends State<_TeamRankCard> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: EdgeInsets.zero,
       child: Column(children: [
-        InkWell(
+        AppTappable(
           onTap: () => setState(() => _expanded = !_expanded),
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -461,7 +462,7 @@ class _TeamRankCardState extends State<_TeamRankCard> {
         if (_expanded && row.members.isNotEmpty) ...[
           const Divider(height: 1),
           for (final m in row.members)
-            InkWell(
+            AppTappable(
               onTap: () => widget.preStart
                   ? context.push('${AppRoutes.userProfile}/${m.userId}')
                   : context.push(

@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class AlbumBundleShareScreen extends ConsumerStatefulWidget {
   const AlbumBundleShareScreen({super.key, required this.posts});
@@ -114,9 +115,9 @@ class _AlbumBundleShareScreenState
           ),
         ],
       ),
-      body: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        child: ListView(
+      body: AppTappable(
+   onTap: () => FocusScope.of(context).unfocus(),
+   child: ListView(
           padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom + 40),
           children: [
@@ -377,7 +378,7 @@ class _AlbumBundleShareScreenState
                   Text('리그 태그',
                       style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor)),
                   const SizedBox(height: 10),
-                  InkWell(
+                  AppTappable(
                     onTap: () =>
                         setState(() => _selectedLeagueId = null),
                     child: Padding(
@@ -413,10 +414,10 @@ class _AlbumBundleShareScreenState
                             ]
                           : leagues.map((l) {
                               final selected = _selectedLeagueId == l.id;
-                              return InkWell(
-                                onTap: () => setState(
+                              return AppTappable(
+   onTap: () => setState(
                                     () => _selectedLeagueId = l.id),
-                                child: Padding(
+   child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 10),
                                   child: Row(children: [
@@ -437,7 +438,7 @@ class _AlbumBundleShareScreenState
                                           size: AppIconSize.md, color: accent),
                                   ]),
                                 ),
-                              );
+ );
                             }).toList(),
                     ),
                     loading: () => Padding(
@@ -469,7 +470,7 @@ class _AlbumBundleShareScreenState
             const Divider(height: 1),
           ],
         ),
-      ),
+ ),
     );
   }
 }

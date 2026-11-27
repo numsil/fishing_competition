@@ -7,6 +7,7 @@ import '../../../../core/utils/youtube_url_parser.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 피드 카드 안에서 유튜브 영상을 보여주는 위젯.
 /// - 처음에는 썸네일 + ▶ (가벼움)
@@ -116,10 +117,9 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
       );
     }
 
-    return GestureDetector(
-      onTap: _start,
-      behavior: HitTestBehavior.opaque,
-      child: Stack(
+    return AppTappable(
+   onTap: _start,
+   child: Stack(
         fit: StackFit.expand,
         children: [
           CachedNetworkImage(
@@ -156,6 +156,6 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           ),
         ],
       ),
-    );
+ );
   }
 }

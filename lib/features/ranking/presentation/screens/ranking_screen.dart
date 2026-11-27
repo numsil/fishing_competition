@@ -14,6 +14,7 @@ import '../../../verification/data/verification_repository.dart';
 import '../../../verification/presentation/screens/verification_tab.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class RankingScreen extends ConsumerStatefulWidget {
   const RankingScreen({super.key});
@@ -346,7 +347,7 @@ class _ScorePodium extends StatelessWidget {
                   child: Icon(LucideIcons.crown, size: AppIconSize.md, color: AppColors.gold),
                 ),
               // 아바타 (티어 스킨)
-              GestureDetector(
+              AppTappable(
                 onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
                 child: TierAvatar(
                   username: entry.username,
@@ -441,7 +442,7 @@ class _ScoreRankRow extends StatelessWidget {
               textAlign: TextAlign.center),
         ),
         const SizedBox(width: 10),
-        GestureDetector(
+        AppTappable(
           onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
           child: TierAvatar(
             username: entry.username,

@@ -15,6 +15,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -436,7 +437,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text('이미 계정이 있으신가요?  ', style: AppTextStyles.bodySm.copyWith(color: sub)),
-                        GestureDetector(
+                        AppTappable(
                           onTap: () => context.go(AppRoutes.login),
                           child: Text(
                             '로그인',
@@ -556,9 +557,9 @@ class _ConsentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => onChanged(!value),
-      child: Padding(
+    return AppTappable(
+   onTap: () => onChanged(!value),
+   child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: [
@@ -589,6 +590,6 @@ class _ConsentRow extends StatelessWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }

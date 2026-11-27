@@ -25,6 +25,7 @@ import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 // ── 라우터에서 extras로 전달할 args ─────────────────────────
 class LeagueParticipantArgs {
@@ -396,7 +397,7 @@ class _CatchCard extends StatelessWidget {
             // ── 사진 ───────────────────────────────────
             Stack(
               children: [
-                GestureDetector(
+                AppTappable(
                   onTap: post.imageUrl.isEmpty
                       ? null
                       : () => FullscreenImageViewer.open(
@@ -451,9 +452,9 @@ class _CatchCard extends StatelessWidget {
                 if (isMyPost)
                   Positioned(
                     top: 8, right: 8,
-                    child: GestureDetector(
-                      onTap: onMoreTap,
-                      child: Container(
+                    child: AppTappable(
+   onTap: onMoreTap,
+   child: Container(
                         width: 32, height: 32,
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.55),
@@ -461,7 +462,7 @@ class _CatchCard extends StatelessWidget {
                         ),
                         child: const Icon(LucideIcons.moreHorizontal, color: Colors.white, size: AppIconSize.md),
                       ),
-                    ),
+ ),
                   ),
               ],
             ),

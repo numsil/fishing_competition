@@ -10,6 +10,7 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 const _categories = ['전체', '낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -97,9 +98,9 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
             itemBuilder: (_, i) {
               final cat = _categories[i];
               final selected = cat == _selectedCategory;
-              return GestureDetector(
-                onTap: () => _selectCategory(cat),
-                child: Container(
+              return AppTappable(
+   onTap: () => _selectCategory(cat),
+   child: Container(
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
@@ -113,7 +114,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                           : (isDark ? Colors.white70 : Colors.black87)),
                   ),
                 ),
-              );
+ );
             },
           ),
         ),
@@ -234,9 +235,9 @@ class _MarketplaceCard extends StatelessWidget {
         child: image,
       );
     }
-    return GestureDetector(
-      onTap: () => context.push('/marketplace/${item.id}', extra: item),
-      child: Container(
+    return AppTappable(
+   onTap: () => context.push('/marketplace/${item.id}', extra: item),
+   child: Container(
         decoration: BoxDecoration(
           color: isDark ? AppColors.surface1 : AppColors.lightSurface,
           borderRadius: BorderRadius.circular(12),
@@ -310,7 +311,7 @@ class _MarketplaceCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }
 
@@ -363,9 +364,9 @@ class _MarketplaceListCard extends StatelessWidget {
       );
     }
 
-    return GestureDetector(
-      onTap: () => context.push('/marketplace/${item.id}', extra: item),
-      child: Container(
+    return AppTappable(
+   onTap: () => context.push('/marketplace/${item.id}', extra: item),
+   child: Container(
         height: 76,
         decoration: BoxDecoration(
           color: isDark ? AppColors.surface1 : AppColors.lightSurface,
@@ -435,6 +436,6 @@ class _MarketplaceListCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }

@@ -1,0 +1,64 @@
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Phase 6 — 탭되는 요소는 AppTappable 계열을 거친다.
+///
+/// raw GestureDetector/InkWell 은 눌림 반응이 없거나 제각각이어서
+/// "눌렸는지 모르겠는" 느낌을 만든다. AppTappable 은 90ms 눌림 표시 +
+/// 0.98 축소 + 44px 최소 히트 영역을 한 곳에서 준다.
+///
+/// 진짜 제스처(드래그·스와이프·더블탭·핀치)만 예외이고, 그 경우
+/// 바로 윗줄에 `// 제스처 예외:` 주석을 단다.
+void main() {
+  test('raw 탭 요소는 제스처 예외 주석을 달고 있다', () {
+    final bad = <String>[];
+    for (final f in _dartFiles()) {
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        final l = lines[i];
+        if (l.trimLeft().startsWith('//')) continue;
+        if (!RegExp(r'(?<![A-Za-z])(GestureDetector|InkWell)\(').hasMatch(l)) {
+          continue;
+        }
+        var excused = false;
+        for (var k = i - 1; k >= 0 && k >= i - 3; k--) {
+          if (lines[k].contains('제스처 예외:')) {
+            excused = true;
+            break;
+          }
+        }
+        if (!excused) bad.add('${f.path}:${i + 1}');
+      }
+    }
+    expect(bad, isEmpty,
+        reason: 'AppTappable / AppIconButton / AppButton / AppListRow 로 '
+            '바꾸거나, 진짜 제스처면 `// 제스처 예외: <무엇>` 주석을 '
+            '단다:\n${bad.take(40).join("\n")}');
+  });
+
+  test('제스처 예외 주석은 실제 제스처 콜백과 함께만 쓰인다', () {
+    // 주석만 달아 검사를 통과시키는 것을 막는다.
+    final gesture = RegExp(r'on(?:Pan|HorizontalDrag|VerticalDrag|Scale)'
+        r'(?:Start|Update|End|Down|Cancel)|onDoubleTap|onLongPressStart|'
+        r'onLongPressMoveUpdate|onLongPressEnd|onTapDown|onTapUp|onTapCancel');
+    final bad = <String>[];
+    for (final f in _dartFiles()) {
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        if (!lines[i].contains('제스처 예외:')) continue;
+        final window = lines
+            .sublist(i, i + 12 > lines.length ? lines.length : i + 12)
+            .join('\n');
+        if (!gesture.hasMatch(window)) bad.add('${f.path}:${i + 1}');
+      }
+    }
+    expect(bad, isEmpty,
+        reason: '예외 주석 아래 12줄에 제스처 콜백이 없다 — AppTappable 로 '
+            '바꿔야 할 자리다:\n${bad.join("\n")}');
+  });
+}
+
+Iterable<File> _dartFiles() => Directory('lib/features')
+    .listSync(recursive: true)
+    .whereType<File>()
+    .where((f) => f.path.endsWith('.dart'));

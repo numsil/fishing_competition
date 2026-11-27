@@ -11,6 +11,7 @@ import 'verification_detail_screen.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class VerificationTab extends ConsumerStatefulWidget {
   const VerificationTab({super.key});
@@ -148,9 +149,9 @@ class _VerifCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final req = request;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
+    return AppTappable(
+   onTap: onTap,
+   child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: AppCard(
           padding: const EdgeInsets.all(12),
@@ -208,6 +209,6 @@ class _VerifCard extends StatelessWidget {
           ]),
         ),
       ),
-    );
+ );
   }
 }

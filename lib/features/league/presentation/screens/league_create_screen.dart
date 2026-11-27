@@ -25,6 +25,7 @@ import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LeagueCreateScreen extends ConsumerStatefulWidget {
   const LeagueCreateScreen({super.key, this.league});
@@ -284,9 +285,9 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   // ── catch_limit 칩 ──
   Widget _buildLimitChip(int limit, String label, Color accent, Color divColor, Color sub, bool isDark) {
     final sel = !_customLimitMode && _catchLimit == limit;
-    return GestureDetector(
-      onTap: _isEnded ? null : () => setState(() { _catchLimit = limit; _customLimitMode = false; }),
-      child: Container(
+    return AppTappable(
+   onTap: _isEnded ? null : () => setState(() { _catchLimit = limit; _customLimitMode = false; }),
+   child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
@@ -297,7 +298,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           style: AppTextStyles.bodySm.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w400, color: sel ? (isDark ? Colors.black : Colors.white) : sub),
         ),
       ),
-    );
+ );
   }
 
   // ── 시상 정보 문자열 생성 ──
@@ -574,11 +575,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               ),
                               Positioned(
                                 top: 2, right: 10,
-                                child: GestureDetector(
-                                  onTap: () => setS(() {
+                                child: AppTappable(
+   onTap: () => setS(() {
                                     setState(() => _existingImageUrls.removeAt(e.key));
                                   }),
-                                  child: Container(
+   child: Container(
                                     width: 20, height: 20,
                                     decoration: const BoxDecoration(
                                       color: Colors.black54,
@@ -586,7 +587,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                     ),
                                     child: const Icon(LucideIcons.x, size: 13, color: Colors.white),
                                   ),
-                                ),
+ ),
                               ),
                             ],
                           )),
@@ -607,11 +608,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               ),
                               Positioned(
                                 top: 2, right: 10,
-                                child: GestureDetector(
-                                  onTap: () => setS(() {
+                                child: AppTappable(
+   onTap: () => setS(() {
                                     setState(() => _newImageFiles.removeAt(e.key));
                                   }),
-                                  child: Container(
+   child: Container(
                                     width: 20, height: 20,
                                     decoration: const BoxDecoration(
                                       color: Colors.black54,
@@ -619,7 +620,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                     ),
                                     child: const Icon(LucideIcons.x, size: 13, color: Colors.white),
                                   ),
-                                ),
+ ),
                               ),
                             ],
                           )),
@@ -765,9 +766,9 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                GestureDetector(
-                onTap: _isEnded ? null : _pickDateRange,
-                child: Container(
+                AppTappable(
+                  onTap: _isEnded ? null : _pickDateRange,
+                  child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
@@ -791,14 +792,14 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         ),
                       ),
                       if (_dateRange != null)
-                        GestureDetector(
+                        AppTappable(
                           onTap: () => setState(() => _dateRange = null),
                           child: Icon(LucideIcons.x, size: AppIconSize.sm, color: sub),
                         ),
                     ],
                   ),
                 ),
-              ),
+                ),
                 if (_dateRangeError)
                   Padding(
                     padding: const EdgeInsets.only(top: 6, left: 4),
@@ -887,7 +888,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   ),
                   if (_selectedLatLng != null) ...[
                     const SizedBox(height: 10),
-                    GestureDetector(
+                    AppTappable(
                       onTap: _openMapPicker,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
@@ -940,8 +941,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     spacing: 8, runSpacing: 8,
                     children: _rules.map((rule) {
                       final sel = _rule == rule;
-                      return GestureDetector(
-                        onTap: _isEnded ? null : () => setState(() {
+                      return AppTappable(
+   onTap: _isEnded ? null : () => setState(() {
                           _rule = rule;
                           _catchLimit = catchLimitAfterRuleChange(
                               rule: rule, current: _catchLimit);
@@ -949,7 +950,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             _customLimitMode = false;
                           }
                         }),
-                        child: Container(
+   child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
                             color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
@@ -960,7 +961,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             style: AppTextStyles.bodySm.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w400, color: sel ? (context.isDark ? Colors.black : Colors.white) : sub),
                           ),
                         ),
-                      );
+ );
                     }).toList(),
                   ),
 
@@ -981,7 +982,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         _buildLimitChip(5, '5마리', context.accentColor, divColor, sub, context.isDark),
                         _buildLimitChip(0, '전체', context.accentColor, divColor, sub, context.isDark),
                         // 직접 입력 칩
-                        GestureDetector(
+                        AppTappable(
                           onTap: _isEnded ? null : () => setState(() {
                             _customLimitMode = true;
                             _customLimitCtrl.clear();
@@ -1271,9 +1272,9 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   Row(
                     children: ['상금', '상품', '기타'].map((t) {
                       final sel = _prizeType == t;
-                      return GestureDetector(
-                        onTap: () => setState(() => _prizeType = t),
-                        child: Container(
+                      return AppTappable(
+   onTap: () => setState(() => _prizeType = t),
+   child: Container(
                           margin: const EdgeInsets.only(right: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                           decoration: BoxDecoration(
@@ -1285,7 +1286,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sel ? (context.isDark ? Colors.black : Colors.white) : sub),
                           ),
                         ),
-                      );
+ );
                     }).toList(),
                   ),
                   const SizedBox(height: 12),
@@ -1324,7 +1325,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           ),
                           if (_prizes.length > 1) ...[
                             const SizedBox(width: 4),
-                            GestureDetector(
+                            AppTappable(
                               onTap: _isEnded ? null : () => setState(() {
                                 _prizes.removeAt(e.key);
                                 for (var i = 0; i < _prizes.length; i++) {
@@ -1379,7 +1380,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           ),
                           if (_prizes.length > 1) ...[
                             const SizedBox(width: 4),
-                            GestureDetector(
+                            AppTappable(
                               onTap: _isEnded ? null : () => setState(() {
                                 _prizes.removeAt(e.key);
                                 for (var i = 0; i < _prizes.length; i++) {
@@ -1445,7 +1446,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   ),
                   const SizedBox(height: 12),
                   // 이미지 추가 버튼
-                  GestureDetector(
+                  AppTappable(
                     onTap: _openImagePopup,
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1606,9 +1607,9 @@ class _ImgBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
+    return AppTappable(
+   onTap: onTap,
+   child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: accent.withValues(alpha: 0.12),
@@ -1623,7 +1624,7 @@ class _ImgBtn extends StatelessWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }
 
@@ -1685,10 +1686,10 @@ class _AssignModeChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
-        child: Container(
+      child: AppTappable(
+   onTap: onTap,
+   radius: BorderRadius.circular(11),
+   child: Container(
           height: 54,
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -1707,7 +1708,7 @@ class _AssignModeChip extends StatelessWidget {
             ),
           ),
         ),
-      ),
+ ),
     );
   }
 }

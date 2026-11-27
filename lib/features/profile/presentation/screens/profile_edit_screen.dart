@@ -20,6 +20,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key, required this.profile});
@@ -201,9 +202,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           children: [
             // 프로필 사진
             Center(
-              child: GestureDetector(
-                onTap: _uploadingAvatar ? null : _pickAndUploadAvatar,
-                child: Stack(
+              child: AppTappable(
+   onTap: _uploadingAvatar ? null : _pickAndUploadAvatar,
+   child: Stack(
                   children: [
                     Container(
                       width: 96,
@@ -272,7 +273,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                     ),
                   ],
                 ),
-              ),
+ ),
             ),
             const SizedBox(height: 36),
 
@@ -438,9 +439,9 @@ class _BottomMenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.isDark ? Colors.white70 : Colors.black87;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
+    return AppTappable(
+   onTap: onTap,
+   child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         child: Row(
           children: [
@@ -458,6 +459,6 @@ class _BottomMenuItem extends StatelessWidget {
           ],
         ),
       ),
-    );
+ );
   }
 }

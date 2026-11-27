@@ -34,6 +34,7 @@ import '../../../marketplace/presentation/screens/marketplace_upload_screen.dart
 import '../../../notifications/data/notification_repository.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -234,7 +235,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
             ),
           ),
           if (_searchQuery.isNotEmpty)
-            GestureDetector(
+            AppTappable(
               onTap: _onSearchClear,
               child: Icon(LucideIcons.x, size: AppIconSize.sm, color: hint),
             ),
@@ -266,10 +267,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
 
     Widget btn(IconData icon, bool listMode) {
       final selected = isList == listMode;
-      return GestureDetector(
-        onTap: () =>
+      return AppTappable(
+   onTap: () =>
             ref.read(marketplaceListViewProvider.notifier).state = listMode,
-        child: Container(
+   child: Container(
           width: 38,
           height: 34,
           alignment: Alignment.center,
@@ -279,7 +280,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
           ),
           child: Icon(icon, size: 18, color: selected ? activeFg : inactiveFg),
         ),
-      );
+ );
     }
 
     return Container(
@@ -565,9 +566,9 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
           },
         );
 
-    Widget plusBtn(VoidCallback onTap) => GestureDetector(
-          onTap: onTap,
-          child: Container(
+    Widget plusBtn(VoidCallback onTap) => AppTappable(
+   onTap: onTap,
+   child: Container(
             width: 30,
             height: 30,
             margin: const EdgeInsets.only(left: 4, right: 12),
@@ -582,7 +583,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
               size: AppIconSize.md,
             ),
           ),
-        );
+ );
 
     return AppBar(
       toolbarHeight: 44,
@@ -743,7 +744,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
-              GestureDetector(
+              AppTappable(
                 onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
                 child: UserAvatar(
                   username: p.username,
@@ -754,9 +755,9 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: GestureDetector(
-                  onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
-                  child: Column(
+                child: AppTappable(
+   onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
+   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -773,7 +774,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                         Text(p.location!, style: AppTextStyles.bodySm.copyWith(color: subColor)),
                     ],
                   ),
-                ),
+ ),
               ),
               IconButton(
                 onPressed: _openMoreMenu,
@@ -836,8 +837,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
           child: Row(
             children: [
               // 좋아요
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              AppTappable(
                 onTap: () =>
                     ref.read(feedPostsProvider.notifier).toggleLike(p.id),
                 child: Padding(
@@ -858,8 +858,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               ],
               const SizedBox(width: 16),
               // 댓글
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              AppTappable(
                 onTap: _openComments,
                 child: Icon(LucideIcons.messageCircle, color: iconColor, size: AppIconSize.lg),
               ),
@@ -872,8 +871,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               ],
               const SizedBox(width: 16),
               // 공유
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              AppTappable(
                 onTap: () {
                   final link = 'https://nakstar.app/post/${p.id}';
                   Clipboard.setData(ClipboardData(text: link));
@@ -920,7 +918,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
 
         // ── 댓글 더보기 ──
         if (commentCount > 0)
-          GestureDetector(
+          AppTappable(
             onTap: _openComments,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 5, 16, 0),
@@ -933,7 +931,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
 
         // ── 최신 댓글 1개 미리보기 ──
         if (_comments.isNotEmpty)
-          GestureDetector(
+          AppTappable(
             onTap: _openComments,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 3, 16, 0),
@@ -1294,7 +1292,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         style: AppTextStyles.bodySm.copyWith(color: subColor),
                       ),
                       const Spacer(),
-                      GestureDetector(
+                      AppTappable(
                         onTap: () => setState(() => _replyTo = null),
                         child: Icon(LucideIcons.x, size: AppIconSize.sm, color: subColor),
                       ),
@@ -1316,7 +1314,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         style: AppTextStyles.bodySm.copyWith(color: subColor),
                       ),
                       const Spacer(),
-                      GestureDetector(
+                      AppTappable(
                         onTap: _cancelEdit,
                         child: Icon(LucideIcons.x, size: AppIconSize.sm, color: subColor),
                       ),
@@ -1382,15 +1380,15 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                       const SizedBox(width: 8),
                       ValueListenableBuilder(
                         valueListenable: _ctrl,
-                        builder: (_, val, __) => GestureDetector(
-                          onTap: val.text.trim().isNotEmpty ? _submit : null,
-                          child: Text(
+                        builder: (_, val, __) => AppTappable(
+   onTap: val.text.trim().isNotEmpty ? _submit : null,
+   child: Text(
                             _editingId != null ? '수정' : '게시',
                             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: val.text.trim().isNotEmpty
                                   ? accent
                                   : subColor),
                           ),
-                        ),
+ ),
                       ),
                     ],
                   ),
@@ -1456,16 +1454,15 @@ class _CommentTileState extends State<_CommentTile> {
       }
     }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onLongPress: widget.onLongPress,
-      child: Padding(
+    return AppTappable(
+   onLongPress: widget.onLongPress,
+   child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 아바타
-          GestureDetector(
+          AppTappable(
             onTap: goToProfile,
             child: UserAvatar(
               username: c.user,
@@ -1485,13 +1482,13 @@ class _CommentTileState extends State<_CommentTile> {
                       WidgetSpan(
                         alignment: PlaceholderAlignment.baseline,
                         baseline: TextBaseline.alphabetic,
-                        child: GestureDetector(
-                          onTap: goToProfile,
-                          child: Text(
+                        child: AppTappable(
+   onTap: goToProfile,
+   child: Text(
                             c.user,
                             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                           ),
-                        ),
+ ),
                       ),
                       const TextSpan(text: '  '),
                       TextSpan(
@@ -1506,7 +1503,7 @@ class _CommentTileState extends State<_CommentTile> {
                   children: [
                     Text(c.timeAgo, style: AppTextStyles.bodySm.copyWith(color: widget.subColor)),
                     const SizedBox(width: 14),
-                    GestureDetector(
+                    AppTappable(
                       onTap: () => widget.onReply(c.userKey.isNotEmpty ? c.userKey : c.user),
                       child: Text(
                         '답글 달기',
@@ -1521,7 +1518,7 @@ class _CommentTileState extends State<_CommentTile> {
         ],
       ),
       ),
-    );
+ );
   }
 }
 
