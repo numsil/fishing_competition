@@ -302,7 +302,7 @@ class LeagueSubStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 11, color: sub),
+      Icon(icon, size: AppIconSize.xs, color: sub),
       const SizedBox(width: 3),
       Text(value, style: AppTextStyles.bodySm.copyWith(color: sub)),
     ]);

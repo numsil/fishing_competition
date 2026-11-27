@@ -718,7 +718,7 @@ class _OzGramTabState extends State<_OzGramTab> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(LucideIcons.info, size: 12, color: subColor),
+                    Icon(LucideIcons.info, size: AppIconSize.xs, color: subColor),
                     AppSpacing.gapW4,
                     Expanded(
                       child: Text(

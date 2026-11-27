@@ -189,7 +189,7 @@ class _CatchReviewDetailScreenState
                 Row(
                   children: [
                     if (_post.length != null) ...[
-                      Icon(LucideIcons.ruler, size: 13, color: sub),
+                      Icon(LucideIcons.ruler, size: AppIconSize.xs, color: sub),
                       const SizedBox(width: 4),
                       Text(
                         '${_post.length!.toStringAsFixed(1)}cm',
@@ -198,7 +198,7 @@ class _CatchReviewDetailScreenState
                       const SizedBox(width: 16),
                     ],
                     if (_post.weight != null) ...[
-                      Icon(LucideIcons.scale, size: 13, color: sub),
+                      Icon(LucideIcons.scale, size: AppIconSize.xs, color: sub),
                       const SizedBox(width: 4),
                       Text(
                         '${_post.weight!.toStringAsFixed(0)}g',
@@ -227,7 +227,7 @@ class _CatchReviewDetailScreenState
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(LucideIcons.history, size: 12, color: sub),
+                      Icon(LucideIcons.history, size: AppIconSize.xs, color: sub),
                       const SizedBox(width: 4),
                       Text(
                         '원래 ${_formatValue(_originalValue!)}$_unit (수정됨)',

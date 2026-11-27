@@ -495,7 +495,7 @@ class _ArrowButton extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.4),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: Icon(icon, color: Colors.white, size: AppIconSize.md),
       ),
     );
   }

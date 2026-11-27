@@ -1088,7 +1088,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                   color: Colors.black.withValues(alpha: 0.6),
                                   borderRadius: AppRadius.brXs,
                                 ),
-                                child: const Icon(LucideIcons.video, color: Colors.white, size: 12),
+                                child: const Icon(LucideIcons.video, color: Colors.white, size: AppIconSize.xs),
                               ),
                             ),
                           Positioned(

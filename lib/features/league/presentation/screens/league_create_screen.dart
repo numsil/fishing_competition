@@ -586,7 +586,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       color: Colors.black54,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(LucideIcons.x, size: 13, color: Colors.white),
+                                    child: const Icon(LucideIcons.x, size: AppIconSize.xs, color: Colors.white),
                                   ),
                                 ),
                               ),
@@ -619,7 +619,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       color: Colors.black54,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(LucideIcons.x, size: 13, color: Colors.white),
+                                    child: const Icon(LucideIcons.x, size: AppIconSize.xs, color: Colors.white),
                                   ),
                                 ),
                               ),
@@ -1619,7 +1619,7 @@ class _ImgBtn extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: accent),
+            Icon(icon, size: AppIconSize.md, color: accent),
             const SizedBox(width: 6),
             Text(label, style: AppTextStyles.bodySm.copyWith(color: accent, fontWeight: FontWeight.w600)),
           ],

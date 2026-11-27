@@ -494,7 +494,7 @@ class _CatchCard extends StatelessWidget {
                               borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
+                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
                               const SizedBox(width: 3),
                               Text('인증',
                                   style: AppTextStyles.label.copyWith(color: Colors.green[700])),
@@ -509,7 +509,7 @@ class _CatchCard extends StatelessWidget {
                               borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(LucideIcons.shieldOff, size: 10, color: AppColors.danger),
+                              Icon(LucideIcons.shieldOff, size: AppIconSize.xs, color: AppColors.danger),
                               const SizedBox(width: 3),
                               Text('거부',
                                   style: AppTextStyles.label.copyWith(color: AppColors.danger)),
@@ -562,7 +562,7 @@ class _MeasureStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 12, color: sub),
+      Icon(icon, size: AppIconSize.xs, color: sub),
       const SizedBox(width: 4),
       Text(value, style: AppTextStyles.bodySm.copyWith(color: sub)),
     ]);

@@ -344,7 +344,7 @@ class _EntryCard extends StatelessWidget {
                         borderRadius: AppRadius.brXs,
                       ),
                       child: const Icon(LucideIcons.maximize2,
-                          size: 10, color: Colors.white),
+                          size: AppIconSize.xs, color: Colors.white),
                     ),
                   ),
                 ],

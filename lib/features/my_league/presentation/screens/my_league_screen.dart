@@ -490,7 +490,7 @@ class _ActiveLeagueCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
             child: Row(
               children: [
-                Icon(LucideIcons.mapPin, size: 13, color: sub),
+                Icon(LucideIcons.mapPin, size: AppIconSize.xs, color: sub),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -501,7 +501,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Icon(LucideIcons.calendar, size: 12, color: sub),
+                Icon(LucideIcons.calendar, size: AppIconSize.xs, color: sub),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
@@ -514,7 +514,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                 if (league.startTime.hour != 0 || league.startTime.minute != 0 ||
                     league.endTime.hour != 0 || league.endTime.minute != 0) ...[
                   const SizedBox(width: 12),
-                  Icon(LucideIcons.clock, size: 12, color: sub),
+                  Icon(LucideIcons.clock, size: AppIconSize.xs, color: sub),
                   const SizedBox(width: 4),
                   Text(
                     '${DateFormat('HH:mm').format(league.startTime)} ~ ${DateFormat('HH:mm').format(league.endTime)}',
@@ -831,7 +831,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                             color: Colors.green.withValues(alpha: 0.85),
                                             borderRadius: AppRadius.brXs,
                                           ),
-                                          child: Icon(LucideIcons.badgeCheck, size: 12, color: Colors.white),
+                                          child: Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.white),
                                         ),
                                       )
                                     else if (post.reviewStatus == 'rejected')
@@ -1272,7 +1272,7 @@ class _MyLeagueCard extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(LucideIcons.settings, size: 12, color: accent),
+                        Icon(LucideIcons.settings, size: AppIconSize.xs, color: accent),
                         const SizedBox(width: 4),
                         Text('관리', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent)),
                       ],
@@ -1285,7 +1285,7 @@ class _MyLeagueCard extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
               child: Row(
                 children: [
-                  Icon(LucideIcons.mapPin, size: 13, color: sub),
+                  Icon(LucideIcons.mapPin, size: AppIconSize.xs, color: sub),
                   const SizedBox(width: 3),
                   Flexible(
                     child: Text(
@@ -1296,7 +1296,7 @@ class _MyLeagueCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Icon(LucideIcons.calendar, size: 12, color: sub),
+                  Icon(LucideIcons.calendar, size: AppIconSize.xs, color: sub),
                   const SizedBox(width: 3),
                   Flexible(
                     child: Text(
@@ -1309,7 +1309,7 @@ class _MyLeagueCard extends ConsumerWidget {
                   if (league.startTime.hour != 0 || league.startTime.minute != 0 ||
                       league.endTime.hour != 0 || league.endTime.minute != 0) ...[
                     const SizedBox(width: 10),
-                    Icon(LucideIcons.clock, size: 12, color: sub),
+                    Icon(LucideIcons.clock, size: AppIconSize.xs, color: sub),
                     const SizedBox(width: 3),
                     Text(
                       '${DateFormat('HH:mm').format(league.startTime)} ~ ${DateFormat('HH:mm').format(league.endTime)}',
@@ -1367,7 +1367,7 @@ class _VisibilityBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 10, color: color),
+          Icon(icon, size: AppIconSize.xs, color: color),
           const SizedBox(width: 3),
           Text(
             label,

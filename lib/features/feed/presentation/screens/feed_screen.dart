@@ -279,7 +279,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
             color: selected ? activeBg : Colors.transparent,
             borderRadius: AppRadius.brSm,
           ),
-          child: Icon(icon, size: 18, color: selected ? activeFg : inactiveFg),
+          child: Icon(icon, size: AppIconSize.md, color: selected ? activeFg : inactiveFg),
         ),
       );
     }
@@ -795,7 +795,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
             child: Row(
               children: [
                 if (p.length != null) ...[
-                  Icon(LucideIcons.ruler, size: 12, color: accent),
+                  Icon(LucideIcons.ruler, size: AppIconSize.xs, color: accent),
                   const SizedBox(width: 4),
                   Text(
                     '${p.length!.toStringAsFixed(1)}cm',
@@ -804,7 +804,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   const SizedBox(width: 12),
                 ],
                 if (p.weight != null) ...[
-                  Icon(LucideIcons.scale, size: 12, color: subColor),
+                  Icon(LucideIcons.scale, size: AppIconSize.xs, color: subColor),
                   const SizedBox(width: 4),
                   Text(
                     '${(p.weight! / 1000).toStringAsFixed(p.weight! >= 1000 ? 2 : 1)}kg',
@@ -813,7 +813,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   const SizedBox(width: 12),
                 ],
                 if (p.catchCount > 1) ...[
-                  Icon(LucideIcons.fish, size: 12, color: subColor),
+                  Icon(LucideIcons.fish, size: AppIconSize.xs, color: subColor),
                   const SizedBox(width: 4),
                   Text(
                     '${p.catchCount}마리',

@@ -446,7 +446,7 @@ class _BottomMenuItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: color),
+            Icon(icon, size: AppIconSize.md, color: color),
             const SizedBox(width: 12),
             Expanded(
               child: Text(

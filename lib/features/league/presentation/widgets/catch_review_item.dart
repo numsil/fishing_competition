@@ -87,7 +87,7 @@ class CatchReviewItem extends StatelessWidget {
                               borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
+                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
                               const SizedBox(width: 2),
                               Text('인증',
                                   style: AppTextStyles.label.copyWith(color: Colors.green[700])),
@@ -111,7 +111,7 @@ class CatchReviewItem extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(LucideIcons.pencil,
-                              size: 10,
+                              size: AppIconSize.xs,
                               color: isDark
                                   ? AppColors.textSecondary
                                   : AppColors.lightTextSub),

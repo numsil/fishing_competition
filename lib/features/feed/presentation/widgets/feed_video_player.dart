@@ -451,7 +451,7 @@ class _CtrlIconButton extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.5),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 16),
+        child: Icon(icon, color: Colors.white, size: AppIconSize.sm),
       ),
     );
   }

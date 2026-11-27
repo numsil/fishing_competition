@@ -329,7 +329,7 @@ class _LeagueItem extends StatelessWidget {
             // 중간: 정보
             Row(
               children: [
-                Icon(LucideIcons.mapPin, size: 12, color: sub),
+                Icon(LucideIcons.mapPin, size: AppIconSize.xs, color: sub),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(location,
@@ -338,12 +338,12 @@ class _LeagueItem extends StatelessWidget {
                       style: AppTextStyles.bodySm.copyWith(color: sub)),
                 ),
                 const SizedBox(width: 12),
-                Icon(LucideIcons.calendar, size: 12, color: sub),
+                Icon(LucideIcons.calendar, size: AppIconSize.xs, color: sub),
                 const SizedBox(width: 4),
                 Text(date, style: AppTextStyles.bodySm.copyWith(color: sub)),
                 if (hostUsername.isNotEmpty) ...[
                   const SizedBox(width: 12),
-                  Icon(LucideIcons.user, size: 12, color: sub),
+                  Icon(LucideIcons.user, size: AppIconSize.xs, color: sub),
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(hostUsername,
@@ -359,7 +359,7 @@ class _LeagueItem extends StatelessWidget {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Icon(LucideIcons.clock, size: 12, color: sub),
+                  Icon(LucideIcons.clock, size: AppIconSize.xs, color: sub),
                   const SizedBox(width: 4),
                   Text(
                     '${DateFormat('HH:mm').format(startTime)} ~ ${DateFormat('HH:mm').format(endTime)}',
@@ -431,7 +431,7 @@ class _VisibilityBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 10, color: color),
+          Icon(icon, size: AppIconSize.xs, color: color),
           const SizedBox(width: 3),
           Text(
             label,

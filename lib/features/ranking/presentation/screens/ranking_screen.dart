@@ -294,7 +294,7 @@ class _SeasonDropdown extends StatelessWidget {
             items: selectableYears.map((y) => DropdownMenuItem(
               value: y,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(LucideIcons.calendar, size: 13, color: accent),
+                Icon(LucideIcons.calendar, size: AppIconSize.xs, color: accent),
                 const SizedBox(width: 6),
                 Text('$y 시즌'),
               ]),

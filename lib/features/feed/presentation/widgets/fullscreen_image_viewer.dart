@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_icon_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -200,7 +201,7 @@ class _CircleIconBtn extends StatelessWidget {
         radius: BorderRadius.circular(AppRadius.pill),
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Icon(icon, size: 20, color: Colors.white),
+          child: Icon(icon, size: AppIconSize.md, color: Colors.white),
         ),
       ),
     );

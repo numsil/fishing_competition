@@ -471,7 +471,7 @@ class _LunkerBadge extends StatelessWidget {
         borderRadius: AppRadius.brXs,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(LucideIcons.award, size: 10, color: AppColors.gold),
+        Icon(LucideIcons.award, size: AppIconSize.xs, color: AppColors.gold),
         const SizedBox(width: 4),
         Text('런커',
             style: AppTextStyles.label.copyWith(color: AppColors.gold)),

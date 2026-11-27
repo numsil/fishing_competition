@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -236,7 +237,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(LucideIcons.trophy,
-                              size: 10, color: AppColors.gold),
+                              size: AppIconSize.xs, color: AppColors.gold),
                           const SizedBox(width: 5),
                           Text('리그 게시물',
                               style: AppTextStyles.bodySm.copyWith(color: widget.accent, fontWeight: FontWeight.w600)),

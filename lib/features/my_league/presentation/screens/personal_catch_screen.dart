@@ -352,7 +352,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                 ])
               else if (_capturedLat != null)
                 Row(children: [
-                  Icon(LucideIcons.mapPin, size: 12, color: context.accentColor),
+                  Icon(LucideIcons.mapPin, size: AppIconSize.xs, color: context.accentColor),
                   const SizedBox(width: 4),
                   Text(
                     '${_capturedLat!.toStringAsFixed(5)}, ${_capturedLng!.toStringAsFixed(5)}',
@@ -363,7 +363,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                 AppTappable(
                   onTap: _captureCurrentLocation,
                   child: Row(children: [
-                    Icon(LucideIcons.locate, size: 12, color: sub),
+                    Icon(LucideIcons.locate, size: AppIconSize.xs, color: sub),
                     const SizedBox(width: 4),
                     Text('현재 위치 가져오기',
                         style: AppTextStyles.bodySm.copyWith(color: sub, fontWeight: FontWeight.w600)),

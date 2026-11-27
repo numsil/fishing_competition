@@ -44,15 +44,22 @@ void main() {
     });
   });
 
-  group('아이콘 크기 — 16종을 3종(+hero)으로', () {
-    test('all 은 3개다 — hero 는 EmptyState 전용이라 제외', () {
-      expect(AppIconSize.all.length, 3);
-      expect(AppIconSize.all, [16.0, 20.0, 24.0]);
+  group('아이콘 크기 — 16종을 4종(+hero)으로', () {
+    test('all 은 4개다 — hero 는 EmptyState 전용이라 제외', () {
+      expect(AppIconSize.all.length, 4);
+      expect(AppIconSize.all, [12.0, 16.0, 20.0, 24.0]);
     });
 
     test('4px 간격 — 광학 크기가 구분된다', () {
+      expect(AppIconSize.sm - AppIconSize.xs, 4.0);
       expect(AppIconSize.md - AppIconSize.sm, 4.0);
       expect(AppIconSize.lg - AppIconSize.md, 4.0);
+    });
+
+    test('xs 는 메타 행 전용이라 bodySm(13) 보다 작다', () {
+      // 글자보다 아이콘이 크면 행이 아이콘 줄처럼 보인다.
+      expect(AppIconSize.xs, lessThan(13.0));
+      expect(AppIconSize.xs, 12.0);
     });
 
     test('hero 는 all 에 없다', () {

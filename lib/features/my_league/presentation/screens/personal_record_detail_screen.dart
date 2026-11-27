@@ -248,7 +248,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                         borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.award, size: 11, color: Colors.black),
+                        Icon(LucideIcons.award, size: AppIconSize.xs, color: Colors.black),
                         SizedBox(width: 3),
                         Text('런커',
                             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.black)),
@@ -264,7 +264,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                         borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.badgeCheck, size: 11, color: Colors.green[700]),
+                        Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
                         const SizedBox(width: 3),
                         Text('인증',
                             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.green[700])),
@@ -279,7 +279,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                         borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.shieldOff, size: 11, color: AppColors.danger),
+                        Icon(LucideIcons.shieldOff, size: AppIconSize.xs, color: AppColors.danger),
                         const SizedBox(width: 3),
                         Text('거부',
                             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: AppColors.danger)),
@@ -294,7 +294,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                         borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.clock, size: 11, color: Colors.orange[700]),
+                        Icon(LucideIcons.clock, size: AppIconSize.xs, color: Colors.orange[700]),
                         const SizedBox(width: 3),
                         Text('인증 중',
                             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.orange[700])),
@@ -425,7 +425,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(children: [
-              Icon(LucideIcons.clock, size: 13, color: sub),
+              Icon(LucideIcons.clock, size: AppIconSize.xs, color: sub),
               const SizedBox(width: 6),
               Text(_formatDate(post.createdAt), style: AppTextStyles.bodySm.copyWith(color: sub)),
             ]),
