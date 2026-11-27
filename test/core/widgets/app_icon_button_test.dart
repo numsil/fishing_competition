@@ -6,6 +6,7 @@ import 'package:fishing_competition/core/theme/app_colors.dart';
 import 'package:fishing_competition/core/theme/app_icon_size.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
 import 'package:fishing_competition/core/widgets/app_icon_button.dart';
+import 'package:fishing_competition/core/widgets/app_button.dart';
 import 'package:fishing_competition/core/widgets/app_tappable.dart';
 
 Widget wrap(Widget child) => MaterialApp(
@@ -14,14 +15,25 @@ Widget wrap(Widget child) => MaterialApp(
     );
 
 void main() {
-  group('크기 — sm 32 / md 40', () {
+  group('크기 — sm 32 / md 40 / lg 48', () {
     test('boxOf 가 토큰 값을 돌려준다', () {
+      expect(AppIconButton.boxOf(AppIconButtonSize.lg), 48.0);
       expect(AppIconButton.boxOf(AppIconButtonSize.md), 40.0);
       expect(AppIconButton.boxOf(AppIconButtonSize.sm), 32.0);
     });
 
+    test('lg 는 AppButtonSize.lg 와 높이가 같다', () {
+      // 라벨 버튼 옆에 아이콘 버튼을 나란히 둘 때 높이가 어긋나면
+      // 조잡해 보인다. 이게 lg 를 추가한 이유다.
+      expect(
+        AppIconButton.boxOf(AppIconButtonSize.lg),
+        AppButton.heightOf(AppButtonSize.lg),
+      );
+    });
+
     testWidgets('렌더 크기가 정사각이다', (tester) async {
       for (final (s, box) in [
+        (AppIconButtonSize.lg, 48.0),
         (AppIconButtonSize.md, 40.0),
         (AppIconButtonSize.sm, 32.0),
       ]) {
