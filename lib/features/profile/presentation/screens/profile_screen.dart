@@ -12,7 +12,6 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../dm/data/dm_repository.dart';
-import '../../../../core/widgets/stat_widgets.dart';
 import '../../../../core/widgets/score_card.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/user_avatar.dart';
@@ -30,6 +29,8 @@ import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../widgets/profile_stat_tile.dart';
+import '../../../../core/widgets/stat_block.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -290,20 +291,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            StatNumber(value: '${profile.postCount}', label: '게시물', subColor: sub),
+                            StatBlock(value: '${profile.postCount}', label: '게시물', emphasis: StatEmphasis.tertiary, crossAxisAlignment: CrossAxisAlignment.center),
                             AppTappable(
                               onTap: () => context.push(
                                 '${AppRoutes.userProfile}/${profile.id}/followers',
                                 extra: profile.username,
                               ),
-                              child: StatNumber(value: '${profile.followerCount}', label: '팔로워', subColor: sub),
+                              child: StatBlock(value: '${profile.followerCount}', label: '팔로워', emphasis: StatEmphasis.tertiary, crossAxisAlignment: CrossAxisAlignment.center),
                             ),
                             AppTappable(
                               onTap: () => context.push(
                                 '${AppRoutes.userProfile}/${profile.id}/following',
                                 extra: profile.username,
                               ),
-                              child: StatNumber(value: '${profile.followingCount}', label: '팔로잉', subColor: sub),
+                              child: StatBlock(value: '${profile.followingCount}', label: '팔로잉', emphasis: StatEmphasis.tertiary, crossAxisAlignment: CrossAxisAlignment.center),
                             ),
                           ],
                         ),
@@ -426,13 +427,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
                   // 통계 4칸
                   Row(children: [
-                    StatBox(icon: LucideIcons.waves, value: '${profile.participationCount}', label: '리그참가', isDark: context.isDark, accent: context.accentColor),
+                    ProfileStatTile(icon: LucideIcons.waves, value: '${profile.participationCount}', label: '리그참가'),
                     const SizedBox(width: 8),
-                    StatBox(icon: LucideIcons.medal, value: '${profile.winCount}', label: '우승', isDark: context.isDark, accent: context.accentColor),
+                    ProfileStatTile(icon: LucideIcons.medal, value: '${profile.winCount}', label: '우승'),
                     const SizedBox(width: 8),
-                    StatBox(icon: LucideIcons.fish, value: '${profile.lunkerCount}', label: '런커', isDark: context.isDark, accent: context.accentColor),
+                    ProfileStatTile(icon: LucideIcons.fish, value: '${profile.lunkerCount}', label: '런커'),
                     const SizedBox(width: 8),
-                    StatBox(icon: LucideIcons.heart, value: '${profile.totalLikesReceived}', label: '받은좋아요', isDark: context.isDark, accent: context.accentColor),
+                    ProfileStatTile(icon: LucideIcons.heart, value: '${profile.totalLikesReceived}', label: '받은좋아요'),
                   ]),
                   const SizedBox(height: 6),
 

@@ -7,7 +7,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/section_label.dart';
+import '../../../../core/widgets/app_section_header.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../profile/data/profile_repository.dart';
@@ -245,7 +245,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
           const SizedBox(height: 24),
 
           // ── 계측값 입력 (룰에 따라 하나만) ─────────
-          SectionLabel(text: measureLabel, color: context.accentColor),
+          AppSectionHeader(title: measureLabel),
           const SizedBox(height: 10),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -279,7 +279,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
           const SizedBox(height: 24),
 
           // ── 메모 ──────────────────────────────────
-          SectionLabel(text: '메모 (선택)', color: context.accentColor),
+          AppSectionHeader(title: '메모 (선택)'),
           const SizedBox(height: 8),
           AppCard(
             padding: EdgeInsets.zero,

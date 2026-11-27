@@ -12,7 +12,6 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/info_chip.dart';
 import '../../data/my_league_repository.dart';
 import '../../../league/data/league_invite_repository.dart';
 import '../../../league/data/league_model.dart';
@@ -22,6 +21,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_spacing.dart';
 
 /// 개인 기록 일괄 등록 시 한 번에 고를 수 있는 최대 사진 수.
 /// 순차 업로드라 장수가 늘수록 대기 시간이 길어져 상한을 둔다.
@@ -1339,19 +1339,16 @@ class _MyLeagueCard extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
               child: Row(
                 children: [
-                  InfoChip(
-                    icon: LucideIcons.users,
-                    label: '${league.participantsCount}/${league.maxParticipants}명',
-                    color: isLive && league.participantsCount >= league.maxParticipants
+                  _inlineChip(
+                    LucideIcons.users,
+                    '${league.participantsCount}/${league.maxParticipants}명',
+                    isLive && league.participantsCount >= league.maxParticipants
                         ? AppColors.live
                         : accent,
                   ),
                   if (isUpcoming) ...[
                     const SizedBox(width: 8),
-                    InfoChip(
-                        icon: LucideIcons.timer,
-                        label: '모집중',
-                        color: accent),
+                    _inlineChip(LucideIcons.timer, '모집중', accent),
                   ],
                   const Spacer(),
                   Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
@@ -1507,3 +1504,20 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
   }
 }
 
+/// 아이콘 + 글자 인라인 칩. 폐기된 `InfoChip` 을 대체한다.
+///
+/// 배경도 테두리도 없다 — 색은 아이콘과 글자 한 겹으로만 전달한다.
+Widget _inlineChip(IconData icon, String label, Color color) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: AppIconSize.sm, color: color),
+      const SizedBox(width: AppSpacing.xs),
+      Text(
+        label,
+        style: AppTextStyles.bodySm
+            .copyWith(fontWeight: FontWeight.w600, color: color),
+      ),
+    ],
+  );
+}

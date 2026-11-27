@@ -15,7 +15,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/section_label.dart';
+import '../../../../core/widgets/app_section_header.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../profile/data/profile_repository.dart';
@@ -245,7 +245,7 @@ class _PersonalCatchBatchScreenState
                   onRemove: _submitting ? null : () => _remove(entry),
                 )),
             const SizedBox(height: 8),
-            SectionLabel(text: '공통 정보', color: accent),
+            AppSectionHeader(title: '공통 정보'),
             const SizedBox(height: 8),
             AppTextField(
               controller: _locationCtrl,

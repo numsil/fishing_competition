@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/stat_widgets.dart';
 import '../../../../core/widgets/score_card.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/user_avatar.dart';
@@ -25,6 +24,8 @@ import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../widgets/profile_stat_tile.dart';
+import '../../../../core/widgets/stat_block.dart';
 
 class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key, required this.userId});
@@ -262,29 +263,35 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
-                              StatNumber(
+                              StatBlock(
                                   value: '${profile.postCount}',
                                   label: '게시물',
-                                  subColor: sub),
+                                  emphasis: StatEmphasis.tertiary,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.center),
                               AppTappable(
                                 onTap: () => context.push(
                                   '${AppRoutes.userProfile}/${profile.id}/followers',
                                   extra: profile.username,
                                 ),
-                                child: StatNumber(
+                                child: StatBlock(
                                     value: '${profile.followerCount}',
                                     label: '팔로워',
-                                    subColor: sub),
+                                    emphasis: StatEmphasis.tertiary,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center),
                               ),
                               AppTappable(
                                 onTap: () => context.push(
                                   '${AppRoutes.userProfile}/${profile.id}/following',
                                   extra: profile.username,
                                 ),
-                                child: StatNumber(
+                                child: StatBlock(
                                     value: '${profile.followingCount}',
                                     label: '팔로잉',
-                                    subColor: sub),
+                                    emphasis: StatEmphasis.tertiary,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center),
                               ),
                             ],
                           ),
@@ -452,33 +459,25 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
 
                     // 통계 4칸
                     Row(children: [
-                      StatBox(
+                      ProfileStatTile(
                           icon: LucideIcons.waves,
                           value: '${profile.participationCount}',
-                          label: '리그참가',
-                          isDark: context.isDark,
-                          accent: context.accentColor),
+                          label: '리그참가'),
                       const SizedBox(width: 8),
-                      StatBox(
+                      ProfileStatTile(
                           icon: LucideIcons.medal,
                           value: '${profile.winCount}',
-                          label: '우승',
-                          isDark: context.isDark,
-                          accent: context.accentColor),
+                          label: '우승'),
                       const SizedBox(width: 8),
-                      StatBox(
+                      ProfileStatTile(
                           icon: LucideIcons.fish,
                           value: '${profile.lunkerCount}',
-                          label: '런커',
-                          isDark: context.isDark,
-                          accent: context.accentColor),
+                          label: '런커'),
                       const SizedBox(width: 8),
-                      StatBox(
+                      ProfileStatTile(
                           icon: LucideIcons.heart,
                           value: '${profile.totalLikesReceived}',
-                          label: '받은좋아요',
-                          isDark: context.isDark,
-                          accent: context.accentColor),
+                          label: '받은좋아요'),
                     ]),
                     const SizedBox(height: 6),
 

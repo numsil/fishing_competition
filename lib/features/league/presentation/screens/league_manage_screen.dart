@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
-import '../../../../core/widgets/info_chip.dart';
 import '../../../../core/widgets/slide_to_confirm.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/league_model.dart';
@@ -25,6 +24,8 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_radius.dart';
 
 // ─────────────────────────────────────────────────────────────────
 //  상태 enum
@@ -744,23 +745,10 @@ class _StatusCard extends StatelessWidget {
           // 정보 칩 3개
           Row(
             children: [
-              InfoChipFilled(
-                icon: LucideIcons.users,
-                label: '$currentParticipants/$maxParticipants명',
-                color: accent,
-                isDark: isDark,
-                fontWeight: FontWeight.w700,
-                gap: 5,
-              ),
+              _filledChip(LucideIcons.users,
+                  '$currentParticipants/$maxParticipants명', accent),
               const SizedBox(width: 8),
-              InfoChipFilled(
-                icon: LucideIcons.banknote,
-                label: formatEntryFee(fee),
-                color: accent,
-                isDark: isDark,
-                fontWeight: FontWeight.w700,
-                gap: 5,
-              ),
+              _filledChip(LucideIcons.banknote, formatEntryFee(fee), accent),
             ],
           ),
           const SizedBox(height: 14),
@@ -1267,4 +1255,30 @@ class _EndButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 틴트 배경 + 아이콘 + 글자 칩. 폐기된 `InfoChipFilled` 을 대체한다.
+///
+/// 테두리는 두지 않는다 — 틴트 배경 한 겹으로 경계를 만든다.
+Widget _filledChip(IconData icon, String label, Color color) {
+  return Container(
+    padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: AppIconSize.sm, color: color),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          label,
+          style: AppTextStyles.bodySm
+              .copyWith(fontWeight: FontWeight.w700, color: color),
+        ),
+      ],
+    ),
+  );
 }

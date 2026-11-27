@@ -11,7 +11,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/menu_item.dart';
-import '../../../../core/widgets/section_label.dart';
+import '../../../../core/widgets/app_section_header.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../profile/data/profile_repository.dart';
@@ -302,7 +302,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
           const SizedBox(height: 24),
 
           // ── 길이 입력 ──────────────────────────
-          SectionLabel(text: '길이 (cm)', color: context.accentColor),
+          AppSectionHeader(title: '길이 (cm)'),
           const SizedBox(height: 10),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -337,7 +337,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
           // ── 장소 ──────────────────────────
           Row(
             children: [
-              SectionLabel(text: '장소 (선택)', color: context.accentColor),
+              AppSectionHeader(title: '장소 (선택)'),
               const Spacer(),
               if (_fetchingLocation)
                 Row(children: [
@@ -390,7 +390,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
           const SizedBox(height: 20),
 
           // ── 메모 ──────────────────────────
-          SectionLabel(text: '메모 (선택)', color: context.accentColor),
+          AppSectionHeader(title: '메모 (선택)'),
           const SizedBox(height: 8),
           AppCard(
             padding: EdgeInsets.zero,
