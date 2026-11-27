@@ -390,7 +390,7 @@ appBar: AppAppBar(title: '조과 등록', leadingIcon: LucideIcons.x, leadingSem
 
 ### 7.12 폐기 위젯 — Phase 6에서 삭제 완료
 
-`info_chip.dart` 와 `section_label.dart` 는 파일째 삭제, `stat_widgets.dart` 의 `StatNumber`/`StatBox` 는 클래스만 삭제했습니다 (`StatBoxTinted` 는 남아 있습니다 — 틴트 카드는 시각 컨셉이 달라 Phase 7 판단).
+`info_chip.dart`, `section_label.dart`, `stat_widgets.dart` 는 파일째 삭제했습니다. 마지막까지 남아 있던 `StatBoxTinted`(초록 틴트 + 초록 테두리 + w800 + fontSize 하드코딩)는 spec 이 금지한 균등분할 대시보드의 부품이었고, 유일한 호출부(리그 참가자 상세 3칸)를 `StatBlock` 비대칭 배치로 바꿨습니다.
 
 | 폐기 | 대체 |
 |---|---|
@@ -605,7 +605,6 @@ lib/core/
     app_text_field.dart · app_snack_bar.dart · app_action_sheet.dart · menu_item.dart
     confirm_dialog.dart · slide_to_confirm.dart · update_dialog.dart
     empty_state.dart · user_avatar.dart · tier_avatar.dart · score_card.dart · app_svg.dart
-    stat_widgets.dart      ← StatBoxTinted 만 남음 (StatNumber/StatBox 는 Phase 6 에서 삭제)
 lib/dev/widget_catalog_screen.dart   ← 시각 검증
 test/core/design_system_guard_test.dart   ← 금지 패턴 가드
 ```

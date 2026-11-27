@@ -140,15 +140,10 @@ const ratchet = <String, Map<String, int>>{
   'lib/features/feed/presentation/screens/feed_screen.dart': {
     'raw-appbar': 1,
   },
-  // StatNumber / StatBox 는 Phase 6 에서 삭제했다. StatBoxTinted 만 남았고
-  // 그 위반이 여기 숫자다 — 이것도 StatBlock 으로 흡수할 수 있으나
-  // 틴트 카드는 시각 컨셉이 달라 Phase 7 의 판단으로 넘긴다.
-  'lib/core/widgets/stat_widgets.dart': {
-    'border-all': 1,
-    'font-weight-heavy': 1,
-    'font-size-literal': 2,
-    'border-radius-literal': 1,
-  },
+  // stat_widgets.dart 는 파일째 삭제했다. 마지막으로 남아 있던
+  // StatBoxTinted(초록 틴트 + 초록 테두리 + w800 + fontSize 하드코딩)는
+  // spec 이 금지한 균등분할 대시보드의 부품이었다. 유일한 호출부
+  // (리그 참가자 상세, 3칸)를 StatBlock 비대칭 배치로 바꿨다.
   // ── 재설계가 필요한 기존 위젯 ──
   // 위반이 색·폰트 치환이 아니라 구조(테두리 구분선, 틴트 버튼, 커스텀 제스처)에
   // 걸려 있어 기계적 수정이 안전하지 않다. 공용 다이얼로그/시트라 시각 결과를

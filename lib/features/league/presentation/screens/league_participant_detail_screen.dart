@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/widgets/stat_block.dart';
+import '../../../../core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -16,7 +18,6 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/slide_to_confirm.dart';
-import '../../../../core/widgets/stat_widgets.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/extensions/theme_extensions.dart';
@@ -174,31 +175,30 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    // ── 스탯 카드 ────────────────────────
+                    // ── 스탯 ─────────────────────────────
+                    // 초록 틴트 + 초록 테두리 블록 3개를 균등분할했었다 —
+                    // spec 이 금지한 AI 대시보드 패턴이다. 주인공 숫자
+                    // 하나를 크게, 나머지는 작게 비대칭으로 둔다
+                    // (stat_block.dart 주석, DESIGN_SYSTEM 7.7).
+                    StatBlock(
+                      value: _mainValue,
+                      label: _mainLabel,
+                      emphasis: StatEmphasis.primary,
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
                     Row(
                       children: [
-                        StatBoxTinted(
-                          value: _mainValue,
-                          label: _mainLabel,
-                          isDark: context.isDark,
-                          accent: context.accentColor,
-                        ),
-                        const SizedBox(width: 8),
-                        StatBoxTinted(
+                        StatBlock(
                           value: '${entry.totalCount}마리',
                           label: '마릿수',
-                          isDark: context.isDark,
-                          accent: context.accentColor,
                         ),
                         if (_showBestCard) ...[
-                          const SizedBox(width: 8),
-                          StatBoxTinted(
+                          const SizedBox(width: AppSpacing.huge),
+                          StatBlock(
                             value: rule == '무게'
                                 ? '${entry.bestLength!.toStringAsFixed(0)}g'
                                 : '${entry.bestLength!.toStringAsFixed(1)}cm',
                             label: rule == '무게' ? '최대 무게' : '최대어',
-                            isDark: context.isDark,
-                            accent: context.accentColor,
                           ),
                         ],
                       ],
