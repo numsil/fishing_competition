@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -132,7 +133,7 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
     return Container(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
       child: SafeArea(
         child: Padding(
@@ -149,7 +150,7 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
                     color: isDark
                         ? AppColors.surface3
                         : AppColors.lightDivider,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: AppRadius.brXs,
                   ),
                 ),
               ),

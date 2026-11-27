@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_radius.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -279,7 +280,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: AppRadius.brSm,
             child: SizedBox(
               width: 40,
               height: 40,
@@ -357,7 +358,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                       ? AppColors.surface1
                       : AppColors.lightBg,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: AppRadius.brLg,
                     borderSide: BorderSide.none,
                   ),
                   contentPadding: const EdgeInsets.symmetric(
@@ -545,13 +546,13 @@ class _MessageBubble extends StatelessWidget {
                     LeagueDetailScreen(leagueId: parsed.leagueId!),
               ),
             ),
-            radius: BorderRadius.circular(10),
+            radius: AppRadius.brSm,
             child: Container(
               padding: const EdgeInsets.symmetric(
                   horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: btnBg,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: AppRadius.brSm,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -612,8 +613,8 @@ class _MessageBubble extends StatelessWidget {
               decoration: BoxDecoration(
                 color: bubbleBg,
                 borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(18),
-                  topRight: const Radius.circular(18),
+                  topLeft: const Radius.circular(AppRadius.lg),
+                  topRight: const Radius.circular(AppRadius.lg),
                   bottomLeft: Radius.circular(isMe ? 18 : 4),
                   bottomRight: Radius.circular(isMe ? 4 : 18),
                 ),
@@ -653,7 +654,7 @@ class _MarketItemCard extends ConsumerWidget {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: cardBg,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.brMd,
           ),
           child: child,
         ),
@@ -671,7 +672,7 @@ class _MarketItemCard extends ConsumerWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   color: thumbBg,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: AppRadius.brSm,
                 ),
               ),
               const SizedBox(width: 10),
@@ -697,7 +698,7 @@ class _MarketItemCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadius.brSm,
                 child: SizedBox(
                   width: 56,
                   height: 56,
@@ -761,7 +762,7 @@ class _MarketItemCard extends ConsumerWidget {
             height: 56,
             decoration: BoxDecoration(
               color: thumbBg,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: AppRadius.brSm,
             ),
             child: Icon(LucideIcons.imageOff, size: AppIconSize.md, color: sub),
           ),

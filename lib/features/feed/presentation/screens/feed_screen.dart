@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/widgets/app_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -210,7 +211,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surface1 : AppColors.lightBg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.brLg,
       ),
       child: Row(
         children: [
@@ -276,7 +277,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? activeBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: AppRadius.brSm,
           ),
           child: Icon(icon, size: 18, color: selected ? activeFg : inactiveFg),
         ),
@@ -287,7 +288,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: track,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.brMd,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -575,7 +576,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: accent,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: AppRadius.brSm,
             ),
             child: Icon(
               LucideIcons.plus,
@@ -1236,7 +1237,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
         return Container(
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
           ),
           child: Column(
             children: [
@@ -1246,7 +1247,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                 width: 36, height: 4,
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.surface3 : AppColors.lightDivider,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: AppRadius.brXs,
                 ),
               ),
               // 제목
@@ -1372,15 +1373,15 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                             hintText: _editingId != null ? '댓글 수정...' : '댓글 달기...',
                             hintStyle: AppTextStyles.body.copyWith(color: subColor),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: AppRadius.brLg,
                               borderSide: BorderSide(color: divColor),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: AppRadius.brLg,
                               borderSide: BorderSide(color: divColor),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: AppRadius.brLg,
                               borderSide: BorderSide(color: accent),
                             ),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

@@ -1,11 +1,20 @@
 import 'package:flutter/widgets.dart';
 
-/// 모서리 반경 토큰 5종.
+/// 모서리 반경 토큰 6종.
 ///
 /// 기존 19종(2·3·4·5·6·7·8·9·10·11·12·14·15·16·18·20·22·999)을
-/// 5종으로 줄였다 (spec 4.3).
+/// 6종으로 줄였다 (spec 4.3 + xs).
+///
+/// `xs` 는 spec 의 5종에 없던 칸이다. 작은 요소(높이 2~6 진행바, 글자
+/// 한 줄 배지, 48 이하 썸네일)에 `sm`(10) 을 주면 거의 알약이 되어
+/// 네모로 읽히지 않는다. 실제로 화면에는 2·3·4·5·6·7 이 흩어져 있었다 —
+/// 그 자리를 하나로 모은다.
 class AppRadius {
   AppRadius._();
+
+  /// 작은 요소 전용. 진행바, 한 줄 배지, 작은 썸네일.
+  /// 높이 48 이상인 것에는 쓰지 않는다 (그건 `sm` 이상).
+  static const double xs = 6;
 
   /// 작은 칩, sm 버튼(32), 인라인 박스.
   static const double sm = 10;
@@ -22,9 +31,10 @@ class AppRadius {
   /// 알약 모양. 상태 pill, SlideToConfirm.
   static const double pill = 9999;
 
-  /// 작은 것부터 5개. 허용 목록 검증용 (테스트에서 쓴다).
-  static const List<double> all = [sm, md, lg, xl, pill];
+  /// 작은 것부터 6개. 허용 목록 검증용 (테스트에서 쓴다).
+  static const List<double> all = [xs, sm, md, lg, xl, pill];
 
+  static const BorderRadius brXs = BorderRadius.all(Radius.circular(xs));
   static const BorderRadius brSm = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius brMd = BorderRadius.all(Radius.circular(md));
   static const BorderRadius brLg = BorderRadius.all(Radius.circular(lg));
@@ -34,12 +44,4 @@ class AppRadius {
   /// 바텀시트 상단만 둥글게.
   static const BorderRadius brTopXl =
       BorderRadius.vertical(top: Radius.circular(xl));
-
-  // ── 폐기 예정 별칭 (Phase 6에서 제거) ──────────────
-
-  @Deprecated('AppRadius.sm(10) 을 쓸 것. Phase 6에서 제거된다.')
-  static const double xs = sm;
-
-  @Deprecated('AppRadius.xl(28) 을 쓸 것. Phase 6에서 제거된다.')
-  static const double xxl = xl;
 }

@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -135,7 +136,7 @@ class _CatchReviewDetailScreenState
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: AppColors.danger.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: AppRadius.brXs,
               ),
               child: Text(
                 '보류 중',
@@ -259,7 +260,7 @@ class _CatchReviewDetailScreenState
                                 : AppColors.dangerSolid,
                             foregroundColor: _isHeld ? sub : Colors.white,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: AppRadius.brMd,
                             ),
                           ),
                           child: Text(

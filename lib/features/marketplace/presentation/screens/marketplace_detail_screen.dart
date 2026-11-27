@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -354,7 +355,7 @@ class _TradeDisclaimer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.brSm,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -437,7 +438,7 @@ class _ImageCarouselState extends State<_ImageCarousel> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.brMd,
                 ),
                 child: Text(
                   '${_current + 1} / ${images.length}',
@@ -557,7 +558,7 @@ class _Badge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: AppRadius.brXs,
       ),
       child: Text(
         label,

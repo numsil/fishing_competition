@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -147,14 +148,14 @@ class _AlbumBundleShareScreenState
                           height: 75,
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: AppRadius.brSm,
                             border: Border.all(
                               color: i == 0 ? accent : divColor,
                               width: i == 0 ? 2 : 1,
                             ),
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(7),
+                            borderRadius: AppRadius.brXs,
                             child: CachedNetworkImage(
                               imageUrl: post.imageUrl,
                               fit: BoxFit.cover,
@@ -177,7 +178,7 @@ class _AlbumBundleShareScreenState
                                   horizontal: 5, vertical: 2),
                               decoration: BoxDecoration(
                                 color: accent,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: AppRadius.brXs,
                               ),
                               child: Text('대표',
                                   style: AppTextStyles.label.copyWith(color: Colors.black)),
@@ -200,7 +201,7 @@ class _AlbumBundleShareScreenState
                   Stack(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                         child: SizedBox(
                           width: 72,
                           height: 72,
@@ -226,7 +227,7 @@ class _AlbumBundleShareScreenState
                                 horizontal: 5, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.65),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Text(
                               '+${widget.posts.length - 1}',
@@ -311,13 +312,13 @@ class _AlbumBundleShareScreenState
                                 horizontal: 12, vertical: 10),
                             isDense: true,
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: divColor)),
                             enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: divColor)),
                             focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: accent)),
                           ),
                         ),
@@ -349,13 +350,13 @@ class _AlbumBundleShareScreenState
                                 horizontal: 12, vertical: 10),
                             isDense: true,
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: divColor)),
                             enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: divColor)),
                             focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: accent)),
                           ),
                         ),

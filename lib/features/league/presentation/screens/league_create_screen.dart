@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -291,7 +292,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: AppRadius.brLg,
         ),
         child: Text(
           label,
@@ -360,7 +361,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       builder: (_) => StatefulBuilder(
         builder: (ctx, setS) => Dialog(
           insetPadding: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
           child: SizedBox(
             width: double.infinity,
             height: 480,
@@ -385,7 +386,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 // 지도
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(0)),
+                    borderRadius: BorderRadius.zero,
                     child: Stack(
                       children: [
                         FlutterMap(
@@ -420,7 +421,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: AppRadius.brLg,
                               ),
                               child: Text('지도를 탭하여 위치를 선택하세요',
                                   style: AppTextStyles.bodySm.copyWith(color: Colors.white)),
@@ -435,7 +436,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: AppRadius.brLg,
                               ),
                               child: Text(
                                 '${pinned.latitude.toStringAsFixed(4)}, ${pinned.longitude.toStringAsFixed(4)}',
@@ -532,7 +533,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           final totalCount = _existingImageUrls.length + _newImageFiles.length;
           return Dialog(
             insetPadding: const EdgeInsets.all(20),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -565,7 +566,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                 width: 80, height: 80,
                                 margin: const EdgeInsets.only(right: 8),
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: AppRadius.brSm,
                                   border: Border.all(color: divColor),
                                   image: DecorationImage(
                                     image: CachedNetworkImageProvider(e.value),
@@ -598,7 +599,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                 width: 80, height: 80,
                                 margin: const EdgeInsets.only(right: 8),
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: AppRadius.brSm,
                                   border: Border.all(color: context.accentColor.withValues(alpha: 0.4)),
                                   image: DecorationImage(
                                     image: FileImage(File(e.value.path)),
@@ -700,7 +701,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.orange.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: AppRadius.brSm,
                 ),
                 child: Row(children: [
                   const Icon(LucideIcons.lock, size: AppIconSize.sm, color: Colors.orange),
@@ -728,23 +729,23 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   hintStyle: AppTextStyles.body.copyWith(color: sub),
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                     borderSide: BorderSide(color: divColor),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                     borderSide: BorderSide(color: context.accentColor),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                     borderSide: BorderSide(color: context.accentColor, width: 2),
                   ),
                   errorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                     borderSide: BorderSide(color: AppColors.danger),
                   ),
                   focusedErrorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                     borderSide: BorderSide(color: AppColors.danger, width: 2),
                   ),
                   filled: true,
@@ -776,7 +777,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     color: _dateRangeError
                         ? AppColors.danger.withValues(alpha: 0.12)
                         : (context.isDark ? AppColors.surface1 : AppColors.lightBg),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                   ),
                   child: Row(
                     children: [
@@ -891,7 +892,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     AppTappable(
                       onTap: _openMapPicker,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppRadius.brMd,
                         child: SizedBox(
                           height: 140,
                           child: FlutterMap(
@@ -954,7 +955,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
                             color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: AppRadius.brLg,
                           ),
                           child: Text(
                             rule,
@@ -991,7 +992,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
                               color: _customLimitMode ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: AppRadius.brLg,
                             ),
                             child: Text(
                               _customLimitMode ? '${_catchLimit}마리' : '직접 입력',
@@ -1016,11 +1017,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                 hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: AppRadius.brSm,
                                   borderSide: BorderSide(color: divColor),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: AppRadius.brSm,
                                   borderSide: BorderSide(color: context.accentColor),
                                 ),
                                 suffixText: '마리',
@@ -1044,7 +1045,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: context.accentColor.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: AppRadius.brSm,
                       ),
                       child: Row(children: [
                         Icon(LucideIcons.info, size: AppIconSize.sm, color: context.accentColor),
@@ -1081,7 +1082,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                           decoration: BoxDecoration(
                             color: context.accentColor,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: AppRadius.brXs,
                           ),
                           child: Text('NEW',
                               style: AppTextStyles.label.copyWith(color: context.isDark ? Colors.black : Colors.white)),
@@ -1279,7 +1280,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                           decoration: BoxDecoration(
                             color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: AppRadius.brLg,
                           ),
                           child: Text(
                             t,
@@ -1452,7 +1453,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
                         color: context.isDark ? AppColors.surface1 : AppColors.lightBg,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: AppRadius.brSm,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -1481,7 +1482,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             width: 80, height: 80,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.brSm,
                               border: Border.all(color: divColor),
                               image: DecorationImage(
                                 image: CachedNetworkImageProvider(url),
@@ -1493,7 +1494,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             width: 80, height: 80,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.brSm,
                               border: Border.all(color: context.accentColor.withValues(alpha: 0.4)),
                               image: DecorationImage(
                                 image: FileImage(File(f.path)),
@@ -1613,7 +1614,7 @@ class _ImgBtn extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: AppRadius.brSm,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1688,7 +1689,7 @@ class _AssignModeChip extends StatelessWidget {
       selected: selected,
       child: AppTappable(
         onTap: onTap,
-        radius: BorderRadius.circular(11),
+        radius: AppRadius.brSm,
         child: Container(
           height: 54,
           alignment: Alignment.center,
@@ -1696,7 +1697,7 @@ class _AssignModeChip extends StatelessWidget {
             color: selected
                 ? accent.withValues(alpha: 0.1)
                 : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: AppRadius.brSm,
           ),
           child: Text(
             label,

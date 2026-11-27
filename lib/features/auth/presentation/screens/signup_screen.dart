@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -494,7 +495,7 @@ class _ConsentSection extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.surface1 : AppColors.lightSurface,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.brSm,
       ),
       child: Column(
         children: [

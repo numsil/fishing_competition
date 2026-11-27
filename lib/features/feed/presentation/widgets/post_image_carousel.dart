@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -231,7 +232,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                             horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: AppRadius.brLg,
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(LucideIcons.trophy,
@@ -252,7 +253,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                             horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.brMd,
                         ),
                         child: Text(
                           '${_page + 1} / ${media.length}',
@@ -294,7 +295,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                             : (widget.isDark
                                 ? AppColors.surface3
                                 : AppColors.lightDivider)),
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: AppRadius.brXs,
                   ),
                 );
               }),

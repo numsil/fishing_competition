@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -320,7 +321,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: context.accentColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.brSm,
                   ),
                   child: Row(children: [
                     Icon(LucideIcons.fish, size: AppIconSize.sm, color: context.accentColor),
@@ -517,14 +518,14 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
         return Container(
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
           ),
           child: Column(children: [
             const SizedBox(height: 10),
             Container(width: 36, height: 4,
                 decoration: BoxDecoration(
                     color: isDark ? AppColors.surface3 : AppColors.lightDivider,
-                    borderRadius: BorderRadius.circular(2))),
+                    borderRadius: AppRadius.brXs)),
             Padding(
               padding: EdgeInsets.symmetric(vertical: 14),
               child: Text('댓글', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
@@ -598,13 +599,13 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         hintText: '댓글 달기...',
                         hintStyle: AppTextStyles.body.copyWith(color: subColor),
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: AppRadius.brLg,
                             borderSide: BorderSide(color: divColor)),
                         enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: AppRadius.brLg,
                             borderSide: BorderSide(color: divColor)),
                         focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: AppRadius.brLg,
                             borderSide: BorderSide(color: accent)),
                         contentPadding:
                             const EdgeInsets.symmetric(horizontal: 14, vertical: 8),

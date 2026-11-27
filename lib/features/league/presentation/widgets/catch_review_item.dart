@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -39,13 +40,13 @@ class CatchReviewItem extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.brMd,
           ),
           child: Row(
             children: [
               // 썸네일
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadius.brSm,
                 child: SizedBox(
                   width: 60,
                   height: 60,
@@ -83,7 +84,7 @@ class CatchReviewItem extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.green.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(5),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
@@ -136,7 +137,7 @@ class CatchReviewItem extends StatelessWidget {
                     color: _isHeld
                         ? AppColors.danger.withValues(alpha: 0.15)
                         : (isDark ? AppColors.surface2 : AppColors.lightBg),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: AppRadius.brSm,
                   ),
                   child: Text(
                     _isHeld ? '해지' : '보류',

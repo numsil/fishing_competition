@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -352,7 +353,7 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.06),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.brMd,
                 borderSide: BorderSide.none,
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -414,7 +415,7 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
                       height: 40,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: AppRadius.brLg,
                       ),
                       child: Row(
                         children: [
@@ -486,7 +487,7 @@ class _ModeTab extends StatelessWidget {
           height: 40,
           decoration: BoxDecoration(
             color: selected ? accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: AppRadius.brLg,
           ),
           child: Center(
             child: Text(
@@ -516,7 +517,7 @@ class _PickButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.brLg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -948,7 +949,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                     ),
                     const SizedBox(height: 6),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: AppRadius.brXs,
                       child: LinearProgressIndicator(
                         value: _compressProgress < 1.0 ? _compressProgress : null,
                         backgroundColor: divColor,
@@ -969,7 +970,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                     Text('사진 업로드 중...', style: AppTextStyles.bodySm.copyWith(color: accent)),
                     const SizedBox(height: 6),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: AppRadius.brXs,
                       child: LinearProgressIndicator(
                         backgroundColor: divColor,
                         color: accent,
@@ -1022,7 +1023,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
                             color: isDark ? AppColors.surface1 : AppColors.lightBg,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: AppRadius.brSm,
                           ),
                           child: _addingMedia
                               ? Center(
@@ -1055,14 +1056,14 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                             height: 130,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.brSm,
                               border: Border.all(
                                 color: i == 0 ? accent : divColor,
                                 width: i == 0 ? 2 : 1,
                               ),
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: AppRadius.brXs,
                               child: _thumbFor(item),
                             ),
                           ),
@@ -1073,7 +1074,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: accent,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: AppRadius.brXs,
                                 ),
                                 child: Text('대표', style: AppTextStyles.label.copyWith(color: Colors.black)),
                               ),
@@ -1085,7 +1086,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                 padding: const EdgeInsets.all(2),
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.6),
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: AppRadius.brXs,
                                 ),
                                 child: const Icon(LucideIcons.video, color: Colors.white, size: 12),
                               ),
@@ -1122,7 +1123,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                   Stack(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                         child: SizedBox(
                           width: 72, height: 72,
                           child: _buildFirstThumb(),
@@ -1135,7 +1136,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.65),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Text(
                               '+${_items.length - 1}',
@@ -1151,7 +1152,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.35),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: AppRadius.brXs,
                               ),
                               child: const Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.md),
                             ),

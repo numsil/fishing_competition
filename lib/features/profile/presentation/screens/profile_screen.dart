@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -250,7 +251,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                             Container(
                               padding: const EdgeInsets.all(2),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: AppRadius.brMd,
                                 border: Border.all(color: context.accentColor.withValues(alpha: 0.35), width: 2),
                               ),
                               child: _uploadingAvatar
@@ -332,7 +333,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                               decoration: BoxDecoration(
                                 color: AppColors.warning.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: AppRadius.brXs,
                               ),
                               child: Text('v${snap.data!.version} DEV', style: AppTextStyles.bodySm.copyWith(color: AppColors.warning)),
                             ),
@@ -476,7 +477,7 @@ class _LunkerBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: AppColors.gold.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: AppRadius.brXs,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(LucideIcons.award, size: 10, color: AppColors.gold),
@@ -545,7 +546,7 @@ class _Grid extends ConsumerWidget {
                     bottom: 4, right: 4,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                      decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(4)),
+                      decoration: BoxDecoration(color: AppColors.gold, borderRadius: AppRadius.brXs),
                       child: Text(
                         post.length != null ? '${post.length}cm' : '런커',
                         style: AppTextStyles.label.copyWith(color: Colors.black),

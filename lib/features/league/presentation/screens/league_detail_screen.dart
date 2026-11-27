@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/utils/entry_fee.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -350,7 +351,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: _statusColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: AppRadius.brLg,
                     ),
                     child: Text(_statusText,
                         style: AppTextStyles.bodySm.copyWith(color: _statusColor, fontWeight: FontWeight.w700)),
@@ -561,7 +562,7 @@ class _InfoTab extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: AppRadius.brXs,
           child: LinearProgressIndicator(
             value: league.maxParticipants > 0
                 ? league.participantsCount / league.maxParticipants
@@ -604,7 +605,7 @@ class _InfoTab extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.gold.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: AppRadius.brSm,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -701,7 +702,7 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
     return Column(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.brMd,
           child: AspectRatio(
             aspectRatio: 3 / 4,
             child: PageView.builder(
@@ -736,7 +737,7 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
               height: 6,
               decoration: BoxDecoration(
                 color: _currentIndex == i ? Colors.grey[600] : Colors.grey[400],
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: AppRadius.brXs,
               ),
             )),
           ),
@@ -975,7 +976,7 @@ class _BottomBar extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: AppRadius.brMd,
                     ),
                     child: Row(
                       children: [
@@ -1009,7 +1010,7 @@ class _BottomBar extends ConsumerWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.danger.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: AppRadius.brMd,
                 ),
                 child: Text(
                   '참가가 거절되었습니다',
@@ -1035,7 +1036,7 @@ class _BottomBar extends ConsumerWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.surface3 : AppColors.lightDivider,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: AppRadius.brMd,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1099,7 +1100,7 @@ class _StatBox extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           color: context.accentColor.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.brMd,
         ),
         child: Column(children: [
           Text(value,
@@ -1173,7 +1174,7 @@ class _InviteResponseSectionState
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           decoration: BoxDecoration(
             color: accent.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.brMd,
           ),
           child: Row(
             children: [

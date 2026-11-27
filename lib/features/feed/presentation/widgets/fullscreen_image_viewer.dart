@@ -166,7 +166,7 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
                             horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: AppRadius.brLg,
                         ),
                         child: Text(
                           '${_page + 1} / ${widget.urls.length}',

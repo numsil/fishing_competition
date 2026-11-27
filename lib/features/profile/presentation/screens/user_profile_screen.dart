@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -249,7 +250,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                         Container(
                           padding: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: AppRadius.brMd,
                             border: Border.all(
                                 color: context.accentColor.withValues(alpha: 0.35), width: 2),
                           ),
@@ -467,7 +468,7 @@ class _LunkerBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: AppColors.gold.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: AppRadius.brXs,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(LucideIcons.award, size: 10, color: AppColors.gold),
@@ -559,7 +560,7 @@ class _UserGrid extends ConsumerWidget {
                             horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
                             color: AppColors.gold,
-                            borderRadius: BorderRadius.circular(4)),
+                            borderRadius: AppRadius.brXs),
                         child: Text(
                           post.length != null
                               ? '${post.length}cm'

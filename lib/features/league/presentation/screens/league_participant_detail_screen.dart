@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -162,7 +163,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: AppColors.gold,
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Text(
                               '런커',
@@ -272,7 +273,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                   isScrollControlled: true,
                                   backgroundColor: isDark ? AppColors.surface1 : AppColors.lightSurface,
                                   shape: const RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                                    borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
                                   ),
                                   builder: (_) => _CatchMemoEditSheet(
                                     post: post,
@@ -406,7 +407,7 @@ class _CatchCard extends StatelessWidget {
                             initialIndex: 0,
                           ),
                   child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(13)),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
                     child: AspectRatio(
                       aspectRatio: (post.aspectRatio ?? (4 / 3)).clamp(0.8, 1.91),
                       child: CachedNetworkImage(
@@ -429,7 +430,7 @@ class _CatchCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.dangerSolid.withValues(alpha: 0.88),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Text('보류',
                           style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
@@ -442,7 +443,7 @@ class _CatchCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.dangerSolid.withValues(alpha: 0.88),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Text('거부',
                           style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
@@ -479,7 +480,7 @@ class _CatchCard extends StatelessWidget {
                         if (post.isLunker) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                            decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(4)),
+                            decoration: BoxDecoration(color: AppColors.gold, borderRadius: AppRadius.brXs),
                             child: Text('런커',
                                 style: AppTextStyles.label.copyWith(color: Colors.black)),
                           ),
@@ -490,7 +491,7 @@ class _CatchCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
                               color: Colors.green.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
@@ -505,7 +506,7 @@ class _CatchCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
                               color: AppColors.danger.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               Icon(LucideIcons.shieldOff, size: 10, color: AppColors.danger),
@@ -655,9 +656,9 @@ class _CatchMemoEditSheetState extends ConsumerState<_CatchMemoEditSheet> {
               decoration: InputDecoration(
                 hintText: '조과 상황, 사용한 루어 등을 자유롭게 입력하세요',
                 hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: accent)),
+                border: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                enabledBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                focusedBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: accent)),
                 contentPadding: const EdgeInsets.all(12),
               ),
             ),

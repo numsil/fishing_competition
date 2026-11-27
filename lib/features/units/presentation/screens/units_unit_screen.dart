@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -441,7 +442,7 @@ class _SegmentSwitch extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.brSm,
       ),
       padding: const EdgeInsets.all(4),
       child: Row(
@@ -455,7 +456,7 @@ class _SegmentSwitch extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: selected ? accent : Colors.transparent,
-                  borderRadius: BorderRadius.circular(7),
+                  borderRadius: AppRadius.brXs,
                 ),
                 alignment: Alignment.center,
                 child: Text(

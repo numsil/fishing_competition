@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -325,7 +326,7 @@ class _EntryCard extends StatelessWidget {
               child: Stack(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.brSm,
                     child: Image.file(
                       entry.file,
                       width: 64,
@@ -340,7 +341,7 @@ class _EntryCard extends StatelessWidget {
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
                         color: Colors.black54,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: const Icon(LucideIcons.maximize2,
                           size: 10, color: Colors.white),

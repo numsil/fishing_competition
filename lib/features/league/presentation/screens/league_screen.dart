@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/utils/entry_fee.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -131,7 +132,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
                     color: _filter == i ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: AppRadius.brLg,
                   ),
                   child: Center(
                     child: Text(
@@ -293,7 +294,7 @@ class _LeagueItem extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.brLg,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,7 +306,7 @@ class _LeagueItem extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: AppRadius.brXs,
                   ),
                   child: Text(
                     statusText,
@@ -378,7 +379,7 @@ class _LeagueItem extends StatelessWidget {
                       Text('$participants / $max명', style: AppTextStyles.bodySm.copyWith(color: sub)),
                       const SizedBox(height: 4),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: AppRadius.brXs,
                         child: LinearProgressIndicator(
                           value: participants / max,
                           backgroundColor: context.isDark
@@ -425,7 +426,7 @@ class _VisibilityBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: AppRadius.brXs,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

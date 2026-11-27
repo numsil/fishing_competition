@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -210,7 +211,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                   height: 116,
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.surface1 : AppColors.lightBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                   ),
                   child: Center(
                     child: Column(
@@ -255,7 +256,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
                             color: isDark ? AppColors.surface1 : AppColors.lightBg,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: AppRadius.brSm,
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -283,14 +284,14 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                             height: 130,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.brSm,
                               border: Border.all(
                                 color: i == 0 ? accentColor : divColor,
                                 width: i == 0 ? 2 : 1,
                               ),
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: AppRadius.brXs,
                               child: img is NewImageFile
                                   ? Image.file(img.file, fit: BoxFit.cover)
                                   : CachedNetworkImage(
@@ -308,7 +309,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: accentColor,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: AppRadius.brXs,
                                 ),
                                 child: Text(
                                   '대표',
@@ -356,7 +357,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
               value: _category,
               decoration: InputDecoration(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                border: OutlineInputBorder(borderRadius: AppRadius.brSm),
               ),
               items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
               onChanged: (v) => setState(() => _category = v ?? '기타'),
@@ -490,7 +491,7 @@ class _TradeTypeToggle extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected ? accent : Colors.transparent,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: AppRadius.brSm,
             ),
             child: Text(
               label,
@@ -507,7 +508,7 @@ class _TradeTypeToggle extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: trackColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.brMd,
       ),
       child: Row(
         children: [

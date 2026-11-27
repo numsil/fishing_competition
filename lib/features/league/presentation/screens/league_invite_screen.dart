@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -133,7 +134,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.05)
                     : Colors.black.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: AppRadius.brSm,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

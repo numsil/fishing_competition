@@ -3,13 +3,13 @@ import 'package:fishing_competition/core/theme/app_radius.dart';
 import 'package:fishing_competition/core/theme/app_icon_size.dart';
 
 void main() {
-  group('Radius — 19종을 5종으로', () {
-    test('all 은 5개다', () {
-      expect(AppRadius.all.length, 5);
+  group('Radius — 19종을 6종으로', () {
+    test('all 은 6개다', () {
+      expect(AppRadius.all.length, 6);
     });
 
     test('허용된 값만 쓴다', () {
-      expect(AppRadius.all, [10.0, 14.0, 18.0, 28.0, 9999.0]);
+      expect(AppRadius.all, [6.0, 10.0, 14.0, 18.0, 28.0, 9999.0]);
     });
 
     test('작은 것부터 커진다', () {
@@ -19,6 +19,7 @@ void main() {
     });
 
     test('BorderRadius 헬퍼가 토큰 값과 일치한다', () {
+      expect(AppRadius.brXs.topLeft.x, AppRadius.xs);
       expect(AppRadius.brSm.topLeft.x, AppRadius.sm);
       expect(AppRadius.brMd.topLeft.x, AppRadius.md);
       expect(AppRadius.brLg.topLeft.x, AppRadius.lg);
@@ -29,6 +30,11 @@ void main() {
     test('brTopXl 은 위만 둥글다 — 바텀시트', () {
       expect(AppRadius.brTopXl.topLeft.x, AppRadius.xl);
       expect(AppRadius.brTopXl.bottomLeft.x, 0);
+    });
+
+    test('xs 는 작은 요소 전용이라 sm 보다 작다 — 작은 배지가 알약이 되지 않게', () {
+      expect(AppRadius.xs, lessThan(AppRadius.sm));
+      expect(AppRadius.xs, 6.0);
     });
 
     test('버튼 3사이즈가 쓸 radius 가 모두 토큰에 있다', () {

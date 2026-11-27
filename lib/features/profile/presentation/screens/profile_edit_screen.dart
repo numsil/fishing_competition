@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_radius.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -210,7 +211,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       width: 96,
                       height: 96,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: AppRadius.brLg,
                         border: Border.all(
                           color:
                               context.accentColor.withValues(alpha: 0.35),
@@ -218,7 +219,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                         ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.brLg,
                         child: _uploadingAvatar
                             ? Center(
                                 child: CircularProgressIndicator(
@@ -288,7 +289,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 color: context.isDark
                     ? AppColors.surface1
                     : AppColors.lightSurface,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.brMd,
               ),
               child: Row(
                 children: [

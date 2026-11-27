@@ -557,7 +557,7 @@ class _PendingTabLabel extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: AppColors.live,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadius.brSm,
               ),
               child: Text(
                 '${pending.length}',
@@ -704,7 +704,7 @@ class _StatusCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.brLg,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
@@ -762,7 +762,7 @@ class _StatusCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.surface1 : AppColors.lightBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.brMd,
               ),
               child: Center(
                 child: Text('대회가 종료되었습니다',
@@ -791,7 +791,7 @@ class _StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: AppRadius.brXs,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -986,7 +986,7 @@ class _ParticipantRow extends ConsumerWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                           decoration: BoxDecoration(
                             color: accent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: AppRadius.brXs,
                           ),
                           child: Text('나', style: AppTextStyles.label.copyWith(color: accent)),
                         ),
@@ -1010,7 +1010,7 @@ class _ParticipantRow extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: _rankColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: AppRadius.brXs,
                 ),
                 child: Text(
                   _rankLabel,
@@ -1182,7 +1182,7 @@ class _StartButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadius.brMd,
       clipBehavior: Clip.antiAlias,
       // 빨강→주황 그라데이션이었다. 가운데 정렬된 흰 글자가 주황 쪽에서
       // 1.8:1 로 무너졌고(AA 미달), 대회를 "시작" 하는 것은 파괴적 동작이

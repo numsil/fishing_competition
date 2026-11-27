@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -80,7 +81,7 @@ class _VerificationTabState extends ConsumerState<VerificationTab> {
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
                         color: Colors.red,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: AppRadius.brSm,
                       ),
                       child: Text(
                         '${list.length}',
@@ -159,7 +160,7 @@ class _VerifCard extends StatelessWidget {
           borderColor: accent.withValues(alpha: 0.4),
           child: Row(children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: AppRadius.brSm,
               child: SizedBox(
                 width: 64,
                 height: 64,
@@ -201,7 +202,7 @@ class _VerifCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadius.brSm,
               ),
               child: Text('심사하기',
                   style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent)),

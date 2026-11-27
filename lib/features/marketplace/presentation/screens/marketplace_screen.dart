@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -105,7 +106,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
                     color: selected ? accent : (isDark ? AppColors.surface2 : AppColors.lightBg),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: AppRadius.brLg,
                   ),
                   child: Text(
                     cat,
@@ -240,7 +241,7 @@ class _MarketplaceCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: isDark ? AppColors.surface1 : AppColors.lightSurface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.brMd,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,7 +249,7 @@ class _MarketplaceCard extends StatelessWidget {
             // 이미지 (남는 세로 공간을 채워 비율과 무관하게 오버플로우 방지)
             Expanded(
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -262,7 +263,7 @@ class _MarketplaceCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
                           color: _statusColor.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: AppRadius.brXs,
                         ),
                         child: Text(
                           item.statusLabel,
@@ -370,12 +371,12 @@ class _MarketplaceListCard extends StatelessWidget {
         height: 76,
         decoration: BoxDecoration(
           color: isDark ? AppColors.surface1 : AppColors.lightSurface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.brMd,
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: const BorderRadius.horizontal(left: Radius.circular(12)),
+              borderRadius: const BorderRadius.horizontal(left: Radius.circular(AppRadius.md)),
               child: SizedBox(width: 76, height: 76, child: image),
             ),
             // 가운데: 제목 + 가격
@@ -412,7 +413,7 @@ class _MarketplaceListCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: AppRadius.brXs,
                     ),
                     child: Text(
                       item.statusLabel,

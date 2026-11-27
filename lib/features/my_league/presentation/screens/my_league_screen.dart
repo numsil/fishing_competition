@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -241,7 +242,7 @@ class _ActiveTab extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.live,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: AppRadius.brXs,
                 ),
                 child: Text('LIVE',
                     style: AppTextStyles.label.copyWith(color: Colors.white)),
@@ -443,7 +444,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                         : isUpcoming
                             ? accent.withValues(alpha: 0.1)
                             : sub.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: AppRadius.brXs,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -589,7 +590,7 @@ class _RecordChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surface1 : AppColors.lightBg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.brSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -812,7 +813,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: AppColors.gold,
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius: AppRadius.brXs,
                                           ),
                                           child: Text(
                                             post.length != null ? '${post.length}cm' : '런커',
@@ -828,7 +829,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: Colors.green.withValues(alpha: 0.85),
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius: AppRadius.brXs,
                                           ),
                                           child: Icon(LucideIcons.badgeCheck, size: 12, color: Colors.white),
                                         ),
@@ -840,7 +841,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: AppColors.dangerSolid.withValues(alpha: 0.9),
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius: AppRadius.brXs,
                                           ),
                                           child: Text('거부',
                                               style: AppTextStyles.label.copyWith(color: Colors.white)),
@@ -853,7 +854,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: Colors.orange.withValues(alpha: 0.9),
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius: AppRadius.brXs,
                                           ),
                                           child: Text('인증중',
                                               style: AppTextStyles.label.copyWith(color: Colors.white)),
@@ -1230,7 +1231,7 @@ class _MyLeagueCard extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: AppRadius.brXs,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1266,7 +1267,7 @@ class _MyLeagueCard extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: AppRadius.brSm,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1361,7 +1362,7 @@ class _VisibilityBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: AppRadius.brXs,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1401,7 +1402,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.brMd,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1423,7 +1424,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
               child: AppTappable(
                 onTap: () =>
                 context.push('/league/detail/${inv.leagueId}'),
-                radius: BorderRadius.circular(8),
+                radius: AppRadius.brSm,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
@@ -1454,7 +1455,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
                             horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color: accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: AppRadius.brSm,
                         ),
                         child: Row(
                           children: [

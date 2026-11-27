@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -114,7 +115,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
       isScrollControlled: true,
       backgroundColor: context.isDark ? AppColors.surface1 : AppColors.lightSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
       builder: (_) => _PersonalRecordEditSheet(
         post: _post,
@@ -225,7 +226,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 decoration: BoxDecoration(
                   color: context.accentColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: AppRadius.brMd,
                 ),
                 child: Row(children: [
                   Icon(LucideIcons.fish, size: AppIconSize.lg, color: context.accentColor),
@@ -244,7 +245,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.gold,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(LucideIcons.award, size: 11, color: Colors.black),
@@ -260,7 +261,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.green.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(LucideIcons.badgeCheck, size: 11, color: Colors.green[700]),
@@ -275,7 +276,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.danger.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(LucideIcons.shieldOff, size: 11, color: AppColors.danger),
@@ -290,7 +291,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.orange.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Icon(LucideIcons.clock, size: 11, color: Colors.orange[700]),
@@ -312,7 +313,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.danger.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.brMd,
                 ),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Icon(LucideIcons.alertTriangle, size: AppIconSize.md, color: AppColors.danger),
@@ -386,7 +387,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                   ),
                   if (hasGps)
                     ClipRRect(
-                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(13)),
+                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.md)),
                       child: SizedBox(
                         height: 200,
                         child: FlutterMap(
@@ -540,9 +541,9 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
                 hintText: '예) 충주호, 소양강 등',
                 hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                 prefixIcon: Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: sub),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: accent)),
+                border: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                enabledBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                focusedBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: accent)),
                 contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
               ),
             ),
@@ -556,9 +557,9 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
               decoration: InputDecoration(
                 hintText: '조과 상황, 사용한 루어 등을 자유롭게 입력하세요',
                 hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: accent)),
+                border: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                enabledBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                focusedBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: accent)),
                 contentPadding: const EdgeInsets.all(12),
               ),
             ),

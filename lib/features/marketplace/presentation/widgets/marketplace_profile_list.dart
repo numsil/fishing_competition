@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -69,12 +70,12 @@ class MarketplaceProfileList extends ConsumerWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.brMd,
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.brSm,
               child: SizedBox(
                 width: 52,
                 height: 52,
@@ -109,7 +110,7 @@ class MarketplaceProfileList extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
                 color: statusColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: AppRadius.brXs,
               ),
               child: Text(item.statusLabel,
                   style: AppTextStyles.label.copyWith(color: statusColor)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -85,7 +86,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
 
     return Dialog(
       backgroundColor: bg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
         child: Column(
@@ -122,7 +123,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
             Container(
               decoration: BoxDecoration(
                 color: fieldBg,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.brMd,
                 border: Border.all(
                   color: _changed
                       ? accent.withValues(alpha: 0.5)
@@ -262,12 +263,12 @@ class _StepButton extends StatelessWidget {
     return Expanded(
       child: AppTappable(
         onTap: onTap,
-        radius: BorderRadius.circular(10),
+        radius: AppRadius.brSm,
         child: Container(
           height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.brSm,
             color: isDark ? AppColors.surface2 : AppColors.lightBg,
           ),
           child: Text(

@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -186,14 +187,14 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
             ? Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.brLg,
                       border: Border.all(color: context.accentColor, width: 2),
                     ),
                     child: AspectRatio(
                       aspectRatio: (_previewRatio ?? (4 / 3)).clamp(0.8, 1.91),
                       child: Stack(fit: StackFit.expand, children: [
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(15),
+                          borderRadius: AppRadius.brMd,
                           child: Image.file(_image!, fit: BoxFit.cover),
                         ),
                         Positioned(
@@ -204,7 +205,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: AppRadius.brLg,
                               ),
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.sm),
@@ -222,7 +223,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                     width: double.infinity,
                     decoration: BoxDecoration(
                       color: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.brLg,
                     ),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Container(
@@ -305,7 +306,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.gold.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: AppRadius.brSm,
               ),
               child: Row(children: [
                 Icon(LucideIcons.award, size: AppIconSize.sm, color: AppColors.gold),

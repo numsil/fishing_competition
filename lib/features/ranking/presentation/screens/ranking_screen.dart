@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -281,7 +282,7 @@ class _SeasonDropdown extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(
           color: accent.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: AppRadius.brLg,
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<int>(
@@ -391,7 +392,7 @@ class _ScorePodium extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: medal.withValues(alpha: isDark ? 0.18 : 0.12),
                   borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(10)),
+                      const BorderRadius.vertical(top: Radius.circular(AppRadius.sm)),
                 ),
                 child: Center(
                   child: Text(
@@ -466,7 +467,7 @@ class _ScoreRankRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: AppRadius.brXs,
                 ),
                 child: Text('나',
                     style: AppTextStyles.label.copyWith(color: accent)),

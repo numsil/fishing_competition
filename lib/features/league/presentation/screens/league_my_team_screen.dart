@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/extensions/theme_extensions.dart';
@@ -182,7 +183,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                           onTap: (full || _busy || isMine)
                           ? null
                           : () => _pick(t.id),
-                          radius: BorderRadius.circular(14),
+                          radius: AppRadius.brMd,
                           child: Padding(
                             padding: const EdgeInsets.all(14),
                             child: Row(children: [

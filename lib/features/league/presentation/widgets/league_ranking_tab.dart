@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -235,7 +236,7 @@ class LeagueRankCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                        color: AppColors.gold, borderRadius: BorderRadius.circular(4)),
+                        color: AppColors.gold, borderRadius: AppRadius.brXs),
                     child: Text('런커', style: AppTextStyles.label.copyWith(color: Colors.black)),
                   ),
                 ],
