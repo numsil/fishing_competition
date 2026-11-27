@@ -15,6 +15,8 @@ import '../../data/follow_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_spacing.dart';
 
 enum FollowListType { followers, following }
 
@@ -278,67 +280,17 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                     ),
                   ),
                   if (!isMe) ...[
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      height: 32,
-                      child: u.isFollowing
-                          ? OutlinedButton(
-                              onPressed:
-                                  loading ? null : () => _toggle(u, i),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14),
-                                side: BorderSide(
-                                    color: isDark
-                                        ? AppColors.surface2
-                                        : AppColors.lightDivider),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                              ),
-                              child: loading
-                                  ? SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: context.accentColor,
-                                      ),
-                                    )
-                                  : Text(
-                                      '팔로잉',
-                                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark
-                                              ? Colors.white
-                                              : Colors.black),
-                                    ),
-                            )
-                          : FilledButton(
-                              onPressed:
-                                  loading ? null : () => _toggle(u, i),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: context.accentColor,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                              ),
-                              child: loading
-                                  ? SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: isDark
-                                            ? Colors.black
-                                            : Colors.white,
-                                      ),
-                                    )
-                                  : Text(
-                                      '팔로우',
-                                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark
-                                              ? Colors.black
-                                              : Colors.white),
-                                    ),
-                            ),
+                    const SizedBox(width: AppSpacing.md),
+                    // 테두리 대신 면으로 구분한다 (spec §3.2). 로딩 스피너는
+                    // AppButton 이 처리한다 — 직접 그리지 않는다.
+                    AppButton(
+                      label: u.isFollowing ? '팔로잉' : '팔로우',
+                      variant: u.isFollowing
+                          ? AppButtonVariant.secondary
+                          : AppButtonVariant.primary,
+                      size: AppButtonSize.sm,
+                      loading: loading,
+                      onPressed: () => _toggle(u, i),
                     ),
                   ],
                 ],

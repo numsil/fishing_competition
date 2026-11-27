@@ -15,7 +15,7 @@ const ratchet = <String, int>{
   'league': 10,
   'ranking': 4,
   'my_league': 2,
-  'verification': 2,
+  'verification': 1,
   'feed': 2,
   'auth': 1,
   'marketplace': 1,

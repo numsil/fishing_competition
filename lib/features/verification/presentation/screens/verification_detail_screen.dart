@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../auth/data/auth_repository.dart';
@@ -12,7 +14,6 @@ import '../../../ranking/data/ranking_repository.dart';
 import '../../data/verification_model.dart';
 import '../../data/verification_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
@@ -171,31 +172,23 @@ class _VerificationDetailScreenState
                     Row(
                       children: [
                         Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _loading ? null : () => _vote('reject'),
-                            icon: const Icon(LucideIcons.x, size: AppIconSize.md),
-                            label: const Text('거부'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.red,
-                              side: const BorderSide(color: Colors.red),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14),
-                            ),
+                          // Colors.red 생짜 + 테두리 + 아이콘이었다.
+                          // 거부는 글자만 빨강, 승인은 주 액션 1개 (spec §3.4).
+                          child: AppButton(
+                            label: '거부',
+                            variant: AppButtonVariant.danger,
+                            fullWidth: true,
+                            loading: _loading,
+                            onPressed: () => _vote('reject'),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.lg),
                         Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed:
-                                _loading ? null : () => _vote('approve'),
-                            icon: Icon(LucideIcons.check, size: AppIconSize.md, color: accent),
-                            label: Text('승인', style: TextStyle(color: accent)),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: accent,
-                              side: BorderSide(color: accent),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14),
-                            ),
+                          child: AppButton(
+                            label: '승인',
+                            fullWidth: true,
+                            loading: _loading,
+                            onPressed: () => _vote('approve'),
                           ),
                         ),
                       ],

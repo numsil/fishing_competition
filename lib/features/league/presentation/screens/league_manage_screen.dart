@@ -1232,27 +1232,13 @@ class _EndButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.danger,
-          backgroundColor: AppColors.danger.withValues(alpha: 0.14),
-          side: BorderSide(color: AppColors.danger.withValues(alpha: 0.6)),
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        onPressed: onPressed,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(LucideIcons.x, size: AppIconSize.sm, color: AppColors.danger),
-            const SizedBox(width: 8),
-            Text('대회 종료',
-                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.danger)),
-          ],
-        ),
-      ),
+    // 빨강 4겹(테두리 + 틴트 배경 + 아이콘 + 글자)이었다. danger 는
+    // 글자만 빨강 1겹이다 (spec §3.4) — 파괴적 동작은 한 번만 외친다.
+    return AppButton(
+      label: '대회 종료',
+      variant: AppButtonVariant.danger,
+      fullWidth: true,
+      onPressed: onPressed,
     );
   }
 }
