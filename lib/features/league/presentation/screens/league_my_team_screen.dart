@@ -117,7 +117,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: Text(
                 '고르면 바로 반영됩니다. 리그 중에도 바꿀 수 있고, 등록한 조과는 따라옵니다.',
-                style: AppTextStyles.caption.copyWith(color: sub, height: 1.55),
+                style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.55),
               ),
             ),
             if (teams.length >= 8)
@@ -145,7 +145,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                         const SizedBox(height: 6),
                         Text('호스트가 팀을 만들면 선택할 수 있습니다.',
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.caption
+                            style: AppTextStyles.bodySm
                                 .copyWith(color: sub, height: 1.5)),
                       ],
                     ),
@@ -198,7 +198,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                                   children: [
                                     Text(t.name,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTextStyles.heading4),
+                                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                                     const SizedBox(height: 3),
                                     Text(
                                       _subtitle(
@@ -208,7 +208,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                                         capacity: capacity,
                                         left: left,
                                       ),
-                                      style: AppTextStyles.caption.copyWith(
+                                      style: AppTextStyles.bodySm.copyWith(
                                         color: isMine
                                             ? accent
                                             : (full ? AppColors.warning : sub),
@@ -255,7 +255,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                     Text(
                       '나가면 미배정이 되고 내 조과는 팀 점수에서 빠집니다',
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.caption
+                      style: AppTextStyles.bodySm
                           .copyWith(color: sub, height: 1.5),
                     ),
                   ]),
@@ -320,7 +320,7 @@ class _Avatars extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4),
           child:
-              Text('+$rest', style: AppTextStyles.caption.copyWith(color: sub)),
+              Text('+$rest', style: AppTextStyles.bodySm.copyWith(color: sub)),
         ),
     ]);
   }

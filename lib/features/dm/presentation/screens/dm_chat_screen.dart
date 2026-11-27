@@ -203,7 +203,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
               const SizedBox(width: 10),
               Text(
                 widget.conversation.otherUsername,
-                style: AppTextStyles.bodyBold
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)
                     .copyWith(color: AppColors.textPrimary),
               ),
             ],

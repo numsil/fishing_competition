@@ -71,11 +71,11 @@ Future<List<String>?> showTeamMemberAddSheet({
                     Expanded(
                       child: Text('${team.name}에 추가',
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.heading3),
+                          style: AppTextStyles.h3),
                     ),
                     Text(
                       unlimited ? '정원 무제한' : '$remaining자리 남음',
-                      style: AppTextStyles.caption.copyWith(
+                      style: AppTextStyles.bodySm.copyWith(
                           color: teamColor, fontWeight: FontWeight.w700),
                     ),
                   ]),
@@ -96,7 +96,7 @@ Future<List<String>?> showTeamMemberAddSheet({
                           q.isEmpty
                               ? '미배정 ${shown.length}명'
                               : '검색 결과 ${shown.length}명',
-                          style: AppTextStyles.caption.copyWith(
+                          style: AppTextStyles.bodySm.copyWith(
                               color: sub, fontWeight: FontWeight.w700)),
                     ),
                     if (unlimited || remaining > 0)
@@ -120,7 +120,7 @@ Future<List<String>?> showTeamMemberAddSheet({
                             ? '미배정 참가자가 없습니다.\n다른 팀에서 데려오려면 이름을 검색하세요.'
                             : '검색 결과가 없습니다',
                         textAlign: TextAlign.center,
-                        style: AppTextStyles.bodySmall
+                        style: AppTextStyles.bodySm
                             .copyWith(color: sub, height: 1.5)),
                   )
                 else
@@ -164,7 +164,7 @@ Future<List<String>?> showTeamMemberAddSheet({
                               ),
                               if (blocked)
                                 Text('자리 없음',
-                                    style: AppTextStyles.caption.copyWith(
+                                    style: AppTextStyles.bodySm.copyWith(
                                         color: AppColors.warning,
                                         fontWeight: FontWeight.w700))
                               else
@@ -172,7 +172,7 @@ Future<List<String>?> showTeamMemberAddSheet({
                                     currentTeam == null
                                         ? '${c.totalCount}마리'
                                         : '$currentTeam · ${c.totalCount}마리',
-                                    style: AppTextStyles.caption
+                                    style: AppTextStyles.bodySm
                                         .copyWith(color: sub)),
                             ]),
                           ),
@@ -199,7 +199,7 @@ Future<List<String>?> showTeamMemberAddSheet({
                           ? '미배정 참가자만 보입니다. 이름을 검색하면 다른 팀 소속도 나오고, 고르면 그 팀에서 옮겨집니다.'
                           : '미배정 참가자만 보입니다. 정원을 넘기면 더 고를 수 없습니다. 검색하면 다른 팀 소속도 나옵니다.',
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.caption
+                      style: AppTextStyles.bodySm
                           .copyWith(color: sub, height: 1.5),
                     ),
                   ]),

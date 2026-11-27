@@ -21,10 +21,11 @@ void main() {
 
   test('lib/features 에 폐기 색 별칭이 없다', () {
     final bad = <String>[];
-    for (final f in Directory('lib/features')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final f
+        in Directory('lib/features')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
       final lines = f.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         for (final d in deprecated) {
@@ -34,9 +35,51 @@ void main() {
         }
       }
     }
-    expect(bad, isEmpty,
-        reason: '새 이름으로 바꾼다 (값은 동일하다):\n${bad.take(40).join("\n")}');
+    expect(
+      bad,
+      isEmpty,
+      reason: '새 이름으로 바꾼다 (값은 동일하다):\n${bad.take(40).join("\n")}',
+    );
   });
 
-  // 글씨 별칭(caption/heading* 등) 검사는 Task 3(텍스트 스타일)이 추가한다.
+  // 폐기 글씨 별칭. 전부 새 토큰과 같은 값을 가리키므로 치환은
+  // 화면을 바꾸지 않는다. Task 9 가 별칭을 지우려면 먼저 0 이어야 한다.
+  //
+  // 긴 이름을 앞에 둔다 — `caption` 이 `captionBold` 를 먹지 않게
+  // \b 로 끊지만, 보고 메시지가 긴 쪽을 먼저 집도록 순서도 맞춘다.
+  const deprecatedStyles = [
+    'captionSmall',
+    'captionBold',
+    'caption',
+    'bodySmall',
+    'bodyBold',
+    'heading1',
+    'heading2',
+    'heading3',
+    'heading4',
+    'badge',
+  ];
+
+  test('lib/features 에 폐기 글씨 별칭이 없다', () {
+    final bad = <String>[];
+    for (final f
+        in Directory('lib/features')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
+      final lines = f.readAsLinesSync();
+      for (var i = 0; i < lines.length; i++) {
+        for (final d in deprecatedStyles) {
+          if (RegExp('AppTextStyles\\.$d\\b').hasMatch(lines[i])) {
+            bad.add('${f.path}:${i + 1} → $d');
+          }
+        }
+      }
+    }
+    expect(
+      bad,
+      isEmpty,
+      reason: '새 이름으로 바꾼다 (값은 동일하다):\n${bad.take(40).join("\n")}',
+    );
+  });
 }

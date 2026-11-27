@@ -1140,7 +1140,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('팀 선택 방식', style: AppTextStyles.bodyBold),
+                            Text('팀 선택 방식', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 10),
                             Row(children: [
                               Expanded(
@@ -1177,10 +1177,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('팀당 정원', style: AppTextStyles.bodyBold),
+                                Text('팀당 정원', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                                 const SizedBox(height: 3),
                                 Text('0이면 무제한',
-                                    style: AppTextStyles.caption
+                                    style: AppTextStyles.bodySm
                                         .copyWith(color: sub)),
                               ],
                             ),
@@ -1200,7 +1200,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             child: Text(
                               _teamCapacity == 0 ? '무제한' : '$_teamCapacity명',
                               textAlign: TextAlign.center,
-                              style: AppTextStyles.heading4,
+                              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                             ),
                           ),
                           IconButton(
@@ -1229,7 +1229,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       '점수 규칙은 위에서 고른 그대로이고, 팀은 개설 후 리그 관리에서 만듭니다.'
                                   : '호스트만 팀을 바꿀 수 있습니다. 자동 셔플로 한 번에 배정할 수 있습니다.\n'
                                       '점수 규칙은 위에서 고른 그대로이고, 팀은 개설 후 리그 관리에서 만듭니다.',
-                              style: AppTextStyles.caption
+                              style: AppTextStyles.bodySm
                                   .copyWith(height: 1.6, color: sub),
                             ),
                           ),
@@ -1746,7 +1746,7 @@ class _AssignModeChip extends StatelessWidget {
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyBold.copyWith(
+            style: AppTextStyles.body.copyWith(
               height: 1.35,
               color: selected ? accent : sub,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w700,

@@ -63,7 +63,7 @@ class _ConverterCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: AppTextStyles.heading4.copyWith(color: textColor)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor)),
           AppSpacing.gapH12,
           child,
         ],
@@ -95,7 +95,7 @@ class _NumberField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: AppTextStyles.captionBold.copyWith(color: subColor)),
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: subColor)),
         const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: controller,
@@ -105,11 +105,11 @@ class _NumberField extends StatelessWidget {
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
           ],
-          style: AppTextStyles.bodyBold.copyWith(color: textColor),
+          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor),
           decoration: InputDecoration(
             suffixText: suffix,
             suffixStyle:
-                AppTextStyles.bodyBold.copyWith(color: subColor),
+                AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: subColor),
             isDense: true,
           ),
         ),
@@ -147,19 +147,19 @@ class _ReferenceTable extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: AppTextStyles.heading4.copyWith(color: textColor)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor)),
           if (note != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(note!,
                 style:
-                    AppTextStyles.caption.copyWith(color: subColor)),
+                    AppTextStyles.bodySm.copyWith(color: subColor)),
           ],
           AppSpacing.gapH12,
           Row(
             children: [
               Expanded(
                 child: Text(leftHeader,
-                    style: AppTextStyles.captionBold
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)
                         .copyWith(color: subColor)),
               ),
               Expanded(
@@ -167,7 +167,7 @@ class _ReferenceTable extends StatelessWidget {
                   rightHeader,
                   textAlign: TextAlign.right,
                   style:
-                      AppTextStyles.captionBold.copyWith(color: subColor),
+                      AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: subColor),
                 ),
               ),
             ],
@@ -187,7 +187,7 @@ class _ReferenceTable extends StatelessWidget {
                       child: Text(
                         r.$2,
                         textAlign: TextAlign.right,
-                        style: AppTextStyles.bodyBold
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)
                             .copyWith(color: textColor),
                       ),
                     ),
@@ -462,7 +462,7 @@ class _SegmentSwitch extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Text(
                   labels[i],
-                  style: AppTextStyles.bodyBold.copyWith(
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700,
                     color: selected
                         ? (isDark ? Colors.black : Colors.white)
                         : inactive,
@@ -667,7 +667,7 @@ class _OzGramTabState extends State<_OzGramTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('온스',
-                    style: AppTextStyles.captionBold
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)
                         .copyWith(color: subColor)),
                 const SizedBox(height: AppSpacing.sm),
                 _NumberField(
@@ -692,7 +692,7 @@ class _OzGramTabState extends State<_OzGramTab> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 12),
                       child: Text('/',
-                          style: AppTextStyles.heading3
+                          style: AppTextStyles.h3
                               .copyWith(color: textColor)),
                     ),
                     Expanded(
@@ -724,7 +724,7 @@ class _OzGramTabState extends State<_OzGramTab> {
                     Expanded(
                       child: Text(
                         'g → oz는 가장 가까운 분수(1/32 단위)로 자동 환산됩니다. 근사값일 수 있어요.',
-                        style: AppTextStyles.captionSmall
+                        style: AppTextStyles.label
                             .copyWith(color: subColor),
                       ),
                     ),
@@ -998,22 +998,22 @@ class _TappableRefTable extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: AppTextStyles.heading4.copyWith(color: textColor)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor)),
           const SizedBox(height: AppSpacing.xs),
           Text(note,
-              style: AppTextStyles.caption.copyWith(color: subColor)),
+              style: AppTextStyles.bodySm.copyWith(color: subColor)),
           AppSpacing.gapH12,
           Row(
             children: [
               Expanded(
                 child: Text(leftHeader,
-                    style: AppTextStyles.captionBold
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)
                         .copyWith(color: subColor)),
               ),
               Expanded(
                 child: Text(rightHeader,
                     textAlign: TextAlign.right,
-                    style: AppTextStyles.captionBold
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)
                         .copyWith(color: subColor)),
               ),
             ],
@@ -1034,7 +1034,7 @@ class _TappableRefTable extends StatelessWidget {
                       Expanded(
                         child: Text(r.$3,
                             textAlign: TextAlign.right,
-                            style: AppTextStyles.bodyBold
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)
                                 .copyWith(color: textColor)),
                       ),
                     ],

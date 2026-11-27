@@ -143,7 +143,7 @@ class LeagueTeamRankingTab extends ConsumerWidget {
                         ? '호스트가 팀을 만들면 여기서 팀을 고를 수 있습니다.'
                         : '호스트가 리그 관리 > 팀 관리에서 팀을 만들면\n팀 순위가 표시됩니다.',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.caption.copyWith(color: sub, height: 1.5),
+                style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
               ),
             ]),
           ),
@@ -276,7 +276,7 @@ class _CreateTeamFooterState extends ConsumerState<_CreateTeamFooter> {
             Text(
               caption,
               textAlign: TextAlign.center,
-              style: AppTextStyles.caption.copyWith(color: widget.sub),
+              style: AppTextStyles.bodySm.copyWith(color: widget.sub),
             ),
           ],
         ],

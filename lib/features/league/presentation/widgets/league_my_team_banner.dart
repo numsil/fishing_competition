@@ -80,7 +80,7 @@ class LeagueMyTeamBanner extends StatelessWidget {
           Expanded(
             child: Text('내 팀: ${team.name}',
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.heading4),
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           ),
           TextButton(
             onPressed: canPick ? () => _open(context) : null,
@@ -107,7 +107,7 @@ class LeagueMyTeamBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('아직 팀을 선택하지 않았습니다',
-                    style: AppTextStyles.heading4),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
                   !canPick
@@ -116,7 +116,7 @@ class LeagueMyTeamBanner extends StatelessWidget {
                           ? '팀에 들어가야 내 조과가 팀 점수에 반영됩니다. 리그 중에도 바꿀 수 있습니다.'
                           : '호스트가 팀을 만들면 선택할 수 있습니다.',
                   style:
-                      AppTextStyles.caption.copyWith(color: sub, height: 1.5),
+                      AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                 ),
               ],
             ),

@@ -139,11 +139,11 @@ class _LeagueTeamManageScreenState
                         children: [
                           Text('참가자 ${participants.length}명 · ${teams.length}팀',
                               style:
-                                  AppTextStyles.bodySmall.copyWith(color: sub)),
+                                  AppTextStyles.bodySm.copyWith(color: sub)),
                           const SizedBox(height: 2),
                           Text(
                             '미배정 ${unassigned.length}명',
-                            style: AppTextStyles.bodySmall.copyWith(
+                            style: AppTextStyles.bodySm.copyWith(
                               color: unassigned.isEmpty
                                   ? context.accentColor
                                   : AppColors.warning,
@@ -190,11 +190,11 @@ class _LeagueTeamManageScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('팀당 정원', style: AppTextStyles.bodyBold),
+                            Text('팀당 정원', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 2),
                             Text(capacity == 0 ? '무제한' : '$capacity명',
                                 style:
-                                    AppTextStyles.caption.copyWith(color: sub)),
+                                    AppTextStyles.bodySm.copyWith(color: sub)),
                           ],
                         ),
                       ),
@@ -232,7 +232,7 @@ class _LeagueTeamManageScreenState
                                 size: 16, color: AppColors.warning),
                             const SizedBox(width: 8),
                             Text('미배정 ${unassigned.length}명',
-                                style: AppTextStyles.bodySmall.copyWith(
+                                style: AppTextStyles.bodySm.copyWith(
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.warning)),
                           ]),
@@ -489,7 +489,7 @@ class _LeagueTeamManageScreenState
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text('팀 색 변경', style: AppTextStyles.heading4),
+            child: Text('팀 색 변경', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -596,7 +596,7 @@ class _LeagueTeamManageScreenState
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Text('팀 선택', style: AppTextStyles.heading4),
+                    child: Text('팀 선택', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                   ),
                   if (teams.length >= 8)
                     Padding(
@@ -685,7 +685,7 @@ class _LeagueTeamManageScreenState
           pickable
               ? capacityLabel(capacity: capacity, memberCount: memberCount)
               : '${capacityLabel(capacity: capacity, memberCount: memberCount)} · 정원 마감',
-          style: AppTextStyles.caption.copyWith(
+          style: AppTextStyles.bodySm.copyWith(
             color: pickable
                 ? (over ? AppColors.warning : sub)
                 : AppColors.warning,
@@ -804,13 +804,13 @@ class _TeamCard extends StatelessWidget {
                   Flexible(
                     child: Text(team.name,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.heading4),
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     capacityLabel(
                         capacity: capacity, memberCount: members.length),
-                    style: AppTextStyles.caption.copyWith(
+                    style: AppTextStyles.bodySm.copyWith(
                       color: over ? AppColors.warning : sub,
                       fontWeight: over ? FontWeight.w700 : null,
                     ),
@@ -850,7 +850,7 @@ class _TeamCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
               child: Row(children: [
                 Text('아직 팀원이 없습니다',
-                    style: AppTextStyles.caption.copyWith(color: sub)),
+                    style: AppTextStyles.bodySm.copyWith(color: sub)),
               ]),
             ),
           Padding(
@@ -906,7 +906,7 @@ class _MemberRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis, style: AppTextStyles.body),
           ),
           Text(trailingLabel,
-              style: AppTextStyles.caption.copyWith(
+              style: AppTextStyles.bodySm.copyWith(
                   color: trailingColor, fontWeight: FontWeight.w600)),
           const SizedBox(width: 4),
           Icon(LucideIcons.chevronDown, size: 16, color: trailingColor),

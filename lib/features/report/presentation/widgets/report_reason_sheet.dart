@@ -154,12 +154,12 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
               const SizedBox(height: 16),
               Text(
                 '신고 사유 선택',
-                style: AppTextStyles.heading2.copyWith(color: textColor),
+                style: AppTextStyles.h3.copyWith(color: textColor),
               ),
               const SizedBox(height: 4),
               Text(
                 '신고 내용은 운영팀이 검토 후 처리합니다.',
-                style: AppTextStyles.bodySmall.copyWith(color: subColor),
+                style: AppTextStyles.bodySm.copyWith(color: subColor),
               ),
               const SizedBox(height: 16),
               for (final r in _reasons) ...[
