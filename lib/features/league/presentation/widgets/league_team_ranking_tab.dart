@@ -447,7 +447,7 @@ class _TeamRankCardState extends State<_TeamRankCard> {
                 ),
               const SizedBox(width: 4),
               Icon(_expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                  size: 18, color: sub),
+                  size: AppIconSize.md, color: sub),
             ]),
           ),
         ),

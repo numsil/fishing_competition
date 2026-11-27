@@ -98,7 +98,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                         final route = routeFromNotification(n.type, n.targetId,
                             actorId: n.actorId);
                         if (route != null) context.push(route);
-                      }                        ,
+                      },
                         child: Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),

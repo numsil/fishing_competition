@@ -9,6 +9,7 @@ import '../providers/video_mute_provider.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 동영상 풀스크린 뷰어.
 /// - 가로/세로 회전 지원 (디바이스 회전에 맞춰 동영상이 채워짐)
@@ -278,7 +279,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                                 ? LucideIcons.volumeX
                                 : LucideIcons.volume2,
                             color: Colors.white,
-                            size: 24,
+                            size: AppIconSize.lg,
                           ),
                         ),
                       ],

@@ -130,7 +130,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
-                            size: 20,
+                            size: AppIconSize.md,
                           ),
                           onPressed: () => setState(() => _obscure = !_obscure),
                         ),

@@ -276,7 +276,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     child: Icon(
                       _isLiked ? LucideIcons.heart : LucideIcons.heart,
                       color: _isLiked ? AppColors.danger : iconColor,
-                      size: 22,
+                      size: AppIconSize.lg,
                     ),
                   ),
                 ),
@@ -301,7 +301,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     final link = 'https://nakstar.app/post/${p.id}';
                     Clipboard.setData(ClipboardData(text: link));
                     AppSnackBar.info(context, '링크가 복사되었습니다');
-                  }                  ,
+                  },
                   child: Icon(LucideIcons.send, color: iconColor, size: AppIconSize.lg),
                 ),
               ]),

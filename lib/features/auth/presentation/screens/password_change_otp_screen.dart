@@ -159,7 +159,7 @@ class _PasswordChangeOtpScreenState
                         _obscurePw
                             ? LucideIcons.eye
                             : LucideIcons.eyeOff,
-                        size: 20,
+                        size: AppIconSize.md,
                       ),
                       onPressed: () =>
                           setState(() => _obscurePw = !_obscurePw),
@@ -185,7 +185,7 @@ class _PasswordChangeOtpScreenState
                         _obscureConfirm
                             ? LucideIcons.eye
                             : LucideIcons.eyeOff,
-                        size: 20,
+                        size: AppIconSize.md,
                       ),
                       onPressed: () =>
                           setState(() => _obscureConfirm = !_obscureConfirm),

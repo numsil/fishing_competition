@@ -834,7 +834,7 @@ class _TeamCard extends StatelessWidget {
                 tooltip: '${team.name} 삭제',
               ),
               Icon(expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
-                  size: 18, color: sub),
+                  size: AppIconSize.md, color: sub),
               const SizedBox(width: 6),
             ]),
           ),

@@ -845,7 +845,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   child: Icon(
                     p.isLiked ? LucideIcons.heart : LucideIcons.heart,
                     color: p.isLiked ? AppColors.danger : iconColor,
-                    size: 22,
+                    size: AppIconSize.lg,
                   ),
                 ),
               ),
@@ -876,7 +876,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   final link = 'https://nakstar.app/post/${p.id}';
                   Clipboard.setData(ClipboardData(text: link));
                   AppSnackBar.info(context, '링크가 복사되었습니다');
-                }                ,
+                },
                 child: Icon(LucideIcons.share2, color: iconColor, size: AppIconSize.lg),
               ),
             ],

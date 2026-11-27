@@ -101,7 +101,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
               child: Icon(
                 widget.isWeight ? LucideIcons.scale : LucideIcons.ruler,
                 color: accent,
-                size: 26,
+                size: AppIconSize.lg,
               ),
             ),
             const SizedBox(height: 16),

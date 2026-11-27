@@ -297,7 +297,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePw ? LucideIcons.eye : LucideIcons.eyeOff,
-                            size: 20,
+                            size: AppIconSize.md,
                           ),
                           onPressed: () => setState(() => _obscurePw = !_obscurePw),
                         ),
@@ -320,7 +320,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscureConfirm ? LucideIcons.eye : LucideIcons.eyeOff,
-                            size: 20,
+                            size: AppIconSize.md,
                           ),
                           onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
                         ),

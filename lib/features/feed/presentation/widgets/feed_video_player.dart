@@ -475,7 +475,7 @@ class _SkipIndicator extends StatelessWidget {
           Icon(
             forward ? LucideIcons.rotateCw : LucideIcons.rotateCcw,
             color: Colors.white,
-            size: 22,
+            size: AppIconSize.lg,
           ),
           const SizedBox(width: 6),
           Text(

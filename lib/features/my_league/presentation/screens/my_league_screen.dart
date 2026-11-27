@@ -719,7 +719,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                 } else {
                                   setState(() => _selectMode = true);
                                 }
-                              }                              ,
+                              },
                               child: Text(
                                 _selectMode ? '취소' : '선택',
                                 style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: accent),
@@ -758,7 +758,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                 } else {
                                   context.push(AppRoutes.personalRecordDetail, extra: post);
                                 }
-                              }                              ,
+                              },
                               child: Opacity(
                                 opacity: dimmed ? 0.4 : 1.0,
                                 child: Stack(
