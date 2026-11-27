@@ -23,6 +23,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key, required this.userId});
@@ -190,16 +191,15 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                 Icon(LucideIcons.shield,
                     size: 64, color: context.accentColor),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   '공식 계정',
-                  style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w800),
+                  style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   '${AppConstants.adminUsername}는 NAKSTAR 공식 계정입니다.\n문의는 프로필 → 햄버거 → "관리자에게 문의" 를 이용해주세요.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: sub, height: 1.5),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                 ),
               ],
             ),
@@ -295,14 +295,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                     const SizedBox(height: 12),
                     Row(children: [
                       Text(profile.username,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 15)),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                       const SizedBox(width: 6),
                       if (profile.isLunkerClub) const _LunkerBadge(),
                     ]),
                     const SizedBox(height: 2),
                     Text('@${profile.userKey}',
-                        style: TextStyle(fontSize: 12, color: sub)),
+                        style: AppTextStyles.bodySm.copyWith(color: sub)),
                     const SizedBox(height: 14),
 
                     // 팔로우 / 메시지 버튼
@@ -334,10 +333,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                                       )
                                     : Text(
                                         '팔로잉',
-                                        style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                            color: context.isDark
+                                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: context.isDark
                                                 ? Colors.white
                                                 : Colors.black),
                                       ),
@@ -366,10 +362,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                                       )
                                     : Text(
                                         '팔로우',
-                                        style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
-                                            color: context.isDark
+                                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: context.isDark
                                                 ? Colors.black
                                                 : Colors.white),
                                       ),
@@ -442,21 +435,17 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                               children: [
                                 Text('역대 최대어',
                                     style:
-                                        TextStyle(fontSize: 11, color: sub)),
+                                        AppTextStyles.bodySm.copyWith(color: sub)),
                                 Text('배스 ${profile.maxFishLength}cm',
-                                    style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w900,
-                                        color: AppColors.gold)),
+                                    style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: AppColors.gold)),
                               ]),
                           const Spacer(),
                           Column(children: [
                             Icon(LucideIcons.checkCircle,
                                 color: AppColors.gold, size: AppIconSize.sm),
                             const SizedBox(height: 2),
-                            const Text('인증',
-                                style: TextStyle(
-                                    fontSize: 10, color: AppColors.gold)),
+                            Text('인증',
+                                style: AppTextStyles.label.copyWith(color: AppColors.gold)),
                           ]),
                         ]),
                       ),
@@ -552,11 +541,8 @@ class _LunkerBadge extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(LucideIcons.award, size: 10, color: AppColors.gold),
         const SizedBox(width: 4),
-        const Text('런커',
-            style: TextStyle(
-                fontSize: 9,
-                color: AppColors.gold,
-                fontWeight: FontWeight.w800)),
+        Text('런커',
+            style: AppTextStyles.label.copyWith(color: AppColors.gold)),
       ]),
     );
   }
@@ -584,11 +570,9 @@ class _UserGrid extends ConsumerWidget {
                           : AppColors.lightTextSub),
                   const SizedBox(height: 12),
                   Text('아직 게시물이 없어요',
-                      style: TextStyle(
-                          color: isDark
+                      style: AppTextStyles.body.copyWith(color: isDark
                               ? AppColors.textSecondary
-                              : AppColors.lightTextSub,
-                          fontSize: 14)),
+                              : AppColors.lightTextSub)),
                 ]),
           );
         }
@@ -649,10 +633,7 @@ class _UserGrid extends ConsumerWidget {
                           post.length != null
                               ? '${post.length}cm'
                               : '런커',
-                          style: const TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.black),
+                          style: AppTextStyles.label.copyWith(color: Colors.black),
                         ),
                       ),
                     ),

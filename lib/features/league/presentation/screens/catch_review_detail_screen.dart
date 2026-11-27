@@ -180,7 +180,7 @@ class _CatchReviewDetailScreenState
                   children: [
                     Text(
                       DateFormat('yyyy.MM.dd HH:mm').format(_post.createdAt.toLocal()),
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                   ],
                 ),
@@ -192,8 +192,7 @@ class _CatchReviewDetailScreenState
                       const SizedBox(width: 4),
                       Text(
                         '${_post.length!.toStringAsFixed(1)}cm',
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w800),
+                        style: AppTextStyles.h2,
                       ),
                       const SizedBox(width: 16),
                     ],
@@ -202,8 +201,7 @@ class _CatchReviewDetailScreenState
                       const SizedBox(width: 4),
                       Text(
                         '${_post.weight!.toStringAsFixed(0)}g',
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w800),
+                        style: AppTextStyles.h2,
                       ),
                     ],
                     const Spacer(),
@@ -213,10 +211,7 @@ class _CatchReviewDetailScreenState
                       icon: Icon(LucideIcons.pencil, size: AppIconSize.sm, color: accent),
                       label: Text(
                         '수정',
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: accent),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
                       ),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -235,7 +230,7 @@ class _CatchReviewDetailScreenState
                       const SizedBox(width: 4),
                       Text(
                         '원래 ${_formatValue(_originalValue!)}$_unit (수정됨)',
-                        style: TextStyle(fontSize: 12, color: sub),
+                        style: AppTextStyles.bodySm.copyWith(color: sub),
                       ),
                     ],
                   ),
@@ -244,7 +239,7 @@ class _CatchReviewDetailScreenState
                   const SizedBox(height: 8),
                   Text(
                     _post.caption!,
-                    style: TextStyle(fontSize: 13, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -269,8 +264,7 @@ class _CatchReviewDetailScreenState
                           ),
                           child: Text(
                             _isHeld ? '보류 해지' : '보류 처리',
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w800),
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                 ),

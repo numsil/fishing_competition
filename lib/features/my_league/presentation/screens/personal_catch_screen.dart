@@ -261,12 +261,11 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                                 color: Colors.black.withValues(alpha: 0.65),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.sm),
                                 SizedBox(width: 6),
                                 Text('다시 촬영',
-                                    style: TextStyle(color: Colors.white,
-                                        fontSize: 13, fontWeight: FontWeight.w600)),
+                                    style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
                               ]),
                             ),
                           ),
@@ -292,10 +291,10 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                       ),
                       const SizedBox(height: 14),
                       Text('탭하여 촬영하기',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.accentColor)),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: context.accentColor)),
                       const SizedBox(height: 4),
                       Text('잡은 물고기를 촬영하거나 갤러리에서 선택하세요',
-                          style: TextStyle(fontSize: 12, color: sub)),
+                          style: AppTextStyles.bodySm.copyWith(color: sub)),
                     ]),
                   ),
           ),
@@ -318,17 +317,17 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                     ],
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                    style: AppTextStyles.h1,
                     decoration: InputDecoration(
                       hintText: '예) 42.5',
-                      hintStyle: TextStyle(fontSize: 28, color: divColor, fontWeight: FontWeight.w800),
+                      hintStyle: AppTextStyles.h1.copyWith(color: divColor),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),
                 Text('cm',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: sub)),
+                    style: AppTextStyles.h2.copyWith(color: sub)),
               ],
             ),
           ),
@@ -347,7 +346,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                   ),
                   const SizedBox(width: 6),
                   Text('GPS 가져오는 중…',
-                      style: TextStyle(fontSize: 11, color: sub, fontWeight: FontWeight.w600)),
+                      style: AppTextStyles.bodySm.copyWith(color: sub, fontWeight: FontWeight.w600)),
                 ])
               else if (_capturedLat != null)
                 Row(children: [
@@ -355,7 +354,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                   const SizedBox(width: 4),
                   Text(
                     '${_capturedLat!.toStringAsFixed(5)}, ${_capturedLng!.toStringAsFixed(5)}',
-                    style: TextStyle(fontSize: 11, color: context.accentColor, fontWeight: FontWeight.w600),
+                    style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w600),
                   ),
                 ])
               else if (_image != null)
@@ -365,7 +364,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                     Icon(LucideIcons.locate, size: 12, color: sub),
                     const SizedBox(width: 4),
                     Text('현재 위치 가져오기',
-                        style: TextStyle(fontSize: 11, color: sub, fontWeight: FontWeight.w600)),
+                        style: AppTextStyles.bodySm.copyWith(color: sub, fontWeight: FontWeight.w600)),
                   ]),
                 ),
             ],
@@ -377,10 +376,10 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
             borderColor: divColor,
             child: TextField(
               controller: _locationCtrl,
-              style: const TextStyle(fontSize: 14),
+              style: AppTextStyles.body,
               decoration: InputDecoration(
                 hintText: '예) 충주호, 소양강 등',
-                hintStyle: TextStyle(color: sub, fontSize: 13),
+                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                 border: InputBorder.none,
                 prefixIcon: Icon(LucideIcons.mapPin, size: AppIconSize.md, color: sub),
                 contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
@@ -399,10 +398,10 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
             child: TextField(
               controller: _captionCtrl,
               maxLines: 3,
-              style: const TextStyle(fontSize: 14),
+              style: AppTextStyles.body,
               decoration: InputDecoration(
                 hintText: '조과 상황, 사용한 루어 등을 자유롭게 입력하세요',
-                hintStyle: TextStyle(color: sub, fontSize: 13),
+                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(14),
               ),
@@ -421,8 +420,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text('50cm 이상이면 자동으로 런커 배지가 부여됩니다',
-                    style: TextStyle(fontSize: 12, color: AppColors.gold,
-                        fontWeight: FontWeight.w600)),
+                    style: AppTextStyles.bodySm.copyWith(color: AppColors.gold, fontWeight: FontWeight.w600)),
               ),
             ]),
           ),

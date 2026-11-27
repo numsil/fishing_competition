@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../feed/data/post_model.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class CatchReviewItem extends StatelessWidget {
   const CatchReviewItem({
@@ -66,14 +67,14 @@ class CatchReviewItem extends StatelessWidget {
                   children: [
                     Text(
                       post.username,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Row(
                       children: [
                         Text(
                           _measureText(),
-                          style: TextStyle(fontSize: 12, color: sub),
+                          style: AppTextStyles.bodySm.copyWith(color: sub),
                         ),
                         if (post.reviewStatus == 'approved') ...[
                           const SizedBox(width: 6),
@@ -87,7 +88,7 @@ class CatchReviewItem extends StatelessWidget {
                               Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
                               const SizedBox(width: 2),
                               Text('인증',
-                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.green[700])),
+                                  style: AppTextStyles.label.copyWith(color: Colors.green[700])),
                             ]),
                           ),
                         ],
@@ -98,11 +99,7 @@ class CatchReviewItem extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           '보류 중',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.danger,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTextStyles.bodySm.copyWith(color: AppColors.danger, fontWeight: FontWeight.w600),
                         ),
                       ),
                     // 호스트가 수치를 고친 건은 목록에서 바로 구분되게 표시한다.
@@ -119,13 +116,9 @@ class CatchReviewItem extends StatelessWidget {
                           const SizedBox(width: 3),
                           Text(
                             '수치 수정됨',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: isDark
                                   ? AppColors.textSecondary
-                                  : AppColors.lightTextSub,
-                            ),
+                                  : AppColors.lightTextSub),
                           ),
                         ]),
                       ),
@@ -146,11 +139,7 @@ class CatchReviewItem extends StatelessWidget {
                   ),
                   child: Text(
                     _isHeld ? '해지' : '보류',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: _isHeld ? AppColors.danger : sub,
-                    ),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: _isHeld ? AppColors.danger : sub),
                   ),
                 ),
               ),

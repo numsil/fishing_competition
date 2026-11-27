@@ -226,10 +226,7 @@ class _ReasonTile extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: AppTextStyles.body.copyWith(
-                  color: textColor,
-                  fontSize: 15,
-                ),
+                style: AppTextStyles.body.copyWith(color: textColor),
               ),
             ),
           ],

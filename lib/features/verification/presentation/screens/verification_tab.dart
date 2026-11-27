@@ -10,6 +10,7 @@ import '../../data/verification_repository.dart';
 import 'verification_detail_screen.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class VerificationTab extends ConsumerStatefulWidget {
   const VerificationTab({super.key});
@@ -69,8 +70,8 @@ class _VerificationTabState extends ConsumerState<VerificationTab> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Row(children: [
-            const Text('심사 대기',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            Text('심사 대기',
+                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(width: 8),
             pendingAsync.when(
               data: (list) => list.isNotEmpty
@@ -82,10 +83,7 @@ class _VerificationTabState extends ConsumerState<VerificationTab> {
                       ),
                       child: Text(
                         '${list.length}',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800),
+                        style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                       ),
                     )
                   : const SizedBox(),
@@ -100,7 +98,7 @@ class _VerificationTabState extends ConsumerState<VerificationTab> {
                     padding: const EdgeInsets.symmetric(vertical: 40),
                     child: Center(
                         child: Text('대기 중인 심사가 없습니다',
-                            style: TextStyle(color: sub, fontSize: 13))),
+                            style: AppTextStyles.bodySm.copyWith(color: sub))),
                   )
                 : Column(
                     children: list
@@ -187,14 +185,13 @@ class _VerifCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(req.submitterName,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 14)),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
                     req.length != null
                         ? '${req.length!.toStringAsFixed(1)}cm'
                         : '측정값 없음',
-                    style: TextStyle(fontSize: 12, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                   ),
                 ],
               ),
@@ -206,10 +203,7 @@ class _VerifCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text('심사하기',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: accent)),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent)),
             ),
           ]),
         ),

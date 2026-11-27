@@ -6,6 +6,7 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../../core/utils/youtube_url_parser.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 피드 카드 안에서 유튜브 영상을 보여주는 위젯.
 /// - 처음에는 썸네일 + ▶ (가벼움)
@@ -147,13 +148,9 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
                 color: AppColors.dangerSolid,
                 borderRadius: BorderRadius.circular(4),
               ),
-              child: const Text(
+              child: Text(
                 'YouTube',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
               ),
             ),
           ),

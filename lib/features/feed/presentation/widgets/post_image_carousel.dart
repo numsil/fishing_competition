@@ -8,6 +8,7 @@ import 'feed_video_player.dart';
 import 'fullscreen_image_viewer.dart';
 import 'fullscreen_video_viewer.dart';
 import 'youtube_feed_player.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 게시물의 미디어를 PageView로 보여주는 공용 위젯.
 /// - 사진/동영상 혼합 (post.effectiveMedia 기반)
@@ -236,10 +237,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                               size: 10, color: AppColors.gold),
                           const SizedBox(width: 5),
                           Text('리그 게시물',
-                              style: TextStyle(
-                                  color: widget.accent,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600)),
+                              style: AppTextStyles.bodySm.copyWith(color: widget.accent, fontWeight: FontWeight.w600)),
                         ]),
                       ),
                     ),
@@ -257,10 +255,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                         ),
                         child: Text(
                           '${_page + 1} / ${media.length}',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600),
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),

@@ -7,6 +7,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 프로필(내/타인)에서 해당 유저가 등록한 중고거래 목록.
 /// [userId]가 null이면 내 목록(myMarketplaceItemsProvider),
@@ -43,7 +44,7 @@ class MarketplaceProfileList extends ConsumerWidget {
                         : AppColors.lightTextSub),
                 const SizedBox(height: 12),
                 Text('등록한 중고거래 상품이 없어요',
-                    style: TextStyle(color: sub, fontSize: 14)),
+                    style: AppTextStyles.body.copyWith(color: sub)),
               ],
             ),
           );
@@ -91,17 +92,13 @@ class MarketplaceProfileList extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(item.title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 13),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
                   Text(
                     item.price <= 0 ? '가격 미정' : item.formattedPrice,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: isDark ? AppColors.accent : AppColors.navy),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark ? AppColors.accent : AppColors.navy),
                   ),
                 ],
               ),
@@ -114,10 +111,7 @@ class MarketplaceProfileList extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(item.statusLabel,
-                  style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: statusColor)),
+                  style: AppTextStyles.label.copyWith(color: statusColor)),
             ),
           ],
         ),

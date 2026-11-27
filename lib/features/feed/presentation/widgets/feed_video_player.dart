@@ -10,6 +10,7 @@ import '../providers/video_mute_provider.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class FeedVideoPlayer extends ConsumerStatefulWidget {
   const FeedVideoPlayer({
@@ -411,11 +412,11 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                           children: [
                             Text(
                               _formatDuration(_controller!.value.position),
-                              style: const TextStyle(color: Colors.white, fontSize: 11),
+                              style: AppTextStyles.bodySm.copyWith(color: Colors.white),
                             ),
                             Text(
                               _formatDuration(_controller!.value.duration),
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                              style: AppTextStyles.bodySm.copyWith(color: Colors.white.withValues(alpha: 0.6)),
                             ),
                           ],
                         ),
@@ -476,11 +477,7 @@ class _SkipIndicator extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             '$seconds초',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
           ),
         ],
       ),

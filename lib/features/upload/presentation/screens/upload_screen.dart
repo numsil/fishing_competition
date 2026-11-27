@@ -20,6 +20,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 const int _kMaxMedia = 5;
 
@@ -268,14 +269,14 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           '미디어를 선택해주세요',
-          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+          style: AppTextStyles.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Text(
           '사진/동영상 합쳐서 최대 $_kMaxMedia개까지 선택할 수 있습니다',
-          style: TextStyle(color: sub, fontSize: 13),
+          style: AppTextStyles.bodySm.copyWith(color: sub),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 40),
@@ -326,14 +327,14 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             '유튜브 링크를 붙여넣으세요',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+            style: AppTextStyles.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(
             'youtube.com/watch?v=... / youtu.be/... / shorts 모두 지원',
-            style: TextStyle(color: sub, fontSize: 12),
+            style: AppTextStyles.bodySm.copyWith(color: sub),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 28),
@@ -343,10 +344,10 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
             keyboardType: TextInputType.url,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submitYoutubeUrl(),
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            style: AppTextStyles.body.copyWith(color: Colors.white),
             decoration: InputDecoration(
               hintText: 'https://youtu.be/…',
-              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 14),
+              hintStyle: AppTextStyles.body.copyWith(color: Colors.white.withValues(alpha: 0.3)),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.06),
               border: OutlineInputBorder(
@@ -393,11 +394,11 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
                           icon: const Icon(LucideIcons.x, color: Colors.white, size: 28),
                           padding: EdgeInsets.zero,
                         ),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             '새 게시물',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                            style: AppTextStyles.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                           ),
                         ),
                         const SizedBox(width: 48),
@@ -452,9 +453,9 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
                     children: [
                       CircularProgressIndicator(color: accent),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         '미디어 불러오는 중...',
-                        style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                        style: AppTextStyles.body.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -489,11 +490,7 @@ class _ModeTab extends StatelessWidget {
           child: Center(
             child: Text(
               label,
-              style: TextStyle(
-                color: selected ? Colors.black : Colors.white.withValues(alpha: 0.6),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.bodySm.copyWith(color: selected ? Colors.black : Colors.white.withValues(alpha: 0.6), fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -525,7 +522,7 @@ class _PickButton extends StatelessWidget {
           children: [
             Icon(icon, color: accent, size: 32),
             const SizedBox(height: 8),
-            Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(label, style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -946,7 +943,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                       _compressProgress < 1.0 && _compressIndex > 0
                           ? '동영상 $_compressIndex/$_videoCount 압축 중... ${(_compressProgress * 100).toInt()}%'
                           : '업로드 중...',
-                      style: TextStyle(fontSize: 12, color: accent),
+                      style: AppTextStyles.bodySm.copyWith(color: accent),
                     ),
                     const SizedBox(height: 6),
                     ClipRRect(
@@ -968,7 +965,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('사진 업로드 중...', style: TextStyle(fontSize: 12, color: accent)),
+                    Text('사진 업로드 중...', style: AppTextStyles.bodySm.copyWith(color: accent)),
                     const SizedBox(height: 6),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(4),
@@ -990,10 +987,10 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                 child: Row(children: [
                   Text(
                     '선택된 미디어 ${_items.length}/$_kMaxMedia',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: textColor),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor),
                   ),
                   const SizedBox(width: 6),
-                  Text('(드래그로 순서 변경 · X로 삭제 · 탭하면 크게)', style: TextStyle(fontSize: 11, color: sub)),
+                  Text('(드래그로 순서 변경 · X로 삭제 · 탭하면 크게)', style: AppTextStyles.bodySm.copyWith(color: sub)),
                 ]),
               ),
               SizedBox(
@@ -1038,7 +1035,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                   children: [
                                     Icon(LucideIcons.plus, color: sub, size: AppIconSize.lg),
                                     const SizedBox(height: 4),
-                                    Text('추가', style: TextStyle(fontSize: 10, color: sub)),
+                                    Text('추가', style: AppTextStyles.label.copyWith(color: sub)),
                                   ],
                                 ),
                         ),
@@ -1077,7 +1074,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                   color: accent,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: const Text('대표', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.black)),
+                                child: Text('대표', style: AppTextStyles.label.copyWith(color: Colors.black)),
                               ),
                             ),
                           if (item.isVideo)
@@ -1141,7 +1138,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                             ),
                             child: Text(
                               '+${_items.length - 1}',
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                              style: AppTextStyles.label.copyWith(color: Colors.white),
                             ),
                           ),
                         ),
@@ -1171,10 +1168,10 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                 maxLines: null,
                 minLines: 6,
                 autofocus: true,
-                style: TextStyle(fontSize: 15, color: textColor),
+                style: AppTextStyles.body.copyWith(color: textColor),
                 decoration: InputDecoration(
                   hintText: '문구를 작성하세요...',
-                  hintStyle: TextStyle(color: sub, fontSize: 15),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   isDense: false,
@@ -1189,10 +1186,10 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
                 controller: _locationCtrl,
-                style: TextStyle(fontSize: 14, color: textColor),
+                style: AppTextStyles.body.copyWith(color: textColor),
                 decoration: InputDecoration(
                   hintText: '위치 추가',
-                  hintStyle: TextStyle(color: sub, fontSize: 14),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   border: InputBorder.none,
                   suffixIcon: Icon(LucideIcons.mapPin, color: sub, size: AppIconSize.md),
                   contentPadding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
@@ -1208,14 +1205,14 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
                 controller: _tagCtrl,
-                style: TextStyle(fontSize: 14, color: textColor),
+                style: AppTextStyles.body.copyWith(color: textColor),
                 decoration: InputDecoration(
                   hintText: '#배스 #낚시 #충주호',
-                  hintStyle: TextStyle(color: sub, fontSize: 14),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   border: InputBorder.none,
                   prefixIcon: Padding(
                     padding: const EdgeInsets.only(left: 0, right: 8),
-                    child: Text('#', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: sub)),
+                    child: Text('#', style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: sub)),
                   ),
                   prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
                   contentPadding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
@@ -1294,9 +1291,9 @@ class _SettingRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Text(label, style: TextStyle(fontSize: 14, color: textColor)),
+              Text(label, style: AppTextStyles.body.copyWith(color: textColor)),
               const Spacer(),
-              if (value != null) Text(value!, style: TextStyle(fontSize: 14, color: sub)),
+              if (value != null) Text(value!, style: AppTextStyles.body.copyWith(color: sub)),
               const SizedBox(width: 4),
               Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
             ],

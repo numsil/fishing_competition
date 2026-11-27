@@ -14,6 +14,7 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../data/league_invite_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class LeagueInviteScreen extends ConsumerStatefulWidget {
   const LeagueInviteScreen({
@@ -142,7 +143,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
                   Expanded(
                     child: Text(
                       '@고유 이름으로 유저를 검색해 초대하세요.\n비공개 리그는 초대받은 사람만 참여할 수 있어요.',
-                      style: TextStyle(fontSize: 12, color: sub, height: 1.5),
+                      style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                     ),
                   ),
                 ],
@@ -180,11 +181,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
             const SizedBox(height: 28),
             Text(
               '보낸 초대',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: isDark ? AppColors.textPrimary : AppColors.lightText,
-              ),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: isDark ? AppColors.textPrimary : AppColors.lightText),
             ),
             const SizedBox(height: 8),
 
@@ -196,7 +193,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
               error: (e, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text('불러오기 실패: $e',
-                    style: TextStyle(color: AppColors.danger, fontSize: 12)),
+                    style: AppTextStyles.bodySm.copyWith(color: AppColors.danger)),
               ),
               data: (list) {
                 if (list.isEmpty) {
@@ -266,14 +263,13 @@ class _UserHitCard extends StatelessWidget {
               children: [
                 Text(
                   hit.username,
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w700),
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '@${hit.userKey}',
-                  style: TextStyle(fontSize: 12, color: sub),
+                  style: AppTextStyles.bodySm.copyWith(color: sub),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -312,7 +308,7 @@ class _NotFound extends StatelessWidget {
           Expanded(
             child: Text(
               '해당 고유 이름의 유저를 찾을 수 없어요.',
-              style: TextStyle(fontSize: 13, color: sub),
+              style: AppTextStyles.bodySm.copyWith(color: sub),
             ),
           ),
         ],
@@ -358,14 +354,13 @@ class _SentInviteTile extends StatelessWidget {
               children: [
                 Text(
                   invite.inviteeUsername ?? '알 수 없음',
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '@${invite.inviteeUserKey ?? ''}',
-                  style: TextStyle(fontSize: 11, color: sub),
+                  style: AppTextStyles.bodySm.copyWith(color: sub),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -378,7 +373,7 @@ class _SentInviteTile extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 8),
               minimumSize: const Size(0, 32),
             ),
-            child: const Text('취소', style: TextStyle(fontSize: 12)),
+            child: const Text('취소', style: AppTextStyles.bodySm),
           ),
         ],
       ),

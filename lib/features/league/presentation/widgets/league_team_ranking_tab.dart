@@ -410,10 +410,7 @@ class _TeamRankCardState extends State<_TeamRankCard> {
                   child: Text(
                     '${widget.rank}',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: _rankColor),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: _rankColor),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -432,13 +429,12 @@ class _TeamRankCardState extends State<_TeamRankCard> {
                     Text(
                       isUnassigned ? '미배정' : row.team!.name,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700),
+                      style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       _subtitle(),
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                   ],
                 ),
@@ -446,11 +442,7 @@ class _TeamRankCardState extends State<_TeamRankCard> {
               if (!isUnassigned && !widget.preStart)
                 Text(
                   _mainValue,
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
-                    color: widget.rank == 1 ? AppColors.gold : widget.accent,
-                  ),
+                  style: AppTextStyles.h2.copyWith(color: widget.rank == 1 ? AppColors.gold : widget.accent),
                 ),
               const SizedBox(width: 4),
               Icon(_expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
@@ -463,7 +455,7 @@ class _TeamRankCardState extends State<_TeamRankCard> {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Row(children: [
               Text('아직 팀원이 없습니다',
-                  style: TextStyle(fontSize: 12, color: sub)),
+                  style: AppTextStyles.bodySm.copyWith(color: sub)),
             ]),
           ),
         if (_expanded && row.members.isNotEmpty) ...[
@@ -494,29 +486,21 @@ class _TeamRankCardState extends State<_TeamRankCard> {
                     child: Text(
                       m.username,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: m.totalCount > 0
+                      style: AppTextStyles.body.copyWith(fontWeight: m.totalCount > 0
                             ? FontWeight.w600
-                            : FontWeight.w400,
-                        color: m.totalCount > 0 ? text : sub,
-                      ),
+                            : FontWeight.w400, color: m.totalCount > 0 ? text : sub),
                     ),
                   ),
                   if (!widget.preStart) ...[
                     Text('${m.totalCount}마리',
-                        style: TextStyle(fontSize: 12, color: sub)),
+                        style: AppTextStyles.bodySm.copyWith(color: sub)),
                     const SizedBox(width: 10),
                     SizedBox(
                       width: 78,
                       child: Text(
                         _memberValue(m),
                         textAlign: TextAlign.right,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: m.totalCount > 0 ? text : sub,
-                        ),
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: m.totalCount > 0 ? text : sub),
                       ),
                     ),
                   ],

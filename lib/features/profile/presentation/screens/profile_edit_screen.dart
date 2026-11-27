@@ -19,6 +19,7 @@ import '../../data/profile_repository.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key, required this.profile});
@@ -188,11 +189,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                   )
                 : Text(
                     '저장',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: context.accentColor,
-                    ),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: context.accentColor),
                   ),
           ),
         ],
@@ -244,9 +241,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                                         profile.username.isNotEmpty
                                             ? profile.username[0].toUpperCase()
                                             : '?',
-                                        style: const TextStyle(
-                                            fontSize: 36,
-                                            fontWeight: FontWeight.w700),
+                                        style: AppTextStyles.display,
                                       ),
                                     ),
                                   ),
@@ -301,12 +296,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                   Expanded(
                     child: Text(
                       widget.profile.email ?? '',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: context.isDark
+                      style: AppTextStyles.body.copyWith(color: context.isDark
                             ? AppColors.textPrimary
-                            : AppColors.lightText,
-                      ),
+                            : AppColors.lightText),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -315,7 +307,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             ),
             const SizedBox(height: 4),
             Text('가입 시 사용한 이메일이며 변경할 수 없습니다.',
-                style: TextStyle(fontSize: 11, color: sub)),
+                style: AppTextStyles.bodySm.copyWith(color: sub)),
             const SizedBox(height: 24),
 
             // 닉네임
@@ -329,7 +321,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             ),
             const SizedBox(height: 4),
             Text('피드, 랭킹 등에 표시되는 이름입니다. 중복 가능합니다.',
-                style: TextStyle(fontSize: 11, color: sub)),
+                style: AppTextStyles.bodySm.copyWith(color: sub)),
             const SizedBox(height: 24),
 
             // 고유 이름 (user_key)
@@ -372,12 +364,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 ),
                 child: Text(
                   '회원 탈퇴',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: sub,
-                    decoration: TextDecoration.underline,
-                    decorationColor: sub,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, decoration: TextDecoration.underline, decorationColor: sub),
                 ),
               ),
             ),
@@ -413,14 +400,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     if (_userKeyAvailable == true &&
         _userKeyCtrl.text.trim() != widget.profile.userKey) {
       return Text('사용 가능한 고유 이름입니다.',
-          style: const TextStyle(fontSize: 11, color: Colors.green));
+          style: AppTextStyles.bodySm.copyWith(color: Colors.green));
     }
     if (_userKeyAvailable == false) {
       return Text('이미 사용중인 고유 이름입니다.',
-          style: const TextStyle(fontSize: 11, color: AppColors.danger));
+          style: AppTextStyles.bodySm.copyWith(color: AppColors.danger));
     }
     return Text('@고유이름은 프로필에 표시되는 고유 식별자입니다.',
-        style: TextStyle(fontSize: 11, color: sub));
+        style: AppTextStyles.bodySm.copyWith(color: sub));
   }
 }
 
@@ -432,7 +419,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
     );
   }
 }
@@ -462,11 +449,7 @@ class _BottomMenuItem extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: color),
               ),
             ),
             Icon(LucideIcons.chevronRight,

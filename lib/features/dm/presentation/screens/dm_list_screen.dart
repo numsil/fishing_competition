@@ -12,6 +12,7 @@ import '../../data/dm_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class DmListScreen extends ConsumerWidget {
   const DmListScreen({super.key});
@@ -40,16 +41,12 @@ class DmListScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                   Text(
                     '아직 대화가 없습니다',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: context.isDark ? Colors.white : Colors.black,
-                    ),
+                    style: AppTextStyles.h3.copyWith(color: context.isDark ? Colors.white : Colors.black),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '낚시 친구에게 메시지를 보내보세요',
-                    style: TextStyle(fontSize: 13, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                   ),
                 ],
               ),
@@ -83,12 +80,12 @@ class DmListScreen extends ConsumerWidget {
                         },
                         backgroundColor: Colors.red,
                         foregroundColor: Colors.white,
-                        child: const Column(
+                        child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(LucideIcons.trash2, size: AppIconSize.lg),
                             SizedBox(height: 4),
-                            Text('삭제', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text('삭제', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ),
@@ -142,22 +139,16 @@ class DmListScreen extends ConsumerWidget {
                                   children: [
                                     Text(
                                       conv.otherUsername,
-                                      style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                                     ),
                                     const SizedBox(height: 3),
                                     Text(
                                       conv.lastMessage ?? '대화를 시작해보세요',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: conv.lastMessage != null
+                                      style: AppTextStyles.bodySm.copyWith(color: conv.lastMessage != null
                                             ? (context.isDark
                                                 ? AppColors.textSecondary
                                                 : AppColors.lightTextSub)
-                                            : sub,
-                                      ),
+                                            : sub),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -167,7 +158,7 @@ class DmListScreen extends ConsumerWidget {
                               const SizedBox(width: 8),
                               Text(
                                 _formatTime(conv.lastMessageAt),
-                                style: TextStyle(fontSize: 11, color: sub),
+                                style: AppTextStyles.bodySm.copyWith(color: sub),
                               ),
                             ],
                           ),

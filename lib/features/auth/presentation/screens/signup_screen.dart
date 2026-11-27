@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -235,14 +236,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       color: context.accentColor,
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       '회원가입',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: -0.5),
+                      style: AppTextStyles.h1.copyWith(letterSpacing: -0.5),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Nakstar에 오신 걸 환영합니다',
-                      style: TextStyle(fontSize: 13, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                   ],
                 ),
@@ -359,11 +360,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Text(
                             '-',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: sub,
-                            ),
+                            style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: sub),
                           ),
                         ),
                         SizedBox(
@@ -392,11 +389,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         const SizedBox(width: 6),
                         Text(
                           '••••••',
-                          style: TextStyle(
-                            fontSize: 16,
-                            letterSpacing: 2,
-                            color: sub,
-                          ),
+                          style: AppTextStyles.h3.copyWith(letterSpacing: 2, color: sub),
                         ),
                       ],
                     ),
@@ -405,14 +398,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         _rrnBackCtrl.text.length == 1 &&
                         _birthDate == null) ...[
                       const SizedBox(height: 6),
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(left: 4),
                         child: Text(
                           '올바른 생년월일·성별 코드가 아닙니다',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.red,
-                          ),
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.red),
                         ),
                       ),
                     ],
@@ -445,12 +435,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('이미 계정이 있으신가요?  ', style: TextStyle(color: sub, fontSize: 13)),
+                        Text('이미 계정이 있으신가요?  ', style: AppTextStyles.bodySm.copyWith(color: sub)),
                         GestureDetector(
                           onTap: () => context.go(AppRoutes.login),
                           child: Text(
                             '로그인',
-                            style: TextStyle(color: context.accentColor, fontWeight: FontWeight.w700, fontSize: 13),
+                            style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],
@@ -581,10 +571,7 @@ class _ConsentRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-                ),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w500),
               ),
             ),
             if (trailingLabel != null)
@@ -596,11 +583,7 @@ class _ConsentRow extends StatelessWidget {
                 ),
                 child: Text(
                   trailingLabel!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: context.accentColor,
-                    decoration: TextDecoration.underline,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(color: context.accentColor, decoration: TextDecoration.underline),
                 ),
               ),
           ],

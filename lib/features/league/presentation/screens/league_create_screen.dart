@@ -294,11 +294,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
-            color: sel ? (isDark ? Colors.black : Colors.white) : sub,
-          ),
+          style: AppTextStyles.bodySm.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w400, color: sel ? (isDark ? Colors.black : Colors.white) : sub),
         ),
       ),
     );
@@ -374,7 +370,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
                   child: Row(
                     children: [
-                      const Text('장소 선택', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text('장소 선택', style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700)),
                       const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
@@ -425,8 +421,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                 color: Colors.black.withValues(alpha: 0.65),
                                 borderRadius: BorderRadius.circular(20),
                               ),
-                              child: const Text('지도를 탭하여 위치를 선택하세요',
-                                  style: TextStyle(color: Colors.white, fontSize: 12)),
+                              child: Text('지도를 탭하여 위치를 선택하세요',
+                                  style: AppTextStyles.bodySm.copyWith(color: Colors.white)),
                             ),
                           ),
                         ),
@@ -442,7 +438,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               ),
                               child: Text(
                                 '${pinned.latitude.toStringAsFixed(4)}, ${pinned.longitude.toStringAsFixed(4)}',
-                                style: TextStyle(color: context.accentColor, fontSize: 12, fontWeight: FontWeight.w700),
+                                style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700),
                               ),
                             ),
                           ),
@@ -544,7 +540,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 children: [
                   Row(
                     children: [
-                      const Text('이미지 추가', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text('이미지 추가', style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700)),
                       const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
@@ -708,10 +704,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 child: Row(children: [
                   const Icon(LucideIcons.lock, size: AppIconSize.sm, color: Colors.orange),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '종료된 리그입니다. 간단소개와 대회소개만 수정할 수 있습니다.',
-                      style: TextStyle(fontSize: 12, color: Colors.orange),
+                      style: AppTextStyles.bodySm.copyWith(color: Colors.orange),
                     ),
                   ),
                 ]),
@@ -728,7 +724,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   labelText: '대회명',
                   labelStyle: TextStyle(color: context.accentColor, fontWeight: FontWeight.w600),
                   hintText: '예) 2026 충주호 배스 오픈',
-                  hintStyle: TextStyle(color: sub, fontSize: 14),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -789,13 +785,9 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       Expanded(
                         child: Text(
                           dateText ?? '날짜 범위를 선택하세요',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: _dateRange != null
+                          style: AppTextStyles.body.copyWith(color: _dateRange != null
                                 ? (context.isDark ? Colors.white : Colors.black)
-                                : sub,
-                            fontWeight: _dateRange != null ? FontWeight.w600 : FontWeight.w400,
-                          ),
+                                : sub, fontWeight: _dateRange != null ? FontWeight.w600 : FontWeight.w400),
                         ),
                       ),
                       if (_dateRange != null)
@@ -812,7 +804,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     padding: const EdgeInsets.only(top: 6, left: 4),
                     child: Text(
                       '일정을 선택해주세요',
-                      style: TextStyle(fontSize: 12, color: AppColors.danger),
+                      style: AppTextStyles.bodySm.copyWith(color: AppColors.danger),
                     ),
                   ),
                 const SizedBox(height: 10),
@@ -827,7 +819,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         maxLength: 5,
                         decoration: InputDecoration(
                           hintText: '09:00',
-                          hintStyle: TextStyle(color: sub, fontSize: 13),
+                          hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                           counterText: '',
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(left: 12, right: 8),
@@ -840,7 +832,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text('~', style: TextStyle(color: sub, fontSize: 14)),
+                      child: Text('~', style: AppTextStyles.body.copyWith(color: sub)),
                     ),
                     Expanded(
                       child: TextField(
@@ -851,7 +843,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         maxLength: 5,
                         decoration: InputDecoration(
                           hintText: '18:00',
-                          hintStyle: TextStyle(color: sub, fontSize: 13),
+                          hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                           counterText: '',
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(left: 12, right: 8),
@@ -965,11 +957,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           ),
                           child: Text(
                             rule,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
-                              color: sel ? (context.isDark ? Colors.black : Colors.white) : sub,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w400, color: sel ? (context.isDark ? Colors.black : Colors.white) : sub),
                           ),
                         ),
                       );
@@ -980,7 +968,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   if (_rule != '마릿수' && _rule != '최대어') ...[
                     const SizedBox(height: 14),
                     Text('몇 마리 기준으로 점수를 계산하나요?',
-                        style: TextStyle(fontSize: 12, color: sub)),
+                        style: AppTextStyles.bodySm.copyWith(color: sub)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8, runSpacing: 8,
@@ -1006,11 +994,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             ),
                             child: Text(
                               _customLimitMode ? '${_catchLimit}마리' : '직접 입력',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: _customLimitMode ? FontWeight.w700 : FontWeight.w400,
-                                color: _customLimitMode ? (context.isDark ? Colors.black : Colors.white) : sub,
-                              ),
+                              style: AppTextStyles.bodySm.copyWith(fontWeight: _customLimitMode ? FontWeight.w700 : FontWeight.w400, color: _customLimitMode ? (context.isDark ? Colors.black : Colors.white) : sub),
                             ),
                           ),
                         ),
@@ -1028,7 +1012,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               decoration: InputDecoration(
                                 hintText:
                                     '${minCatchLimit(rule: _rule)}마리 이상 입력 (예: 7)',
-                                hintStyle: TextStyle(fontSize: 13, color: sub),
+                                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10),
@@ -1040,7 +1024,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                 ),
                                 suffixText: '마리',
                               ),
-                              style: const TextStyle(fontSize: 13),
+                              style: AppTextStyles.bodySm,
                               onChanged: (v) {
                                 final n = int.tryParse(v);
                                 // 합산 길이는 1마리를 받지 않는다 (= 최대어).
@@ -1066,7 +1050,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         const SizedBox(width: 6),
                         Text(
                           _rulePreview,
-                          style: TextStyle(fontSize: 12, color: context.accentColor, fontWeight: FontWeight.w600),
+                          style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w600),
                         ),
                       ]),
                     ),
@@ -1099,18 +1083,14 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text('NEW',
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w900,
-                                color: context.isDark ? Colors.black : Colors.white,
-                              )),
+                              style: AppTextStyles.label.copyWith(color: context.isDark ? Colors.black : Colors.white)),
                         ),
                       ]),
                       subtitle: Text(
                         _isTeamMode
                             ? '팀원 각자의 점수를 합산해 팀 순위를 매깁니다'
                             : '지금처럼 개인전으로 진행합니다',
-                        style: TextStyle(fontSize: 12, color: sub),
+                        style: AppTextStyles.bodySm.copyWith(color: sub),
                       ),
                       value: _isTeamMode,
                       // ignore: deprecated_member_use
@@ -1302,11 +1282,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           ),
                           child: Text(
                             t,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: sel ? (context.isDark ? Colors.black : Colors.white) : sub,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sel ? (context.isDark ? Colors.black : Colors.white) : sub),
                           ),
                         ),
                       );
@@ -1324,15 +1300,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             width: 36,
                             child: Text(
                               e.value.rank,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: e.key == 0
+                              style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: e.key == 0
                                     ? AppColors.gold
                                     : e.key == 1
                                         ? AppColors.silver
-                                        : AppColors.bronze,
-                              ),
+                                        : AppColors.bronze),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -1340,7 +1312,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             child: TextField(
                               keyboardType: TextInputType.number,
                               inputFormatters: [_ThousandsFormatter()],
-                              style: const TextStyle(fontSize: 14),
+                              style: AppTextStyles.body,
                               decoration: const InputDecoration(
                                 hintText: '0',
                                 suffixText: '원',
@@ -1371,7 +1343,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         _PrizeItem(rank: '${_prizes.length + 1}위', value: ''),
                       )),
                       icon: Icon(LucideIcons.plusCircle, size: AppIconSize.md, color: context.accentColor),
-                      label: Text('순위 추가', style: TextStyle(color: context.accentColor, fontSize: 13)),
+                      label: Text('순위 추가', style: AppTextStyles.bodySm.copyWith(color: context.accentColor)),
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     ),
                   ],
@@ -1385,22 +1357,18 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           SizedBox(
                             width: 36,
                             child: Text(e.value.rank,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: e.key == 0
+                                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: e.key == 0
                                       ? AppColors.gold
                                       : e.key == 1
                                           ? AppColors.silver
                                           : e.key == 2
                                               ? AppColors.bronze
-                                              : sub,
-                                )),
+                                              : sub)),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
-                              style: const TextStyle(fontSize: 14),
+                              style: AppTextStyles.body,
                               decoration: const InputDecoration(
                                 hintText: '예) 낚시 릴 세트, 루어 박스',
                                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1429,7 +1397,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         _PrizeItem(rank: '${_prizes.length + 1}위', value: ''),
                       )),
                       icon: Icon(LucideIcons.plusCircle, size: AppIconSize.md, color: context.accentColor),
-                      label: Text('순위 추가', style: TextStyle(color: context.accentColor, fontSize: 13)),
+                      label: Text('순위 추가', style: AppTextStyles.bodySm.copyWith(color: context.accentColor)),
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     ),
                   ],
@@ -1439,7 +1407,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     TextField(
                       controller: _etcPrizeCtrl,
                       maxLines: 3,
-                      style: const TextStyle(fontSize: 14),
+                      style: AppTextStyles.body,
                       decoration: const InputDecoration(
                         hintText: '시상 내용을 자유롭게 입력하세요\n예) 참가자 전원 기념품 증정',
                         alignLabelWithHint: true,
@@ -1494,11 +1462,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             _totalImageCount == 0
                                 ? '소개 이미지 추가'
                                 : '이미지 $_totalImageCount장 추가됨',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: _totalImageCount == 0 ? sub : context.accentColor,
-                              fontWeight: _totalImageCount == 0 ? FontWeight.w400 : FontWeight.w700,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(color: _totalImageCount == 0 ? sub : context.accentColor, fontWeight: _totalImageCount == 0 ? FontWeight.w400 : FontWeight.w700),
                           ),
                         ],
                       ),
@@ -1561,7 +1525,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     ),
                     subtitle: Text(
                       _isPublic ? '누구나 참가 신청 가능' : '초대 링크로만 참가 가능',
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                     value: _isPublic,
                     // ignore: deprecated_member_use
@@ -1577,7 +1541,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     ),
                     subtitle: Text(
                       _allowGallery ? '참가자가 앨범 사진으로 조과 등록 가능' : '카메라 촬영만 조과 등록 가능',
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                     value: _allowGallery,
                     // ignore: deprecated_member_use
@@ -1622,7 +1586,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           child,
         ],
@@ -1655,7 +1619,7 @@ class _ImgBtn extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: accent),
             const SizedBox(width: 6),
-            Text(label, style: TextStyle(fontSize: 13, color: accent, fontWeight: FontWeight.w600)),
+            Text(label, style: AppTextStyles.bodySm.copyWith(color: accent, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -1739,7 +1703,7 @@ class _AssignModeChip extends StatelessWidget {
             style: AppTextStyles.body.copyWith(
               height: 1.35,
               color: selected ? accent : sub,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),

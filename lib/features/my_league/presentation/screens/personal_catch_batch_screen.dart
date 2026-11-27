@@ -22,6 +22,7 @@ import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 앨범에서 고른 여러 장을 개인 기록으로 한 번에 등록한다.
 ///
@@ -232,7 +233,7 @@ class _PersonalCatchBatchScreenState
           children: [
             Text(
               '사진을 탭하면 크게 볼 수 있습니다. 길이를 입력하지 않은 사진은 등록되지 않습니다.',
-              style: TextStyle(fontSize: 13, color: sub),
+              style: AppTextStyles.bodySm.copyWith(color: sub),
             ),
             const SizedBox(height: 16),
             ..._entries.map((entry) => _EntryCard(
@@ -363,11 +364,7 @@ class _EntryCard extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               'cm',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: ready ? accent : sub,
-              ),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: ready ? accent : sub),
             ),
             IconButton(
               onPressed: onRemove,

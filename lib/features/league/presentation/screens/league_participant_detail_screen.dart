@@ -24,6 +24,7 @@ import '../../../my_league/data/my_league_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 // ── 라우터에서 extras로 전달할 args ─────────────────────────
 class LeagueParticipantArgs {
@@ -138,11 +139,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                             child: Center(
                               child: Text(
                                 '$rank',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                ),
+                                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
                               ),
                             ),
                           ),
@@ -155,8 +152,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                       children: [
                         Text(
                           entry.username,
-                          style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w800),
+                          style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
                         ),
                         if (entry.isLunker) ...[
                           const SizedBox(width: 6),
@@ -167,13 +163,9 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                               color: AppColors.gold,
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
+                            child: Text(
                               '런커',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.black,
-                              ),
+                              style: AppTextStyles.label.copyWith(color: Colors.black),
                             ),
                           ),
                         ],
@@ -224,8 +216,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                   const SizedBox(width: 6),
                   Text(
                     '등록 조과 (${posts.length}건)',
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w800),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ]),
               ),
@@ -439,8 +430,8 @@ class _CatchCard extends StatelessWidget {
                         color: AppColors.dangerSolid.withValues(alpha: 0.88),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text('보류',
-                          style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                      child: Text('보류',
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
                     ),
                   )
                 else if (isMyPost && post.reviewStatus == 'rejected')
@@ -452,8 +443,8 @@ class _CatchCard extends StatelessWidget {
                         color: AppColors.dangerSolid.withValues(alpha: 0.88),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text('거부',
-                          style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                      child: Text('거부',
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
                     ),
                   ),
                 // ── ... 메뉴 버튼 ──
@@ -488,8 +479,8 @@ class _CatchCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(4)),
-                            child: const Text('런커',
-                                style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.black)),
+                            child: Text('런커',
+                                style: AppTextStyles.label.copyWith(color: Colors.black)),
                           ),
                         ],
                         if (post.reviewStatus == 'approved') ...[
@@ -504,7 +495,7 @@ class _CatchCard extends StatelessWidget {
                               Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
                               const SizedBox(width: 3),
                               Text('인증',
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.green[700])),
+                                  style: AppTextStyles.label.copyWith(color: Colors.green[700])),
                             ]),
                           ),
                         ] else if (post.reviewStatus == 'rejected') ...[
@@ -519,13 +510,13 @@ class _CatchCard extends StatelessWidget {
                               Icon(LucideIcons.shieldOff, size: 10, color: AppColors.danger),
                               const SizedBox(width: 3),
                               Text('거부',
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.danger)),
+                                  style: AppTextStyles.label.copyWith(color: AppColors.danger)),
                             ]),
                           ),
                         ],
                       ]),
                       Text(DateFormat('MM.dd HH:mm').format(post.createdAt.toLocal()),
-                          style: TextStyle(fontSize: 12, color: sub)),
+                          style: AppTextStyles.bodySm.copyWith(color: sub)),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -546,7 +537,7 @@ class _CatchCard extends StatelessWidget {
                   ]),
                   if (post.caption != null && post.caption!.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text(post.caption!, style: TextStyle(fontSize: 13, color: sub, height: 1.4)),
+                    Text(post.caption!, style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.4)),
                   ],
                 ],
               ),
@@ -571,7 +562,7 @@ class _MeasureStat extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 12, color: sub),
       const SizedBox(width: 4),
-      Text(value, style: TextStyle(fontSize: 12, color: sub)),
+      Text(value, style: AppTextStyles.bodySm.copyWith(color: sub)),
     ]);
   }
 }
@@ -643,8 +634,7 @@ class _CatchMemoEditSheetState extends ConsumerState<_CatchMemoEditSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Text('수정하기', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : Colors.black)),
+              Text('수정하기', style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
               const Spacer(),
               _saving
                   ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: accent))
@@ -654,16 +644,16 @@ class _CatchMemoEditSheetState extends ConsumerState<_CatchMemoEditSheet> {
                     ),
             ]),
             const Divider(height: 24),
-            Text('메모', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sub)),
+            Text('메모', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: sub)),
             const SizedBox(height: 8),
             TextField(
               controller: _captionCtrl,
               maxLines: 4,
               autofocus: true,
-              style: TextStyle(fontSize: 14, color: isDark ? Colors.white : Colors.black),
+              style: AppTextStyles.body.copyWith(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
                 hintText: '조과 상황, 사용한 루어 등을 자유롭게 입력하세요',
-                hintStyle: TextStyle(color: sub, fontSize: 13),
+                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
                 focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: accent)),

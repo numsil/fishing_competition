@@ -33,6 +33,7 @@ import '../../../marketplace/presentation/screens/marketplace_screen.dart';
 import '../../../marketplace/presentation/screens/marketplace_upload_screen.dart';
 import '../../../notifications/data/notification_repository.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -218,13 +219,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
             child: TextField(
               controller: _searchCtrl,
               onChanged: _onSearchChanged,
-              style: TextStyle(
-                  fontSize: 14, color: isDark ? Colors.white : Colors.black),
+              style: AppTextStyles.body.copyWith(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
                 isCollapsed: true,
                 filled: false,
                 hintText: '검색',
-                hintStyle: TextStyle(fontSize: 14, color: hint),
+                hintStyle: AppTextStyles.body.copyWith(color: hint),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -471,10 +471,7 @@ class _SearchResultBanner extends StatelessWidget {
       color: isDark ? AppColors.surface1 : AppColors.lightBg,
       child: Text(
         '결과 $count개',
-        style: TextStyle(
-          fontSize: 12,
-          color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
-        ),
+        style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
       ),
     );
   }
@@ -766,14 +763,14 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                         children: [
                           Text(
                             p.username,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
                       if (p.userKey.isNotEmpty)
-                        Text('@${p.userKey}', style: TextStyle(fontSize: 11, color: subColor)),
+                        Text('@${p.userKey}', style: AppTextStyles.bodySm.copyWith(color: subColor)),
                       if (p.location != null)
-                        Text(p.location!, style: TextStyle(fontSize: 11, color: subColor)),
+                        Text(p.location!, style: AppTextStyles.bodySm.copyWith(color: subColor)),
                     ],
                   ),
                 ),
@@ -800,7 +797,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   const SizedBox(width: 4),
                   Text(
                     '${p.length!.toStringAsFixed(1)}cm',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: accent),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
                   ),
                   const SizedBox(width: 12),
                 ],
@@ -809,7 +806,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   const SizedBox(width: 4),
                   Text(
                     '${(p.weight! / 1000).toStringAsFixed(p.weight! >= 1000 ? 2 : 1)}kg',
-                    style: TextStyle(fontSize: 13, color: subColor),
+                    style: AppTextStyles.bodySm.copyWith(color: subColor),
                   ),
                   const SizedBox(width: 12),
                 ],
@@ -818,7 +815,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   const SizedBox(width: 4),
                   Text(
                     '${p.catchCount}마리',
-                    style: TextStyle(fontSize: 13, color: subColor),
+                    style: AppTextStyles.bodySm.copyWith(color: subColor),
                   ),
                 ],
               ],
@@ -856,8 +853,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                 const SizedBox(width: 4),
                 Text(
                   '${p.likeCount}',
-                  style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600, color: iconColor),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor),
                 ),
               ],
               const SizedBox(width: 16),
@@ -871,8 +867,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                 const SizedBox(width: 4),
                 Text(
                   '$commentCount',
-                  style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600, color: iconColor),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor),
                 ),
               ],
               const SizedBox(width: 16),
@@ -899,12 +894,12 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                 children: [
                   TextSpan(
                     text: p.username,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const TextSpan(text: '  '),
                   TextSpan(
                     text: _stripHashtags(p.caption!),
-                    style: const TextStyle(fontSize: 13),
+                    style: AppTextStyles.bodySm,
                   ),
                 ],
               ),
@@ -919,10 +914,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
             padding: const EdgeInsets.fromLTRB(16, 3, 16, 0),
             child: Text(
               hashTags.join('  '),
-              style: TextStyle(
-                fontSize: 13,
-                color: isDark ? AppColors.info : AppColors.info,
-              ),
+              style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.info : AppColors.info),
             ),
           ),
 
@@ -934,7 +926,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               padding: const EdgeInsets.fromLTRB(16, 5, 16, 0),
               child: Text(
                 '댓글 $commentCount개 모두 보기',
-                style: TextStyle(fontSize: 13, color: subColor),
+                style: AppTextStyles.bodySm.copyWith(color: subColor),
               ),
             ),
           ),
@@ -950,12 +942,12 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   children: [
                     TextSpan(
                       text: _comments.last.user,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const TextSpan(text: '  '),
                     TextSpan(
                       text: _comments.last.text,
-                      style: const TextStyle(fontSize: 13),
+                      style: AppTextStyles.bodySm,
                     ),
                   ],
                 ),
@@ -970,7 +962,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
           padding: const EdgeInsets.fromLTRB(16, 5, 16, 12),
           child: Text(
             formatTimeAgo(p.createdAt),
-            style: TextStyle(fontSize: 10, color: subColor),
+            style: AppTextStyles.label.copyWith(color: subColor),
           ),
         ),
 
@@ -1256,7 +1248,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Text(
                   '댓글',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               const Divider(height: 1),
@@ -1269,7 +1261,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         ? Center(
                             child: Text(
                               '첫 번째 댓글을 달아보세요',
-                              style: TextStyle(color: subColor, fontSize: 14),
+                              style: AppTextStyles.body.copyWith(color: subColor),
                             ),
                           )
                         : ListView.builder(
@@ -1299,7 +1291,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                     children: [
                       Text(
                         '@$_replyTo 에게 답글 작성 중',
-                        style: TextStyle(fontSize: 12, color: subColor),
+                        style: AppTextStyles.bodySm.copyWith(color: subColor),
                       ),
                       const Spacer(),
                       GestureDetector(
@@ -1321,7 +1313,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                       const SizedBox(width: 6),
                       Text(
                         '댓글 수정 중',
-                        style: TextStyle(fontSize: 12, color: subColor),
+                        style: AppTextStyles.bodySm.copyWith(color: subColor),
                       ),
                       const Spacer(),
                       GestureDetector(
@@ -1355,11 +1347,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         child: Center(
                           child: Text(
                             '나',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white : Colors.black,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black),
                           ),
                         ),
                       ),
@@ -1368,10 +1356,10 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         child: TextField(
                           controller: _ctrl,
                           focusNode: _focusNode,
-                          style: const TextStyle(fontSize: 14),
+                          style: AppTextStyles.body,
                           decoration: InputDecoration(
                             hintText: _editingId != null ? '댓글 수정...' : '댓글 달기...',
-                            hintStyle: TextStyle(color: subColor, fontSize: 14),
+                            hintStyle: AppTextStyles.body.copyWith(color: subColor),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(22),
                               borderSide: BorderSide(color: divColor),
@@ -1398,13 +1386,9 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                           onTap: val.text.trim().isNotEmpty ? _submit : null,
                           child: Text(
                             _editingId != null ? '수정' : '게시',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: val.text.trim().isNotEmpty
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: val.text.trim().isNotEmpty
                                   ? accent
-                                  : subColor,
-                            ),
+                                  : subColor),
                           ),
                         ),
                       ),
@@ -1505,13 +1489,13 @@ class _CommentTileState extends State<_CommentTile> {
                           onTap: goToProfile,
                           child: Text(
                             c.user,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ),
                       const TextSpan(text: '  '),
                       TextSpan(
-                        style: const TextStyle(fontSize: 13),
+                        style: AppTextStyles.bodySm,
                         children: _buildContentSpans(c.text, context.accentColor),
                       ),
                     ],
@@ -1520,17 +1504,13 @@ class _CommentTileState extends State<_CommentTile> {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Text(c.timeAgo, style: TextStyle(fontSize: 11, color: widget.subColor)),
+                    Text(c.timeAgo, style: AppTextStyles.bodySm.copyWith(color: widget.subColor)),
                     const SizedBox(width: 14),
                     GestureDetector(
                       onTap: () => widget.onReply(c.userKey.isNotEmpty ? c.userKey : c.user),
                       child: Text(
                         '답글 달기',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: widget.subColor,
-                        ),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: widget.subColor),
                       ),
                     ),
                   ],

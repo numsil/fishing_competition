@@ -10,6 +10,7 @@ import '../../data/league_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class LeagueScreen extends ConsumerStatefulWidget {
   const LeagueScreen({super.key});
@@ -100,7 +101,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
                 hintText: '지역, 대회명으로 검색',
-                hintStyle: TextStyle(color: sub, fontSize: 14),
+                hintStyle: AppTextStyles.body.copyWith(color: sub),
                 prefixIcon: Icon(LucideIcons.search, color: sub, size: AppIconSize.md),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
@@ -134,13 +135,9 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                   child: Center(
                     child: Text(
                       _filters[i],
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _filter == i
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: _filter == i
                             ? (context.isDark ? Colors.black : Colors.white)
-                            : AppColors.textSecondary,
-                      ),
+                            : AppColors.textSecondary),
                     ),
                   ),
                 ),
@@ -311,11 +308,7 @@ class _LeagueItem extends StatelessWidget {
                   ),
                   child: Text(
                     statusText,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: statusColor,
-                    ),
+                    style: AppTextStyles.label.copyWith(color: statusColor),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -324,7 +317,7 @@ class _LeagueItem extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -340,12 +333,12 @@ class _LeagueItem extends StatelessWidget {
                   child: Text(location,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: sub)),
+                      style: AppTextStyles.bodySm.copyWith(color: sub)),
                 ),
                 const SizedBox(width: 12),
                 Icon(LucideIcons.calendar, size: 12, color: sub),
                 const SizedBox(width: 4),
-                Text(date, style: TextStyle(fontSize: 12, color: sub)),
+                Text(date, style: AppTextStyles.bodySm.copyWith(color: sub)),
                 if (hostUsername.isNotEmpty) ...[
                   const SizedBox(width: 12),
                   Icon(LucideIcons.user, size: 12, color: sub),
@@ -354,7 +347,7 @@ class _LeagueItem extends StatelessWidget {
                     child: Text(hostUsername,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: sub)),
+                        style: AppTextStyles.bodySm.copyWith(color: sub)),
                   ),
                 ],
               ],
@@ -368,7 +361,7 @@ class _LeagueItem extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     '${DateFormat('HH:mm').format(startTime)} ~ ${DateFormat('HH:mm').format(endTime)}',
-                    style: TextStyle(fontSize: 12, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                   ),
                 ],
               ),
@@ -381,7 +374,7 @@ class _LeagueItem extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('$participants / $max명', style: TextStyle(fontSize: 11, color: sub)),
+                      Text('$participants / $max명', style: AppTextStyles.bodySm.copyWith(color: sub)),
                       const SizedBox(height: 4),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(2),
@@ -403,13 +396,9 @@ class _LeagueItem extends StatelessWidget {
                   children: [
                     Text(
                       prize,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: context.accentColor,
-                      ),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: context.accentColor),
                     ),
-                    Text(rule, style: TextStyle(fontSize: 11, color: sub)),
+                    Text(rule, style: AppTextStyles.bodySm.copyWith(color: sub)),
                   ],
                 ),
               ],
@@ -444,11 +433,7 @@ class _VisibilityBadge extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
+            style: AppTextStyles.label.copyWith(color: color),
           ),
         ],
       ),

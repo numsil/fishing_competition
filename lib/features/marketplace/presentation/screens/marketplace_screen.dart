@@ -9,6 +9,7 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 const _categories = ['전체', '낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -107,13 +108,9 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                   ),
                   child: Text(
                     cat,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                      color: selected
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400, color: selected
                           ? (isDark ? Colors.black : Colors.white)
-                          : (isDark ? Colors.white70 : Colors.black87),
-                    ),
+                          : (isDark ? Colors.white70 : Colors.black87)),
                   ),
                 ),
               );
@@ -268,11 +265,7 @@ class _MarketplaceCard extends StatelessWidget {
                         ),
                         child: Text(
                           item.statusLabel,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
+                          style: AppTextStyles.label.copyWith(color: Colors.white),
                         ),
                       ),
                     ),
@@ -289,20 +282,12 @@ class _MarketplaceCard extends StatelessWidget {
                     item.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : Colors.black87,
-                    ),
+                    style: AppTextStyles.bodySm.copyWith(color: isDark ? Colors.white : Colors.black87),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     item.price <= 0 ? '가격 미정' : item.formattedPrice,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? AppColors.accent : AppColors.navy,
-                    ),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: isDark ? AppColors.accent : AppColors.navy),
                   ),
                   const SizedBox(height: 4),
                   Row(
@@ -314,7 +299,7 @@ class _MarketplaceCard extends StatelessWidget {
                           item.username,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.grey),
                         ),
                       ),
                     ],
@@ -404,20 +389,12 @@ class _MarketplaceListCard extends StatelessWidget {
                       item.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       item.price <= 0 ? '가격 미정' : item.formattedPrice,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? AppColors.accent : AppColors.navy,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: isDark ? AppColors.accent : AppColors.navy),
                     ),
                   ],
                 ),
@@ -438,11 +415,7 @@ class _MarketplaceListCard extends StatelessWidget {
                     ),
                     child: Text(
                       item.statusLabel,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.label.copyWith(color: Colors.white),
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -453,7 +426,7 @@ class _MarketplaceListCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                      style: AppTextStyles.bodySm.copyWith(color: Colors.grey),
                     ),
                   ),
                 ],

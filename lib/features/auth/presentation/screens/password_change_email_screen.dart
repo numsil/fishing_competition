@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 1단계: 이메일 입력 → OTP 발송.
 /// 로그인 상태면 이메일 자동 채움 + 잠금 (다른 사람 계정 비번 변경 방지).
@@ -81,7 +82,7 @@ class _PasswordChangeEmailScreenState
                   _isLoggedIn
                       ? '아래 이메일로 인증 코드를 발송합니다.'
                       : '가입 시 사용한 이메일을 입력하세요.\n가입된 이메일이 아닐 경우 코드가 발송되지 않습니다.',
-                  style: TextStyle(fontSize: 13, color: sub, height: 1.5),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
@@ -113,7 +114,7 @@ class _PasswordChangeEmailScreenState
                 Text(
                   '· 인증 코드는 1시간 동안 유효합니다.\n'
                   '· 메일이 도착하지 않으면 스팸함 또는 가입 여부를 확인해주세요.',
-                  style: TextStyle(fontSize: 11, color: sub, height: 1.6),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.6),
                 ),
               ],
             ),

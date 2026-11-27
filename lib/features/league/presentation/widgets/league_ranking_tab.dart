@@ -11,6 +11,7 @@ import '../../data/league_repository.dart';
 import '../../data/league_team_model.dart';
 import '../screens/league_participant_detail_screen.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class LeagueRankingTab extends ConsumerWidget {
   const LeagueRankingTab({
@@ -55,13 +56,11 @@ class LeagueRankingTab extends ConsumerWidget {
                   color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
               const SizedBox(height: 12),
               Text(preStart ? '아직 참가자가 없습니다' : '아직 조과 기록이 없습니다',
-                  style: TextStyle(fontSize: 14,
-                      color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
+                  style: AppTextStyles.body.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
               if (showRegisterHint && league.status == 'in_progress') ...[
                 const SizedBox(height: 8),
                 Text('아래 버튼으로 첫 조과를 등록해보세요!',
-                    style: TextStyle(fontSize: 13, color: accent,
-                        fontWeight: FontWeight.w600)),
+                    style: AppTextStyles.bodySm.copyWith(color: accent, fontWeight: FontWeight.w600)),
               ],
             ]),
           );
@@ -216,11 +215,7 @@ class LeagueRankCard extends StatelessWidget {
                       child: Center(
                         child: Text(
                           '$rank',
-                          style: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
+                          style: AppTextStyles.label.copyWith(color: Colors.white),
                         ),
                       ),
                     ),
@@ -233,15 +228,14 @@ class LeagueRankCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Text(entry.username,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                 if (entry.isLunker) ...[
                   const SizedBox(width: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
                         color: AppColors.gold, borderRadius: BorderRadius.circular(4)),
-                    child: const Text('런커', style: TextStyle(
-                        fontSize: 9, fontWeight: FontWeight.w800, color: Colors.black)),
+                    child: Text('런커', style: AppTextStyles.label.copyWith(color: Colors.black)),
                   ),
                 ],
               ]),
@@ -262,7 +256,7 @@ class LeagueRankCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(team?.name ?? '팀 미배정',
-                        style: TextStyle(fontSize: 11, color: sub)),
+                        style: AppTextStyles.bodySm.copyWith(color: sub)),
                   ]),
                 if (!preStart)
                   LeagueSubStat(
@@ -285,13 +279,9 @@ class LeagueRankCard extends StatelessWidget {
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(
                 _mainValue,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: rank == 1 ? AppColors.gold : accent,
-                ),
+                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: rank == 1 ? AppColors.gold : accent),
               ),
-              Text(_mainLabel, style: TextStyle(fontSize: 10, color: sub)),
+              Text(_mainLabel, style: AppTextStyles.label.copyWith(color: sub)),
             ]),
           ] else
             Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
@@ -312,7 +302,7 @@ class LeagueSubStat extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 11, color: sub),
       const SizedBox(width: 3),
-      Text(value, style: TextStyle(fontSize: 11, color: sub)),
+      Text(value, style: AppTextStyles.bodySm.copyWith(color: sub)),
     ]);
   }
 }

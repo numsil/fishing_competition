@@ -15,6 +15,7 @@ import '../../data/marketplace_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 const _categories = ['낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -184,19 +185,15 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                 const SizedBox(width: 6),
                 Text(
                   '사진 ${_images.length}/$_kMaxImages',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: _images.isEmpty
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: _images.isEmpty
                         ? Colors.grey
-                        : (isDark ? Colors.white : Colors.black87),
-                  ),
+                        : (isDark ? Colors.white : Colors.black87)),
                 ),
                 if (_images.isNotEmpty) ...[
                   const SizedBox(width: 6),
                   Text(
                     '(드래그로 순서 변경 · X로 삭제 · 탭하면 크게)',
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    style: AppTextStyles.bodySm.copyWith(color: Colors.grey),
                   ),
                 ],
               ],
@@ -214,13 +211,13 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                     color: isDark ? AppColors.surface1 : AppColors.lightBg,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(LucideIcons.camera, color: Colors.grey),
                         SizedBox(height: 4),
-                        Text('사진 추가 (최대 $_kMaxImages장)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        Text('사진 추가 (최대 $_kMaxImages장)', style: AppTextStyles.bodySm.copyWith(color: Colors.grey)),
                       ],
                     ),
                   ),
@@ -259,12 +256,12 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                             color: isDark ? AppColors.surface1 : AppColors.lightBg,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Column(
+                          child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(LucideIcons.plus, color: Colors.grey, size: AppIconSize.md),
                               SizedBox(height: 4),
-                              Text('사진 추가', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                              Text('사진 추가', style: AppTextStyles.label.copyWith(color: Colors.grey)),
                             ],
                           ),
                         ),
@@ -312,9 +309,9 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                                   color: accentColor,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   '대표',
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.black),
+                                  style: AppTextStyles.label.copyWith(color: Colors.black),
                                 ),
                               ),
                             ),
@@ -496,13 +493,9 @@ class _TradeTypeToggle extends StatelessWidget {
             ),
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: selected
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: selected
                     ? (isDark ? Colors.black : Colors.white)
-                    : (isDark ? Colors.white70 : Colors.black54),
-              ),
+                    : (isDark ? Colors.white70 : Colors.black54)),
             ),
           ),
         ),

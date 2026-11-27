@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 enum LegalDocType { terms, privacy }
 
@@ -387,11 +388,7 @@ class LegalDocumentScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Text(
           _body,
-          style: TextStyle(
-            fontSize: 13,
-            height: 1.6,
-            color: isDark ? Colors.white70 : Colors.black87,
-          ),
+          style: AppTextStyles.bodySm.copyWith(height: 1.6, color: isDark ? Colors.white70 : Colors.black87),
         ),
       ),
     );

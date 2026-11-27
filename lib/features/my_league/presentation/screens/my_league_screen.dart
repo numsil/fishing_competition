@@ -20,6 +20,7 @@ import '../../../feed/data/post_model.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 개인 기록 일괄 등록 시 한 번에 고를 수 있는 최대 사진 수.
 /// 순차 업로드라 장수가 늘수록 대기 시간이 길어져 상한을 둔다.
@@ -240,12 +241,12 @@ class _ActiveTab extends StatelessWidget {
                   color: AppColors.live,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: const Text('LIVE',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+                child: Text('LIVE',
+                    style: AppTextStyles.label.copyWith(color: Colors.white)),
               ),
               const SizedBox(width: 8),
               Text('진행중 리그 ${liveLeagues.length}개',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
             ]),
             const SizedBox(height: 10),
             ...liveLeagues.map((e) => _ActiveLeagueCard(
@@ -262,7 +263,7 @@ class _ActiveTab extends StatelessWidget {
           if (recruitingLeagues.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text('참여중인 리그 ${recruitingLeagues.length}개',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
             const SizedBox(height: 10),
             ...recruitingLeagues.map((e) => _ActiveLeagueCard(
                   league: e,
@@ -278,7 +279,7 @@ class _ActiveTab extends StatelessWidget {
           if (completedLeagues.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text('종료된 리그 ${completedLeagues.length}개',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
             const SizedBox(height: 10),
             ...completedLeagues.map((e) => _ActiveLeagueCard(
                   league: e,
@@ -342,7 +343,7 @@ class _MySummaryCard extends ConsumerWidget {
             children: [
               Icon(LucideIcons.trophy, size: AppIconSize.sm, color: AppColors.gold),
               const SizedBox(width: 8),
-              Text('내 시즌 현황', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+              Text('내 시즌 현황', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
             ],
           ),
           const SizedBox(height: 14),
@@ -373,9 +374,9 @@ class _SummaryItem extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: accent)),
+          Text(value, style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: accent)),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+          Text(label, style: AppTextStyles.label.copyWith(color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -454,23 +455,14 @@ class _ActiveLeagueCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Text('진행중',
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.live)),
+                        Text('진행중',
+                            style: AppTextStyles.label.copyWith(color: AppColors.live)),
                       ] else if (isUpcoming) ...[
                         Text('모집중',
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: accent)),
+                            style: AppTextStyles.label.copyWith(color: accent)),
                       ] else ...[
                         Text('종료',
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: sub)),
+                            style: AppTextStyles.label.copyWith(color: sub)),
                       ],
                     ],
                   ),
@@ -481,7 +473,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     league.title,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -500,7 +492,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     league.location,
-                    style: TextStyle(fontSize: 12, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -511,7 +503,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                     '$startStr ~ $endStr',
-                    style: TextStyle(fontSize: 12, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -523,7 +515,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     '${DateFormat('HH:mm').format(league.startTime)} ~ ${DateFormat('HH:mm').format(league.endTime)}',
-                    style: TextStyle(fontSize: 12, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                   ),
                 ],
               ],
@@ -600,9 +592,9 @@ class _RecordChip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 9, color: sub)),
+          Text(label, style: AppTextStyles.label.copyWith(color: sub)),
           const SizedBox(height: 2),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+          Text(value, style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: color)),
         ],
       ),
     );
@@ -716,7 +708,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                           Icon(LucideIcons.image, size: AppIconSize.sm, color: sub),
                           const SizedBox(width: 6),
                           Text('내 조과 앨범 ${posts.length}장',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                              style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
                           const Spacer(),
                           if (posts.isNotEmpty)
                             GestureDetector(
@@ -729,10 +721,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                               },
                               child: Text(
                                 _selectMode ? '취소' : '선택',
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: accent),
+                                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: accent),
                               ),
                             ),
                         ],
@@ -800,10 +789,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                                 child: Center(
                                                   child: Text(
                                                     '${selectedIndex + 1}',
-                                                    style: const TextStyle(
-                                                        color: Colors.white,
-                                                        fontSize: 11,
-                                                        fontWeight: FontWeight.w800),
+                                                    style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                                                   ),
                                                 ),
                                               )
@@ -828,8 +814,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                           ),
                                           child: Text(
                                             post.length != null ? '${post.length}cm' : '런커',
-                                            style: const TextStyle(
-                                                fontSize: 8, fontWeight: FontWeight.w800, color: Colors.black),
+                                            style: AppTextStyles.label.copyWith(color: Colors.black),
                                           ),
                                         ),
                                       ),
@@ -855,8 +840,8 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                             color: AppColors.dangerSolid.withValues(alpha: 0.9),
                                             borderRadius: BorderRadius.circular(4),
                                           ),
-                                          child: const Text('거부',
-                                              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
+                                          child: Text('거부',
+                                              style: AppTextStyles.label.copyWith(color: Colors.white)),
                                         ),
                                       )
                                     else if (post.reviewStatus == 'pending')
@@ -868,8 +853,8 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                             color: Colors.orange.withValues(alpha: 0.9),
                                             borderRadius: BorderRadius.circular(4),
                                           ),
-                                          child: const Text('인증중',
-                                              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
+                                          child: Text('인증중',
+                                              style: AppTextStyles.label.copyWith(color: Colors.white)),
                                         ),
                                       ),
                                   ],
@@ -978,8 +963,8 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                             await context.push(AppRoutes.personalCatch, extra: captured);
                           },
                           icon: const Icon(LucideIcons.camera, size: AppIconSize.lg),
-                          label: const Text('사진 촬영하기',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                          label: Text('사진 촬영하기',
+                              style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: accent,
                             foregroundColor: isDark ? Colors.black : Colors.white,
@@ -1039,7 +1024,7 @@ class _CatchDashboard extends StatelessWidget {
                   Icon(LucideIcons.fish, size: AppIconSize.sm, color: accent),
                   const SizedBox(width: 8),
                   Text('조과 대시보드',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
                 ],
               ),
               const SizedBox(height: 14),
@@ -1077,10 +1062,10 @@ class _EmptyCatchAlbum extends StatelessWidget {
               size: 52, color: isDark ? AppColors.surface3 : AppColors.lightDivider),
           const SizedBox(height: 16),
           Text('아직 조과 기록이 없어요',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sub)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
           const SizedBox(height: 6),
           Text('아래 "사진 촬영하기"로 첫 조과를 남겨보세요',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: sub)),
+              textAlign: TextAlign.center, style: AppTextStyles.bodySm.copyWith(color: sub)),
         ],
       ),
     );
@@ -1111,7 +1096,7 @@ class _EmptyStateWithCta extends StatelessWidget {
         children: [
           Icon(LucideIcons.search, size: 56, color: isDark ? AppColors.surface3 : AppColors.lightDivider),
           const SizedBox(height: 16),
-          Text(message, style: TextStyle(fontSize: 15, color: sub)),
+          Text(message, style: AppTextStyles.body.copyWith(color: sub)),
           const SizedBox(height: 20),
           AppButton(label: buttonLabel, onPressed: onTap),
         ],
@@ -1200,7 +1185,7 @@ class _MyLeaguesTab extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Text('개설한 리그 ${leagues.length}개',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
         const SizedBox(height: 10),
         ...leagues.map((league) => _MyLeagueCard(
               league: league,
@@ -1275,10 +1260,7 @@ class _MyLeagueCard extends ConsumerWidget {
                           const SizedBox(width: 4),
                         ],
                         Text(statusLabel,
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: statusColor)),
+                            style: AppTextStyles.label.copyWith(color: statusColor)),
                       ],
                     ),
                   ),
@@ -1288,7 +1270,7 @@ class _MyLeagueCard extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       league.title,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1305,7 +1287,7 @@ class _MyLeagueCard extends ConsumerWidget {
                       children: [
                         Icon(LucideIcons.settings, size: 12, color: accent),
                         const SizedBox(width: 4),
-                        Text('관리', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: accent)),
+                        Text('관리', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent)),
                       ],
                     ),
                   ),
@@ -1321,7 +1303,7 @@ class _MyLeagueCard extends ConsumerWidget {
                   Flexible(
                     child: Text(
                       league.location,
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1332,7 +1314,7 @@ class _MyLeagueCard extends ConsumerWidget {
                   Flexible(
                     child: Text(
                       '$startStr ~ $endStr',
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1344,7 +1326,7 @@ class _MyLeagueCard extends ConsumerWidget {
                     const SizedBox(width: 3),
                     Text(
                       '${DateFormat('HH:mm').format(league.startTime)} ~ ${DateFormat('HH:mm').format(league.endTime)}',
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                   ],
                 ],
@@ -1405,11 +1387,7 @@ class _VisibilityBadge extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
+            style: AppTextStyles.label.copyWith(color: color),
           ),
         ],
       ),
@@ -1451,11 +1429,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
               const SizedBox(width: 6),
               Text(
                 '받은 초대 ${invites.length}건',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: accent,
-                ),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
               ),
             ],
           ),
@@ -1477,17 +1451,14 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
                           children: [
                             Text(
                               inv.leagueTitle ?? '리그',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               '${inv.inviterUsername ?? "호스트"}님이 초대했어요',
-                              style: TextStyle(fontSize: 12, color: sub),
+                              style: AppTextStyles.bodySm.copyWith(color: sub),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -1506,11 +1477,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
                           children: [
                             Text(
                               '보기',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: accent,
-                              ),
+                              style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
                             ),
                             const SizedBox(width: 2),
                             Icon(LucideIcons.chevronRight,
@@ -1531,7 +1498,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             '리그 상세에서 수락하거나 거절할 수 있어요',
-            style: TextStyle(fontSize: 11, color: sub),
+            style: AppTextStyles.bodySm.copyWith(color: sub),
           ),
         ],
       ),

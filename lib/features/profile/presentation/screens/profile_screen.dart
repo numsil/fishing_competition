@@ -28,6 +28,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -313,7 +314,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Text(profile.username, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                      Text(profile.username, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                       const SizedBox(width: 6),
                       if (profile.isLunkerClub) const _LunkerBadge(),
                       const Spacer(),
@@ -321,7 +322,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         future: PackageInfo.fromPlatform(),
                         builder: (_, snap) {
                           if (!snap.hasData) return const SizedBox();
-                          final versionText = Text('v${snap.data!.version}', style: TextStyle(fontSize: 11, color: sub));
+                          final versionText = Text('v${snap.data!.version}', style: AppTextStyles.bodySm.copyWith(color: sub));
                           if (!kDebugMode) return versionText;
                           return GestureDetector(
                             onLongPress: () => context.push(AppRoutes.widgetCatalog),
@@ -331,7 +332,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                 color: AppColors.warning.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text('v${snap.data!.version} DEV', style: TextStyle(fontSize: 11, color: AppColors.warning)),
+                              child: Text('v${snap.data!.version} DEV', style: AppTextStyles.bodySm.copyWith(color: AppColors.warning)),
                             ),
                           );
                         },
@@ -341,7 +342,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   const SizedBox(height: 2),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('@${profile.userKey}', style: TextStyle(fontSize: 12, color: sub)),
+                    child: Text('@${profile.userKey}', style: AppTextStyles.bodySm.copyWith(color: sub)),
                   ),
                   const SizedBox(height: 14),
                   // 버튼
@@ -354,7 +355,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         side: BorderSide(color: context.isDark ? AppColors.surface2 : AppColors.lightDivider),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      child: Text('프로필 수정', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.isDark ? Colors.white : Colors.black)),
+                      child: Text('프로필 수정', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: context.isDark ? Colors.white : Colors.black)),
                     )),
                     const SizedBox(width: 8),
                     OutlinedButton(
@@ -401,15 +402,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('역대 최대어', style: TextStyle(fontSize: 11, color: sub)),
+                            Text('역대 최대어', style: AppTextStyles.bodySm.copyWith(color: sub)),
                             Text(
                               '${profile.maxFishPost!.length!.toStringAsFixed(1)}cm',
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.gold),
+                              style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: AppColors.gold),
                             ),
                             Text(
                               '${DateFormat('yyyy.MM.dd').format(profile.maxFishPost!.createdAt)}'
                               '${profile.maxFishPost!.location != null && profile.maxFishPost!.location!.isNotEmpty ? " · ${profile.maxFishPost!.location}" : ""}',
-                              style: TextStyle(fontSize: 11, color: sub),
+                              style: AppTextStyles.bodySm.copyWith(color: sub),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ]),
@@ -418,7 +419,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         Column(children: [
                           Icon(LucideIcons.checkCircle, color: AppColors.gold, size: AppIconSize.sm),
                           const SizedBox(height: 2),
-                          const Text('인증', style: TextStyle(fontSize: 10, color: AppColors.gold)),
+                          Text('인증', style: AppTextStyles.label.copyWith(color: AppColors.gold)),
                         ]),
                       ]),
                     ),
@@ -480,7 +481,7 @@ class _LunkerBadge extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(LucideIcons.award, size: 10, color: AppColors.gold),
         const SizedBox(width: 4),
-        const Text('런커', style: TextStyle(fontSize: 9, color: AppColors.gold, fontWeight: FontWeight.w800)),
+        Text('런커', style: AppTextStyles.label.copyWith(color: AppColors.gold)),
       ]),
     );
   }
@@ -500,7 +501,7 @@ class _Grid extends ConsumerWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(LucideIcons.image, size: 48, color: isDark ? AppColors.surface3 : AppColors.lightTextSub),
               const SizedBox(height: 12),
-              Text('아직 게시물이 없어요', style: TextStyle(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub, fontSize: 14)),
+              Text('아직 게시물이 없어요', style: AppTextStyles.body.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
             ]),
           );
         }
@@ -547,7 +548,7 @@ class _Grid extends ConsumerWidget {
                       decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(4)),
                       child: Text(
                         post.length != null ? '${post.length}cm' : '런커',
-                        style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.black),
+                        style: AppTextStyles.label.copyWith(color: Colors.black),
                       ),
                     ),
                   ),

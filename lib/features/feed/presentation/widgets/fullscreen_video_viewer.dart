@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../providers/video_mute_provider.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 동영상 풀스크린 뷰어.
 /// - 가로/세로 회전 지원 (디바이스 회전에 맞춰 동영상이 채워짐)
@@ -340,8 +341,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                             const Spacer(),
                             Text(
                               '${_formatDuration(c.value.position)} / ${_formatDuration(c.value.duration)}',
-                              style: const TextStyle(
-                                  color: Colors.white, fontSize: 12),
+                              style: AppTextStyles.bodySm.copyWith(color: Colors.white),
                             ),
                           ],
                         ),

@@ -14,6 +14,7 @@ import '../../data/verification_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class VerificationDetailScreen extends ConsumerStatefulWidget {
   const VerificationDetailScreen({super.key, required this.request});
@@ -123,17 +124,14 @@ class _VerificationDetailScreenState
                                 req.submitterName.isNotEmpty
                                     ? req.submitterName[0].toUpperCase()
                                     : '?',
-                                style: const TextStyle(fontSize: 14),
+                                style: AppTextStyles.body,
                               )
                             : null,
                       ),
                       const SizedBox(width: 10),
                       Text(
                         req.submitterName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -164,13 +162,9 @@ class _VerificationDetailScreenState
                     Center(
                       child: Text(
                         req.myVote == 'approve' ? '✅ 승인 완료' : '❌ 거부 완료',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: req.myVote == 'approve'
+                        style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: req.myVote == 'approve'
                               ? Colors.green
-                              : Colors.red,
-                        ),
+                              : Colors.red),
                       ),
                     )
                   else
@@ -239,13 +233,13 @@ class _InfoRow extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 13),
+              style: AppTextStyles.bodySm,
               overflow: TextOverflow.ellipsis,
             ),
           ),

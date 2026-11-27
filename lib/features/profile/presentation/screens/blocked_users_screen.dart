@@ -10,6 +10,7 @@ import '../../../auth/data/auth_repository.dart';
 import '../../../dm/data/dm_repository.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 본인이 차단한 사용자 목록 + 해제 화면.
 /// Play Store UGC 정책상 사용자가 본인 차단 내역을 직접 확인·해제할 수 있어야 한다.
@@ -95,7 +96,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                 const SizedBox(height: 80),
                 Center(
                   child: Text('차단 목록을 불러오지 못했습니다',
-                      style: TextStyle(color: sub, fontSize: 13)),
+                      style: AppTextStyles.bodySm.copyWith(color: sub)),
                 ),
               ]);
             }
@@ -108,7 +109,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                     Icon(LucideIcons.ban, size: 48, color: sub),
                     const SizedBox(height: 12),
                     Text('차단한 사용자가 없습니다',
-                        style: TextStyle(color: sub, fontSize: 14)),
+                        style: AppTextStyles.body.copyWith(color: sub)),
                   ]),
                 ),
               ]);
@@ -129,7 +130,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                   title: Text(u.username,
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('@${u.userKey}',
-                      style: TextStyle(color: sub, fontSize: 12)),
+                      style: AppTextStyles.bodySm.copyWith(color: sub)),
                   trailing: TextButton(
                     onPressed: busy ? null : () => _unblock(u),
                     style: TextButton.styleFrom(

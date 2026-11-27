@@ -26,6 +26,7 @@ import '../../../report/presentation/widgets/report_reason_sheet.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   const PostDetailScreen({super.key, required this.post});
@@ -243,12 +244,12 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Text(p.username,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                       ]),
                       if (p.userKey.isNotEmpty)
-                        Text('@${p.userKey}', style: TextStyle(fontSize: 11, color: subColor)),
+                        Text('@${p.userKey}', style: AppTextStyles.bodySm.copyWith(color: subColor)),
                       if (p.location != null)
-                        Text(p.location!, style: TextStyle(fontSize: 11, color: subColor)),
+                        Text(p.location!, style: AppTextStyles.bodySm.copyWith(color: subColor)),
                     ]),
                   ),
                 ),
@@ -282,8 +283,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 if (_likeCount > 0) ...[
                   const SizedBox(width: 4),
                   Text('$_likeCount',
-                      style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600, color: iconColor)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor)),
                 ],
                 const SizedBox(width: 16),
                 GestureDetector(
@@ -294,8 +294,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 if (p.commentsCount > 0) ...[
                   const SizedBox(width: 4),
                   Text('${p.commentsCount}',
-                      style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600, color: iconColor)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor)),
                 ],
                 const SizedBox(width: 16),
                 GestureDetector(
@@ -324,7 +323,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     Icon(LucideIcons.fish, size: AppIconSize.sm, color: context.accentColor),
                     const SizedBox(width: 8),
                     Text('${p.length}cm',
-                        style: TextStyle(fontSize: 13, color: context.accentColor, fontWeight: FontWeight.w700)),
+                        style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700)),
                   ]),
                 ),
               ),
@@ -336,10 +335,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 child: Text.rich(
                   TextSpan(children: [
                     TextSpan(text: p.username,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700)),
                     const TextSpan(text: '  '),
                     TextSpan(text: _stripHashtags(p.caption!),
-                        style: const TextStyle(fontSize: 13)),
+                        style: AppTextStyles.bodySm),
                   ]),
                 ),
               ),
@@ -350,8 +349,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: Text(
                   hashTags.join('  '),
-                  style: TextStyle(fontSize: 13,
-                      color: context.isDark ? AppColors.info : AppColors.info),
+                  style: AppTextStyles.bodySm.copyWith(color: context.isDark ? AppColors.info : AppColors.info),
                 ),
               ),
 
@@ -364,7 +362,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   _comments.isEmpty
                       ? '댓글 달기...'
                       : '댓글 ${_comments.length}개 모두 보기',
-                  style: TextStyle(fontSize: 13, color: subColor),
+                  style: AppTextStyles.bodySm.copyWith(color: subColor),
                 ),
               ),
             ),
@@ -376,9 +374,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 child: Text.rich(
                   TextSpan(children: [
                     TextSpan(text: _comments.last.user,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700)),
                     const TextSpan(text: '  '),
-                    TextSpan(text: _comments.last.text, style: const TextStyle(fontSize: 13)),
+                    TextSpan(text: _comments.last.text, style: AppTextStyles.bodySm),
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -390,7 +388,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
               child: Text(
                 _timeAgo(p.createdAt),
-                style: TextStyle(fontSize: 11, color: subColor),
+                style: AppTextStyles.bodySm.copyWith(color: subColor),
               ),
             ),
           ],
@@ -524,9 +522,9 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                 decoration: BoxDecoration(
                     color: isDark ? AppColors.surface3 : AppColors.lightDivider,
                     borderRadius: BorderRadius.circular(2))),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 14),
-              child: Text('댓글', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              child: Text('댓글', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
             ),
             const Divider(height: 1),
             Expanded(
@@ -534,7 +532,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   ? Center(child: CircularProgressIndicator(color: accent, strokeWidth: 2))
                   : _localComments.isEmpty
                       ? Center(child: Text('첫 번째 댓글을 달아보세요',
-                          style: TextStyle(color: subColor, fontSize: 14)))
+                          style: AppTextStyles.body.copyWith(color: subColor)))
                       : ListView.builder(
                           controller: _scrollCtrl,
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -566,12 +564,12 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                                     child: GestureDetector(
                                       onTap: goToProfile,
                                       child: Text(c.user,
-                                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                                          style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700)),
                                     ),
                                   ),
                                   const TextSpan(text: '  '),
                                   TextSpan(
-                                    style: const TextStyle(fontSize: 13),
+                                    style: AppTextStyles.bodySm,
                                     children: _buildContentSpans(c.text, context.accentColor),
                                   ),
                                 ]))),
@@ -592,10 +590,10 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   Expanded(
                     child: TextField(
                       controller: _ctrl,
-                      style: const TextStyle(fontSize: 14),
+                      style: AppTextStyles.body,
                       decoration: InputDecoration(
                         hintText: '댓글 달기...',
-                        hintStyle: TextStyle(color: subColor, fontSize: 14),
+                        hintStyle: AppTextStyles.body.copyWith(color: subColor),
                         border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(22),
                             borderSide: BorderSide(color: divColor)),
@@ -619,8 +617,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                     builder: (_, val, __) => GestureDetector(
                       onTap: val.text.trim().isNotEmpty ? _submit : null,
                       child: Text('게시',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
-                              color: val.text.trim().isNotEmpty ? context.accentColor : subColor)),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: val.text.trim().isNotEmpty ? context.accentColor : subColor)),
                     ),
                   ),
                 ]),

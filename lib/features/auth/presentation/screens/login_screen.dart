@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -93,7 +94,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 8),
                     Text(
                       '우리 동네 낚시 리그 & 조과 SNS',
-                      style: TextStyle(fontSize: 13, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                   ],
                 ),
@@ -143,7 +144,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: () => context.push(AppRoutes.passwordChange),
-                        child: Text('비밀번호 찾기', style: TextStyle(color: sub, fontSize: 12)),
+                        child: Text('비밀번호 찾기', style: AppTextStyles.bodySm.copyWith(color: sub)),
                       ),
                     ),
                     AppButton(
@@ -158,10 +159,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('계정이 없으신가요?  ', style: TextStyle(color: sub, fontSize: 13)),
+                  Text('계정이 없으신가요?  ', style: AppTextStyles.bodySm.copyWith(color: sub)),
                   GestureDetector(
                     onTap: () => context.go(AppRoutes.signup),
-                    child: Text('회원가입', style: TextStyle(color: context.accentColor, fontWeight: FontWeight.w700, fontSize: 13)),
+                    child: Text('회원가입', style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700)),
                   ),
                 ],
               ),

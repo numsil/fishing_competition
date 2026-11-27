@@ -20,6 +20,7 @@ import 'marketplace_upload_screen.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class MarketplaceDetailScreen extends ConsumerWidget {
   const MarketplaceDetailScreen({super.key, required this.item});
@@ -196,16 +197,12 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                           children: [
                             Text(
                               item.title,
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : Colors.black,
-                              ),
+                              style: AppTextStyles.h2.copyWith(color: isDark ? Colors.white : Colors.black),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               formatTimeAgo(item.createdAt),
-                              style: const TextStyle(fontSize: 12, color: Colors.grey),
+                              style: AppTextStyles.bodySm.copyWith(color: Colors.grey),
                             ),
                           ],
                         ),
@@ -230,11 +227,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: isDark ? Colors.white : Colors.black87,
-                                ),
+                                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87),
                               ),
                             ],
                           ),
@@ -249,11 +242,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                     item.price <= 0
                         ? '가격 미정'
                         : (item.isBuy ? '희망가 ${item.formattedPrice}' : item.formattedPrice),
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? AppColors.accent : AppColors.navy,
-                    ),
+                    style: AppTextStyles.h1.copyWith(color: isDark ? AppColors.accent : AppColors.navy),
                   ),
 
                   if (item.location != null) ...[
@@ -262,7 +251,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                       children: [
                         const Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: Colors.grey),
                         const SizedBox(width: 4),
-                        Text(item.location!, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+                        Text(item.location!, style: AppTextStyles.bodySm.copyWith(color: Colors.grey)),
                       ],
                     ),
                   ],
@@ -273,11 +262,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                   if (item.description != null && item.description!.isNotEmpty)
                     Text(
                       item.description!,
-                      style: TextStyle(
-                        fontSize: 15,
-                        height: 1.6,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
+                      style: AppTextStyles.body.copyWith(height: 1.6, color: isDark ? Colors.white70 : Colors.black87),
                     ),
 
                   // 개인 간 거래 면책 안내 (판매글·구매글 공통)
@@ -379,7 +364,7 @@ class _TradeDisclaimer extends StatelessWidget {
           Expanded(
             child: Text(
               '개인 간 거래로 발생한 분쟁·사기·피해에 대해 낚스타는 책임지지 않습니다. 거래 시 주의하세요.',
-              style: TextStyle(fontSize: 12, height: 1.5, color: fg),
+              style: AppTextStyles.bodySm.copyWith(height: 1.5, color: fg),
             ),
           ),
         ],
@@ -456,11 +441,7 @@ class _ImageCarouselState extends State<_ImageCarousel> {
                 ),
                 child: Text(
                   '${_current + 1} / ${images.length}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -580,7 +561,7 @@ class _Badge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
+        style: AppTextStyles.bodySm.copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
   }

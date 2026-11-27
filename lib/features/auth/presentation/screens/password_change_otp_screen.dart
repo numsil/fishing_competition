@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 2단계: OTP + 새 비밀번호 입력.
 /// 성공 시 자동 로그인 상태가 되어 피드로 이동.
@@ -113,17 +114,13 @@ class _PasswordChangeOtpScreenState
               children: [
                 Text(
                   '${widget.email} 으로 인증 코드를 발송했습니다.\n메일에 적힌 코드를 입력해주세요.\n(가입된 이메일이 아니면 메일이 발송되지 않습니다)',
-                  style: TextStyle(fontSize: 13, color: sub, height: 1.5),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                 ),
                 const SizedBox(height: 24),
                 // OTP (Supabase 설정에 따라 6~8자리)
                 Text(
                   '인증 코드',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: sub,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -132,11 +129,7 @@ class _PasswordChangeOtpScreenState
                   autofillHints: const [AutofillHints.oneTimeCode],
                   maxLength: 8,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    letterSpacing: 8,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTextStyles.h2.copyWith(letterSpacing: 8),
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                   ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 피드 이미지를 풀스크린으로 띄우는 뷰어.
 /// - 핀치 줌 / 더블탭 줌 / 드래그 이동
@@ -167,11 +168,7 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
                         ),
                         child: Text(
                           '${_page + 1} / ${widget.urls.length}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                       ),
                   ],

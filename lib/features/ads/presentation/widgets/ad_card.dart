@@ -13,6 +13,7 @@ import '../../data/ad_model.dart';
 import '../../data/ad_repository.dart';
 import 'ad_video_player.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 피드 광고 카드.
 /// - 카드 가시 영역이 50%+ 들어왔을 때 view 이벤트 기록 (세션 내 1회만)
@@ -100,14 +101,9 @@ class _AdCardState extends ConsumerState<AdCard> {
                         color: Colors.black.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text(
+                      child: Text(
                         '광고',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          letterSpacing: 0.2,
-                        ),
+                        style: AppTextStyles.label.copyWith(color: Colors.white, letterSpacing: 0.2),
                       ),
                     ),
                   ),
@@ -127,10 +123,7 @@ class _AdCardState extends ConsumerState<AdCard> {
                       children: [
                         Text(
                           ad.title,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -138,10 +131,7 @@ class _AdCardState extends ConsumerState<AdCard> {
                           const SizedBox(height: 2),
                           Text(
                             ad.body!,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: sub,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(color: sub),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),

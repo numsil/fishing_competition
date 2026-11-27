@@ -23,6 +23,7 @@ import '../widgets/catch_review_tab.dart';
 import '../widgets/league_ranking_tab.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 // ─────────────────────────────────────────────────────────────────
 //  상태 enum
@@ -334,8 +335,8 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
               if (league.status != 'completed' && league.status != 'canceled')
                 TextButton(
                   onPressed: () => _deleteLeague(context, league),
-                  child: const Text('리그삭제',
-                      style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w700, fontSize: 14)),
+                  child: Text('리그삭제',
+                      style: AppTextStyles.body.copyWith(color: AppColors.danger, fontWeight: FontWeight.w700)),
                 ),
               TextButton(
                 onPressed: () async {
@@ -348,7 +349,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                   ref.invalidate(leagueDetailProvider(widget.leagueId));
                 },
                 child: Text('수정',
-                    style: TextStyle(color: context.accentColor, fontWeight: FontWeight.w700, fontSize: 14)),
+                    style: AppTextStyles.body.copyWith(color: context.accentColor, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -560,10 +561,7 @@ class _PendingTabLabel extends ConsumerWidget {
               ),
               child: Text(
                 '${pending.length}',
-                style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white),
+                style: AppTextStyles.label.copyWith(color: Colors.white),
               ),
             ),
           ],
@@ -727,7 +725,7 @@ class _StatusCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(name,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ),
@@ -737,7 +735,7 @@ class _StatusCard extends StatelessWidget {
 
           // 장소 + 날짜
           Text('$location  ·  $dateRange',
-              style: TextStyle(fontSize: 11, color: sub),
+              style: AppTextStyles.bodySm.copyWith(color: sub),
               maxLines: 1,
               overflow: TextOverflow.ellipsis),
           const SizedBox(height: 14),
@@ -781,10 +779,7 @@ class _StatusCard extends StatelessWidget {
               ),
               child: Center(
                 child: Text('대회가 종료되었습니다',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: sub)),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
               ),
             ),
         ],
@@ -822,10 +817,7 @@ class _StatusBadge extends StatelessWidget {
             const SizedBox(width: 5),
           ],
           Text(label,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: color)),
+              style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: color)),
         ],
       ),
     );
@@ -879,10 +871,10 @@ class _ParticipantsTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text('참가자가 없습니다',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sub)),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
                   const SizedBox(height: 6),
                   Text('초대 버튼을 눌러 참가자를 초대해보세요',
-                      style: TextStyle(fontSize: 12, color: sub.withValues(alpha: 0.7))),
+                      style: AppTextStyles.bodySm.copyWith(color: sub.withValues(alpha: 0.7))),
                 ],
               ),
             ),
@@ -985,11 +977,7 @@ class _ParticipantRow extends ConsumerWidget {
                       child: Center(
                         child: Text(
                           '$rank',
-                          style: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
+                          style: AppTextStyles.label.copyWith(color: Colors.white),
                         ),
                       ),
                     ),
@@ -1004,8 +992,7 @@ class _ParticipantRow extends ConsumerWidget {
                   Row(
                     children: [
                       Text(participant.name,
-                          style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700)),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                       if (isMe) ...[
                         const SizedBox(width: 6),
                         Container(
@@ -1014,22 +1001,19 @@ class _ParticipantRow extends ConsumerWidget {
                             color: accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Text('나', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: accent)),
+                          child: Text('나', style: AppTextStyles.label.copyWith(color: accent)),
                         ),
                       ],
                     ],
                   ),
                   const SizedBox(height: 2),
                   if (status == LeagueManageStatus.upcoming)
-                    Text('참가 신청', style: TextStyle(fontSize: 11, color: sub))
+                    Text('참가 신청', style: AppTextStyles.bodySm.copyWith(color: sub))
                   else if (participant.record != null)
                     Text(participant.record!,
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _rankColor))
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: _rankColor))
                   else
-                    Text('조과 없음', style: TextStyle(fontSize: 11, color: sub)),
+                    Text('조과 없음', style: AppTextStyles.bodySm.copyWith(color: sub)),
                 ],
               ),
             ),
@@ -1043,10 +1027,7 @@ class _ParticipantRow extends ConsumerWidget {
                 ),
                 child: Text(
                   _rankLabel,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: _rankColor),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: _rankColor),
                 ),
               ),
             if (canKick && !isMe) ...[
@@ -1120,7 +1101,7 @@ class _PendingTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text('대기 중인 참가 신청이 없습니다',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sub)),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
                 ],
               ),
             ),
@@ -1143,7 +1124,7 @@ class _PendingTab extends StatelessWidget {
               child: Row(
                 children: [
                   Text('${pending.length}건 대기 중',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sub)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: sub)),
                   const Spacer(),
                   TextButton(
                     onPressed: () {
@@ -1152,7 +1133,7 @@ class _PendingTab extends StatelessWidget {
                       }
                     },
                     child: Text('전체 수락',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent)),
                   ),
                 ],
               ),
@@ -1177,8 +1158,8 @@ class _PendingTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(p.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                      Text('신청 ${p.joinDate}', style: TextStyle(fontSize: 11, color: sub)),
+                      Text(p.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                      Text('신청 ${p.joinDate}', style: AppTextStyles.bodySm.copyWith(color: sub)),
                     ],
                   ),
                 ),
@@ -1242,14 +1223,9 @@ class _StartButton extends StatelessWidget {
                   child: const Icon(LucideIcons.play, size: AppIconSize.sm, color: Colors.white),
                 ),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   '대회 시작하기',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.3,
-                  ),
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.3),
                 ),
               ],
             ),
@@ -1283,12 +1259,8 @@ class _EndButton extends StatelessWidget {
           children: [
             const Icon(LucideIcons.x, size: AppIconSize.sm, color: AppColors.danger),
             const SizedBox(width: 8),
-            const Text('대회 종료',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.danger,
-                )),
+            Text('대회 종료',
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.danger)),
           ],
         ),
       ),

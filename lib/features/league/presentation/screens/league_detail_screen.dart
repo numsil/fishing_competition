@@ -28,6 +28,7 @@ import '../../../../core/widgets/slide_to_confirm.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class LeagueDetailScreen extends ConsumerWidget {
   const LeagueDetailScreen({super.key, required this.leagueId});
@@ -349,8 +350,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(_statusText,
-                        style: TextStyle(color: _statusColor, fontSize: 12,
-                            fontWeight: FontWeight.w700)),
+                        style: AppTextStyles.bodySm.copyWith(color: _statusColor, fontWeight: FontWeight.w700)),
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -358,7 +358,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                     children: [
                       Expanded(
                         child: Text(league.title,
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                            style: AppTextStyles.h2),
                       ),
                       if (league.hostUsername.isNotEmpty) ...[
                         const SizedBox(width: 12),
@@ -369,10 +369,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                             children: [
                               Text(
                                 '리그 개설자',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
-                                ),
+                                style: AppTextStyles.label.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                               ),
                               const SizedBox(height: 4),
                               Row(
@@ -387,11 +384,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                                   const SizedBox(width: 5),
                                   Text(
                                     league.hostUsername,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark ? Colors.white70 : Colors.black87,
-                                    ),
+                                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87),
                                   ),
                                 ],
                               ),
@@ -406,8 +399,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                     Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: accent),
                     const SizedBox(width: 4),
                     Text(league.location,
-                        style: TextStyle(fontSize: 13,
-                            color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
+                        style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
                   ]),
                   const SizedBox(height: 4),
                   Row(children: [
@@ -415,8 +407,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                     const SizedBox(width: 4),
                     Text(
                       '${DateFormat('yyyy.MM.dd').format(league.startTime)}  ~  ${DateFormat('yyyy.MM.dd').format(league.endTime)}',
-                      style: TextStyle(fontSize: 13,
-                          color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
+                      style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                     ),
                   ]),
                   if (league.startTime.hour != 0 || league.startTime.minute != 0 ||
@@ -427,8 +418,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                       const SizedBox(width: 4),
                       Text(
                         '${DateFormat('HH:mm').format(league.startTime)}  ~  ${DateFormat('HH:mm').format(league.endTime)}',
-                        style: TextStyle(fontSize: 13,
-                            color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
+                        style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                       ),
                     ]),
                   ],
@@ -558,11 +548,11 @@ class _InfoTab extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('참가 현황',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            Text('참가 현황',
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
             Text(
               '${league.participantsCount} / ${league.maxParticipants}명',
-              style: TextStyle(fontSize: 13, color: accent, fontWeight: FontWeight.w700),
+              style: AppTextStyles.bodySm.copyWith(color: accent, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -594,7 +584,7 @@ class _InfoTab extends StatelessWidget {
               Icon(LucideIcons.barChart2, size: AppIconSize.sm, color: accent),
               const SizedBox(width: 8),
               Text(_ruleLabel(league),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
             ]),
           ),
         ),
@@ -622,7 +612,7 @@ class _InfoTab extends StatelessWidget {
                       Icon(LucideIcons.medal, size: AppIconSize.sm, color: AppColors.gold),
                       const SizedBox(width: 8),
                       Text(line,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)),
                     ]),
                   ),
                 ).toList(),
@@ -644,11 +634,7 @@ class _InfoTab extends StatelessWidget {
               borderColor: divColor,
               child: Text(
                 league.description!,
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 1.7,
-                  color: isDark ? AppColors.textPrimary : AppColors.lightText,
-                ),
+                style: AppTextStyles.body.copyWith(height: 1.7, color: isDark ? AppColors.textPrimary : AppColors.lightText),
               ),
             ),
           ),
@@ -833,7 +819,7 @@ class _InfoSection extends StatelessWidget {
         Icon(icon, size: 15, color: accent),
         const SizedBox(width: 6),
         Text(title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
       ]),
       const SizedBox(height: 10),
       child,
@@ -997,13 +983,10 @@ class _BottomBar extends ConsumerWidget {
                       children: [
                         Icon(LucideIcons.clock, size: AppIconSize.md, color: AppColors.warning),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             '호스트 승인을 기다리는 중입니다',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
@@ -1031,13 +1014,9 @@ class _BottomBar extends ConsumerWidget {
                   color: AppColors.danger.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Text(
+                child: Text(
                   '참가가 거절되었습니다',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.danger,
-                  ),
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: AppColors.danger),
                 ),
               );
             }
@@ -1071,11 +1050,7 @@ class _BottomBar extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Text(
                       '초대받은 사람만 참여할 수 있어요',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                     ),
                   ],
                 ),
@@ -1134,11 +1109,10 @@ class _StatBox extends StatelessWidget {
         ),
         child: Column(children: [
           Text(value,
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: context.accentColor)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: context.accentColor)),
           const SizedBox(height: 2),
           Text(label,
-              style: TextStyle(fontSize: 11,
-                  color: context.isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
+              style: AppTextStyles.bodySm.copyWith(color: context.isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
         ]),
       ),
     );
@@ -1211,11 +1185,11 @@ class _InviteResponseSectionState
             children: [
               Icon(LucideIcons.mail, size: AppIconSize.md, color: accent),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   '이 리그에 초대받았어요',
                   style:
-                      TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                      AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],

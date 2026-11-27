@@ -231,10 +231,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
       return Center(
         child: Text(
           '첫 메시지를 보내보세요 🎣',
-          style: TextStyle(
-            color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
-            fontSize: 14,
-          ),
+          style: AppTextStyles.body.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
         ),
       );
     }
@@ -313,16 +310,12 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                   p.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   p.priceLabel,
-                  style: TextStyle(fontSize: 12, color: sub),
+                  style: AppTextStyles.bodySm.copyWith(color: sub),
                 ),
               ],
             ),
@@ -355,13 +348,10 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
             Expanded(
               child: TextField(
                 controller: _ctrl,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.white : Colors.black,
-                ),
+                style: AppTextStyles.body.copyWith(color: isDark ? Colors.white : Colors.black),
                 decoration: InputDecoration(
                   hintText: '메시지 입력...',
-                  hintStyle: TextStyle(color: sub, fontSize: 14),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   filled: true,
                   fillColor: isDark
                       ? AppColors.surface1
@@ -439,7 +429,7 @@ class _DateDivider extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
               '${dt.month}월 ${dt.day}일',
-              style: TextStyle(fontSize: 11, color: sub),
+              style: AppTextStyles.bodySm.copyWith(color: sub),
             ),
           ),
           Expanded(child: const Divider()),
@@ -503,7 +493,7 @@ class _MessageBubble extends StatelessWidget {
           children: [
             if (!isMe) const SizedBox(width: 38), // 아바타 폭만큼 들여쓰기 정렬
             if (isMe) ...[
-              Text(timeStr, style: TextStyle(fontSize: 10, color: subColor)),
+              Text(timeStr, style: AppTextStyles.label.copyWith(color: subColor)),
               const SizedBox(width: 4),
             ],
             ConstrainedBox(
@@ -514,7 +504,7 @@ class _MessageBubble extends StatelessWidget {
             ),
             if (!isMe) ...[
               const SizedBox(width: 4),
-              Text(timeStr, style: TextStyle(fontSize: 10, color: subColor)),
+              Text(timeStr, style: AppTextStyles.label.copyWith(color: subColor)),
             ],
           ],
         ),
@@ -544,7 +534,7 @@ class _MessageBubble extends StatelessWidget {
           Text(
             parsed.text,
             style:
-                TextStyle(fontSize: 14, color: textColor, height: 1.4),
+                AppTextStyles.body.copyWith(color: textColor, height: 1.4),
           ),
         if (hasLeagueLink) ...[
           if (parsed.text.isNotEmpty) const SizedBox(height: 8),
@@ -570,11 +560,7 @@ class _MessageBubble extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     '리그 보기',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: btnFg,
-                    ),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: btnFg),
                   ),
                   const SizedBox(width: 2),
                   Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: btnFg),
@@ -614,7 +600,7 @@ class _MessageBubble extends StatelessWidget {
           ],
           if (isMe) ...[
             Text(timeStr,
-                style: TextStyle(fontSize: 10, color: subColor)),
+                style: AppTextStyles.label.copyWith(color: subColor)),
             const SizedBox(width: 4),
           ],
           ConstrainedBox(
@@ -639,7 +625,7 @@ class _MessageBubble extends StatelessWidget {
           if (!isMe) ...[
             const SizedBox(width: 4),
             Text(timeStr,
-                style: TextStyle(fontSize: 10, color: subColor)),
+                style: AppTextStyles.label.copyWith(color: subColor)),
           ],
         ],
       ),
@@ -691,7 +677,7 @@ class _MarketItemCard extends ConsumerWidget {
               ),
               const SizedBox(width: 10),
               Text('매물 불러오는 중…',
-                  style: TextStyle(fontSize: 13, color: sub)),
+                  style: AppTextStyles.bodySm.copyWith(color: sub)),
             ],
           ),
         ),
@@ -741,31 +727,19 @@ class _MarketItemCard extends ConsumerWidget {
                   children: [
                     Text(
                       item.statusLabel,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: sub,
-                      ),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: sub),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       item.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black,
-                      ),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       item.formattedPrice,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : Colors.black,
-                      ),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black),
                     ),
                   ],
                 ),
@@ -794,7 +768,7 @@ class _MarketItemCard extends ConsumerWidget {
           ),
           const SizedBox(width: 10),
           Text('삭제된 매물',
-              style: TextStyle(fontSize: 13, color: sub)),
+              style: AppTextStyles.bodySm.copyWith(color: sub)),
         ],
       ),
     );

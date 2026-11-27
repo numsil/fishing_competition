@@ -264,14 +264,13 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                       children: [
                         Text(
                           u.username,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 14),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '@${u.userKey}',
-                          style: TextStyle(fontSize: 12, color: sub),
+                          style: AppTextStyles.bodySm.copyWith(color: sub),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -306,10 +305,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                                     )
                                   : Text(
                                       '팔로잉',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          color: isDark
+                                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark
                                               ? Colors.white
                                               : Colors.black),
                                     ),
@@ -337,10 +333,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                                     )
                                   : Text(
                                       '팔로우',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          color: isDark
+                                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark
                                               ? Colors.black
                                               : Colors.white),
                                     ),

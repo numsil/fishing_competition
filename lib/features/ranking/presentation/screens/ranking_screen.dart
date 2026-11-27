@@ -13,6 +13,7 @@ import '../../../auth/data/auth_repository.dart';
 import '../../../verification/data/verification_repository.dart';
 import '../../../verification/presentation/screens/verification_tab.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class RankingScreen extends ConsumerStatefulWidget {
   const RankingScreen({super.key});
@@ -287,7 +288,7 @@ class _SeasonDropdown extends StatelessWidget {
             isDense: true,
             icon: Icon(LucideIcons.chevronDown, size: AppIconSize.sm, color: accent),
             dropdownColor: isDark ? AppColors.surface1 : AppColors.lightSurface,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: accent),
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
             items: selectableYears.map((y) => DropdownMenuItem(
               value: y,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -362,10 +363,8 @@ class _ScorePodium extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   entry.username,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: isFirst ? 13 : 12,
-                  ),
+                  style: AppTextStyles.bodySm
+                      .copyWith(fontWeight: FontWeight.w700),
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                 ),
@@ -374,11 +373,8 @@ class _ScorePodium extends StatelessWidget {
               // 점수
               Text(
                 '${entry.score}pt',
-                style: TextStyle(
-                  fontSize: isFirst ? 14 : 12,
-                  fontWeight: FontWeight.w900,
-                  color: medal,
-                ),
+                style: (isFirst ? AppTextStyles.body : AppTextStyles.bodySm)
+                    .copyWith(fontWeight: FontWeight.w700, color: medal),
               ),
               const SizedBox(height: 6),
               // 포디움 바
@@ -397,11 +393,8 @@ class _ScorePodium extends StatelessWidget {
                 child: Center(
                   child: Text(
                     '$rank위',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: isFirst ? 18 : 15,
-                      color: medal,
-                    ),
+                    style: (isFirst ? AppTextStyles.h3 : AppTextStyles.body)
+                        .copyWith(fontWeight: FontWeight.w700, color: medal),
                   ),
                 ),
               ),
@@ -444,7 +437,7 @@ class _ScoreRankRow extends StatelessWidget {
         SizedBox(
           width: 28,
           child: Text('$rank',
-              style: TextStyle(fontWeight: FontWeight.w800, color: sub, fontSize: 15),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: sub),
               textAlign: TextAlign.center),
         ),
         const SizedBox(width: 10),
@@ -463,7 +456,7 @@ class _ScoreRankRow extends StatelessWidget {
         Expanded(
           child: Row(children: [
             Text(entry.username,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
             if (isMe) ...[
               const SizedBox(width: 6),
               Container(
@@ -473,14 +466,13 @@ class _ScoreRankRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text('나',
-                    style: TextStyle(
-                        fontSize: 10, fontWeight: FontWeight.w800, color: accent)),
+                    style: AppTextStyles.label.copyWith(color: accent)),
               ),
             ],
           ]),
         ),
         Text('${entry.score}pt',
-            style: TextStyle(fontWeight: FontWeight.w800, color: accent, fontSize: 15)),
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: accent)),
       ]),
     );
   }

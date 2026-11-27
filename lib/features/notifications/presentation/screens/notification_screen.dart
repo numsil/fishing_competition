@@ -12,6 +12,7 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../data/notification_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -56,10 +57,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                               : AppColors.lightDivider),
                       const SizedBox(height: 16),
                       Text('아직 알림이 없습니다',
-                          style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: context.isDark ? Colors.white : Colors.black)),
+                          style: AppTextStyles.h3.copyWith(color: context.isDark ? Colors.white : Colors.black)),
                     ],
                   ),
                 );
@@ -82,15 +80,13 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                 .deleteNotification(n.id),
                             backgroundColor: Colors.red,
                             foregroundColor: Colors.white,
-                            child: const Column(
+                            child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(LucideIcons.trash2, size: AppIconSize.lg),
                                 SizedBox(height: 4),
                                 Text('삭제',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600)),
+                                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)),
                               ],
                             ),
                           ),
@@ -119,20 +115,18 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(_label(n.type, n.actorUsername),
-                                      style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700)),
+                                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                                   const SizedBox(height: 3),
                                   Text(n.body,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 13, color: sub)),
+                                      style: AppTextStyles.bodySm.copyWith(color: sub)),
                                 ],
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(_formatTime(n.createdAt),
-                                style: TextStyle(fontSize: 11, color: sub)),
+                                style: AppTextStyles.bodySm.copyWith(color: sub)),
                           ],
                         ),
                       ),
