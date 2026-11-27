@@ -162,7 +162,6 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
             const SizedBox(height: 12),
             AppButton(
               label: '검색',
-              icon: LucideIcons.search,
               loading: _searching,
               onPressed: _searching ? null : _onSearch,
             ),

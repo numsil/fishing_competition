@@ -18,7 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// 테스트뿐이다. **영역별 수가 정확히 같아야 통과한다** — 늘면 실패하고,
 /// 줄면 숫자를 낮추라고 실패한다.
 const ratchet = <String, int>{
-  'league': 82,
+  'league': 81,
   'feed': 69,
   'marketplace': 52,
   'my_league': 48,

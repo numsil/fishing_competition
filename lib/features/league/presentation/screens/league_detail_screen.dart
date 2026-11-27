@@ -14,6 +14,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
@@ -888,46 +890,41 @@ class _BottomBar extends ConsumerWidget {
                 children: [
                   // 앨범 버튼 (리그 설정에서 허용한 경우만)
                   if (league.allowGallery) ...[
-                    SizedBox(
-                      width: 54, height: 54,
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          File? picked;
-                          try {
-                            final img = await ImagePicker().pickImage(
-                              source: ImageSource.gallery,
-                            );
-                            if (img != null) picked = File(img.path);
-                          } catch (e) {
-                            if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
-                            return;
-                          }
-                          if (picked == null || !context.mounted) return;
-                          final result = await Navigator.push<bool>(
-                            context,
-                            MaterialPageRoute(
-                              fullscreenDialog: true,
-                              builder: (_) => LeagueCatchScreen(league: league, initialImage: picked),
-                            ),
+                    // 테두리 대신 면으로 구분한다 (spec §3.2). 높이 48 은
+                    // 옆 AppButton 과 같다 — 어긋나면 조잡해 보인다.
+                    AppIconButton(
+                      icon: LucideIcons.folderOpen,
+                      size: AppIconButtonSize.lg,
+                      filled: true,
+                      semanticLabel: '갤러리에서 조과 사진 선택',
+                      onTap: () async {
+                        File? picked;
+                        try {
+                          final img = await ImagePicker().pickImage(
+                            source: ImageSource.gallery,
                           );
-                          if (result == true) ref.invalidate(leagueRankingProvider(league.id));
-                        },
-                        style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          side: BorderSide(color: accent.withValues(alpha: 0.6)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          backgroundColor: isDark ? AppColors.surface1 : Colors.white,
-                        ),
-                        child: Icon(LucideIcons.folderOpen, size: AppIconSize.lg, color: accent),
-                      ),
+                          if (img != null) picked = File(img.path);
+                        } catch (e) {
+                          if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
+                          return;
+                        }
+                        if (picked == null || !context.mounted) return;
+                        final result = await Navigator.push<bool>(
+                          context,
+                          MaterialPageRoute(
+                            fullscreenDialog: true,
+                            builder: (_) => LeagueCatchScreen(league: league, initialImage: picked),
+                          ),
+                        );
+                        if (result == true) ref.invalidate(leagueRankingProvider(league.id));
+                      },
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.md),
                   ],
                   // 카메라 버튼
                   Expanded(
                     child: AppButton(
                       label: '조과 사진 등록',
-                      icon: LucideIcons.camera,
                       onPressed: () async {
                         File? captured;
                         try {
@@ -999,7 +996,6 @@ class _BottomBar extends ConsumerWidget {
                     onPressed: cancelling ? null : onCancelJoin,
                     variant: AppButtonVariant.outline,
                     tone: AppButtonTone.error,
-                    icon: LucideIcons.userMinus,
                     loading: cancelling,
                   ),
                 ],
@@ -1028,7 +1024,6 @@ class _BottomBar extends ConsumerWidget {
                 onPressed: cancelling ? null : onCancelJoin,
                 variant: AppButtonVariant.outline,
                 tone: AppButtonTone.error,
-                icon: LucideIcons.userMinus,
                 loading: cancelling,
               );
             }
@@ -1064,7 +1059,6 @@ class _BottomBar extends ConsumerWidget {
               return AppButton(
                 label: '모집 마감',
                 onPressed: null,
-                icon: LucideIcons.ban,
                 disabledColor:
                     isDark ? AppColors.surface3 : AppColors.lightDivider,
                 disabledLabelColor:
@@ -1074,7 +1068,6 @@ class _BottomBar extends ConsumerWidget {
             return AppButton(
               label: '참가 신청하기',
               onPressed: joining ? null : onJoin,
-              icon: LucideIcons.userCheck,
               loading: joining,
             );
           },
@@ -1205,7 +1198,6 @@ class _InviteResponseSectionState
                 onPressed: _busy ? null : () => _respond(false),
                 variant: AppButtonVariant.outline,
                 tone: AppButtonTone.error,
-                icon: LucideIcons.x,
                 loading: _busy,
               ),
             ),
@@ -1215,7 +1207,6 @@ class _InviteResponseSectionState
               child: AppButton(
                 label: '수락하고 참가',
                 onPressed: _busy ? null : () => _respond(true),
-                icon: LucideIcons.userCheck,
                 loading: _busy,
               ),
             ),

@@ -5,8 +5,8 @@ import '../theme/app_icon_size.dart';
 import '../theme/app_radius.dart';
 import 'app_tappable.dart';
 
-/// 아이콘 버튼 크기. md 40 / sm 32.
-enum AppIconButtonSize { sm, md }
+/// 아이콘 버튼 크기. lg 48 / md 40 / sm 32.
+enum AppIconButtonSize { sm, md, lg }
 
 /// 아이콘 전용 버튼.
 ///
@@ -19,6 +19,8 @@ enum AppIconButtonSize { sm, md }
 ///   작으므로 리스트 로우 안쪽처럼 주변에 여백이 있는 곳에만 쓴다.
 ///   밀집 배치에서 44px 로 확장하면 레이아웃이 깨지기 때문에
 ///   `AppTappable` 의 최소 히트영역 확장은 끈다(`minHitSize: 0`).
+/// - `lg`(48)는 `AppButtonSize.lg` 와 높이가 같다. 라벨 버튼 옆에
+///   아이콘 전용 버튼을 나란히 둘 때만 쓴다 (높이가 어긋나면 조잡해진다).
 /// - [badge]는 안읽음 표시(피드·DM·알림·랭킹)용 점이다.
 class AppIconButton extends StatelessWidget {
   const AppIconButton({
@@ -51,18 +53,26 @@ class AppIconButton extends StatelessWidget {
   /// 우상단 안읽음 점.
   final bool badge;
 
-  static double boxOf(AppIconButtonSize size) =>
-      size == AppIconButtonSize.md ? 40 : 32;
+  static double boxOf(AppIconButtonSize size) => switch (size) {
+        AppIconButtonSize.lg => 48,
+        AppIconButtonSize.md => 40,
+        AppIconButtonSize.sm => 32,
+      };
 
-  static double _iconOf(AppIconButtonSize size) =>
-      size == AppIconButtonSize.md ? AppIconSize.md : AppIconSize.sm;
+  static double _iconOf(AppIconButtonSize size) => switch (size) {
+        AppIconButtonSize.lg || AppIconButtonSize.md => AppIconSize.md,
+        AppIconButtonSize.sm => AppIconSize.sm,
+      };
 
   static const double _badgeSize = 6;
 
   @override
   Widget build(BuildContext context) {
     final box = boxOf(size);
-    final br = size == AppIconButtonSize.md ? AppRadius.brMd : AppRadius.brSm;
+    // lg/md 는 AppButton 과 같은 brMd 로 맞춘다 — 나란히 놓였을 때
+    // 모서리가 어긋나 보이지 않게.
+    final br =
+        size == AppIconButtonSize.sm ? AppRadius.brSm : AppRadius.brMd;
 
     Widget content = Center(
       child: Icon(

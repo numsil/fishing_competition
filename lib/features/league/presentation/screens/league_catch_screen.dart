@@ -324,7 +324,6 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
           child: AppButton(
             label: '조과 등록하기',
             onPressed: _submitting ? null : _submit,
-            icon: LucideIcons.camera,
             loading: _submitting,
           ),
         ),

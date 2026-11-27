@@ -435,7 +435,6 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
           child: AppButton(
             label: '조과 기록하기',
             onPressed: _submitting ? null : _submit,
-            icon: LucideIcons.camera,
             loading: _submitting,
           ),
         ),

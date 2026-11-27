@@ -386,7 +386,6 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                   child: AppButton(
                     label: '팀 관리',
                     variant: AppButtonVariant.outline,
-                    icon: LucideIcons.users,
                     onPressed: () =>
                         context.push('/league/teams/${widget.leagueId}'),
                   ),
@@ -400,7 +399,6 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                   child: AppButton(
                     label: '유저 초대',
                     variant: AppButtonVariant.outline,
-                    icon: LucideIcons.userPlus,
                     onPressed: () {
                       Navigator.push(
                         context,

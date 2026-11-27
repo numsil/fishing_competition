@@ -269,7 +269,6 @@ class _CreateTeamFooterState extends ConsumerState<_CreateTeamFooter> {
             AppButton(
               label: '팀 만들기',
               variant: AppButtonVariant.secondary,
-              icon: LucideIcons.plus,
               loading: _busy,
               onPressed: _busy ? null : _create,
             ),

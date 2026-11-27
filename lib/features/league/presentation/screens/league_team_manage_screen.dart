@@ -159,7 +159,6 @@ class _LeagueTeamManageScreenState
                     if (_undoSnapshot != null) ...[
                       AppButton(
                         label: '되돌리기',
-                        icon: LucideIcons.undo2,
                         variant: AppButtonVariant.outline,
                         size: AppButtonSize.sm,
                         fullWidth: false,
@@ -169,7 +168,6 @@ class _LeagueTeamManageScreenState
                     ],
                     AppButton(
                       label: '자동 셔플',
-                      icon: LucideIcons.shuffle,
                       variant: AppButtonVariant.outline,
                       size: AppButtonSize.sm,
                       fullWidth: false,
@@ -287,7 +285,6 @@ class _LeagueTeamManageScreenState
 
                   AppButton(
                     label: '팀 추가',
-                    icon: LucideIcons.plus,
                     variant: AppButtonVariant.outline,
                     onPressed: () => _createTeam(teams),
                   ),
@@ -864,7 +861,6 @@ class _TeamCard extends StatelessWidget {
               label: full
                   ? '정원이 찼습니다'
                   : (left < 0 ? '팀원 추가' : '팀원 추가 · $left자리 남음'),
-              icon: LucideIcons.userPlus,
               variant: AppButtonVariant.outline,
               size: AppButtonSize.sm,
               onPressed: full ? null : onAddMembers,
