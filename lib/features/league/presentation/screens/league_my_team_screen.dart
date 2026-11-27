@@ -179,11 +179,11 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: EdgeInsets.zero,
                         child: AppTappable(
-   onTap: (full || _busy || isMine)
-                              ? null
-                              : () => _pick(t.id),
-   radius: BorderRadius.circular(14),
-   child: Padding(
+                          onTap: (full || _busy || isMine)
+                          ? null
+                          : () => _pick(t.id),
+                          radius: BorderRadius.circular(14),
+                          child: Padding(
                             padding: const EdgeInsets.all(14),
                             child: Row(children: [
                               Container(
@@ -237,7 +237,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                                     size: AppIconSize.md, color: sub),
                             ]),
                           ),
- ),
+                        ),
                       ),
                     );
                   },

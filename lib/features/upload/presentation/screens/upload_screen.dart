@@ -480,8 +480,8 @@ class _ModeTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: AppTappable(
-   onTap: onTap,
-   child: AnimatedContainer(
+        onTap: onTap,
+        child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 40,
           decoration: BoxDecoration(
@@ -495,7 +495,7 @@ class _ModeTab extends StatelessWidget {
             ),
           ),
         ),
- ),
+      ),
     );
   }
 }
@@ -510,8 +510,8 @@ class _PickButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppTappable(
-   onTap: onTap,
-   child: Container(
+      onTap: onTap,
+      child: Container(
         width: 110,
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
@@ -527,7 +527,7 @@ class _PickButton extends StatelessWidget {
           ],
         ),
       ),
- );
+    );
   }
 }
 
@@ -929,8 +929,8 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
         ],
       ),
       body: AppTappable(
-   onTap: () => FocusScope.of(context).unfocus(),
-   child: ListView(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: ListView(
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 40),
           children: [
             // ── 업로드 진행 표시 ──
@@ -1014,9 +1014,9 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                     // 마지막: "+ 추가" 타일
                     if (i == _items.length) {
                       return AppTappable(
-   key: const ValueKey('__add_tile__'),
-   onTap: _addingMedia ? null : _addMedia,
-   child: Container(
+                        key: const ValueKey('__add_tile__'),
+                        onTap: _addingMedia ? null : _addMedia,
+                        child: Container(
                           width: 110,
                           height: 130,
                           margin: const EdgeInsets.only(right: 8),
@@ -1040,15 +1040,15 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                   ],
                                 ),
                         ),
- );
+                      );
                     }
                     final item = _items[i];
                     return AppTappable(
-   key: ValueKey(item.file.path),
-   onTap: item.isImage
-                          ? () => _openLocalFullscreen(context, item, accent)
-                          : null,
-   child: Stack(
+                      key: ValueKey(item.file.path),
+                      onTap: item.isImage
+                      ? () => _openLocalFullscreen(context, item, accent)
+                      : null,
+                      child: Stack(
                         children: [
                           Container(
                             width: 110,
@@ -1093,8 +1093,8 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                           Positioned(
                             top: 4, right: 12,
                             child: AppTappable(
-   onTap: () => _removeItem(i),
-   child: Container(
+                              onTap: () => _removeItem(i),
+                              child: Container(
                                 width: 28, height: 28,
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.6),
@@ -1102,11 +1102,11 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                 ),
                                 child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
                               ),
- ),
+                            ),
                           ),
                         ],
                       ),
- );
+                    );
                   },
                 ),
               ),
@@ -1147,15 +1147,15 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                       if (hasOnlyImagesEditable)
                         Positioned.fill(
                           child: AppTappable(
-   onTap: _replaceImages,
-   child: Container(
+                            onTap: _replaceImages,
+                            child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.35),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: const Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.md),
                             ),
- ),
+                          ),
                         ),
                     ],
                   ),
@@ -1226,7 +1226,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
             _SettingRow(label: '공개 범위', value: '전체 공개', sub: sub, textColor: textColor, divColor: divColor),
           ],
         ),
- ),
+      ),
     );
   }
 }
@@ -1254,8 +1254,8 @@ class _LocalImageFullscreen extends StatelessWidget {
             top: MediaQuery.of(context).padding.top + 8,
             right: 12,
             child: AppTappable(
-   onTap: () => Navigator.of(context).pop(),
-   child: Container(
+              onTap: () => Navigator.of(context).pop(),
+              child: Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
@@ -1264,7 +1264,7 @@ class _LocalImageFullscreen extends StatelessWidget {
                 ),
                 child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
               ),
- ),
+            ),
           ),
         ],
       ),

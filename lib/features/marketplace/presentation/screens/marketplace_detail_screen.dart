@@ -411,7 +411,7 @@ class _ImageCarouselState extends State<_ImageCarousel> {
             onPageChanged: (i) => setState(() => _current = i),
             itemCount: images.length,
             itemBuilder: (_, i) => AppTappable(
-   onTap: () => Navigator.of(context).push(
+              onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   fullscreenDialog: true,
                   builder: (_) => _FullScreenGallery(
@@ -420,13 +420,13 @@ class _ImageCarouselState extends State<_ImageCarousel> {
                   ),
                 ),
               ),
-   child: Image.network(
+              child: Image.network(
                 images[i],
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: 300,
               ),
- ),
+            ),
           ),
           if (multi) ...[
             // 장수 카운터
@@ -486,8 +486,8 @@ class _ArrowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppTappable(
-   onTap: onTap,
-   child: Container(
+      onTap: onTap,
+      child: Container(
         width: 32,
         height: 32,
         decoration: BoxDecoration(
@@ -496,7 +496,7 @@ class _ArrowButton extends StatelessWidget {
         ),
         child: Icon(icon, color: Colors.white, size: 20),
       ),
- );
+    );
   }
 }
 

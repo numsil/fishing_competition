@@ -239,7 +239,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
           AppTappable(
             onTap: _showSourceSheet,
             child: _image != null
-                ? Container(
+            ? Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
@@ -255,8 +255,8 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                         Positioned(
                           bottom: 12, right: 12,
                           child: AppTappable(
-   onTap: _showSourceSheet,
-   child: Container(
+                            onTap: _showSourceSheet,
+                            child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
@@ -269,12 +269,12 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                                     style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
                               ]),
                             ),
- ),
+                          ),
                         ),
                       ]),
                     ),
                   )
-                : Container(
+            : Container(
                     height: 260,
                     width: double.infinity,
                     decoration: BoxDecoration(

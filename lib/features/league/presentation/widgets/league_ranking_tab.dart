@@ -169,14 +169,14 @@ class LeagueRankCard extends StatelessWidget {
     final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return AppTappable(
-   onTap: () => preStart
-          ? context.push('${AppRoutes.userProfile}/${entry.userId}')
-          : context.push(
+      onTap: () => preStart
+      ? context.push('${AppRoutes.userProfile}/${entry.userId}')
+      : context.push(
               '/league/participant/$leagueId/${entry.userId}',
               extra: LeagueParticipantArgs(
                   entry: entry, rule: rule, catchLimit: catchLimit, rank: rank),
             ),
-   child: AppCard(
+      child: AppCard(
         variant: (rank == 1 && !preStart)
             ? AppCardVariant.tinted
             : AppCardVariant.surface,
@@ -288,7 +288,7 @@ class LeagueRankCard extends StatelessWidget {
             Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
         ]),
       ),
- );
+    );
   }
 }
 

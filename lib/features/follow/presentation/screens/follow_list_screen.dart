@@ -246,8 +246,8 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
           final isMe = me == u.userId;
           final loading = _toggling.contains(u.userId);
           return AppTappable(
-   onTap: () => context.push('${AppRoutes.userProfile}/${u.userId}'),
-   child: Padding(
+            onTap: () => context.push('${AppRoutes.userProfile}/${u.userId}'),
+            child: Padding(
               padding: const EdgeInsets.symmetric(
                   horizontal: 16, vertical: 8),
               child: Row(
@@ -344,7 +344,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                 ],
               ),
             ),
- );
+          );
         },
       ),
     );

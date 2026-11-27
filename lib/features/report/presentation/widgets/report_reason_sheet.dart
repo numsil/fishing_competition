@@ -213,8 +213,8 @@ class _ReasonTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = context.accentColor;
     return AppTappable(
-   onTap: onTap,
-   child: Padding(
+      onTap: onTap,
+      child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         child: Row(
           children: [
@@ -233,6 +233,6 @@ class _ReasonTile extends StatelessWidget {
           ],
         ),
       ),
- );
+    );
   }
 }

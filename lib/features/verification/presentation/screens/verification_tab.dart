@@ -150,8 +150,8 @@ class _VerifCard extends StatelessWidget {
     final req = request;
 
     return AppTappable(
-   onTap: onTap,
-   child: Padding(
+      onTap: onTap,
+      child: Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: AppCard(
           padding: const EdgeInsets.all(12),
@@ -209,6 +209,6 @@ class _VerifCard extends StatelessWidget {
           ]),
         ),
       ),
- );
+    );
   }
 }

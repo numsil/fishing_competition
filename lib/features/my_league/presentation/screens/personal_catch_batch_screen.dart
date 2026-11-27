@@ -393,13 +393,13 @@ class _PhotoViewer extends StatelessWidget {
         children: [
           Positioned.fill(
             child: AppTappable(
-   onTap: () => Navigator.pop(context),
-   child: InteractiveViewer(
+              onTap: () => Navigator.pop(context),
+              child: InteractiveViewer(
                 minScale: 0.8,
                 maxScale: 4.0,
                 child: Center(child: Image.file(file, fit: BoxFit.contain)),
               ),
- ),
+            ),
           ),
           Positioned(
             top: 8,

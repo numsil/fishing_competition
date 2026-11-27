@@ -464,8 +464,8 @@ class _TeamRankCardState extends State<_TeamRankCard> {
           for (final m in row.members)
             AppTappable(
               onTap: () => widget.preStart
-                  ? context.push('${AppRoutes.userProfile}/${m.userId}')
-                  : context.push(
+              ? context.push('${AppRoutes.userProfile}/${m.userId}')
+              : context.push(
                       '/league/participant/${widget.leagueId}/${m.userId}',
                       extra: LeagueParticipantArgs(
                         entry: m,

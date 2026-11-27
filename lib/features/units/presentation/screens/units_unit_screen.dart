@@ -449,8 +449,8 @@ class _SegmentSwitch extends StatelessWidget {
           final selected = i == value;
           return Expanded(
             child: AppTappable(
-   onTap: () => onChanged(i),
-   child: AnimatedContainer(
+              onTap: () => onChanged(i),
+              child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
@@ -467,7 +467,7 @@ class _SegmentSwitch extends StatelessWidget {
                   ),
                 ),
               ),
- ),
+            ),
           );
         }),
       ),
@@ -1019,8 +1019,8 @@ class _TappableRefTable extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Container(height: 1, color: dividerColor),
           ...rows.map((r) => AppTappable(
-   onTap: () => onTap(r.$1),
-   child: Padding(
+            onTap: () => onTap(r.$1),
+            child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
@@ -1038,7 +1038,7 @@ class _TappableRefTable extends StatelessWidget {
                     ],
                   ),
                 ),
- )),
+          )),
         ],
       ),
     );

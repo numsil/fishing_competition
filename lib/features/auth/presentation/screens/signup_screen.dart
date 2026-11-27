@@ -558,8 +558,8 @@ class _ConsentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppTappable(
-   onTap: () => onChanged(!value),
-   child: Padding(
+      onTap: () => onChanged(!value),
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: [
@@ -590,6 +590,6 @@ class _ConsentRow extends StatelessWidget {
           ],
         ),
       ),
- );
+    );
   }
 }

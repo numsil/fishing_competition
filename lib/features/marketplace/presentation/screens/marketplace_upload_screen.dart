@@ -247,9 +247,9 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                     // 마지막 아이템: "+ 사진 추가" 타일
                     if (i == _images.length) {
                       return AppTappable(
-   key: const ValueKey('__add_tile__'),
-   onTap: _addImages,
-   child: Container(
+                        key: const ValueKey('__add_tile__'),
+                        onTap: _addImages,
+                        child: Container(
                           width: 110,
                           height: 130,
                           margin: const EdgeInsets.only(right: 8),
@@ -266,7 +266,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                             ],
                           ),
                         ),
- );
+                      );
                     }
 
                     // 실제 이미지 타일
@@ -274,9 +274,9 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                     final accentColor = context.accentColor;
                     final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
                     return AppTappable(
-   key: ValueKey(img is NewImageFile ? img.file.path : (img as ExistingImageUrl).url),
-   onTap: () => _openFullscreen(i),
-   child: Stack(
+                      key: ValueKey(img is NewImageFile ? img.file.path : (img as ExistingImageUrl).url),
+                      onTap: () => _openFullscreen(i),
+                      child: Stack(
                         children: [
                           Container(
                             width: 110,
@@ -319,8 +319,8 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                           Positioned(
                             top: 4, right: 12,
                             child: AppTappable(
-   onTap: () => _removeImage(i),
-   child: Container(
+                              onTap: () => _removeImage(i),
+                              child: Container(
                                 width: 28, height: 28,
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.6),
@@ -328,11 +328,11 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                                 ),
                                 child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
                               ),
- ),
+                            ),
                           ),
                         ],
                       ),
- );
+                    );
                   },
                 ),
               ),
@@ -413,8 +413,8 @@ class _ImageFullscreen extends StatelessWidget {
             top: MediaQuery.of(context).padding.top + 8,
             right: 12,
             child: AppTappable(
-   onTap: () => Navigator.of(context).pop(),
-   child: Container(
+              onTap: () => Navigator.of(context).pop(),
+              child: Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
@@ -423,7 +423,7 @@ class _ImageFullscreen extends StatelessWidget {
                 ),
                 child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
               ),
- ),
+            ),
           ),
         ],
       ),
@@ -483,8 +483,8 @@ class _TradeTypeToggle extends StatelessWidget {
       final selected = v == value;
       return Expanded(
         child: AppTappable(
-   onTap: () => onChanged(v),
-   child: AnimatedContainer(
+          onTap: () => onChanged(v),
+          child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             height: 40,
             alignment: Alignment.center,
@@ -499,7 +499,7 @@ class _TradeTypeToggle extends StatelessWidget {
                     : (isDark ? Colors.white70 : Colors.black54)),
             ),
           ),
- ),
+        ),
       );
     }
 

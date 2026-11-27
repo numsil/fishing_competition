@@ -301,8 +301,8 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
           if (!isPlaying && !_hasEnded)
             Center(
               child: AppTappable(
-   onTap: _togglePlay,
-   child: Container(
+                onTap: _togglePlay,
+                child: Container(
                   width: 60, height: 60,
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.45),
@@ -310,15 +310,15 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                   ),
                   child: const Icon(LucideIcons.play, color: Colors.white, size: 38),
                 ),
- ),
+              ),
             ),
 
           // 재생 완료 버튼
           if (_hasEnded)
             Center(
               child: AppTappable(
-   onTap: _replay,
-   child: Container(
+                onTap: _replay,
+                child: Container(
                   width: 60, height: 60,
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.45),
@@ -326,7 +326,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                   ),
                   child: const Icon(LucideIcons.rotateCcw, color: Colors.white, size: 38),
                 ),
- ),
+              ),
             ),
 
           // 로딩 스피너
@@ -443,8 +443,8 @@ class _CtrlIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppTappable(
-   onTap: onTap,
-   child: Container(
+      onTap: onTap,
+      child: Container(
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.5),
@@ -452,7 +452,7 @@ class _CtrlIconButton extends StatelessWidget {
         ),
         child: Icon(icon, color: Colors.white, size: 16),
       ),
- );
+    );
   }
 }
 

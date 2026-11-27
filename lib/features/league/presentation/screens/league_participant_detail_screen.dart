@@ -399,8 +399,8 @@ class _CatchCard extends StatelessWidget {
               children: [
                 AppTappable(
                   onTap: post.imageUrl.isEmpty
-                      ? null
-                      : () => FullscreenImageViewer.open(
+                  ? null
+                  : () => FullscreenImageViewer.open(
                             context,
                             urls: [post.imageUrl],
                             initialIndex: 0,
@@ -453,8 +453,8 @@ class _CatchCard extends StatelessWidget {
                   Positioned(
                     top: 8, right: 8,
                     child: AppTappable(
-   onTap: onMoreTap,
-   child: Container(
+                      onTap: onMoreTap,
+                      child: Container(
                         width: 32, height: 32,
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.55),
@@ -462,7 +462,7 @@ class _CatchCard extends StatelessWidget {
                         ),
                         child: const Icon(LucideIcons.moreHorizontal, color: Colors.white, size: AppIconSize.md),
                       ),
- ),
+                    ),
                   ),
               ],
             ),

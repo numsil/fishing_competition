@@ -63,8 +63,8 @@ class MarketplaceProfileList extends ConsumerWidget {
       Color sub, Color cardBg) {
     final statusColor = _statusColor(item);
     return AppTappable(
-   onTap: () => context.push('/marketplace/${item.id}', extra: item),
-   child: Container(
+      onTap: () => context.push('/marketplace/${item.id}', extra: item),
+      child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -117,7 +117,7 @@ class MarketplaceProfileList extends ConsumerWidget {
           ],
         ),
       ),
- );
+    );
   }
 
   Widget _thumbPh(bool isDark, Color sub) => Container(

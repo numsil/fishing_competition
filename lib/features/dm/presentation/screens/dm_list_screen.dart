@@ -97,7 +97,7 @@ class DmListScreen extends ConsumerWidget {
                     children: [
                       AppTappable(
                         onTap: () =>
-                            context.push(AppRoutes.dmChat, extra: conv),
+                        context.push(AppRoutes.dmChat, extra: conv),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 12),

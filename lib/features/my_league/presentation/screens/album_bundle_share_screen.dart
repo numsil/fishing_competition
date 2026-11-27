@@ -116,8 +116,8 @@ class _AlbumBundleShareScreenState
         ],
       ),
       body: AppTappable(
-   onTap: () => FocusScope.of(context).unfocus(),
-   child: ListView(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: ListView(
           padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom + 40),
           children: [
@@ -380,7 +380,7 @@ class _AlbumBundleShareScreenState
                   const SizedBox(height: 10),
                   AppTappable(
                     onTap: () =>
-                        setState(() => _selectedLeagueId = null),
+                    setState(() => _selectedLeagueId = null),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Row(children: [
@@ -415,9 +415,9 @@ class _AlbumBundleShareScreenState
                           : leagues.map((l) {
                               final selected = _selectedLeagueId == l.id;
                               return AppTappable(
-   onTap: () => setState(
+                                onTap: () => setState(
                                     () => _selectedLeagueId = l.id),
-   child: Padding(
+                                child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                       vertical: 10),
                                   child: Row(children: [
@@ -438,7 +438,7 @@ class _AlbumBundleShareScreenState
                                           size: AppIconSize.md, color: accent),
                                   ]),
                                 ),
- );
+                              );
                             }).toList(),
                     ),
                     loading: () => Padding(
@@ -470,7 +470,7 @@ class _AlbumBundleShareScreenState
             const Divider(height: 1),
           ],
         ),
- ),
+      ),
     );
   }
 }

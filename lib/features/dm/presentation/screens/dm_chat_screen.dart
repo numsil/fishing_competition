@@ -376,8 +376,8 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                 final canSend =
                     val.text.trim().isNotEmpty || _pending != null;
                 return AppTappable(
-   onTap: canSend && !_sending ? _send : null,
-   child: Container(
+                  onTap: canSend && !_sending ? _send : null,
+                  child: Container(
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
@@ -398,7 +398,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                               : AppColors.lightTextSub),
                     ),
                   ),
- );
+                );
               },
             ),
           ],
@@ -584,15 +584,15 @@ class _MessageBubble extends StatelessWidget {
               width: 32,
               child: showAvatar
                   ? AppTappable(
-   onTap: () => context
-                          .push('/user/${conversation.otherUserId}'),
-   child: UserAvatar(
+                    onTap: () => context
+                    .push('/user/${conversation.otherUserId}'),
+                    child: UserAvatar(
                         username: conversation.otherUsername,
                         avatarUrl: conversation.otherAvatarUrl,
                         radius: 14,
                         isDark: isDark,
                       ),
- )
+                  )
                   : null,
             ),
             const SizedBox(width: 6),
@@ -648,8 +648,8 @@ class _MarketItemCard extends ConsumerWidget {
 
     Widget shell({required Widget child, VoidCallback? onTap}) {
       return AppTappable(
-   onTap: onTap,
-   child: Container(
+        onTap: onTap,
+        child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: cardBg,
@@ -657,7 +657,7 @@ class _MarketItemCard extends ConsumerWidget {
           ),
           child: child,
         ),
- );
+      );
     }
 
     return async.when(

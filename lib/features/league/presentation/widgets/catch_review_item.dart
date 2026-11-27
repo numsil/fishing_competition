@@ -33,8 +33,8 @@ class CatchReviewItem extends StatelessWidget {
     return Opacity(
       opacity: _isHeld ? 0.6 : 1.0,
       child: AppTappable(
-   onTap: onTap,
-   child: Container(
+        onTap: onTap,
+        child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
@@ -147,7 +147,7 @@ class CatchReviewItem extends StatelessWidget {
             ],
           ),
         ),
- ),
+      ),
     );
   }
 

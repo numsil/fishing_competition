@@ -241,8 +241,8 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: AppTappable(
-   onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
-   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Text(p.username,
                             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
@@ -252,7 +252,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       if (p.location != null)
                         Text(p.location!, style: AppTextStyles.bodySm.copyWith(color: subColor)),
                     ]),
- ),
+                  ),
                 ),
               ]),
             ),
@@ -301,7 +301,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     final link = 'https://nakstar.app/post/${p.id}';
                     Clipboard.setData(ClipboardData(text: link));
                     AppSnackBar.info(context, '링크가 복사되었습니다');
-                  },
+                  }                  ,
                   child: Icon(LucideIcons.send, color: iconColor, size: AppIconSize.lg),
                 ),
               ]),
@@ -560,10 +560,10 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                                     alignment: PlaceholderAlignment.baseline,
                                     baseline: TextBaseline.alphabetic,
                                     child: AppTappable(
-   onTap: goToProfile,
-   child: Text(c.user,
+                                      onTap: goToProfile,
+                                      child: Text(c.user,
                                           style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700)),
- ),
+                                    ),
                                   ),
                                   const TextSpan(text: '  '),
                                   TextSpan(
@@ -613,10 +613,10 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   ValueListenableBuilder(
                     valueListenable: _ctrl,
                     builder: (_, val, __) => AppTappable(
-   onTap: val.text.trim().isNotEmpty ? _submit : null,
-   child: Text('게시',
+                      onTap: val.text.trim().isNotEmpty ? _submit : null,
+                      child: Text('게시',
                           style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: val.text.trim().isNotEmpty ? context.accentColor : subColor)),
- ),
+                    ),
                   ),
                 ]),
               ),

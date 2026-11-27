@@ -707,8 +707,8 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
               itemCount: urls.length,
               onPageChanged: (i) => setState(() => _currentIndex = i),
               itemBuilder: (_, i) => AppTappable(
-   onTap: () => _openFullscreen(i),
-   child: CachedNetworkImage(
+                onTap: () => _openFullscreen(i),
+                child: CachedNetworkImage(
                   imageUrl: urls[i],
                   fit: BoxFit.cover,
                   placeholder: (_, __) => const Center(child: CircularProgressIndicator()),
@@ -719,7 +719,7 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
                     ),
                   ),
                 ),
- ),
+              ),
             ),
           ),
         ),

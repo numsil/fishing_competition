@@ -261,9 +261,9 @@ class _StepButton extends StatelessWidget {
 
     return Expanded(
       child: AppTappable(
-   onTap: onTap,
-   radius: BorderRadius.circular(10),
-   child: Container(
+        onTap: onTap,
+        radius: BorderRadius.circular(10),
+        child: Container(
           height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
@@ -275,7 +275,7 @@ class _StepButton extends StatelessWidget {
             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub),
           ),
         ),
- ),
+      ),
     );
   }
 }

@@ -417,10 +417,10 @@ class _ActiveLeagueCard extends StatelessWidget {
     final endStr = DateFormat('yyyy.MM.dd').format(league.endTime);
 
     return AppTappable(
-   onTap: () => context.push(
+      onTap: () => context.push(
         '${AppRoutes.myLeagueDetail}/${league.id}?type=$type',
       ),
-   child: AppCard(
+      child: AppCard(
         margin: const EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.zero,
         radius: 16,
@@ -565,7 +565,7 @@ class _ActiveLeagueCard extends StatelessWidget {
         ],
       ),
       ),
- );
+    );
   }
 }
 
@@ -719,7 +719,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                 } else {
                                   setState(() => _selectMode = true);
                                 }
-                              },
+                              }                              ,
                               child: Text(
                                 _selectMode ? '취소' : '선택',
                                 style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: accent),
@@ -751,15 +751,15 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                             final dimmed = _selectMode && !isSelected && maxReached;
 
                             return AppTappable(
-   onTap: () {
+                              onTap: () {
                                 if (_selectMode) {
                                   if (!isSelected && maxReached) return;
                                   _toggleSelect(post);
                                 } else {
                                   context.push(AppRoutes.personalRecordDetail, extra: post);
                                 }
-                              },
-   child: Opacity(
+                              }                              ,
+                              child: Opacity(
                                 opacity: dimmed ? 0.4 : 1.0,
                                 child: Stack(
                                   fit: StackFit.expand,
@@ -861,7 +861,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                   ],
                                 ),
                               ),
- );
+                            );
                           },
                           childCount: posts.length,
                         ),
@@ -1227,8 +1227,8 @@ class _MyLeagueCard extends ConsumerWidget {
     final statusColor = isLive ? AppColors.live : isUpcoming ? accent : sub;
 
     return AppTappable(
-   onTap: () => context.push('${AppRoutes.leagueManage}/${league.id}'),
-   child: AppCard(
+      onTap: () => context.push('${AppRoutes.leagueManage}/${league.id}'),
+      child: AppCard(
         margin: const EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.zero,
         radius: 16,
@@ -1358,7 +1358,7 @@ class _MyLeagueCard extends ConsumerWidget {
           ],
         ),
       ),
- );
+    );
   }
 }
 
@@ -1436,10 +1436,10 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: AppTappable(
-   onTap: () =>
-                    context.push('/league/detail/${inv.leagueId}'),
-   radius: BorderRadius.circular(8),
-   child: Padding(
+                onTap: () =>
+                context.push('/league/detail/${inv.leagueId}'),
+                radius: BorderRadius.circular(8),
+                child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
@@ -1486,7 +1486,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
                     ],
                   ),
                 ),
- ),
+              ),
             ),
           Container(
             margin: const EdgeInsets.only(top: 6),

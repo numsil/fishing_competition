@@ -268,9 +268,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     Widget btn(IconData icon, bool listMode) {
       final selected = isList == listMode;
       return AppTappable(
-   onTap: () =>
-            ref.read(marketplaceListViewProvider.notifier).state = listMode,
-   child: Container(
+        onTap: () =>
+        ref.read(marketplaceListViewProvider.notifier).state = listMode,
+        child: Container(
           width: 38,
           height: 34,
           alignment: Alignment.center,
@@ -280,7 +280,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
           ),
           child: Icon(icon, size: 18, color: selected ? activeFg : inactiveFg),
         ),
- );
+      );
     }
 
     return Container(
@@ -567,8 +567,8 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
         );
 
     Widget plusBtn(VoidCallback onTap) => AppTappable(
-   onTap: onTap,
-   child: Container(
+      onTap: onTap,
+      child: Container(
             width: 30,
             height: 30,
             margin: const EdgeInsets.only(left: 4, right: 12),
@@ -583,7 +583,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
               size: AppIconSize.md,
             ),
           ),
- );
+    );
 
     return AppBar(
       toolbarHeight: 44,
@@ -756,8 +756,8 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               const SizedBox(width: 10),
               Expanded(
                 child: AppTappable(
-   onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
-   child: Column(
+                  onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -774,7 +774,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                         Text(p.location!, style: AppTextStyles.bodySm.copyWith(color: subColor)),
                     ],
                   ),
- ),
+                ),
               ),
               IconButton(
                 onPressed: _openMoreMenu,
@@ -839,7 +839,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               // 좋아요
               AppTappable(
                 onTap: () =>
-                    ref.read(feedPostsProvider.notifier).toggleLike(p.id),
+                ref.read(feedPostsProvider.notifier).toggleLike(p.id),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Icon(
@@ -876,7 +876,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   final link = 'https://nakstar.app/post/${p.id}';
                   Clipboard.setData(ClipboardData(text: link));
                   AppSnackBar.info(context, '링크가 복사되었습니다');
-                },
+                }                ,
                 child: Icon(LucideIcons.share2, color: iconColor, size: AppIconSize.lg),
               ),
             ],
@@ -1287,11 +1287,16 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
-                      Text(
-                        '@$_replyTo 에게 답글 작성 중',
-                        style: AppTextStyles.bodySm.copyWith(color: subColor),
+                      // 긴 핸들 + 44px 닫기 버튼이 360dp 에서 넘친다.
+                      // Spacer 는 남는 폭을 먹을 뿐 글자를 줄이지 못한다.
+                      Expanded(
+                        child: Text(
+                          '@$_replyTo 에게 답글 작성 중',
+                          style: AppTextStyles.bodySm.copyWith(color: subColor),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      const Spacer(),
                       AppTappable(
                         onTap: () => setState(() => _replyTo = null),
                         child: Icon(LucideIcons.x, size: AppIconSize.sm, color: subColor),
@@ -1381,14 +1386,14 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                       ValueListenableBuilder(
                         valueListenable: _ctrl,
                         builder: (_, val, __) => AppTappable(
-   onTap: val.text.trim().isNotEmpty ? _submit : null,
-   child: Text(
+                          onTap: val.text.trim().isNotEmpty ? _submit : null,
+                          child: Text(
                             _editingId != null ? '수정' : '게시',
                             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: val.text.trim().isNotEmpty
                                   ? accent
                                   : subColor),
                           ),
- ),
+                        ),
                       ),
                     ],
                   ),
@@ -1455,8 +1460,8 @@ class _CommentTileState extends State<_CommentTile> {
     }
 
     return AppTappable(
-   onLongPress: widget.onLongPress,
-   child: Padding(
+      onLongPress: widget.onLongPress,
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1483,12 +1488,12 @@ class _CommentTileState extends State<_CommentTile> {
                         alignment: PlaceholderAlignment.baseline,
                         baseline: TextBaseline.alphabetic,
                         child: AppTappable(
-   onTap: goToProfile,
-   child: Text(
+                          onTap: goToProfile,
+                          child: Text(
                             c.user,
                             style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                           ),
- ),
+                        ),
                       ),
                       const TextSpan(text: '  '),
                       TextSpan(
@@ -1518,7 +1523,7 @@ class _CommentTileState extends State<_CommentTile> {
         ],
       ),
       ),
- );
+    );
   }
 }
 

@@ -490,6 +490,9 @@ AppTextStyles.body.copyWith(color: AppColors.textPrimary)
 | `border_divider_test.dart` | `Border.all` 정확히 22 · `Divider` 의 `color`/`thickness` 0 |
 | `tappable_test.dart` | raw 탭 요소는 `// 제스처 예외:` 주석 필수 + 그 주석이 실제 제스처 콜백과 함께만 쓰임 |
 | `obsolete_widget_test.dart` | 폐기 위젯 참조 0 |
+| `material_palette_test.dart` | `Colors.*`(transparent 제외) 영역별 래칫(합 386) — 늘어남 방지 |
+
+**`Colors.*` 386곳은 아직 남아 있다.** spec 의 Global Constraint 는 `Colors.transparent` 외의 Material 색을 금지하지만 Phase 6 은 `Color(0xFF…)` 리터럴만 0 으로 만들었다. `white` 187곳과 `black` 130곳은 대부분 **사진·영상 위**의 글자·아이콘·그라데이션 오버레이라 테마 surface 위가 아니고, `textPrimary`(#FAFAFA)로 바꾸면 미디어 위에서 미묘하게 탁해진다. `grey`/`green`/`red`/`orange`/`blue` 69곳은 토큰으로 가야 한다 (Phase 7). 폐기 토큰을 감시했던 린트를 껐으므로 `material_palette_test.dart` 가 늘어남을 막는 유일한 장치다.
 
 **남긴 22곳의 `Border.all` 과 26곳의 `TextStyle(`.** 테두리는 배경을 올릴 수 없는 자리다 — 색 원을 배경에서 떼어내는 고리 8곳(순위 메달·아바타 점·선택 번호), 사진 위의 선택/대표 표시 12곳, 팀 색 스와치 1곳, 다이얼로그 "수정됨" 1곳. `TextStyle(` 은 크기를 갖지 않는 부분 덮어쓰기다 — `Text('…', style: TextStyle(color: sub))` 처럼 크기를 테마(`bodyMedium` = `bodySm`)에서 물려받는다. 토큰으로 바꾸면 크기가 명시되면서 `ListTile`(title 은 `titleMedium`)·`TextSpan`(부모 상속)에서 상속이 끊긴다.
 

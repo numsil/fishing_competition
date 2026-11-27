@@ -290,8 +290,8 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
               // 중앙: 재생/일시정지
               Center(
                 child: AppTappable(
-   onTap: _togglePlay,
-   child: Container(
+                  onTap: _togglePlay,
+                  child: Container(
                     width: 72, height: 72,
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.45),
@@ -307,7 +307,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                       size: 44,
                     ),
                   ),
- ),
+                ),
               ),
 
               // 하단: ±5초 + 시크바
@@ -405,8 +405,8 @@ class _FsCtrlButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppTappable(
-   onTap: onTap,
-   child: Container(
+      onTap: onTap,
+      child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.5),
@@ -414,6 +414,6 @@ class _FsCtrlButton extends StatelessWidget {
         ),
         child: Icon(icon, color: Colors.white, size: 20),
       ),
- );
+    );
   }
 }

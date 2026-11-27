@@ -20,6 +20,7 @@ import '../widgets/team_name_dialog.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// 셔플 되돌리기가 실패했을 때 스냅샷을 버려야 하는가.
 ///
@@ -505,8 +506,10 @@ class _LeagueTeamManageScreenState
                     button: true,
                     selected: key == t.color,
                     child: AppTappable(
-   onTap: () => Navigator.pop(ctx, key),
-   child: Container(
+                      onTap: () => Navigator.pop(ctx, key),
+                      // 원형 색 스와치 — 오버레이를 원으로 깎는다
+                      radius: BorderRadius.circular(AppRadius.pill),
+                      child: Container(
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
@@ -521,7 +524,7 @@ class _LeagueTeamManageScreenState
                                 size: AppIconSize.md, color: Colors.white)
                             : null,
                       ),
- ),
+                    ),
                   ),
               ],
             ),
@@ -785,8 +788,10 @@ class _TeamCard extends StatelessWidget {
                 label: '${team.name} 색 변경',
                 button: true,
                 child: AppTappable(
-   onTap: onRecolor,
-   child: Padding(
+                  onTap: onRecolor,
+                  // 원형 색 점 — 오버레이를 원으로 깎는다
+                  radius: BorderRadius.circular(AppRadius.pill),
+                  child: Padding(
                     padding: const EdgeInsets.all(6),
                     child: Container(
                       width: 14,
@@ -796,7 +801,7 @@ class _TeamCard extends StatelessWidget {
                           shape: BoxShape.circle),
                     ),
                   ),
- ),
+                ),
               ),
               const SizedBox(width: 4),
               Expanded(
@@ -891,8 +896,8 @@ class _MemberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppTappable(
-   onTap: onTap,
-   child: Padding(
+      onTap: onTap,
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Row(children: [
           UserAvatar(
@@ -912,6 +917,6 @@ class _MemberRow extends StatelessWidget {
           Icon(LucideIcons.chevronDown, size: AppIconSize.sm, color: trailingColor),
         ]),
       ),
- );
+    );
   }
 }

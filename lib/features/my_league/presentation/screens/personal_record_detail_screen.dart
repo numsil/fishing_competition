@@ -191,8 +191,8 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
           // ── 사진 ───────────────────────────────
           AppTappable(
             onTap: post.imageUrl.isEmpty
-                ? null
-                : () => FullscreenImageViewer.open(
+            ? null
+            : () => FullscreenImageViewer.open(
                       context,
                       urls: [post.imageUrl],
                       initialIndex: 0,

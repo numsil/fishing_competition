@@ -935,8 +935,8 @@ class _ParticipantRow extends ConsumerWidget {
     final isMe = currentUserId == participant.id;
 
     return AppTappable(
-   onTap: isMe ? null : () => context.push('/user/${participant.id}'),
-   child: Padding(
+      onTap: isMe ? null : () => context.push('/user/${participant.id}'),
+      child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
@@ -1039,7 +1039,7 @@ class _ParticipantRow extends ConsumerWidget {
           ],
         ),
       ),
- );
+    );
   }
 }
 
@@ -1186,17 +1186,15 @@ class _StartButton extends StatelessWidget {
     return Material(
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
+      // 빨강→주황 그라데이션이었다. 가운데 정렬된 흰 글자가 주황 쪽에서
+      // 1.8:1 로 무너졌고(AA 미달), 대회를 "시작" 하는 것은 파괴적 동작이
+      // 아니라 호스트의 주 동작이다. accent 단색 + onAccent 글자로 바꾼다
+      // — 대비 AAA, 앱의 주 동작 색과 일치한다.
       child: Ink(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.dangerSolid, AppColors.warning],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-        ),
+        decoration: const BoxDecoration(color: AppColors.accent),
         child: AppTappable(
-   onTap: onPressed,
-   child: Container(
+          onTap: onPressed,
+          child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 15),
             child: Row(
@@ -1206,20 +1204,24 @@ class _StartButton extends StatelessWidget {
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: AppColors.onAccent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(LucideIcons.play, size: AppIconSize.sm, color: Colors.white),
+                  child: const Icon(LucideIcons.play,
+                      size: AppIconSize.sm, color: AppColors.onAccent),
                 ),
                 const SizedBox(width: 10),
                 Text(
                   '대회 시작하기',
-                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.3),
+                  style: AppTextStyles.body.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.onAccent,
+                      letterSpacing: 0.3),
                 ),
               ],
             ),
           ),
- ),
+        ),
       ),
     );
   }

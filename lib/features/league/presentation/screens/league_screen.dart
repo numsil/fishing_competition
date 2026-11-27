@@ -125,8 +125,8 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _filters.length,
               itemBuilder: (_, i) => AppTappable(
-   onTap: () => setState(() => _filter = i),
-   child: Container(
+                onTap: () => setState(() => _filter = i),
+                child: Container(
                   margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
@@ -142,7 +142,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                     ),
                   ),
                 ),
- ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -287,8 +287,8 @@ class _LeagueItem extends StatelessWidget {
     };
 
     return AppTappable(
-   onTap: () => context.push('/league/detail/$id'),
-   child: Container(
+      onTap: () => context.push('/league/detail/$id'),
+      child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -407,7 +407,7 @@ class _LeagueItem extends StatelessWidget {
           ],
         ),
       ),
- );
+    );
   }
 }
 

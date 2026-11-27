@@ -99,8 +99,8 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
               final cat = _categories[i];
               final selected = cat == _selectedCategory;
               return AppTappable(
-   onTap: () => _selectCategory(cat),
-   child: Container(
+                onTap: () => _selectCategory(cat),
+                child: Container(
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
@@ -114,7 +114,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                           : (isDark ? Colors.white70 : Colors.black87)),
                   ),
                 ),
- );
+              );
             },
           ),
         ),
@@ -236,8 +236,8 @@ class _MarketplaceCard extends StatelessWidget {
       );
     }
     return AppTappable(
-   onTap: () => context.push('/marketplace/${item.id}', extra: item),
-   child: Container(
+      onTap: () => context.push('/marketplace/${item.id}', extra: item),
+      child: Container(
         decoration: BoxDecoration(
           color: isDark ? AppColors.surface1 : AppColors.lightSurface,
           borderRadius: BorderRadius.circular(12),
@@ -311,7 +311,7 @@ class _MarketplaceCard extends StatelessWidget {
           ],
         ),
       ),
- );
+    );
   }
 }
 
@@ -365,8 +365,8 @@ class _MarketplaceListCard extends StatelessWidget {
     }
 
     return AppTappable(
-   onTap: () => context.push('/marketplace/${item.id}', extra: item),
-   child: Container(
+      onTap: () => context.push('/marketplace/${item.id}', extra: item),
+      child: Container(
         height: 76,
         decoration: BoxDecoration(
           color: isDark ? AppColors.surface1 : AppColors.lightSurface,
@@ -436,6 +436,6 @@ class _MarketplaceListCard extends StatelessWidget {
           ],
         ),
       ),
- );
+    );
   }
 }

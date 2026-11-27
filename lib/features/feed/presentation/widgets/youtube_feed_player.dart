@@ -118,8 +118,8 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
     }
 
     return AppTappable(
-   onTap: _start,
-   child: Stack(
+      onTap: _start,
+      child: Stack(
         fit: StackFit.expand,
         children: [
           CachedNetworkImage(
@@ -156,6 +156,6 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           ),
         ],
       ),
- );
+    );
   }
 }

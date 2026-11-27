@@ -325,8 +325,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                           final versionText = Text('v${snap.data!.version}', style: AppTextStyles.bodySm.copyWith(color: sub));
                           if (!kDebugMode) return versionText;
                           return AppTappable(
-   onLongPress: () => context.push(AppRoutes.widgetCatalog),
-   child: Container(
+                            onLongPress: () => context.push(AppRoutes.widgetCatalog),
+                            child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                               decoration: BoxDecoration(
                                 color: AppColors.warning.withValues(alpha: 0.12),
@@ -334,7 +334,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                               ),
                               child: Text('v${snap.data!.version} DEV', style: AppTextStyles.bodySm.copyWith(color: AppColors.warning)),
                             ),
- );
+                          );
                         },
                       ),
                     ],
@@ -514,8 +514,8 @@ class _Grid extends ConsumerWidget {
           itemBuilder: (_, i) {
             final post = posts[i];
             return AppTappable(
-   onTap: () => context.push(AppRoutes.postDetail, extra: post),
-   child: Stack(
+              onTap: () => context.push(AppRoutes.postDetail, extra: post),
+              child: Stack(
               fit: StackFit.expand,
               children: [
                 CachedNetworkImage(
@@ -554,7 +554,7 @@ class _Grid extends ConsumerWidget {
                   ),
               ],
             ),
- );
+            );
           },
         );
       },

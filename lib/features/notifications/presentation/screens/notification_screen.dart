@@ -94,12 +94,12 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                         ],
                       ),
                       child: AppTappable(
-   onTap: () {
+                        onTap: () {
                         final route = routeFromNotification(n.type, n.targetId,
                             actorId: n.actorId);
                         if (route != null) context.push(route);
-                      },
-   child: Padding(
+                      }                        ,
+                        child: Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
                         child: Row(
@@ -131,7 +131,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                           ],
                         ),
                       ),
- ),
+                      ),
                     );
                   },
                 ),

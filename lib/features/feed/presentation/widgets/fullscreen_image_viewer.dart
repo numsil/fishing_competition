@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// 피드 이미지를 풀스크린으로 띄우는 뷰어.
 /// - 핀치 줌 / 더블탭 줌 / 드래그 이동
@@ -194,12 +195,14 @@ class _CircleIconBtn extends StatelessWidget {
       color: Colors.black.withValues(alpha: 0.55),
       shape: const CircleBorder(),
       child: AppTappable(
-   onTap: onTap,
-   child: Padding(
+        onTap: onTap,
+        // 원형 버튼이다 — 오버레이도 원으로 깎는다 (기본값은 각지게 번진다)
+        radius: BorderRadius.circular(AppRadius.pill),
+        child: Padding(
           padding: const EdgeInsets.all(8),
           child: Icon(icon, size: 20, color: Colors.white),
         ),
- ),
+      ),
     );
   }
 }

@@ -585,8 +585,8 @@ class _UserGrid extends ConsumerWidget {
           itemBuilder: (_, i) {
             final post = posts[i];
             return AppTappable(
-   onTap: () => context.push(AppRoutes.postDetail, extra: post),
-   child: Stack(
+              onTap: () => context.push(AppRoutes.postDetail, extra: post),
+              child: Stack(
                 fit: StackFit.expand,
                 children: [
                   CachedNetworkImage(
@@ -637,7 +637,7 @@ class _UserGrid extends ConsumerWidget {
                     ),
                 ],
               ),
- );
+            );
           },
         );
       },

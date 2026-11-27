@@ -67,8 +67,8 @@ class _AdCardState extends ConsumerState<AdCard> {
       key: Key('ad_card_${widget.slotKey}'),
       onVisibilityChanged: _onVisibilityChanged,
       child: AppTappable(
-   onTap: _onTap,
-   child: Container(
+        onTap: _onTap,
+        child: Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: isDark ? AppColors.surface1 : Colors.white,
@@ -147,7 +147,7 @@ class _AdCardState extends ConsumerState<AdCard> {
           ],
         ),
       ),
- ),
+      ),
     );
   }
 }

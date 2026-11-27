@@ -203,8 +203,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             // 프로필 사진
             Center(
               child: AppTappable(
-   onTap: _uploadingAvatar ? null : _pickAndUploadAvatar,
-   child: Stack(
+                onTap: _uploadingAvatar ? null : _pickAndUploadAvatar,
+                child: Stack(
                   children: [
                     Container(
                       width: 96,
@@ -273,7 +273,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                     ),
                   ],
                 ),
- ),
+              ),
             ),
             const SizedBox(height: 36),
 
@@ -440,8 +440,8 @@ class _BottomMenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = context.isDark ? Colors.white70 : Colors.black87;
     return AppTappable(
-   onTap: onTap,
-   child: Padding(
+      onTap: onTap,
+      child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         child: Row(
           children: [
@@ -459,6 +459,6 @@ class _BottomMenuItem extends StatelessWidget {
           ],
         ),
       ),
- );
+    );
   }
 }
