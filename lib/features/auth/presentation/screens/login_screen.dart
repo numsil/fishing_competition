@@ -6,6 +6,8 @@ import '../../data/auth_repository.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_button.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -106,7 +108,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       autofillHints: const [AutofillHints.username, AutofillHints.email],
                       decoration: const InputDecoration(
                         hintText: '이메일',
-                        prefixIcon: Icon(Icons.email_outlined, size: 20),
+                        prefixIcon: Icon(LucideIcons.mail, size: AppIconSize.md),
                       ),
                       validator: (v) {
                         if (v?.isEmpty == true) return '이메일을 입력해주세요';
@@ -121,10 +123,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       autofillHints: const [AutofillHints.password],
                       decoration: InputDecoration(
                         hintText: '비밀번호',
-                        prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                        prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
                             size: 20,
                           ),
                           onPressed: () => setState(() => _obscure = !_obscure),

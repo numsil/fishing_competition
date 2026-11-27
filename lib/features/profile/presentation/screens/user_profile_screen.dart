@@ -22,6 +22,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class UserProfileScreen extends ConsumerStatefulWidget {
   const UserProfileScreen({super.key, required this.userId});
@@ -400,7 +401,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                                 ),
                               )
                             : Icon(LucideIcons.messageCircle,
-                                size: 18,
+                                size: AppIconSize.md,
                                 color: context.isDark ? Colors.white : Colors.black),
                       ),
                     ]),
@@ -451,7 +452,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                           const Spacer(),
                           Column(children: [
                             Icon(LucideIcons.checkCircle,
-                                color: AppColors.gold, size: 16),
+                                color: AppColors.gold, size: AppIconSize.sm),
                             const SizedBox(height: 2),
                             const Text('인증',
                                 style: TextStyle(
@@ -497,8 +498,8 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
                     TabBar(
                       controller: _tab,
                       tabs: const [
-                        Tab(icon: Icon(LucideIcons.layoutGrid, size: 20)),
-                        Tab(icon: Icon(LucideIcons.shoppingBag, size: 20)),
+                        Tab(icon: Icon(LucideIcons.layoutGrid, size: AppIconSize.md)),
+                        Tab(icon: Icon(LucideIcons.shoppingBag, size: AppIconSize.md)),
                       ],
                     ),
                   ],
@@ -614,7 +615,7 @@ class _UserGrid extends ConsumerWidget {
                           ? AppColors.surface2
                           : AppColors.lightDivider,
                       child: Icon(LucideIcons.image,
-                          size: 24,
+                          size: AppIconSize.lg,
                           color: isDark
                               ? const Color(0xFF3F3F46)
                               : const Color(0xFFA1A1AA)),
@@ -623,14 +624,14 @@ class _UserGrid extends ConsumerWidget {
                   if (post.videoUrl != null)
                     const Positioned(
                       top: 6, right: 6,
-                      child: Icon(Icons.videocam, color: Colors.white, size: 16, shadows: [
+                      child: Icon(LucideIcons.video, color: Colors.white, size: AppIconSize.sm, shadows: [
                         Shadow(color: Colors.black54, blurRadius: 4),
                       ]),
                     )
                   else if ((post.imageUrls?.length ?? 0) > 1)
                     const Positioned(
                       top: 6, right: 6,
-                      child: Icon(Icons.filter_none, color: Colors.white, size: 16, shadows: [
+                      child: Icon(LucideIcons.copy, color: Colors.white, size: AppIconSize.sm, shadows: [
                         Shadow(color: Colors.black54, blurRadius: 4),
                       ]),
                     ),

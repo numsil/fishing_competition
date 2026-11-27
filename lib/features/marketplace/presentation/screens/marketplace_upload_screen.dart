@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 const _categories = ['낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -178,7 +179,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
             // 사진 개수 헤더
             Row(
               children: [
-                const Icon(LucideIcons.image, size: 14, color: Colors.grey),
+                const Icon(LucideIcons.image, size: AppIconSize.sm, color: Colors.grey),
                 const SizedBox(width: 6),
                 Text(
                   '사진 ${_images.length}/$_kMaxImages',
@@ -264,7 +265,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                           child: const Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(LucideIcons.plus, color: Colors.grey, size: 20),
+                              Icon(LucideIcons.plus, color: Colors.grey, size: AppIconSize.md),
                               SizedBox(height: 4),
                               Text('사진 추가', style: TextStyle(fontSize: 10, color: Colors.grey)),
                             ],
@@ -330,7 +331,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                                   color: Colors.black.withValues(alpha: 0.6),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                                child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
                               ),
                             ),
                           ),
@@ -425,7 +426,7 @@ class _ImageFullscreen extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.6),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+                child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
               ),
             ),
           ),

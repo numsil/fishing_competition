@@ -20,6 +20,7 @@ import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class LeagueCatchScreen extends ConsumerStatefulWidget {
   const LeagueCatchScreen({super.key, required this.league, this.initialImage});
@@ -205,7 +206,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                                Icon(Icons.camera_alt_rounded, color: Colors.white, size: 16),
+                                Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.sm),
                                 SizedBox(width: 6),
                                 Text('다시 촬영', style: TextStyle(color: Colors.white,
                                     fontSize: 13, fontWeight: FontWeight.w600)),
@@ -231,7 +232,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                           color: context.accentColor.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.camera_alt_rounded, size: 32, color: context.accentColor),
+                        child: Icon(LucideIcons.camera, size: 32, color: context.accentColor),
                       ),
                       const SizedBox(height: 14),
                       Text('탭하여 촬영하기',
@@ -309,7 +310,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                 border: Border.all(color: AppColors.gold.withValues(alpha: 0.25)),
               ),
               child: Row(children: [
-                Icon(LucideIcons.award, size: 16, color: AppColors.gold),
+                Icon(LucideIcons.award, size: AppIconSize.sm, color: AppColors.gold),
                 const SizedBox(width: 8),
                 Text('50cm 이상이면 자동으로 런커 배지가 부여됩니다',
                     style: TextStyle(fontSize: 12, color: AppColors.gold,
@@ -326,7 +327,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
           child: AppButton(
             label: '조과 등록하기',
             onPressed: _submitting ? null : _submit,
-            icon: Icons.camera_alt_rounded,
+            icon: LucideIcons.camera,
             loading: _submitting,
           ),
         ),

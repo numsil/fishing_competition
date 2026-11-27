@@ -18,6 +18,7 @@ import '../../data/team_capacity.dart';
 import '../widgets/team_member_add_sheet.dart';
 import '../widgets/team_name_dialog.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 셔플 되돌리기가 실패했을 때 스냅샷을 버려야 하는가.
 ///
@@ -201,14 +202,14 @@ class _LeagueTeamManageScreenState
                       IconButton(
                         onPressed:
                             capacity <= 0 ? null : () => _setCapacity(capacity - 1),
-                        icon: const Icon(LucideIcons.minus, size: 18),
+                        icon: const Icon(LucideIcons.minus, size: AppIconSize.md),
                         tooltip: '정원 줄이기',
                       ),
                       IconButton(
                         onPressed: capacity >= 50
                             ? null
                             : () => _setCapacity(capacity + 1),
-                        icon: const Icon(LucideIcons.plus, size: 18),
+                        icon: const Icon(LucideIcons.plus, size: AppIconSize.md),
                         tooltip: '정원 늘리기',
                       ),
                     ]),
@@ -229,7 +230,7 @@ class _LeagueTeamManageScreenState
                         children: [
                           Row(children: [
                             const Icon(LucideIcons.alertCircle,
-                                size: 16, color: AppColors.warning),
+                                size: AppIconSize.sm, color: AppColors.warning),
                             const SizedBox(width: 8),
                             Text('미배정 ${unassigned.length}명',
                                 style: AppTextStyles.bodySm.copyWith(
@@ -517,7 +518,7 @@ class _LeagueTeamManageScreenState
                         ),
                         child: key == t.color
                             ? const Icon(LucideIcons.check,
-                                size: 20, color: Colors.white)
+                                size: AppIconSize.md, color: Colors.white)
                             : null,
                       ),
                     ),
@@ -621,7 +622,7 @@ class _LeagueTeamManageScreenState
                           ),
                         if (currentTeamId != null)
                           ListTile(
-                            leading: const Icon(LucideIcons.userMinus, size: 18),
+                            leading: const Icon(LucideIcons.userMinus, size: AppIconSize.md),
                             title: const Text('미배정으로'),
                             onTap: () =>
                                 Navigator.pop(ctx, const _TeamPick(null)),
@@ -693,10 +694,10 @@ class _LeagueTeamManageScreenState
           ),
         ),
         trailing: isCurrent
-            ? const Icon(LucideIcons.check, size: 18)
+            ? const Icon(LucideIcons.check, size: AppIconSize.md)
             : (pickable
                 ? null
-                : Icon(LucideIcons.lock, size: 16, color: sub)),
+                : Icon(LucideIcons.lock, size: AppIconSize.sm, color: sub)),
         onTap: pickable ? () => Navigator.pop(ctx, _TeamPick(t.id)) : null,
       ),
     );
@@ -819,13 +820,13 @@ class _TeamCard extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onRename,
-                icon: const Icon(LucideIcons.pencil, size: 17),
+                icon: const Icon(LucideIcons.pencil, size: AppIconSize.sm),
                 tooltip: '${team.name} 이름 변경',
               ),
               IconButton(
                 onPressed: onDelete,
                 icon: const Icon(LucideIcons.trash2,
-                    size: 17, color: AppColors.danger),
+                    size: AppIconSize.sm, color: AppColors.danger),
                 tooltip: '${team.name} 삭제',
               ),
               Icon(expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
@@ -909,7 +910,7 @@ class _MemberRow extends StatelessWidget {
               style: AppTextStyles.bodySm.copyWith(
                   color: trailingColor, fontWeight: FontWeight.w600)),
           const SizedBox(width: 4),
-          Icon(LucideIcons.chevronDown, size: 16, color: trailingColor),
+          Icon(LucideIcons.chevronDown, size: AppIconSize.sm, color: trailingColor),
         ]),
       ),
     );

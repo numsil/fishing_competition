@@ -8,6 +8,8 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/auth_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 1단계: 이메일 입력 → OTP 발송.
 /// 로그인 상태면 이메일 자동 채움 + 잠금 (다른 사람 계정 비번 변경 방지).
@@ -88,7 +90,7 @@ class _PasswordChangeEmailScreenState
                   enabled: !_isLoggedIn,
                   decoration: InputDecoration(
                     hintText: '이메일',
-                    prefixIcon: const Icon(Icons.email_outlined, size: 20),
+                    prefixIcon: const Icon(LucideIcons.mail, size: AppIconSize.md),
                     helperText: _isLoggedIn ? '가입 이메일 (변경 불가)' : null,
                   ),
                   validator: (v) {

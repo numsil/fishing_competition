@@ -18,6 +18,7 @@ import '../../../marketplace/data/marketplace_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class DmChatScreen extends ConsumerStatefulWidget {
   const DmChatScreen({
@@ -293,13 +294,13 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                       errorBuilder: (_, __, ___) => Container(
                         color: thumbBg,
                         child: const Icon(LucideIcons.image,
-                            size: 18, color: Colors.grey),
+                            size: AppIconSize.md, color: Colors.grey),
                       ),
                     )
                   : Container(
                       color: thumbBg,
                       child: const Icon(LucideIcons.image,
-                          size: 18, color: Colors.grey),
+                          size: AppIconSize.md, color: Colors.grey),
                     ),
             ),
           ),
@@ -328,7 +329,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
             ),
           ),
           IconButton(
-            icon: Icon(LucideIcons.x, size: 18, color: sub),
+            icon: Icon(LucideIcons.x, size: AppIconSize.md, color: sub),
             onPressed: () => setState(() => _pending = null),
           ),
         ],
@@ -400,7 +401,7 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
                     ),
                     child: Icon(
                       LucideIcons.send,
-                      size: 18,
+                      size: AppIconSize.md,
                       color: canSend
                           ? (isDark ? Colors.black : Colors.white)
                           : (isDark
@@ -568,7 +569,7 @@ class _MessageBubble extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(LucideIcons.fish, size: 14, color: btnFg),
+                  Icon(LucideIcons.fish, size: AppIconSize.sm, color: btnFg),
                   const SizedBox(width: 6),
                   Text(
                     '리그 보기',
@@ -579,7 +580,7 @@ class _MessageBubble extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 2),
-                  Icon(LucideIcons.chevronRight, size: 14, color: btnFg),
+                  Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: btnFg),
                 ],
               ),
             ),
@@ -728,13 +729,13 @@ class _MarketItemCard extends ConsumerWidget {
                           errorBuilder: (_, __, ___) => Container(
                             color: thumbBg,
                             child: const Icon(LucideIcons.image,
-                                size: 20, color: Colors.grey),
+                                size: AppIconSize.md, color: Colors.grey),
                           ),
                         )
                       : Container(
                           color: thumbBg,
                           child: const Icon(LucideIcons.image,
-                              size: 20, color: Colors.grey),
+                              size: AppIconSize.md, color: Colors.grey),
                         ),
                 ),
               ),
@@ -775,7 +776,7 @@ class _MarketItemCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(LucideIcons.chevronRight, size: 16, color: sub),
+              Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
             ],
           ),
         );
@@ -795,7 +796,7 @@ class _MarketItemCard extends ConsumerWidget {
               color: thumbBg,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(LucideIcons.imageOff, size: 20, color: sub),
+            child: Icon(LucideIcons.imageOff, size: AppIconSize.md, color: sub),
           ),
           const SizedBox(width: 10),
           Text('삭제된 매물',

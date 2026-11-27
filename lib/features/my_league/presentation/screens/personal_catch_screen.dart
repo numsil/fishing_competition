@@ -23,6 +23,7 @@ import '../../../../core/services/location_consent_service.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class PersonalCatchScreen extends ConsumerStatefulWidget {
   const PersonalCatchScreen({super.key, this.initialImage});
@@ -261,7 +262,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                                Icon(Icons.camera_alt_rounded, color: Colors.white, size: 16),
+                                Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.sm),
                                 SizedBox(width: 6),
                                 Text('다시 촬영',
                                     style: TextStyle(color: Colors.white,
@@ -288,7 +289,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                           color: context.accentColor.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.camera_alt_rounded, size: 32, color: context.accentColor),
+                        child: Icon(LucideIcons.camera, size: 32, color: context.accentColor),
                       ),
                       const SizedBox(height: 14),
                       Text('탭하여 촬영하기',
@@ -382,7 +383,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                 hintText: '예) 충주호, 소양강 등',
                 hintStyle: TextStyle(color: sub, fontSize: 13),
                 border: InputBorder.none,
-                prefixIcon: Icon(LucideIcons.mapPin, size: 18, color: sub),
+                prefixIcon: Icon(LucideIcons.mapPin, size: AppIconSize.md, color: sub),
                 contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
               ),
             ),
@@ -418,7 +419,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
               border: Border.all(color: AppColors.gold.withValues(alpha: 0.25)),
             ),
             child: Row(children: [
-              Icon(LucideIcons.award, size: 16, color: AppColors.gold),
+              Icon(LucideIcons.award, size: AppIconSize.sm, color: AppColors.gold),
               const SizedBox(width: 8),
               Expanded(
                 child: Text('50cm 이상이면 자동으로 런커 배지가 부여됩니다',
@@ -437,7 +438,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
           child: AppButton(
             label: '조과 기록하기',
             onPressed: _submitting ? null : _submit,
-            icon: Icons.camera_alt_rounded,
+            icon: LucideIcons.camera,
             loading: _submitting,
           ),
         ),

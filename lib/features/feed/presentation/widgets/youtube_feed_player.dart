@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../../core/utils/youtube_url_parser.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 피드 카드 안에서 유튜브 영상을 보여주는 위젯.
 /// - 처음에는 썸네일 + ▶ (가벼움)
@@ -77,7 +78,7 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           const SizedBox(width: 8),
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.replay_5, color: Colors.white, size: 22),
+            icon: const Icon(LucideIcons.rotateCcw, color: Colors.white, size: AppIconSize.lg),
             onPressed: () {
               final pos = ctrl.value.position;
               final t = pos - const Duration(seconds: 5);
@@ -86,7 +87,7 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.forward_5, color: Colors.white, size: 22),
+            icon: const Icon(LucideIcons.rotateCw, color: Colors.white, size: AppIconSize.lg),
             onPressed: () {
               ctrl.seekTo(ctrl.value.position + const Duration(seconds: 5));
             },
@@ -105,7 +106,7 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           // 인라인 풀스크린 대신 YouTube 앱으로 보내기 (휴대폰 전체 화면 = YT 앱이 가장 깔끔)
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.open_in_new, color: Colors.white, size: 20),
+            icon: const Icon(LucideIcons.externalLink, color: Colors.white, size: AppIconSize.md),
             tooltip: 'YouTube 앱에서 보기',
             onPressed: _openInYoutubeApp,
           ),

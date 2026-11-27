@@ -14,6 +14,7 @@ import '../../data/league_repository.dart';
 import '../../data/league_team_model.dart';
 import '../../data/team_capacity.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 참가자가 자기 팀을 고르는 화면. 자율 선택 리그에서만 진입한다.
 ///
@@ -227,12 +228,12 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                               ),
                               const SizedBox(width: 6),
                               if (isMine)
-                                Icon(LucideIcons.check, size: 20, color: accent)
+                                Icon(LucideIcons.check, size: AppIconSize.md, color: accent)
                               else if (full)
-                                Icon(LucideIcons.lock, size: 17, color: sub)
+                                Icon(LucideIcons.lock, size: AppIconSize.sm, color: sub)
                               else
                                 Icon(LucideIcons.chevronRight,
-                                    size: 18, color: sub),
+                                    size: AppIconSize.md, color: sub),
                             ]),
                           ),
                         ),

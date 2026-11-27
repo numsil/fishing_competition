@@ -12,6 +12,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../verification/data/verification_repository.dart';
 import '../../../verification/presentation/screens/verification_tab.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class RankingScreen extends ConsumerStatefulWidget {
   const RankingScreen({super.key});
@@ -285,7 +286,7 @@ class _SeasonDropdown extends StatelessWidget {
           child: DropdownButton<int>(
             value: selectedYear,
             isDense: true,
-            icon: Icon(LucideIcons.chevronDown, size: 14, color: accent),
+            icon: Icon(LucideIcons.chevronDown, size: AppIconSize.sm, color: accent),
             dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: accent),
             items: selectableYears.map((y) => DropdownMenuItem(
@@ -342,7 +343,7 @@ class _ScorePodium extends StatelessWidget {
               if (isFirst)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Icon(LucideIcons.crown, size: 20, color: AppColors.gold),
+                  child: Icon(LucideIcons.crown, size: AppIconSize.md, color: AppColors.gold),
                 ),
               // 아바타 (티어 스킨)
               GestureDetector(

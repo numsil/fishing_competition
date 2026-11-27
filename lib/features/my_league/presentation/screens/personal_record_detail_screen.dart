@@ -23,6 +23,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/utils/image_downloader.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class PersonalRecordDetailScreen extends ConsumerStatefulWidget {
   const PersonalRecordDetailScreen({super.key, required this.post});
@@ -226,7 +227,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                   border: Border.all(color: context.accentColor.withValues(alpha: 0.25)),
                 ),
                 child: Row(children: [
-                  Icon(LucideIcons.fish, size: 22, color: context.accentColor),
+                  Icon(LucideIcons.fish, size: AppIconSize.lg, color: context.accentColor),
                   const Spacer(),
                   Text('${post.length}',
                       style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: context.accentColor)),
@@ -317,7 +318,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                   border: Border.all(color: AppColors.danger.withValues(alpha: 0.25)),
                 ),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(LucideIcons.alertTriangle, size: 18, color: AppColors.danger),
+                  Icon(LucideIcons.alertTriangle, size: AppIconSize.md, color: AppColors.danger),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -352,7 +353,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                   Padding(
                     padding: EdgeInsets.fromLTRB(16, 14, 16, hasGps ? 12 : 14),
                     child: Row(children: [
-                      Icon(LucideIcons.mapPin, size: 18, color: context.accentColor),
+                      Icon(LucideIcons.mapPin, size: AppIconSize.md, color: context.accentColor),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -376,7 +377,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       ),
                       if (hasGps)
                         IconButton(
-                          icon: Icon(LucideIcons.copy, size: 16, color: sub),
+                          icon: Icon(LucideIcons.copy, size: AppIconSize.sm, color: sub),
                           onPressed: () {
                             Clipboard.setData(ClipboardData(
                               text: '${post.lat},${post.lng}',
@@ -542,7 +543,7 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
               decoration: InputDecoration(
                 hintText: '예) 충주호, 소양강 등',
                 hintStyle: TextStyle(color: sub, fontSize: 13),
-                prefixIcon: Icon(LucideIcons.mapPin, size: 16, color: sub),
+                prefixIcon: Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: sub),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
                 focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: accent)),

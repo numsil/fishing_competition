@@ -19,6 +19,7 @@ import '../../../../core/utils/youtube_url_parser.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 const int _kMaxMedia = 5;
 
@@ -284,19 +285,19 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
           runSpacing: 12,
           children: [
             _PickButton(
-              icon: Icons.collections_outlined,
+              icon: LucideIcons.galleryThumbnails,
               label: '보관함',
               accent: accent,
               onTap: _pickFromGallery,
             ),
             _PickButton(
-              icon: Icons.camera_alt_outlined,
+              icon: LucideIcons.camera,
               label: '사진 촬영',
               accent: accent,
               onTap: _pickPhotoFromCamera,
             ),
             _PickButton(
-              icon: Icons.videocam_outlined,
+              icon: LucideIcons.video,
               label: '동영상 촬영',
               accent: accent,
               onTap: _pickVideoFromCamera,
@@ -353,7 +354,7 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
                 borderSide: BorderSide.none,
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              prefixIcon: Icon(LucideIcons.link, color: Colors.white.withValues(alpha: 0.4), size: 18),
+              prefixIcon: Icon(LucideIcons.link, color: Colors.white.withValues(alpha: 0.4), size: AppIconSize.md),
             ),
           ),
           const SizedBox(height: 20),
@@ -389,7 +390,7 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
                       children: [
                         IconButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                          icon: const Icon(LucideIcons.x, color: Colors.white, size: 28),
                           padding: EdgeInsets.zero,
                         ),
                         const Expanded(
@@ -845,7 +846,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
           children: [
             Image.memory(item.thumbnailBytes!, fit: BoxFit.cover),
             const Center(
-              child: Icon(Icons.play_circle_outline_rounded, color: Colors.white, size: 28),
+              child: Icon(LucideIcons.playCircle, color: Colors.white, size: 28),
             ),
           ],
         );
@@ -1037,7 +1038,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                               : Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.add_rounded, color: sub, size: 22),
+                                    Icon(LucideIcons.plus, color: sub, size: AppIconSize.lg),
                                     const SizedBox(height: 4),
                                     Text('추가', style: TextStyle(fontSize: 10, color: sub)),
                                   ],
@@ -1090,7 +1091,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                   color: Colors.black.withValues(alpha: 0.6),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: const Icon(Icons.videocam, color: Colors.white, size: 12),
+                                child: const Icon(LucideIcons.video, color: Colors.white, size: 12),
                               ),
                             ),
                           Positioned(
@@ -1103,7 +1104,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                   color: Colors.black.withValues(alpha: 0.6),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                                child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
                               ),
                             ),
                           ),
@@ -1156,7 +1157,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                 color: Colors.black.withValues(alpha: 0.35),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 20),
+                              child: const Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.md),
                             ),
                           ),
                         ),
@@ -1195,7 +1196,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                   hintText: '위치 추가',
                   hintStyle: TextStyle(color: sub, fontSize: 14),
                   border: InputBorder.none,
-                  suffixIcon: Icon(Icons.location_on_outlined, color: sub, size: 20),
+                  suffixIcon: Icon(LucideIcons.mapPin, color: sub, size: AppIconSize.md),
                   contentPadding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
                   isDense: true,
                 ),
@@ -1265,7 +1266,7 @@ class _LocalImageFullscreen extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.6),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+                child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
               ),
             ),
           ),
@@ -1299,7 +1300,7 @@ class _SettingRow extends StatelessWidget {
               const Spacer(),
               if (value != null) Text(value!, style: TextStyle(fontSize: 14, color: sub)),
               const SizedBox(width: 4),
-              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: sub),
+              Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
             ],
           ),
         ),

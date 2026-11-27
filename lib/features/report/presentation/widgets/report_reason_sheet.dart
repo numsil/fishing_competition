@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../data/report_repository.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 const _reasons = <String>[
   '음란물·선정성',
@@ -218,7 +219,7 @@ class _ReasonTile extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              selected ? Icons.radio_button_checked : Icons.radio_button_off,
+              selected ? LucideIcons.circleDot : LucideIcons.circle,
               color: selected ? accent : textColor.withValues(alpha: 0.4),
               size: 22,
             ),

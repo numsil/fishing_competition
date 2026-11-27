@@ -9,6 +9,7 @@ import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class LeagueScreen extends ConsumerStatefulWidget {
   const LeagueScreen({super.key});
@@ -84,7 +85,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
         actions: [
           TextButton.icon(
             onPressed: () => context.push('/league/create'),
-            icon: Icon(LucideIcons.plus, size: 18, color: context.accentColor),
+            icon: Icon(LucideIcons.plus, size: AppIconSize.md, color: context.accentColor),
             label: Text('개설', style: TextStyle(color: context.accentColor, fontWeight: FontWeight.w700)),
           ),
         ],
@@ -100,10 +101,10 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
               decoration: InputDecoration(
                 hintText: '지역, 대회명으로 검색',
                 hintStyle: TextStyle(color: sub, fontSize: 14),
-                prefixIcon: Icon(LucideIcons.search, color: sub, size: 20),
+                prefixIcon: Icon(LucideIcons.search, color: sub, size: AppIconSize.md),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
-                        icon: Icon(LucideIcons.x, color: sub, size: 16),
+                        icon: Icon(LucideIcons.x, color: sub, size: AppIconSize.sm),
                         onPressed: () {
                           _searchCtrl.clear();
                           setState(() => _query = '');

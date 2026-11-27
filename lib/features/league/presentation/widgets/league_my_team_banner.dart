@@ -7,6 +7,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../data/league_team_model.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 팀 순위 탭 상단의 "내 팀" 배너를 그려야 하는가.
 ///
@@ -100,7 +101,7 @@ class LeagueMyTeamBanner extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(LucideIcons.users, size: 17, color: accent),
+          Icon(LucideIcons.users, size: AppIconSize.sm, color: accent),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

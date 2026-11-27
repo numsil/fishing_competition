@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/notification_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -84,7 +85,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                             child: const Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.delete_outline, size: 22),
+                                Icon(LucideIcons.trash2, size: AppIconSize.lg),
                                 SizedBox(height: 4),
                                 Text('삭제',
                                     style: TextStyle(

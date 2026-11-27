@@ -12,6 +12,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/ad_model.dart';
 import '../../data/ad_repository.dart';
 import 'ad_video_player.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 피드 광고 카드.
 /// - 카드 가시 영역이 50%+ 들어왔을 때 view 이벤트 기록 (세션 내 1회만)
@@ -149,7 +150,7 @@ class _AdCardState extends ConsumerState<AdCard> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Icon(LucideIcons.externalLink, size: 16, color: sub),
+                  Icon(LucideIcons.externalLink, size: AppIconSize.sm, color: sub),
                 ],
               ),
             ),

@@ -32,6 +32,7 @@ import '../../../report/presentation/widgets/report_reason_sheet.dart';
 import '../../../marketplace/presentation/screens/marketplace_screen.dart';
 import '../../../marketplace/presentation/screens/marketplace_upload_screen.dart';
 import '../../../notifications/data/notification_repository.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -211,7 +212,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
       ),
       child: Row(
         children: [
-          Icon(LucideIcons.search, size: 18, color: hint),
+          Icon(LucideIcons.search, size: AppIconSize.md, color: hint),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -235,7 +236,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
           if (_searchQuery.isNotEmpty)
             GestureDetector(
               onTap: _onSearchClear,
-              child: Icon(LucideIcons.x, size: 16, color: hint),
+              child: Icon(LucideIcons.x, size: AppIconSize.sm, color: hint),
             ),
         ],
       ),
@@ -501,7 +502,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
     Widget unitsBtn() => IconButton(
           onPressed: () => context.push(AppRoutes.units),
           icon: Icon(LucideIcons.ruler,
-              color: isDark ? Colors.white : Colors.black, size: 22),
+              color: isDark ? Colors.white : Colors.black, size: AppIconSize.lg),
           visualDensity: VisualDensity.compact,
         );
 
@@ -515,7 +516,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
                 IconButton(
                   onPressed: () => context.push(AppRoutes.notifications),
                   icon: Icon(LucideIcons.bell,
-                      color: isDark ? Colors.white : Colors.black, size: 22),
+                      color: isDark ? Colors.white : Colors.black, size: AppIconSize.lg),
                   visualDensity: VisualDensity.compact,
                 ),
                 if (hasUnread)
@@ -546,7 +547,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
                 IconButton(
                   onPressed: () => context.push(AppRoutes.dm),
                   icon: Icon(LucideIcons.send,
-                      color: isDark ? Colors.white : Colors.black, size: 22),
+                      color: isDark ? Colors.white : Colors.black, size: AppIconSize.lg),
                   visualDensity: VisualDensity.compact,
                 ),
                 if (hasUnread)
@@ -581,7 +582,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
             child: Icon(
               LucideIcons.plus,
               color: isDark ? Colors.black : Colors.white,
-              size: 18,
+              size: AppIconSize.md,
             ),
           ),
         );
@@ -779,7 +780,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               ),
               IconButton(
                 onPressed: _openMoreMenu,
-                icon: Icon(LucideIcons.moreHorizontal, color: iconColor, size: 20),
+                icon: Icon(LucideIcons.moreHorizontal, color: iconColor, size: AppIconSize.md),
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
               ),
@@ -845,7 +846,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Icon(
-                    p.isLiked ? Icons.favorite : Icons.favorite_border,
+                    p.isLiked ? LucideIcons.heart : LucideIcons.heart,
                     color: p.isLiked ? AppColors.danger : iconColor,
                     size: 22,
                   ),
@@ -864,7 +865,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _openComments,
-                child: Icon(LucideIcons.messageCircle, color: iconColor, size: 22),
+                child: Icon(LucideIcons.messageCircle, color: iconColor, size: AppIconSize.lg),
               ),
               if (commentCount > 0) ...[
                 const SizedBox(width: 4),
@@ -883,7 +884,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   Clipboard.setData(ClipboardData(text: link));
                   AppSnackBar.info(context, '링크가 복사되었습니다');
                 },
-                child: Icon(LucideIcons.share2, color: iconColor, size: 22),
+                child: Icon(LucideIcons.share2, color: iconColor, size: AppIconSize.lg),
               ),
             ],
           ),
@@ -1307,7 +1308,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                       const Spacer(),
                       GestureDetector(
                         onTap: () => setState(() => _replyTo = null),
-                        child: Icon(LucideIcons.x, size: 16, color: subColor),
+                        child: Icon(LucideIcons.x, size: AppIconSize.sm, color: subColor),
                       ),
                     ],
                   ),
@@ -1320,7 +1321,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
-                      Icon(LucideIcons.pencil, size: 14, color: subColor),
+                      Icon(LucideIcons.pencil, size: AppIconSize.sm, color: subColor),
                       const SizedBox(width: 6),
                       Text(
                         '댓글 수정 중',
@@ -1329,7 +1330,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                       const Spacer(),
                       GestureDetector(
                         onTap: _cancelEdit,
-                        child: Icon(LucideIcons.x, size: 16, color: subColor),
+                        child: Icon(LucideIcons.x, size: AppIconSize.sm, color: subColor),
                       ),
                     ],
                   ),

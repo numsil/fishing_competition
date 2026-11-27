@@ -8,6 +8,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class UnitsScreen extends StatelessWidget {
   const UnitsScreen({super.key});
@@ -340,7 +341,7 @@ class _LineTabState extends State<_LineTab> {
           ),
         ),
         AppSpacing.gapW12,
-        const Icon(LucideIcons.arrowLeftRight, size: 18),
+        const Icon(LucideIcons.arrowLeftRight, size: AppIconSize.md),
         AppSpacing.gapW12,
         Expanded(
           child: _NumberField(
@@ -544,7 +545,7 @@ class _SinkerTabState extends State<_SinkerTab> {
                   ),
                 ),
                 AppSpacing.gapW12,
-                const Icon(LucideIcons.arrowLeftRight, size: 18),
+                const Icon(LucideIcons.arrowLeftRight, size: AppIconSize.md),
                 AppSpacing.gapW12,
                 Expanded(
                   child: _NumberField(
@@ -707,7 +708,7 @@ class _OzGramTabState extends State<_OzGramTab> {
                 ),
                 AppSpacing.gapH16,
                 const Center(
-                    child: Icon(LucideIcons.arrowDownUp, size: 18)),
+                    child: Icon(LucideIcons.arrowDownUp, size: AppIconSize.md)),
                 AppSpacing.gapH16,
                 _NumberField(
                   label: '그램',

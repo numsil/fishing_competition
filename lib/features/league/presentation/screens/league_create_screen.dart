@@ -24,6 +24,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class LeagueCreateScreen extends ConsumerStatefulWidget {
   const LeagueCreateScreen({super.key, this.league});
@@ -378,7 +379,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close_rounded, size: 22),
+                        icon: const Icon(LucideIcons.x, size: AppIconSize.lg),
                         padding: EdgeInsets.zero,
                       ),
                     ],
@@ -409,7 +410,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                   point: pinned,
                                   width: 40,
                                   height: 40,
-                                  child: Icon(Icons.location_pin, color: context.accentColor, size: 40),
+                                  child: Icon(LucideIcons.mapPin, color: context.accentColor, size: 40),
                                 ),
                               ],
                             ),
@@ -548,7 +549,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close_rounded, size: 22),
+                        icon: const Icon(LucideIcons.x, size: AppIconSize.lg),
                         padding: EdgeInsets.zero,
                       ),
                     ],
@@ -588,7 +589,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       color: Colors.black54,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(Icons.close, size: 13, color: Colors.white),
+                                    child: const Icon(LucideIcons.x, size: 13, color: Colors.white),
                                   ),
                                 ),
                               ),
@@ -621,7 +622,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       color: Colors.black54,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(Icons.close, size: 13, color: Colors.white),
+                                    child: const Icon(LucideIcons.x, size: 13, color: Colors.white),
                                   ),
                                 ),
                               ),
@@ -637,7 +638,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     children: [
                       Expanded(
                         child: _ImgBtn(
-                          icon: Icons.camera_alt_outlined,
+                          icon: LucideIcons.camera,
                           label: '카메라',
                           accent: context.accentColor,
                           isDark: context.isDark,
@@ -647,7 +648,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _ImgBtn(
-                          icon: Icons.photo_library_outlined,
+                          icon: LucideIcons.galleryThumbnails,
                           label: '갤러리 (복수)',
                           accent: context.accentColor,
                           isDark: context.isDark,
@@ -707,7 +708,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
                 ),
                 child: Row(children: [
-                  const Icon(Icons.lock_outline_rounded, size: 16, color: Colors.orange),
+                  const Icon(LucideIcons.lock, size: AppIconSize.sm, color: Colors.orange),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
@@ -786,8 +787,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_month_rounded,
-                          color: _dateRange != null ? context.accentColor : sub, size: 20),
+                      Icon(LucideIcons.calendarDays,
+                          color: _dateRange != null ? context.accentColor : sub, size: AppIconSize.md),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -804,7 +805,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       if (_dateRange != null)
                         GestureDetector(
                           onTap: () => setState(() => _dateRange = null),
-                          child: Icon(Icons.close_rounded, size: 16, color: sub),
+                          child: Icon(LucideIcons.x, size: AppIconSize.sm, color: sub),
                         ),
                     ],
                   ),
@@ -834,7 +835,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           counterText: '',
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(left: 12, right: 8),
-                            child: Icon(LucideIcons.clock, size: 14, color: sub),
+                            child: Icon(LucideIcons.clock, size: AppIconSize.sm, color: sub),
                           ),
                           prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -858,7 +859,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           counterText: '',
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(left: 12, right: 8),
-                            child: Icon(LucideIcons.clock, size: 14, color: sub),
+                            child: Icon(LucideIcons.clock, size: AppIconSize.sm, color: sub),
                           ),
                           prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -890,7 +891,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       hintText: '지도에서 선택하거나 직접 입력',
                       suffixIcon: _isEnded ? null : IconButton(
                         onPressed: _openMapPicker,
-                        icon: Icon(Icons.map_outlined, color: context.accentColor, size: 22),
+                        icon: Icon(LucideIcons.map, color: context.accentColor, size: AppIconSize.lg),
                         tooltip: '지도에서 선택',
                       ),
                     ),
@@ -923,7 +924,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                     point: _selectedLatLng!,
                                     width: 36,
                                     height: 36,
-                                    child: Icon(Icons.location_pin, color: context.accentColor, size: 36),
+                                    child: Icon(LucideIcons.mapPin, color: context.accentColor, size: 36),
                                   ),
                                 ],
                               ),
@@ -1068,7 +1069,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         border: Border.all(color: context.accentColor.withValues(alpha: 0.3)),
                       ),
                       child: Row(children: [
-                        Icon(Icons.info_outline_rounded, size: 14, color: context.accentColor),
+                        Icon(LucideIcons.info, size: AppIconSize.sm, color: context.accentColor),
                         const SizedBox(width: 6),
                         Text(
                           _rulePreview,
@@ -1192,7 +1193,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       _teamCapacity--;
                                       _teamCapacityTouched = true;
                                     }),
-                            icon: const Icon(LucideIcons.minus, size: 18),
+                            icon: const Icon(LucideIcons.minus, size: AppIconSize.md),
                             tooltip: '정원 줄이기',
                           ),
                           SizedBox(
@@ -1210,7 +1211,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       _teamCapacity++;
                                       _teamCapacityTouched = true;
                                     }),
-                            icon: const Icon(LucideIcons.plus, size: 18),
+                            icon: const Icon(LucideIcons.plus, size: AppIconSize.md),
                             tooltip: '정원 늘리기',
                           ),
                         ]),
@@ -1219,8 +1220,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Icon(Icons.info_outline_rounded,
-                              size: 15, color: context.accentColor),
+                          Icon(LucideIcons.info,
+                              size: AppIconSize.sm, color: context.accentColor),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -1366,7 +1367,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                   _prizes[i].rank = '${i + 1}위';
                                 }
                               }),
-                              child: Icon(Icons.remove_circle_outline, size: 20, color: _isEnded ? Colors.grey : Colors.red),
+                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? Colors.grey : Colors.red),
                             ),
                           ],
                         ],
@@ -1377,7 +1378,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       onPressed: _isEnded ? null : () => setState(() => _prizes.add(
                         _PrizeItem(rank: '${_prizes.length + 1}위', value: ''),
                       )),
-                      icon: Icon(Icons.add_circle_outline, size: 18, color: context.accentColor),
+                      icon: Icon(LucideIcons.plusCircle, size: AppIconSize.md, color: context.accentColor),
                       label: Text('순위 추가', style: TextStyle(color: context.accentColor, fontSize: 13)),
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     ),
@@ -1425,7 +1426,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                   _prizes[i].rank = '${i + 1}위';
                                 }
                               }),
-                              child: Icon(Icons.remove_circle_outline, size: 20, color: _isEnded ? Colors.grey : Colors.red),
+                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? Colors.grey : Colors.red),
                             ),
                           ],
                         ],
@@ -1435,7 +1436,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       onPressed: _isEnded ? null : () => setState(() => _prizes.add(
                         _PrizeItem(rank: '${_prizes.length + 1}위', value: ''),
                       )),
-                      icon: Icon(Icons.add_circle_outline, size: 18, color: context.accentColor),
+                      icon: Icon(LucideIcons.plusCircle, size: AppIconSize.md, color: context.accentColor),
                       label: Text('순위 추가', style: TextStyle(color: context.accentColor, fontSize: 13)),
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     ),
@@ -1496,7 +1497,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.add_photo_alternate_outlined, size: 20, color: context.accentColor),
+                          Icon(LucideIcons.imagePlus, size: AppIconSize.md, color: context.accentColor),
                           const SizedBox(width: 8),
                           Text(
                             _totalImageCount == 0

@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 프로필(내/타인)에서 해당 유저가 등록한 중고거래 목록.
 /// [userId]가 null이면 내 목록(myMarketplaceItemsProvider),
@@ -129,7 +130,7 @@ class MarketplaceProfileList extends ConsumerWidget {
 
   Widget _thumbPh(bool isDark, Color sub) => Container(
         color: isDark ? AppColors.surface2 : AppColors.lightBg,
-        child: Icon(LucideIcons.image, size: 18, color: sub),
+        child: Icon(LucideIcons.image, size: AppIconSize.md, color: sub),
       );
 
   // 판매중 초록 / 구매중 파랑 / 예약중 주황 / 완료 회색

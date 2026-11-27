@@ -23,6 +23,7 @@ import '../../../../core/utils/image_downloader.dart';
 import '../../../my_league/data/my_league_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 // ── 라우터에서 extras로 전달할 args ─────────────────────────
 class LeagueParticipantArgs {
@@ -219,7 +220,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Row(children: [
-                  Icon(LucideIcons.camera, size: 15, color: context.accentColor),
+                  Icon(LucideIcons.camera, size: AppIconSize.sm, color: context.accentColor),
                   const SizedBox(width: 6),
                   Text(
                     '등록 조과 (${posts.length}건)',
@@ -422,7 +423,7 @@ class _CatchCard extends StatelessWidget {
                         errorWidget: (_, __, ___) => Container(
                           color: isDark ? AppColors.surface2 : AppColors.lightDivider,
                           child: const Center(
-                            child: Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+                            child: Icon(LucideIcons.imageOff, color: Colors.grey),
                           ),
                         ),
                       ),
@@ -467,7 +468,7 @@ class _CatchCard extends StatelessWidget {
                           color: Colors.black.withValues(alpha: 0.55),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.more_horiz_rounded, color: Colors.white, size: 18),
+                        child: const Icon(LucideIcons.moreHorizontal, color: Colors.white, size: AppIconSize.md),
                       ),
                     ),
                   ),

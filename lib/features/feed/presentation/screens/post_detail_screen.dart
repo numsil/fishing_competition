@@ -25,6 +25,7 @@ import '../utils/feed_search_utils.dart';
 import '../../../report/presentation/widgets/report_reason_sheet.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   const PostDetailScreen({super.key, required this.post});
@@ -272,7 +273,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Icon(
-                      _isLiked ? Icons.favorite : Icons.favorite_border,
+                      _isLiked ? LucideIcons.heart : LucideIcons.heart,
                       color: _isLiked ? AppColors.danger : iconColor,
                       size: 22,
                     ),
@@ -288,7 +289,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _openComments,
-                  child: Icon(LucideIcons.messageCircle, color: iconColor, size: 22),
+                  child: Icon(LucideIcons.messageCircle, color: iconColor, size: AppIconSize.lg),
                 ),
                 if (p.commentsCount > 0) ...[
                   const SizedBox(width: 4),
@@ -304,7 +305,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     Clipboard.setData(ClipboardData(text: link));
                     AppSnackBar.info(context, '링크가 복사되었습니다');
                   },
-                  child: Icon(LucideIcons.send, color: iconColor, size: 22),
+                  child: Icon(LucideIcons.send, color: iconColor, size: AppIconSize.lg),
                 ),
               ]),
             ),
@@ -321,7 +322,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                     border: Border.all(color: context.accentColor.withValues(alpha: 0.2)),
                   ),
                   child: Row(children: [
-                    Icon(LucideIcons.fish, size: 16, color: context.accentColor),
+                    Icon(LucideIcons.fish, size: AppIconSize.sm, color: context.accentColor),
                     const SizedBox(width: 8),
                     Text('${p.length}cm',
                         style: TextStyle(fontSize: 13, color: context.accentColor, fontWeight: FontWeight.w700)),

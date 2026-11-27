@@ -11,6 +11,7 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../data/dm_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class DmListScreen extends ConsumerWidget {
   const DmListScreen({super.key});
@@ -88,7 +89,7 @@ class DmListScreen extends ConsumerWidget {
                         child: const Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.delete_outline, size: 22),
+                            Icon(LucideIcons.trash2, size: AppIconSize.lg),
                             SizedBox(height: 4),
                             Text('삭제', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                           ],

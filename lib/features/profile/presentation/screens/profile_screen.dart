@@ -27,6 +27,7 @@ import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -127,7 +128,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       content: '정말 로그아웃 하시겠어요?',
       confirmText: '로그아웃',
       confirmColor: AppColors.danger,
-      icon: Icons.logout_rounded,
+      icon: LucideIcons.logOut,
     );
     if (!confirm) return;
     // navigate 먼저: signOut() 호출 시 authState 변화로
@@ -273,7 +274,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                   ),
                                 ),
                                 child: Icon(
-                                  Icons.camera_alt_rounded,
+                                  LucideIcons.camera,
                                   size: 12,
                                   color: context.isDark ? Colors.black : Colors.white,
                                 ),
@@ -364,7 +365,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         side: BorderSide(color: context.isDark ? AppColors.surface2 : AppColors.lightDivider),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
-                      child: Icon(LucideIcons.userPlus, size: 18, color: context.isDark ? Colors.white : Colors.black),
+                      child: Icon(LucideIcons.userPlus, size: AppIconSize.md, color: context.isDark ? Colors.white : Colors.black),
                     ),
                   ]),
                   const SizedBox(height: 16),
@@ -415,7 +416,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         ),
                         const SizedBox(width: 8),
                         Column(children: [
-                          Icon(LucideIcons.checkCircle, color: AppColors.gold, size: 16),
+                          Icon(LucideIcons.checkCircle, color: AppColors.gold, size: AppIconSize.sm),
                           const SizedBox(height: 2),
                           const Text('인증', style: TextStyle(fontSize: 10, color: AppColors.gold)),
                         ]),
@@ -439,8 +440,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   TabBar(
                     controller: _tab,
                     tabs: const [
-                      Tab(icon: Icon(LucideIcons.layoutGrid, size: 20)),
-                      Tab(icon: Icon(LucideIcons.shoppingBag, size: 20)),
+                      Tab(icon: Icon(LucideIcons.layoutGrid, size: AppIconSize.md)),
+                      Tab(icon: Icon(LucideIcons.shoppingBag, size: AppIconSize.md)),
                     ],
                   ),
                 ],
@@ -521,20 +522,20 @@ class _Grid extends ConsumerWidget {
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => Container(
                     color: isDark ? AppColors.surface2 : AppColors.lightDivider,
-                    child: Icon(LucideIcons.image, size: 24, color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFA1A1AA)),
+                    child: Icon(LucideIcons.image, size: AppIconSize.lg, color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFA1A1AA)),
                   ),
                 ),
                 if (post.videoUrl != null)
                   const Positioned(
                     top: 6, right: 6,
-                    child: Icon(Icons.videocam, color: Colors.white, size: 16, shadows: [
+                    child: Icon(LucideIcons.video, color: Colors.white, size: AppIconSize.sm, shadows: [
                       Shadow(color: Colors.black54, blurRadius: 4),
                     ]),
                   )
                 else if ((post.imageUrls?.length ?? 0) > 1)
                   const Positioned(
                     top: 6, right: 6,
-                    child: Icon(Icons.filter_none, color: Colors.white, size: 16, shadows: [
+                    child: Icon(LucideIcons.copy, color: Colors.white, size: AppIconSize.sm, shadows: [
                       Shadow(color: Colors.black54, blurRadius: 4),
                     ]),
                   ),

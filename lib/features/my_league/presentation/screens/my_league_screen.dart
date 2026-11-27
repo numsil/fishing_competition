@@ -19,6 +19,7 @@ import '../../../league/data/league_model.dart';
 import '../../../feed/data/post_model.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 개인 기록 일괄 등록 시 한 번에 고를 수 있는 최대 사진 수.
 /// 순차 업로드라 장수가 늘수록 대기 시간이 길어져 상한을 둔다.
@@ -339,7 +340,7 @@ class _MySummaryCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(LucideIcons.trophy, size: 16, color: AppColors.gold),
+              Icon(LucideIcons.trophy, size: AppIconSize.sm, color: AppColors.gold),
               const SizedBox(width: 8),
               Text('내 시즌 현황', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
             ],
@@ -564,7 +565,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                   divColor: divColor,
                 ),
                 const Spacer(),
-                Icon(LucideIcons.chevronRight, size: 14, color: sub),
+                Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
               ],
             ),
           ),
@@ -713,7 +714,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                       child: Row(
                         children: [
-                          Icon(LucideIcons.image, size: 14, color: sub),
+                          Icon(LucideIcons.image, size: AppIconSize.sm, color: sub),
                           const SizedBox(width: 6),
                           Text('내 조과 앨범 ${posts.length}장',
                               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
@@ -779,7 +780,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                       fit: BoxFit.cover,
                                       errorWidget: (_, __, ___) => Container(
                                         color: isDark ? AppColors.surface2 : AppColors.lightDivider,
-                                        child: Icon(LucideIcons.image, size: 24, color: sub),
+                                        child: Icon(LucideIcons.image, size: AppIconSize.lg, color: sub),
                                       ),
                                     ),
                                     // 선택 오버레이
@@ -952,7 +953,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                               borderRadius: BorderRadius.circular(14)),
                           backgroundColor: isDark ? AppColors.surface1 : Colors.white,
                         ),
-                        child: Icon(Icons.photo_library_rounded, size: 22, color: accent),
+                        child: Icon(LucideIcons.galleryThumbnails, size: AppIconSize.lg, color: accent),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -977,7 +978,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                             if (captured == null || !context.mounted) return;
                             await context.push(AppRoutes.personalCatch, extra: captured);
                           },
-                          icon: const Icon(Icons.camera_alt_rounded, size: 22),
+                          icon: const Icon(LucideIcons.camera, size: AppIconSize.lg),
                           label: const Text('사진 촬영하기',
                               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                           style: ElevatedButton.styleFrom(
@@ -1036,7 +1037,7 @@ class _CatchDashboard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(LucideIcons.fish, size: 16, color: accent),
+                  Icon(LucideIcons.fish, size: AppIconSize.sm, color: accent),
                   const SizedBox(width: 8),
                   Text('조과 대시보드',
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
@@ -1316,7 +1317,7 @@ class _MyLeagueCard extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
               child: Row(
                 children: [
-                  Icon(Icons.location_on_outlined, size: 13, color: sub),
+                  Icon(LucideIcons.mapPin, size: 13, color: sub),
                   const SizedBox(width: 3),
                   Flexible(
                     child: Text(
@@ -1327,7 +1328,7 @@ class _MyLeagueCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Icon(Icons.calendar_today_outlined, size: 12, color: sub),
+                  Icon(LucideIcons.calendar, size: 12, color: sub),
                   const SizedBox(width: 3),
                   Flexible(
                     child: Text(
@@ -1357,7 +1358,7 @@ class _MyLeagueCard extends ConsumerWidget {
               child: Row(
                 children: [
                   InfoChip(
-                    icon: Icons.group_outlined,
+                    icon: LucideIcons.users,
                     label: '${league.participantsCount}/${league.maxParticipants}명',
                     color: isLive && league.participantsCount >= league.maxParticipants
                         ? AppColors.live
@@ -1366,12 +1367,12 @@ class _MyLeagueCard extends ConsumerWidget {
                   if (isUpcoming) ...[
                     const SizedBox(width: 8),
                     InfoChip(
-                        icon: Icons.timer_outlined,
+                        icon: LucideIcons.timer,
                         label: '모집중',
                         color: accent),
                   ],
                   const Spacer(),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 14, color: sub),
+                  Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
                 ],
               ),
             ),
@@ -1448,7 +1449,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Icon(LucideIcons.mail, size: 16, color: accent),
+              Icon(LucideIcons.mail, size: AppIconSize.sm, color: accent),
               const SizedBox(width: 6),
               Text(
                 '받은 초대 ${invites.length}건',
@@ -1515,7 +1516,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
                             ),
                             const SizedBox(width: 2),
                             Icon(LucideIcons.chevronRight,
-                                size: 14, color: accent),
+                                size: AppIconSize.sm, color: accent),
                           ],
                         ),
                       ),

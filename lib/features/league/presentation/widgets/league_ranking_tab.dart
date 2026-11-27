@@ -10,6 +10,7 @@ import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
 import '../../data/league_team_model.dart';
 import '../screens/league_participant_detail_screen.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class LeagueRankingTab extends ConsumerWidget {
   const LeagueRankingTab({
@@ -293,7 +294,7 @@ class LeagueRankCard extends StatelessWidget {
               Text(_mainLabel, style: TextStyle(fontSize: 10, color: sub)),
             ]),
           ] else
-            Icon(LucideIcons.chevronRight, size: 16, color: sub),
+            Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
         ]),
       ),
     );

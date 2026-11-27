@@ -18,6 +18,7 @@ import '../../../auth/presentation/utils/withdraw_flow.dart';
 import '../../data/profile_repository.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key, required this.profile});
@@ -268,8 +269,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                           ),
                         ),
                         child: Icon(
-                          Icons.camera_alt_rounded,
-                          size: 14,
+                          LucideIcons.camera,
+                          size: AppIconSize.sm,
                           color: context.isDark ? Colors.black : Colors.white,
                         ),
                       ),
@@ -300,7 +301,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(LucideIcons.mail, size: 18, color: sub),
+                  Icon(LucideIcons.mail, size: AppIconSize.md, color: sub),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -329,7 +330,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               controller: _usernameCtrl,
               maxLength: 20,
               hint: '닉네임 입력',
-              prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
+              prefixIcon: const Icon(LucideIcons.user, size: AppIconSize.md),
             ),
             const SizedBox(height: 4),
             Text('피드, 랭킹 등에 표시되는 이름입니다. 중복 가능합니다.',
@@ -343,7 +344,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               controller: _userKeyCtrl,
               maxLength: 20,
               hint: '고유 이름 입력',
-              prefixIcon: const Icon(LucideIcons.atSign, size: 18),
+              prefixIcon: const Icon(LucideIcons.atSign, size: AppIconSize.md),
               suffixIcon: _buildUserKeySuffix(),
             ),
 
@@ -359,12 +360,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             ),
             const SizedBox(height: 8),
             _BottomMenuItem(
-              icon: Icons.description_outlined,
+              icon: LucideIcons.fileText,
               label: '서비스 이용약관',
               onTap: () => context.push(AppRoutes.terms),
             ),
             _BottomMenuItem(
-              icon: Icons.privacy_tip_outlined,
+              icon: LucideIcons.shield,
               label: '개인정보처리방침',
               onTap: () => context.push(AppRoutes.privacy),
             ),
@@ -409,11 +410,11 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       );
     }
     if (_userKeyAvailable == true) {
-      return const Icon(Icons.check_circle_rounded,
-          color: Colors.green, size: 20);
+      return const Icon(LucideIcons.checkCircle,
+          color: Colors.green, size: AppIconSize.md);
     }
     if (_userKeyAvailable == false) {
-      return const Icon(Icons.cancel_rounded, color: AppColors.danger, size: 20);
+      return const Icon(LucideIcons.xCircle, color: AppColors.danger, size: AppIconSize.md);
     }
     return const SizedBox.shrink();
   }
@@ -479,7 +480,7 @@ class _BottomMenuItem extends StatelessWidget {
               ),
             ),
             Icon(LucideIcons.chevronRight,
-                size: 16,
+                size: AppIconSize.sm,
                 color: context.isDark ? Colors.white38 : Colors.black38),
           ],
         ),

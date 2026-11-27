@@ -12,6 +12,8 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -256,7 +258,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       autofillHints: const [AutofillHints.nickname],
                       decoration: const InputDecoration(
                         hintText: '닉네임',
-                        prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                        prefixIcon: Icon(LucideIcons.user, size: AppIconSize.md),
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) return '닉네임을 입력해주세요';
@@ -273,7 +275,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       autofillHints: const [AutofillHints.username, AutofillHints.email],
                       decoration: const InputDecoration(
                         hintText: '이메일',
-                        prefixIcon: Icon(Icons.email_outlined, size: 20),
+                        prefixIcon: Icon(LucideIcons.mail, size: AppIconSize.md),
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) return '이메일을 입력해주세요';
@@ -289,10 +291,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       autofillHints: const [AutofillHints.newPassword],
                       decoration: InputDecoration(
                         hintText: '비밀번호 (6자 이상)',
-                        prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                        prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscurePw ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            _obscurePw ? LucideIcons.eye : LucideIcons.eyeOff,
                             size: 20,
                           ),
                           onPressed: () => setState(() => _obscurePw = !_obscurePw),
@@ -312,10 +314,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       autofillHints: const [AutofillHints.newPassword],
                       decoration: InputDecoration(
                         hintText: '비밀번호 확인',
-                        prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                        prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            _obscureConfirm ? LucideIcons.eye : LucideIcons.eyeOff,
                             size: 20,
                           ),
                           onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
@@ -344,7 +346,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             decoration: const InputDecoration(
                               hintText: '901223',
                               prefixIcon:
-                                  Icon(Icons.badge_outlined, size: 20),
+                                  Icon(LucideIcons.badge, size: AppIconSize.md),
                               counterText: '',
                             ),
                             validator: (v) {

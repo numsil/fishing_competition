@@ -12,6 +12,7 @@ import '../../../ranking/data/ranking_repository.dart';
 import '../../data/verification_model.dart';
 import '../../data/verification_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class VerificationDetailScreen extends ConsumerStatefulWidget {
   const VerificationDetailScreen({super.key, required this.request});
@@ -177,7 +178,7 @@ class _VerificationDetailScreenState
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: _loading ? null : () => _vote('reject'),
-                            icon: const Icon(LucideIcons.x, size: 18),
+                            icon: const Icon(LucideIcons.x, size: AppIconSize.md),
                             label: const Text('거부'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.red,
@@ -192,7 +193,7 @@ class _VerificationDetailScreenState
                           child: OutlinedButton.icon(
                             onPressed:
                                 _loading ? null : () => _vote('approve'),
-                            icon: Icon(LucideIcons.check, size: 18, color: accent),
+                            icon: Icon(LucideIcons.check, size: AppIconSize.md, color: accent),
                             label: Text('승인', style: TextStyle(color: accent)),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: accent,

@@ -12,6 +12,7 @@ import '../../../league/data/league_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class AlbumBundleShareScreen extends ConsumerStatefulWidget {
   const AlbumBundleShareScreen({super.key, required this.posts});
@@ -163,7 +164,7 @@ class _AlbumBundleShareScreenState
                                     ? AppColors.surface2
                                     : AppColors.lightDivider,
                                 child: Icon(LucideIcons.image,
-                                    size: 20, color: sub),
+                                    size: AppIconSize.md, color: sub),
                               ),
                             ),
                           ),
@@ -278,7 +279,7 @@ class _AlbumBundleShareScreenState
                   hintStyle: TextStyle(color: sub, fontSize: 14),
                   border: InputBorder.none,
                   suffixIcon:
-                      Icon(Icons.location_on_outlined, color: sub, size: 20),
+                      Icon(LucideIcons.mapPin, color: sub, size: AppIconSize.md),
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   isDense: true,
                 ),
@@ -399,8 +400,8 @@ class _AlbumBundleShareScreenState
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Row(children: [
-                        Icon(Icons.block_rounded,
-                            size: 14,
+                        Icon(LucideIcons.ban,
+                            size: AppIconSize.sm,
                             color: _selectedLeagueId == null ? accent : sub),
                         const SizedBox(width: 10),
                         Text('없음',
@@ -415,8 +416,8 @@ class _AlbumBundleShareScreenState
                             )),
                         const Spacer(),
                         if (_selectedLeagueId == null)
-                          Icon(Icons.check_rounded,
-                              size: 18, color: accent),
+                          Icon(LucideIcons.check,
+                              size: AppIconSize.md, color: accent),
                       ]),
                     ),
                   ),
@@ -442,7 +443,7 @@ class _AlbumBundleShareScreenState
                                       vertical: 10),
                                   child: Row(children: [
                                     Icon(LucideIcons.trophy,
-                                        size: 14,
+                                        size: AppIconSize.sm,
                                         color: selected ? accent : sub),
                                     const SizedBox(width: 10),
                                     Expanded(
@@ -458,8 +459,8 @@ class _AlbumBundleShareScreenState
                                           )),
                                     ),
                                     if (selected)
-                                      Icon(Icons.check_rounded,
-                                          size: 18, color: accent),
+                                      Icon(LucideIcons.check,
+                                          size: AppIconSize.md, color: accent),
                                   ]),
                                 ),
                               );
@@ -487,8 +488,8 @@ class _AlbumBundleShareScreenState
                 Text('전체 공개',
                     style: TextStyle(fontSize: 14, color: sub)),
                 const SizedBox(width: 4),
-                Icon(Icons.arrow_forward_ios_rounded,
-                    size: 14, color: sub),
+                Icon(LucideIcons.chevronRight,
+                    size: AppIconSize.sm, color: sub),
               ]),
             ),
             Divider(height: 1, color: divColor),

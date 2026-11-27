@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 리그 조과 수치 수정 다이얼로그.
 ///
@@ -202,7 +203,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Icon(LucideIcons.arrowRight, size: 14, color: sub),
+                  Icon(LucideIcons.arrowRight, size: AppIconSize.sm, color: sub),
                   const SizedBox(width: 8),
                   Text(
                     '${_format(_parsed!)}$_unit',

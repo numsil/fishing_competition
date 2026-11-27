@@ -19,6 +19,7 @@ import '../../data/marketplace_repository.dart';
 import 'marketplace_upload_screen.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class MarketplaceDetailScreen extends ConsumerWidget {
   const MarketplaceDetailScreen({super.key, required this.item});
@@ -259,7 +260,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(LucideIcons.mapPin, size: 14, color: Colors.grey),
+                        const Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: Colors.grey),
                         const SizedBox(width: 4),
                         Text(item.location!, style: const TextStyle(fontSize: 13, color: Colors.grey)),
                       ],
@@ -373,7 +374,7 @@ class _TradeDisclaimer extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.shieldAlert, size: 15, color: fg),
+          Icon(LucideIcons.shieldAlert, size: AppIconSize.sm, color: fg),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

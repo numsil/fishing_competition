@@ -22,6 +22,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../widgets/catch_review_tab.dart';
 import '../widgets/league_ranking_tab.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 // ─────────────────────────────────────────────────────────────────
 //  상태 enum
@@ -751,7 +752,7 @@ class _StatusCard extends StatelessWidget {
           Row(
             children: [
               InfoChipFilled(
-                icon: Icons.people_outline_rounded,
+                icon: LucideIcons.users,
                 label: '$currentParticipants/$maxParticipants명',
                 color: accent,
                 isDark: isDark,
@@ -760,7 +761,7 @@ class _StatusCard extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               InfoChipFilled(
-                icon: Icons.payments_outlined,
+                icon: LucideIcons.banknote,
                 label: formatEntryFee(fee),
                 color: accent,
                 isDark: isDark,
@@ -880,7 +881,7 @@ class _ParticipantsTab extends StatelessWidget {
                       color: sub.withValues(alpha: 0.08),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.group_outlined, size: 36, color: sub),
+                    child: Icon(LucideIcons.users, size: 36, color: sub),
                   ),
                   const SizedBox(height: 16),
                   Text('참가자가 없습니다',
@@ -1064,7 +1065,7 @@ class _ParticipantRow extends ConsumerWidget {
                   slideLabel: '밀어서 추방',
                   onConfirmed: onKick,
                 ),
-                icon: const Icon(Icons.person_remove_outlined, size: 20),
+                icon: const Icon(LucideIcons.userMinus, size: AppIconSize.md),
                 color: Colors.red.withValues(alpha: 0.6),
                 tooltip: '추방',
                 padding: EdgeInsets.zero,
@@ -1121,7 +1122,7 @@ class _PendingTab extends StatelessWidget {
                       color: sub.withValues(alpha: 0.08),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.inbox_outlined, size: 36, color: sub),
+                    child: Icon(LucideIcons.inbox, size: 36, color: sub),
                   ),
                   const SizedBox(height: 16),
                   Text('대기 중인 참가 신청이 없습니다',
@@ -1244,7 +1245,7 @@ class _StartButton extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(LucideIcons.play, size: 14, color: Colors.white),
+                  child: const Icon(LucideIcons.play, size: AppIconSize.sm, color: Colors.white),
                 ),
                 const SizedBox(width: 10),
                 const Text(
@@ -1286,7 +1287,7 @@ class _EndButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(LucideIcons.x, size: 16, color: AppColors.danger),
+            const Icon(LucideIcons.x, size: AppIconSize.sm, color: AppColors.danger),
             const SizedBox(width: 8),
             const Text('대회 종료',
                 style: TextStyle(

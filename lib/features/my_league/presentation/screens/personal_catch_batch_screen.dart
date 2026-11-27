@@ -21,6 +21,7 @@ import '../../../feed/data/feed_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 앨범에서 고른 여러 장을 개인 기록으로 한 번에 등록한다.
 ///
@@ -258,7 +259,7 @@ class _PersonalCatchBatchScreenState
                       ),
                     )
                   : IconButton(
-                      icon: Icon(LucideIcons.mapPin, size: 18, color: accent),
+                      icon: Icon(LucideIcons.mapPin, size: AppIconSize.md, color: accent),
                       onPressed: _captureCurrentLocation,
                     ),
             ),
@@ -370,7 +371,7 @@ class _EntryCard extends StatelessWidget {
             ),
             IconButton(
               onPressed: onRemove,
-              icon: Icon(LucideIcons.x, size: 18, color: sub),
+              icon: Icon(LucideIcons.x, size: AppIconSize.md, color: sub),
               tooltip: '목록에서 제외',
             ),
           ],
@@ -408,7 +409,7 @@ class _PhotoViewer extends StatelessWidget {
             child: SafeArea(
               child: IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(LucideIcons.x, color: Colors.white, size: 26),
+                icon: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.lg),
               ),
             ),
           ),

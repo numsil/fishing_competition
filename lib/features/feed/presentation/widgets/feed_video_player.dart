@@ -7,6 +7,8 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../../data/post_model.dart';
 import '../providers/video_mute_provider.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class FeedVideoPlayer extends ConsumerStatefulWidget {
   const FeedVideoPlayer({
@@ -301,7 +303,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                     color: Colors.black.withValues(alpha: 0.45),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 38),
+                  child: const Icon(LucideIcons.play, color: Colors.white, size: 38),
                 ),
               ),
             ),
@@ -317,7 +319,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                     color: Colors.black.withValues(alpha: 0.45),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.replay_rounded, color: Colors.white, size: 38),
+                  child: const Icon(LucideIcons.rotateCcw, color: Colors.white, size: 38),
                 ),
               ),
             ),
@@ -335,7 +337,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
           if (!_initialized)
             const Positioned(
               top: 10, right: 10,
-              child: Icon(Icons.videocam, color: Colors.white, size: 20, shadows: [
+              child: Icon(LucideIcons.video, color: Colors.white, size: AppIconSize.md, shadows: [
                 Shadow(color: Colors.black54, blurRadius: 4),
               ]),
             ),
@@ -351,12 +353,12 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                   Row(
                     children: [
                       _CtrlIconButton(
-                        icon: Icons.replay_5,
+                        icon: LucideIcons.rotateCcw,
                         onTap: () => _seekRelative(-5),
                       ),
                       const SizedBox(width: 6),
                       _CtrlIconButton(
-                        icon: Icons.forward_5,
+                        icon: LucideIcons.rotateCw,
                         onTap: () => _seekRelative(5),
                       ),
                     ],
@@ -365,14 +367,14 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                     children: [
                       _CtrlIconButton(
                         icon: isMuted
-                            ? Icons.volume_off_rounded
-                            : Icons.volume_up_rounded,
+                            ? LucideIcons.volumeX
+                            : LucideIcons.volume2,
                         onTap: _toggleMute,
                       ),
                       if (widget.onTapFullscreen != null) ...[
                         const SizedBox(width: 6),
                         _CtrlIconButton(
-                          icon: Icons.fullscreen,
+                          icon: LucideIcons.maximize,
                           onTap: widget.onTapFullscreen!,
                         ),
                       ],
@@ -466,7 +468,7 @@ class _SkipIndicator extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            forward ? Icons.forward_5 : Icons.replay_5,
+            forward ? LucideIcons.rotateCw : LucideIcons.rotateCcw,
             color: Colors.white,
             size: 22,
           ),

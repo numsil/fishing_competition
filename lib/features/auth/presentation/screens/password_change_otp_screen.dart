@@ -10,6 +10,8 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/auth_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 2단계: OTP + 새 비밀번호 입력.
 /// 성공 시 자동 로그인 상태가 되어 피드로 이동.
@@ -157,12 +159,12 @@ class _PasswordChangeOtpScreenState
                   autofillHints: const [AutofillHints.newPassword],
                   decoration: InputDecoration(
                     hintText: '새 비밀번호 (6자 이상)',
-                    prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                    prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePw
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                            ? LucideIcons.eye
+                            : LucideIcons.eyeOff,
                         size: 20,
                       ),
                       onPressed: () =>
@@ -183,12 +185,12 @@ class _PasswordChangeOtpScreenState
                   autofillHints: const [AutofillHints.newPassword],
                   decoration: InputDecoration(
                     hintText: '새 비밀번호 확인',
-                    prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                    prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscureConfirm
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                            ? LucideIcons.eye
+                            : LucideIcons.eyeOff,
                         size: 20,
                       ),
                       onPressed: () =>

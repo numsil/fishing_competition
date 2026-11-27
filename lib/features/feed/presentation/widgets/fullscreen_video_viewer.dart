@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../providers/video_mute_provider.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 /// 동영상 풀스크린 뷰어.
 /// - 가로/세로 회전 지원 (디바이스 회전에 맞춰 동영상이 채워짐)
@@ -263,7 +264,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                       children: [
                         IconButton(
                           onPressed: _close,
-                          icon: const Icon(Icons.close_rounded,
+                          icon: const Icon(LucideIcons.x,
                               color: Colors.white, size: 28),
                         ),
                         const Spacer(),
@@ -271,8 +272,8 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                           onPressed: _toggleMute,
                           icon: Icon(
                             isMuted
-                                ? Icons.volume_off_rounded
-                                : Icons.volume_up_rounded,
+                                ? LucideIcons.volumeX
+                                : LucideIcons.volume2,
                             color: Colors.white,
                             size: 24,
                           ),
@@ -295,10 +296,10 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                     ),
                     child: Icon(
                       _hasEnded
-                          ? Icons.replay_rounded
+                          ? LucideIcons.rotateCcw
                           : (isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded),
+                              ? LucideIcons.pause
+                              : LucideIcons.play),
                       color: Colors.white,
                       size: 44,
                     ),
@@ -328,12 +329,12 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                         Row(
                           children: [
                             _FsCtrlButton(
-                              icon: Icons.replay_5,
+                              icon: LucideIcons.rotateCcw,
                               onTap: () => _seekRelative(-5),
                             ),
                             const SizedBox(width: 6),
                             _FsCtrlButton(
-                              icon: Icons.forward_5,
+                              icon: LucideIcons.rotateCw,
                               onTap: () => _seekRelative(5),
                             ),
                             const Spacer(),

@@ -13,6 +13,7 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/league_invite_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class LeagueInviteScreen extends ConsumerStatefulWidget {
   const LeagueInviteScreen({
@@ -136,7 +137,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(LucideIcons.info, size: 15, color: sub),
+                  Icon(LucideIcons.info, size: AppIconSize.sm, color: sub),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -153,7 +154,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
             AppTextField(
               controller: _searchCtrl,
               hint: '고유 이름 (예: jun_fish)',
-              prefixIcon: const Icon(LucideIcons.atSign, size: 18),
+              prefixIcon: const Icon(LucideIcons.atSign, size: AppIconSize.md),
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _onSearch(),
             ),
@@ -306,7 +307,7 @@ class _NotFound extends StatelessWidget {
       borderColor: isDark ? AppColors.surface2 : AppColors.lightDivider,
       child: Row(
         children: [
-          Icon(LucideIcons.userX, size: 18, color: sub),
+          Icon(LucideIcons.userX, size: AppIconSize.md, color: sub),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

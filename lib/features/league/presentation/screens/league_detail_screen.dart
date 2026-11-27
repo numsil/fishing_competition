@@ -27,6 +27,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/slide_to_confirm.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class LeagueDetailScreen extends ConsumerWidget {
   const LeagueDetailScreen({super.key, required this.leagueId});
@@ -328,7 +329,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
             forceElevated: innerBoxIsScrolled,
             actions: [
               IconButton(
-                icon: const Icon(Icons.share_outlined),
+                icon: const Icon(LucideIcons.share2),
                 onPressed: () => _shareLeague(context),
               ),
             ],
@@ -402,7 +403,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                   ),
                   const SizedBox(height: 8),
                   Row(children: [
-                    Icon(LucideIcons.mapPin, size: 14, color: accent),
+                    Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: accent),
                     const SizedBox(width: 4),
                     Text(league.location,
                         style: TextStyle(fontSize: 13,
@@ -410,7 +411,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                   ]),
                   const SizedBox(height: 4),
                   Row(children: [
-                    Icon(LucideIcons.calendar, size: 14, color: accent),
+                    Icon(LucideIcons.calendar, size: AppIconSize.sm, color: accent),
                     const SizedBox(width: 4),
                     Text(
                       '${DateFormat('yyyy.MM.dd').format(league.startTime)}  ~  ${DateFormat('yyyy.MM.dd').format(league.endTime)}',
@@ -422,7 +423,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                       league.endTime.hour != 0 || league.endTime.minute != 0) ...[
                     const SizedBox(height: 4),
                     Row(children: [
-                      Icon(LucideIcons.clock, size: 14, color: accent),
+                      Icon(LucideIcons.clock, size: AppIconSize.sm, color: accent),
                       const SizedBox(width: 4),
                       Text(
                         '${DateFormat('HH:mm').format(league.startTime)}  ~  ${DateFormat('HH:mm').format(league.endTime)}',
@@ -590,7 +591,7 @@ class _InfoTab extends StatelessWidget {
             radius: 10,
             borderColor: divColor,
             child: Row(children: [
-              Icon(LucideIcons.barChart2, size: 16, color: accent),
+              Icon(LucideIcons.barChart2, size: AppIconSize.sm, color: accent),
               const SizedBox(width: 8),
               Text(_ruleLabel(league),
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
@@ -619,7 +620,7 @@ class _InfoTab extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Row(children: [
-                      Icon(LucideIcons.medal, size: 14, color: AppColors.gold),
+                      Icon(LucideIcons.medal, size: AppIconSize.sm, color: AppColors.gold),
                       const SizedBox(width: 8),
                       Text(line,
                           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -728,7 +729,7 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
                   errorWidget: (_, __, ___) => Container(
                     color: widget.divColor,
                     child: const Center(
-                      child: Icon(Icons.broken_image_outlined, size: 36, color: Colors.grey),
+                      child: Icon(LucideIcons.imageOff, size: 36, color: Colors.grey),
                     ),
                   ),
                 ),
@@ -802,7 +803,7 @@ class _FullscreenImageViewerState extends State<_FullscreenImageViewer> {
               imageUrl: widget.imageUrls[i],
               fit: BoxFit.contain,
               errorWidget: (_, __, ___) => const Icon(
-                Icons.broken_image_outlined, size: 64, color: Colors.white54),
+                LucideIcons.imageOff, size: 64, color: Colors.white54),
             ),
           ),
         ),
@@ -931,7 +932,7 @@ class _BottomBar extends ConsumerWidget {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           backgroundColor: isDark ? AppColors.surface1 : Colors.white,
                         ),
-                        child: Icon(Icons.photo_library_rounded, size: 22, color: accent),
+                        child: Icon(LucideIcons.galleryThumbnails, size: AppIconSize.lg, color: accent),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -940,7 +941,7 @@ class _BottomBar extends ConsumerWidget {
                   Expanded(
                     child: AppButton(
                       label: '조과 사진 등록',
-                      icon: Icons.camera_alt_rounded,
+                      icon: LucideIcons.camera,
                       onPressed: () async {
                         File? captured;
                         try {
@@ -998,7 +999,7 @@ class _BottomBar extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(LucideIcons.clock, size: 18, color: AppColors.warning),
+                        Icon(LucideIcons.clock, size: AppIconSize.md, color: AppColors.warning),
                         const SizedBox(width: 10),
                         const Expanded(
                           child: Text(
@@ -1073,7 +1074,7 @@ class _BottomBar extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(LucideIcons.lock,
-                        size: 16,
+                        size: AppIconSize.sm,
                         color: isDark ? const Color(0xFF888888) : const Color(0xFF888888)),
                     const SizedBox(width: 8),
                     Text(
@@ -1095,7 +1096,7 @@ class _BottomBar extends ConsumerWidget {
               return AppButton(
                 label: '모집 마감',
                 onPressed: null,
-                icon: Icons.block_rounded,
+                icon: LucideIcons.ban,
                 disabledColor:
                     isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
                 disabledLabelColor:
@@ -1105,7 +1106,7 @@ class _BottomBar extends ConsumerWidget {
             return AppButton(
               label: '참가 신청하기',
               onPressed: joining ? null : onJoin,
-              icon: Icons.how_to_reg_rounded,
+              icon: LucideIcons.userCheck,
               loading: joining,
             );
           },
@@ -1218,7 +1219,7 @@ class _InviteResponseSectionState
           ),
           child: Row(
             children: [
-              Icon(LucideIcons.mail, size: 18, color: accent),
+              Icon(LucideIcons.mail, size: AppIconSize.md, color: accent),
               const SizedBox(width: 10),
               const Expanded(
                 child: Text(
@@ -1249,7 +1250,7 @@ class _InviteResponseSectionState
               child: AppButton(
                 label: '수락하고 참가',
                 onPressed: _busy ? null : () => _respond(true),
-                icon: Icons.how_to_reg_rounded,
+                icon: LucideIcons.userCheck,
                 loading: _busy,
               ),
             ),

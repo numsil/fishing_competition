@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../feed/data/post_model.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class CatchReviewItem extends StatelessWidget {
   const CatchReviewItem({
@@ -55,8 +56,8 @@ class CatchReviewItem extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) => Container(
                       color: isDark ? AppColors.surface2 : AppColors.lightDivider,
-                      child: const Icon(Icons.image_not_supported_outlined,
-                          color: Colors.grey, size: 20),
+                      child: const Icon(LucideIcons.imageOff,
+                          color: Colors.grey, size: AppIconSize.md),
                     ),
                   ),
                 ),

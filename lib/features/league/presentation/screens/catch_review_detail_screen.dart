@@ -13,6 +13,7 @@ import '../../data/league_repository.dart';
 import '../widgets/measure_edit_dialog.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class CatchReviewDetailScreen extends ConsumerStatefulWidget {
   const CatchReviewDetailScreen({
@@ -158,7 +159,7 @@ class _CatchReviewDetailScreenState
                   placeholder: (_, __) =>
                       const Center(child: CircularProgressIndicator()),
                   errorWidget: (_, __, ___) => const Icon(
-                    Icons.broken_image_outlined,
+                    LucideIcons.imageOff,
                     size: 64,
                     color: Colors.white38,
                   ),
@@ -209,7 +210,7 @@ class _CatchReviewDetailScreenState
                     // 수치 수정 (호스트/어드민만 이 화면에 진입한다)
                     TextButton.icon(
                       onPressed: _loading ? null : _editMeasure,
-                      icon: Icon(LucideIcons.pencil, size: 14, color: accent),
+                      icon: Icon(LucideIcons.pencil, size: AppIconSize.sm, color: accent),
                       label: Text(
                         '수정',
                         style: TextStyle(
