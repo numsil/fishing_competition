@@ -119,8 +119,8 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
               separatorBuilder: (_, __) => Divider(
                 height: 1,
                 color: isDark
-                    ? const Color(0xFF222222)
-                    : const Color(0xFFEEEEEE),
+                    ? AppColors.surface3
+                    : AppColors.lightDivider,
               ),
               itemBuilder: (_, i) {
                 final u = users[i];

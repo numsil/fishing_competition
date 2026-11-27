@@ -904,8 +904,8 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
     final isDark = widget.isDark;
     final accent = isDark ? AppColors.accent : AppColors.navy;
     final bg = isDark ? AppColors.bg : Colors.white;
-    final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
     final textColor = isDark ? Colors.white : Colors.black;
     final isMulti = _items.length > 1;
     final hasAnyVideo = _items.any((m) => m.isVideo);
@@ -1024,7 +1024,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                           height: 130,
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+                            color: isDark ? AppColors.surface1 : AppColors.lightBg,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: divColor),
                           ),

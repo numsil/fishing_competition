@@ -93,8 +93,8 @@ class _AlbumBundleShareScreenState
     final isDark = context.isDark;
     final accent = context.accentColor;
     final bg = isDark ? AppColors.bg : Colors.white;
-    final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
     final textColor = isDark ? Colors.white : Colors.black;
     final isMulti = widget.posts.length > 1;
 

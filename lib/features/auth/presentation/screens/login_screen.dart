@@ -8,6 +8,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_button.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -71,7 +72,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       body: SafeArea(

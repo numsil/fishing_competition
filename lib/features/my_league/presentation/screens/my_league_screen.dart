@@ -50,7 +50,7 @@ class _MyLeagueScreenState extends ConsumerState<MyLeagueScreen>
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final cardBg = context.isDark ? AppColors.surface1 : Colors.white;
     final divColor = context.isDark ? AppColors.surface2 : AppColors.lightDivider;
 
@@ -375,7 +375,7 @@ class _SummaryItem extends StatelessWidget {
         children: [
           Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: accent)),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF888888))),
+          Text(label, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -594,7 +594,7 @@ class _RecordChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+        color: isDark ? AppColors.surface1 : AppColors.lightBg,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: divColor),
       ),
@@ -1075,7 +1075,7 @@ class _EmptyCatchAlbum extends StatelessWidget {
       child: Column(
         children: [
           Icon(LucideIcons.camera,
-              size: 52, color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD)),
+              size: 52, color: isDark ? AppColors.surface3 : AppColors.lightDivider),
           const SizedBox(height: 16),
           Text('아직 조과 기록이 없어요',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sub)),
@@ -1110,7 +1110,7 @@ class _EmptyStateWithCta extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(LucideIcons.search, size: 56, color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD)),
+          Icon(LucideIcons.search, size: 56, color: isDark ? AppColors.surface3 : AppColors.lightDivider),
           const SizedBox(height: 16),
           Text(message, style: TextStyle(fontSize: 15, color: sub)),
           const SizedBox(height: 20),

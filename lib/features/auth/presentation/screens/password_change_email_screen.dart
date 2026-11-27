@@ -10,6 +10,7 @@ import '../../data/auth_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// 1단계: 이메일 입력 → OTP 발송.
 /// 로그인 상태면 이메일 자동 채움 + 잠금 (다른 사람 계정 비번 변경 방지).
@@ -62,7 +63,7 @@ class _PasswordChangeEmailScreenState
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       appBar: AppAppBar(

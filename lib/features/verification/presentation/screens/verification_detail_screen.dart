@@ -13,6 +13,7 @@ import '../../data/verification_model.dart';
 import '../../data/verification_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class VerificationDetailScreen extends ConsumerStatefulWidget {
   const VerificationDetailScreen({super.key, required this.request});
@@ -69,7 +70,7 @@ class _VerificationDetailScreenState
     final req = widget.request;
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final sub = isDark ? const Color(0xFF888888) : const Color(0xFF999999);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final alreadyVoted = req.myVote != null;
 
     return Scaffold(
@@ -83,7 +84,7 @@ class _VerificationDetailScreenState
                 maxHeight: MediaQuery.of(context).size.height * 0.7,
               ),
               child: Container(
-                color: isDark ? Colors.black : const Color(0xFFF5F5F5),
+                color: isDark ? AppColors.bg : AppColors.lightBg,
                 child: InteractiveViewer(
                   minScale: 1.0,
                   maxScale: 5.0,

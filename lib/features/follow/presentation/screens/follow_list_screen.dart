@@ -171,7 +171,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final me = ref.watch(currentUserProvider)?.id;
 
     final title =

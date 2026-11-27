@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../data/report_repository.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_colors.dart';
 
 const _reasons = <String>[
   '음란물·선정성',
@@ -121,12 +122,12 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final bg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
     final textColor = isDark ? Colors.white : Colors.black;
     final subColor =
-        isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final divColor =
-        isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+        isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Container(
       decoration: BoxDecoration(
@@ -146,8 +147,8 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF444444)
-                        : const Color(0xFFCCCCCC),
+                        ? AppColors.surface3
+                        : AppColors.lightDivider,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),

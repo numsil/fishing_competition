@@ -9,6 +9,7 @@ import '../../data/verification_model.dart';
 import '../../data/verification_repository.dart';
 import 'verification_detail_screen.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class VerificationTab extends ConsumerStatefulWidget {
   const VerificationTab({super.key});
@@ -56,7 +57,7 @@ class _VerificationTabState extends ConsumerState<VerificationTab> {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final sub = isDark ? const Color(0xFF888888) : const Color(0xFF999999);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     final pendingAsync = ref.watch(myPendingVerificationsProvider);
 
@@ -169,13 +170,13 @@ class _VerifCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         placeholder: (_, __) => Container(
                             color: isDark
-                                ? const Color(0xFF2A2A2A)
-                                : const Color(0xFFF0F0F0)),
+                                ? AppColors.surface2
+                                : AppColors.lightBg),
                       )
                     : Container(
                         color: isDark
-                            ? const Color(0xFF2A2A2A)
-                            : const Color(0xFFF0F0F0),
+                            ? AppColors.surface2
+                            : AppColors.lightBg,
                         child: Icon(LucideIcons.image, color: sub, size: AppIconSize.md),
                       ),
               ),

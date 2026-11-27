@@ -165,7 +165,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final currentUser = ref.watch(currentUserProvider);
     final isMe = currentUser?.id == widget.userId;
 
@@ -580,14 +580,14 @@ class _UserGrid extends ConsumerWidget {
                   Icon(LucideIcons.image,
                       size: 48,
                       color: isDark
-                          ? const Color(0xFF3F3F46)
-                          : const Color(0xFFA1A1AA)),
+                          ? AppColors.surface3
+                          : AppColors.lightTextSub),
                   const SizedBox(height: 12),
                   Text('아직 게시물이 없어요',
                       style: TextStyle(
                           color: isDark
-                              ? const Color(0xFF71717A)
-                              : const Color(0xFFA1A1AA),
+                              ? AppColors.textSecondary
+                              : AppColors.lightTextSub,
                           fontSize: 14)),
                 ]),
           );
@@ -617,8 +617,8 @@ class _UserGrid extends ConsumerWidget {
                       child: Icon(LucideIcons.image,
                           size: AppIconSize.lg,
                           color: isDark
-                              ? const Color(0xFF3F3F46)
-                              : const Color(0xFFA1A1AA)),
+                              ? AppColors.surface3
+                              : AppColors.lightTextSub),
                     ),
                   ),
                   if (post.videoUrl != null)

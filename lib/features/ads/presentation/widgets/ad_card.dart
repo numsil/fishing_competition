@@ -193,10 +193,10 @@ class _Media extends StatelessWidget {
         imageUrl: ad.imageUrl!,
         fit: BoxFit.cover,
         errorWidget: (_, __, ___) =>
-            Container(color: const Color(0xFF1A1A1A)),
+            Container(color: AppColors.surface1),
       );
     }
-    return Container(color: const Color(0xFF1A1A1A));
+    return Container(color: AppColors.surface1);
   }
 }
 
@@ -290,7 +290,7 @@ class _AdCarouselState extends State<_AdCarousel> {
             imageUrl: widget.urls[i % widget.urls.length],
             fit: BoxFit.cover,
             errorWidget: (_, __, ___) =>
-                Container(color: const Color(0xFF1A1A1A)),
+                Container(color: AppColors.surface1),
           ),
         ),
         ),

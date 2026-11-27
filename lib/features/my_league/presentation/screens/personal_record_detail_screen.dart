@@ -110,7 +110,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: context.isDark ? const Color(0xFF1C1C1E) : Colors.white,
+      backgroundColor: context.isDark ? AppColors.surface1 : AppColors.lightSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -160,7 +160,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
   @override
   Widget build(BuildContext context) {
     final bg = context.isDark ? AppColors.bg : Colors.white;
-    final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final hasGps = post.lat != null && post.lng != null;
     final isOwner = ref.watch(currentUserProvider)?.id == post.userId;
 
@@ -198,7 +198,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
             child: AspectRatio(
               aspectRatio: (post.aspectRatio ?? (4 / 3)).clamp(0.8, 1.91),
               child: Container(
-                color: context.isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF2F2F2),
+                color: context.isDark ? AppColors.bg : AppColors.lightBg,
                 child: CachedNetworkImage(
                   imageUrl: post.imageUrl,
                   fit: BoxFit.cover,
@@ -516,7 +516,7 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: isDark ? AppColors.surface1 : AppColors.lightSurface,
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

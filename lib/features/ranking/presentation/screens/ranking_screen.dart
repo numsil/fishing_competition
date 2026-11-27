@@ -126,7 +126,7 @@ class _LeagueScoreTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final myId = ref.watch(currentUserProvider.select((u) => u?.id));
 
     return ref.watch(leagueScoreRankingProvider(selectedYear)).when(
@@ -200,7 +200,7 @@ class _PersonalScoreTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final myId = ref.watch(currentUserProvider.select((u) => u?.id));
 
     return ref.watch(personalScoreRankingProvider(selectedYear)).when(
@@ -287,7 +287,7 @@ class _SeasonDropdown extends StatelessWidget {
             value: selectedYear,
             isDense: true,
             icon: Icon(LucideIcons.chevronDown, size: AppIconSize.sm, color: accent),
-            dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+            dropdownColor: isDark ? AppColors.surface1 : AppColors.lightSurface,
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: accent),
             items: selectableYears.map((y) => DropdownMenuItem(
               value: y,
@@ -437,7 +437,7 @@ class _ScoreRankRow extends StatelessWidget {
       tintAlpha: 0.07,
       borderColor: isMe
           ? accent.withValues(alpha: 0.3)
-          : (isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE)),
+          : (isDark ? AppColors.surface3 : AppColors.lightDivider),
       radius: 12,
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),

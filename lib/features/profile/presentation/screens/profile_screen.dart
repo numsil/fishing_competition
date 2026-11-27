@@ -206,7 +206,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return ref.watch(myProfileProvider).when(
       data: (profile) {
@@ -498,9 +498,9 @@ class _Grid extends ConsumerWidget {
         if (posts.isEmpty) {
           return Center(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(LucideIcons.image, size: 48, color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFA1A1AA)),
+              Icon(LucideIcons.image, size: 48, color: isDark ? AppColors.surface3 : AppColors.lightTextSub),
               const SizedBox(height: 12),
-              Text('아직 게시물이 없어요', style: TextStyle(color: isDark ? const Color(0xFF71717A) : const Color(0xFFA1A1AA), fontSize: 14)),
+              Text('아직 게시물이 없어요', style: TextStyle(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub, fontSize: 14)),
             ]),
           );
         }
@@ -522,7 +522,7 @@ class _Grid extends ConsumerWidget {
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => Container(
                     color: isDark ? AppColors.surface2 : AppColors.lightDivider,
-                    child: Icon(LucideIcons.image, size: AppIconSize.lg, color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFA1A1AA)),
+                    child: Icon(LucideIcons.image, size: AppIconSize.lg, color: isDark ? AppColors.surface3 : AppColors.lightTextSub),
                   ),
                 ),
                 if (post.videoUrl != null)

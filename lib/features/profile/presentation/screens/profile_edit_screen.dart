@@ -171,7 +171,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   @override
   Widget build(BuildContext context) {
     final sub =
-        context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final profile = ref.watch(myProfileProvider).valueOrNull ?? widget.profile;
 
     return Scaffold(
@@ -238,7 +238,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                                 : Container(
                                     color: context.isDark
                                         ? AppColors.surface2
-                                        : const Color(0xFFF0F0F0),
+                                        : AppColors.lightBg,
                                     child: Center(
                                       child: Text(
                                         profile.username.isNotEmpty

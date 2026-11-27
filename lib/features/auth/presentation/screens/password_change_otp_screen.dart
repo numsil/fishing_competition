@@ -12,6 +12,7 @@ import '../../data/auth_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// 2단계: OTP + 새 비밀번호 입력.
 /// 성공 시 자동 로그인 상태가 되어 피드로 이동.
@@ -98,7 +99,7 @@ class _PasswordChangeOtpScreenState
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       appBar: const AppAppBar(title: '비밀번호 변경'),

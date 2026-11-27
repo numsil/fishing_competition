@@ -36,7 +36,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   @override
   Widget build(BuildContext context) {
     final bg = context.isDark ? AppColors.bg : Colors.white;
-    final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       backgroundColor: bg,
@@ -52,8 +52,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                       Icon(LucideIcons.bell,
                           size: 56,
                           color: context.isDark
-                              ? const Color(0xFF333333)
-                              : const Color(0xFFCCCCCC)),
+                              ? AppColors.surface3
+                              : AppColors.lightDivider),
                       const SizedBox(height: 16),
                       Text('아직 알림이 없습니다',
                           style: TextStyle(
