@@ -15,6 +15,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_list_row.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/data/auth_repository.dart';
@@ -526,27 +527,22 @@ class _InfoTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
       children: [
-        // ── 핵심 스탯 4칸 ─────────────────────────────
-        Row(children: [
-          _StatBox(
-            label: '참가자',
-            value: '${league.participantsCount}/${league.maxParticipants}명',
-            accent: accent,
-          ),
-          const SizedBox(width: 10),
-          _StatBox(label: '참가비', value: feeStr, accent: accent),
-        ]),
-        const SizedBox(height: 10),
-        Row(children: [
-          _StatBox(label: '순위 방식', value: _ruleLabel(league), accent: accent),
-          const SizedBox(width: 10),
-          _StatBox(
+        // ── 핵심 정보 ─────────────────────────────────
+        // 초록 틴트 블록 4개를 2x2 로 깔았었다 — spec 이 "AI 대시보드
+        // 패턴"으로 금지한 균등분할이다(stat_block.dart 주석).
+        // 나란한 사실들이므로 카드 하나에 라벨/값 행으로 쌓는다.
+        //
+        // "참가자 N/M명" 칸은 뺐다. 바로 아래 참가 현황 바가 같은 수를
+        // 다시 보여줘 중복이었다.
+        AppListGroup(children: [
+          AppListRow(label: '참가비', value: feeStr),
+          AppListRow(label: '순위 방식', value: _ruleLabel(league)),
+          AppListRow(
             label: '공개',
             value: league.isPublic ? '공개 리그' : '비공개',
-            accent: accent,
           ),
         ]),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.xxl),
 
         // ── 참가 현황 바 ─────────────────────────────
         Row(
@@ -820,7 +816,7 @@ class _InfoSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Icon(icon, size: 15, color: accent),
+        Icon(icon, size: AppIconSize.sm, color: accent),
         const SizedBox(width: 6),
         Text(title,
             style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
@@ -1082,33 +1078,6 @@ class _BottomBar extends ConsumerWidget {
             onPressed: onJoin,
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ── 통계 박스 ────────────────────────────────────────────
-class _StatBox extends StatelessWidget {
-  const _StatBox({required this.label, required this.value, required this.accent});
-  final String label, value;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: context.accentColor.withValues(alpha: 0.08),
-          borderRadius: AppRadius.brMd,
-        ),
-        child: Column(children: [
-          Text(value,
-              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: context.accentColor)),
-          const SizedBox(height: 2),
-          Text(label,
-              style: AppTextStyles.bodySm.copyWith(color: context.isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
-        ]),
       ),
     );
   }
