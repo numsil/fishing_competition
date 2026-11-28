@@ -33,4 +33,26 @@ void main() {
     ]);
     expect(invalidated, isNot(contains(leagueDetailProvider('L2'))));
   });
+
+  group('leagueApprovedId', () {
+    test('league_approved 알림이면 리그 ID', () {
+      expect(leagueApprovedId({'type': 'league_approved', 'target_id': 'L1'}), 'L1');
+    });
+
+    test('다른 알림·빈 ID 는 무시', () {
+      expect(leagueApprovedId({'type': 'league_start', 'target_id': 'L1'}), isNull);
+      expect(leagueApprovedId({'type': 'dm', 'target_id': 'L1'}), isNull);
+      expect(leagueApprovedId({'type': 'league_approved', 'target_id': ''}), isNull);
+    });
+  });
+
+  test('승인된 리그의 참가상태·참가여부·내 리그 목록을 무효화', () {
+    final invalidated = <ProviderOrFamily>[];
+    invalidateApprovedLeague(invalidated.add, 'L1');
+    expect(invalidated, [
+      myParticipantStatusProvider('L1'),
+      isJoinedProvider('L1'),
+      myJoinedLeaguesProvider,
+    ]);
+  });
 }

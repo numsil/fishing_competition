@@ -13,6 +13,7 @@ import '../../../features/league/data/league_live_sync.dart';
 import '../../../features/league/data/league_repository.dart';
 import '../../../features/league/presentation/screens/league_catch_screen.dart';
 import '../widgets/app_bottom_nav.dart';
+import '../widgets/live_league_bar.dart';
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key, required this.child});
@@ -22,13 +23,29 @@ class MainScreen extends ConsumerStatefulWidget {
   ConsumerState<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends ConsumerState<MainScreen> {
+class _MainScreenState extends ConsumerState<MainScreen>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // 로그인 후 첫 화면. 다른 어떤 이미지 피커보다 먼저 안드로이드 유실
     // 사진을 꺼낸다 (CatchCamera.recover 주석 참고).
     WidgetsBinding.instance.addPostFrameCallback((_) => _recoverLostCatch());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// 백그라운드 동안 놓친 시작·승인·종료를 LIVE 바에 반영 (단일 가벼운 쿼리).
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(myJoinedLeaguesProvider);
+    }
   }
 
   Future<void> _recoverLostCatch() async {
@@ -108,6 +125,13 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     // 대회 시작 신호 구독 (league_live_sync.dart 참고).
     ref.watch(leagueLiveSyncProvider);
     final idx = _tabIndex(context);
+    final path = GoRouterState.of(context).uri.path;
+    var live = pickLiveLeague(
+      ref.watch(myJoinedLeaguesProvider).valueOrNull ?? const [],
+      DateTime.now(),
+    );
+    if (live != null && hideLiveBarOn(path, live.id)) live = null;
+    final navH = AppBottomNav.reservedHeight(context);
 
     return PopScope(
       canPop: false,
@@ -133,9 +157,20 @@ class _MainScreenState extends ConsumerState<MainScreen> {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              bottom: AppBottomNav.reservedHeight(context),
+              bottom: navH + (live != null ? LiveLeagueBar.height : 0),
               child: widget.child,
             ),
+            if (live != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: navH,
+                child: LiveLeagueBar(
+                  league: live,
+                  onTap: () =>
+                      context.push('${AppRoutes.myLeagueDetail}/${live!.id}'),
+                ),
+              ),
             Positioned(
               bottom: 0,
               left: 0,

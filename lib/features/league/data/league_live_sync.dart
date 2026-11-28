@@ -36,10 +36,16 @@ final leagueLiveSyncProvider = Provider<void>((ref) {
           value: myId,
         ),
         callback: (payload) {
-          final leagueId = leagueStartedId(payload.newRecord);
-          if (leagueId == null) return;
-          debugPrint('[LeagueLiveSync] 대회 시작 수신: $leagueId');
-          invalidateStartedLeague(ref.invalidate, leagueId);
+          final row = payload.newRecord;
+          final started = leagueStartedId(row);
+          if (started != null) {
+            debugPrint('[LeagueLiveSync] 대회 시작 수신: $started');
+            invalidateStartedLeague(ref.invalidate, started);
+            return;
+          }
+          // 진행중 리그에 늦게 승인돼도 LIVE 바가 바로 뜨게.
+          final approved = leagueApprovedId(row);
+          if (approved != null) invalidateApprovedLeague(ref.invalidate, approved);
         },
       )
       .subscribe();
@@ -48,10 +54,27 @@ final leagueLiveSyncProvider = Provider<void>((ref) {
 });
 
 /// 알림 행이 대회 시작 알림이면 리그 ID, 아니면 null.
-String? leagueStartedId(Map<String, dynamic> row) {
-  if (row['type'] != 'league_start') return null;
+String? leagueStartedId(Map<String, dynamic> row) =>
+    _leagueIdOf(row, 'league_start');
+
+/// 알림 행이 참가 승인 알림이면 리그 ID, 아니면 null.
+String? leagueApprovedId(Map<String, dynamic> row) =>
+    _leagueIdOf(row, 'league_approved');
+
+String? _leagueIdOf(Map<String, dynamic> row, String type) {
+  if (row['type'] != type) return null;
   final id = row['target_id'];
   return id is String && id.isNotEmpty ? id : null;
+}
+
+/// 참가 승인된 리그의 내 상태 캐시를 버린다.
+void invalidateApprovedLeague(
+  void Function(ProviderOrFamily provider) invalidate,
+  String leagueId,
+) {
+  invalidate(myParticipantStatusProvider(leagueId));
+  invalidate(isJoinedProvider(leagueId));
+  invalidate(myJoinedLeaguesProvider);
 }
 
 /// 시작된 리그에 대해 상태가 바뀌는 캐시를 모두 버린다.
