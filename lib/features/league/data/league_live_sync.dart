@@ -1,0 +1,67 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../auth/data/auth_repository.dart';
+import 'league_repository.dart';
+
+/// 대회 시작을 앱 전체에 즉시 반영한다.
+///
+/// `leagues` 테이블은 Realtime 대상이 아니라서 상태 변경을 직접 받을 수 없다.
+/// 대신 대회가 시작되면 서버 트리거(on_league_started)가 승인된 참가자 전원에게
+/// `league_start` 알림(target_id = 리그 ID)을 만들고, `notifications` 는 이미
+/// Realtime 대상이므로 그 알림을 "시작 신호"로 쓴다.
+///
+/// 이게 없으면 리그 상세가 5분 캐시에 남은 '모집중' 화면을 계속 보여 주고,
+/// 카메라 대신 '참가 취소' 버튼이 떠서 참가자가 스스로 빠지는 사고가 난다
+/// (2026-11-28 백곡지 미니게임).
+///
+/// MainScreen 이 watch 해서 로그인 동안 살아 있는다.
+final leagueLiveSyncProvider = Provider<void>((ref) {
+  final myId = ref.watch(
+    authStateProvider.select((a) => a.valueOrNull?.session?.user.id),
+  ) ?? ref.read(currentUserProvider)?.id;
+  if (myId == null) return;
+
+  final sb = Supabase.instance.client;
+  final channel = sb
+      .channel('league_live_$myId')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.insert,
+        schema: 'public',
+        table: 'notifications',
+        filter: PostgresChangeFilter(
+          type: PostgresChangeFilterType.eq,
+          column: 'user_id',
+          value: myId,
+        ),
+        callback: (payload) {
+          final leagueId = leagueStartedId(payload.newRecord);
+          if (leagueId == null) return;
+          debugPrint('[LeagueLiveSync] 대회 시작 수신: $leagueId');
+          invalidateStartedLeague(ref.invalidate, leagueId);
+        },
+      )
+      .subscribe();
+
+  ref.onDispose(() => sb.removeChannel(channel));
+});
+
+/// 알림 행이 대회 시작 알림이면 리그 ID, 아니면 null.
+String? leagueStartedId(Map<String, dynamic> row) {
+  if (row['type'] != 'league_start') return null;
+  final id = row['target_id'];
+  return id is String && id.isNotEmpty ? id : null;
+}
+
+/// 시작된 리그에 대해 상태가 바뀌는 캐시를 모두 버린다.
+/// 순위(무거운 RPC)는 시작 직후 비어 있어 버리지 않는다.
+void invalidateStartedLeague(
+  void Function(ProviderOrFamily provider) invalidate,
+  String leagueId,
+) {
+  invalidate(leagueDetailProvider(leagueId));
+  invalidate(myParticipantStatusProvider(leagueId));
+  invalidate(isJoinedProvider(leagueId));
+  invalidate(myJoinedLeaguesProvider);
+}

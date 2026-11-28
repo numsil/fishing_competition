@@ -9,6 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../widgets/app_snack_bar.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../../features/feed/presentation/providers/feed_tab_provider.dart';
+import '../../../features/league/data/league_live_sync.dart';
 import '../../../features/league/data/league_repository.dart';
 import '../../../features/league/presentation/screens/league_catch_screen.dart';
 import '../widgets/app_bottom_nav.dart';
@@ -104,6 +105,8 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // 대회 시작 신호 구독 (league_live_sync.dart 참고).
+    ref.watch(leagueLiveSyncProvider);
     final idx = _tabIndex(context);
 
     return PopScope(
