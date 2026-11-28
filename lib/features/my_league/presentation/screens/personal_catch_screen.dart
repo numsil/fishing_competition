@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -119,12 +120,14 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: source,
-    );
-    if (picked != null) {
-      final file = File(picked.path);
+    final File? file;
+    if (source == ImageSource.camera) {
+      file = await CatchCamera.takePhoto(kind: CatchKind.personal);
+    } else {
+      final picked = await ImagePicker().pickImage(source: source);
+      file = picked == null ? null : File(picked.path);
+    }
+    if (file != null) {
       final ratio = await getAspectRatioForUpload(file);
       if (mounted) setState(() { _image = file; _previewRatio = ratio; });
       if (_capturedLat == null) {

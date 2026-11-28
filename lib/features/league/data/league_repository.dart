@@ -420,14 +420,28 @@ class LeagueRepository {
   }
 
   // ── 참가 취소 ──────────────────────────────────────────────
-  Future<void> leaveLeague(String leagueId) async {
+  /// 실제로 빠졌으면 true. 서버 RLS 는 모집중일 때만 본인 이탈을 허용하므로
+  /// 대회가 이미 시작됐으면 0건 삭제 → false (에러가 아님에 주의).
+  Future<bool> leaveLeague(String leagueId) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) throw Exception('Not logged in');
-    await _supabase
+    final rows = await _supabase
         .from('league_participants')
         .delete()
         .eq('league_id', leagueId)
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .select('id');
+    return (rows as List).isNotEmpty;
+  }
+
+  /// 캐시를 거치지 않은 리그 상태 (status 한 컬럼).
+  Future<String?> getLeagueStatus(String leagueId) async {
+    final res = await _supabase
+        .from('leagues')
+        .select('status')
+        .eq('id', leagueId)
+        .maybeSingle();
+    return res?['status'] as String?;
   }
 
   // ── 리그 삭제 ──────────────────────────────────────────────

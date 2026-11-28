@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -156,6 +157,20 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _subscribeRealtime();
+    _refreshIfMaybeStarted();
+  }
+
+  /// 보조 장치: 시작 알림을 놓쳤을 수 있다(실시간 끊김 등). 모집중으로
+  /// 캐시된 리그가 시작 1시간 전 이후라면 한 번 새로 불러온다.
+  /// 그 외 모집중 리그까지 매번 다시 받으면 진입마다 중복 조회가 된다.
+  void _refreshIfMaybeStarted() {
+    final l = widget.league;
+    if (l.status != 'recruiting') return;
+    final soon = l.startTime.subtract(const Duration(hours: 1));
+    if (DateTime.now().isBefore(soon)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(leagueDetailProvider(l.id));
+    });
   }
 
   // 호스트가 참가 승인/거절/초대 취소 등을 했을 때 즉시 반영.
@@ -278,7 +293,29 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
     }
   }
 
+  static const _leaveBlockedMsg = '대회가 시작되어 참가를 취소할 수 없습니다';
+
   Future<void> _cancelJoin() async {
+    // 화면은 캐시된 상태일 수 있다. 시트를 열기 전에 서버 상태를 확인한다.
+    setState(() => _cancelling = true);
+    String? status;
+    try {
+      status = await ref
+          .read(leagueRepositoryProvider)
+          .getLeagueStatus(widget.league.id);
+    } catch (e) {
+      if (mounted) AppSnackBar.error(context, '상태 확인 실패: $e');
+      return;
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+    if (!mounted) return;
+    if (status != 'recruiting') {
+      AppSnackBar.warning(context, _leaveBlockedMsg);
+      _refreshAll();
+      return;
+    }
+
     await showDeleteConfirmSheet(
       context,
       title: '참가 취소',
@@ -288,12 +325,20 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
       onConfirmed: () async {
         setState(() => _cancelling = true);
         try {
-          await ref.read(leagueRepositoryProvider).leaveLeague(widget.league.id);
+          final left = await ref
+              .read(leagueRepositoryProvider)
+              .leaveLeague(widget.league.id);
           ref.invalidate(isJoinedProvider(widget.league.id));
           ref.invalidate(myParticipantStatusProvider(widget.league.id));
           ref.invalidate(leagueDetailProvider(widget.league.id));
           ref.invalidate(leagueRankingProvider(widget.league.id));
-          if (mounted) AppSnackBar.info(context, '참가가 취소되었습니다.');
+          if (!mounted) return;
+          // 시트를 연 사이에 시작됐으면 서버가 0건 처리한다.
+          if (left) {
+            AppSnackBar.info(context, '참가가 취소되었습니다.');
+          } else {
+            AppSnackBar.warning(context, _leaveBlockedMsg);
+          }
         } catch (e) {
           if (mounted) AppSnackBar.error(context, '취소 실패: $e');
         } finally {
@@ -925,10 +970,10 @@ class _BottomBar extends ConsumerWidget {
                       onPressed: () async {
                         File? captured;
                         try {
-                          final picked = await ImagePicker().pickImage(
-                            source: ImageSource.camera,
+                          captured = await CatchCamera.takePhoto(
+                            kind: CatchKind.league,
+                            leagueId: league.id,
                           );
-                          if (picked != null) captured = File(picked.path);
                         } catch (e) {
                           if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
                           return;

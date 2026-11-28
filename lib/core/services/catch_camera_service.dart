@@ -1,0 +1,190 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// 조과 촬영 + 안드로이드 사진 유실 복구.
+///
+/// 안드로이드는 카메라 앱이 떠 있는 동안 메모리가 부족하면 낙스타 앱을
+/// 종료한다. 촬영 후 돌아오면 앱이 처음부터 켜지고 사진이 사라진다
+/// (2026-11-28 백곡지 리그, 이규종). image_picker 는 그 사진을
+/// `retrieveLostData()` 로 돌려주지만 "어디서 찍던 사진인지"는 모른다.
+/// 그래서 카메라를 띄우기 직전에 촬영 목적을 파일로 적어두고, 앱이
+/// 다시 켜지면 둘을 짝지어 원래 등록 화면을 다시 연다.
+///
+/// 부정행위 방지: `retrieveLostData()` 는 카메라/갤러리를 구분하지 않는다.
+/// 남은 기록이 갤러리 사진과 짝지어지지 않도록 앱 시작 시 [recover] 가
+/// 다른 어떤 피커보다 먼저, 기록 유무와 상관없이 유실 데이터를 꺼내
+/// 비운다. 기록은 [maxAge] 가 지나면 무효다.
+enum CatchKind { league, personal }
+
+@immutable
+class PendingCapture {
+  const PendingCapture({required this.kind, this.leagueId, required this.at});
+
+  final CatchKind kind;
+  final String? leagueId;
+  final DateTime at;
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind.name,
+        'league_id': leagueId,
+        'at': at.toUtc().toIso8601String(),
+      };
+
+  static PendingCapture? fromJson(Map<String, dynamic> json) {
+    final kind = CatchKind.values.asNameMap()[json['kind']];
+    final at = DateTime.tryParse(json['at'] as String? ?? '');
+    if (kind == null || at == null) return null;
+    final leagueId = json['league_id'] as String?;
+    if (kind == CatchKind.league && (leagueId == null || leagueId.isEmpty)) {
+      return null;
+    }
+    return PendingCapture(kind: kind, leagueId: leagueId, at: at);
+  }
+}
+
+/// 복구된 사진과 그 촬영 목적.
+@immutable
+class RecoveredCapture {
+  const RecoveredCapture({required this.capture, required this.file});
+  final PendingCapture capture;
+  final File file;
+}
+
+/// 촬영 기록을 앱 내부 파일 하나에 저장한다.
+class PendingCaptureStore {
+  PendingCaptureStore({Future<Directory> Function()? directory})
+      : _directory = directory ?? getApplicationSupportDirectory;
+
+  final Future<Directory> Function() _directory;
+
+  Future<File> _file() async =>
+      File('${(await _directory()).path}/pending_catch_capture.json');
+
+  Future<void> write(PendingCapture capture) async {
+    try {
+      await (await _file()).writeAsString(jsonEncode(capture.toJson()));
+    } catch (e) {
+      // 기록 실패는 촬영을 막지 않는다. 복구만 못 할 뿐이다.
+      debugPrint('[CatchCamera] 촬영 기록 저장 실패: $e');
+    }
+  }
+
+  Future<PendingCapture?> read() async {
+    try {
+      final f = await _file();
+      if (!await f.exists()) return null;
+      final json = jsonDecode(await f.readAsString());
+      if (json is! Map<String, dynamic>) return null;
+      return PendingCapture.fromJson(json);
+    } catch (e) {
+      debugPrint('[CatchCamera] 촬영 기록 읽기 실패: $e');
+      return null;
+    }
+  }
+
+  Future<void> clear() async {
+    try {
+      final f = await _file();
+      if (await f.exists()) await f.delete();
+    } catch (e) {
+      debugPrint('[CatchCamera] 촬영 기록 삭제 실패: $e');
+    }
+  }
+}
+
+/// 유실 사진과 촬영 기록을 짝짓는다. 둘 중 하나라도 없거나 기록이
+/// [maxAge] 보다 오래됐으면 null.
+RecoveredCapture? matchLostCapture({
+  required PendingCapture? capture,
+  required File? lostFile,
+  required DateTime now,
+  Duration maxAge = CatchCamera.maxAge,
+}) {
+  if (capture == null || lostFile == null) return null;
+  final age = now.difference(capture.at);
+  if (age.isNegative || age > maxAge) return null;
+  return RecoveredCapture(capture: capture, file: lostFile);
+}
+
+class CatchCamera {
+  CatchCamera._();
+
+  static const Duration maxAge = Duration(minutes: 30);
+
+  static final PendingCaptureStore _store = PendingCaptureStore();
+  static bool _recovered = false;
+
+  /// 조과 사진을 카메라로 찍는다. 취소하면 null.
+  ///
+  /// 업로드 때 어차피 1280 으로 줄이므로 처음부터 작게 받는다. 카메라에서
+  /// 돌아온 뒤 처리할 메모리가 줄어 앱이 종료될 확률도 낮아진다.
+  static Future<File?> takePhoto({
+    required CatchKind kind,
+    String? leagueId,
+  }) async {
+    assert(kind != CatchKind.league || leagueId != null);
+    final picker = ImagePicker();
+    // 이전에 남은 유실 데이터(다른 화면의 갤러리 선택일 수 있음)를 먼저
+    // 비운다. 아래 대체 경로가 그걸 이번 촬영 사진으로 착각하면 안 된다.
+    try {
+      await _takeLostFile(picker);
+    } catch (e) {
+      debugPrint('[CatchCamera] 이전 유실 데이터 비우기 실패: $e');
+    }
+    await _store.write(
+      PendingCapture(kind: kind, leagueId: leagueId, at: DateTime.now()),
+    );
+    try {
+      final picked = await picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 85,
+        maxWidth: 1280,
+      );
+      if (picked != null) return File(picked.path);
+      // 앱은 살아 있지만 화면이 재생성되며 결과가 유실된 경우.
+      // image_picker 가 결과를 보관해 뒀으면 여기서 꺼낸다.
+      return await _takeLostFile(picker);
+    } finally {
+      await _store.clear();
+    }
+  }
+
+  /// 앱 시작 후 한 번만 호출한다. 다른 어떤 이미지 피커보다 먼저.
+  ///
+  /// 기록 유무와 상관없이 유실 데이터를 꺼내 비우고 기록도 지운다.
+  static Future<RecoveredCapture?> recover() async {
+    if (_recovered) return null;
+    _recovered = true;
+
+    File? lostFile;
+    if (!kIsWeb && Platform.isAndroid) {
+      try {
+        lostFile = await _takeLostFile(ImagePicker());
+      } catch (e) {
+        debugPrint('[CatchCamera] 유실 사진 복구 실패: $e');
+      }
+    }
+    final capture = await _store.read();
+    await _store.clear();
+    return matchLostCapture(
+      capture: capture,
+      lostFile: lostFile,
+      now: DateTime.now(),
+    );
+  }
+
+  static Future<File?> _takeLostFile(ImagePicker picker) async {
+    if (kIsWeb || !Platform.isAndroid) return null;
+    final lost = await picker.retrieveLostData();
+    if (lost.isEmpty) return null;
+    if (lost.exception != null) {
+      debugPrint('[CatchCamera] 유실 데이터 오류: ${lost.exception}');
+    }
+    final file = lost.file;
+    return file == null ? null : File(file.path);
+  }
+}

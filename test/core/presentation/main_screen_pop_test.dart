@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fishing_competition/core/presentation/screens/main_screen.dart';
 import 'package:fishing_competition/core/presentation/widgets/app_bottom_nav.dart';
+import 'package:fishing_competition/core/presentation/widgets/live_league_bar.dart';
+import 'package:fishing_competition/features/league/data/league_live_sync.dart';
+import 'package:fishing_competition/features/league/data/league_model.dart';
+import 'package:fishing_competition/features/league/data/league_repository.dart';
 import 'package:fishing_competition/core/router/app_router.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
 
@@ -31,8 +35,14 @@ GoRouter _router(String initial) => GoRouter(
       ],
     );
 
-Future<void> pumpAt(WidgetTester tester, String path) async {
+/// Supabase 를 건드리는 프로바이더(시작 신호 구독·내 리그)는 가짜로 바꾼다.
+Future<void> pumpAt(WidgetTester tester, String path,
+    {List<League> joined = const []}) async {
   await tester.pumpWidget(ProviderScope(
+    overrides: [
+      leagueLiveSyncProvider.overrideWith((ref) {}),
+      myJoinedLeaguesProvider.overrideWith((ref) async => joined),
+    ],
     child: MaterialApp.router(
       theme: AppTheme.darkTheme,
       routerConfig: _router(path),
@@ -93,6 +103,39 @@ void main() {
       expect(bodyBottom, lessThanOrEqualTo(navTop),
           reason: '본문이 네비바 아래로 내려갔다');
       expect(navTop, lessThan(screen.bottom));
+    });
+  });
+
+  group('LIVE 바', () {
+    final now = DateTime.now();
+    League liveLeague() => League(
+          id: 'L1',
+          hostId: 'h',
+          title: '11/28 백곡지 미니게임',
+          location: 'x',
+          startTime: now.subtract(const Duration(hours: 1)),
+          endTime: now.add(const Duration(hours: 2)),
+          status: 'in_progress',
+          createdAt: now.subtract(const Duration(days: 1)),
+        );
+
+    testWidgets('진행중 리그가 없으면 바가 없다', (tester) async {
+      await pumpAt(tester, AppRoutes.feed);
+      expect(find.byType(LiveLeagueBar), findsNothing);
+    });
+
+    testWidgets('진행중 리그가 있으면 네비 위에 바가 뜨고 본문이 가려지지 않는다',
+        (tester) async {
+      await pumpAt(tester, AppRoutes.ranking, joined: [liveLeague()]);
+      expect(find.text('11/28 백곡지 미니게임'), findsOneWidget);
+
+      final bar = tester.getRect(find.byType(LiveLeagueBar));
+      final navTop =
+          tester.getRect(find.byKey(const Key('bottom-nav-bar-surface'))).top;
+      final bodyBottom =
+          tester.getRect(find.text('화면 ${AppRoutes.ranking}')).bottom;
+      expect(bar.bottom, lessThanOrEqualTo(navTop));
+      expect(bodyBottom, lessThanOrEqualTo(bar.top), reason: '본문이 바에 가렸다');
     });
   });
 }
