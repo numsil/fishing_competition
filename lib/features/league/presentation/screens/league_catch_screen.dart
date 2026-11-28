@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -61,12 +62,11 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
   }
 
   Future<void> _takePhoto() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: ImageSource.camera,
+    final file = await CatchCamera.takePhoto(
+      kind: CatchKind.league,
+      leagueId: widget.league.id,
     );
-    if (picked != null) {
-      final file = File(picked.path);
+    if (file != null) {
       final ratio = await getAspectRatioForUpload(file);
       if (mounted) setState(() { _image = file; _previewRatio = ratio; });
     }

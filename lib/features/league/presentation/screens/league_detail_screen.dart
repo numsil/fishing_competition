@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -944,10 +945,10 @@ class _BottomBar extends ConsumerWidget {
                       onPressed: () async {
                         File? captured;
                         try {
-                          final picked = await ImagePicker().pickImage(
-                            source: ImageSource.camera,
+                          captured = await CatchCamera.takePhoto(
+                            kind: CatchKind.league,
+                            leagueId: league.id,
                           );
-                          if (picked != null) captured = File(picked.path);
                         } catch (e) {
                           if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
                           return;

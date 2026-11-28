@@ -4,14 +4,72 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../router/app_router.dart';
+import '../../services/catch_camera_service.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/app_snack_bar.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../../features/feed/presentation/providers/feed_tab_provider.dart';
+import '../../../features/league/data/league_repository.dart';
+import '../../../features/league/presentation/screens/league_catch_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 
-class MainScreen extends ConsumerWidget {
+class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key, required this.child});
   final Widget child;
+
+  @override
+  ConsumerState<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends ConsumerState<MainScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // 로그인 후 첫 화면. 다른 어떤 이미지 피커보다 먼저 안드로이드 유실
+    // 사진을 꺼낸다 (CatchCamera.recover 주석 참고).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _recoverLostCatch());
+  }
+
+  Future<void> _recoverLostCatch() async {
+    final recovered = await CatchCamera.recover();
+    if (recovered == null || !mounted) return;
+
+    switch (recovered.capture.kind) {
+      case CatchKind.personal:
+        await context.push(AppRoutes.personalCatch, extra: recovered.file);
+      case CatchKind.league:
+        await _reopenLeagueCatch(recovered);
+    }
+  }
+
+  /// 리그가 아직 진행중이고 내가 승인된 참가자일 때만 등록 화면을 연다.
+  /// 종료 후 복구된 사진은 등록하지 않는다 (종료 후 등록 시비 방지).
+  Future<void> _reopenLeagueCatch(RecoveredCapture recovered) async {
+    final leagueId = recovered.capture.leagueId!;
+    final repo = ref.read(leagueRepositoryProvider);
+    try {
+      final league = await repo.getLeague(leagueId);
+      final status = await repo.getMyParticipantStatus(leagueId);
+      if (!mounted) return;
+      if (status != 'approved') return;
+      if (league.status != 'in_progress') {
+        AppSnackBar.warning(context, '대회가 종료되어 촬영한 조과를 등록할 수 없습니다');
+        return;
+      }
+      AppSnackBar.info(context, '촬영한 조과 사진을 불러왔습니다');
+      final result = await Navigator.of(context, rootNavigator: true).push<bool>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) =>
+              LeagueCatchScreen(league: league, initialImage: recovered.file),
+        ),
+      );
+      if (result == true) ref.invalidate(leagueRankingProvider(leagueId));
+    } catch (e) {
+      debugPrint('[MainScreen] 조과 사진 복구 후 리그 확인 실패: $e');
+      if (mounted) AppSnackBar.error(context, '촬영한 조과를 불러오지 못했습니다');
+    }
+  }
 
   int _tabIndex(BuildContext context) {
     final path = GoRouterState.of(context).uri.path;
@@ -45,7 +103,7 @@ class MainScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final idx = _tabIndex(context);
 
     return PopScope(
@@ -73,7 +131,7 @@ class MainScreen extends ConsumerWidget {
           children: [
             Positioned.fill(
               bottom: AppBottomNav.reservedHeight(context),
-              child: child,
+              child: widget.child,
             ),
             Positioned(
               bottom: 0,

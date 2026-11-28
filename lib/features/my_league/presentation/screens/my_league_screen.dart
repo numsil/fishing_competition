@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/router/app_router.dart';
@@ -964,12 +965,9 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                           onPressed: () async {
                             File? captured;
                             try {
-                              final picked = await ImagePicker().pickImage(
-                                source: ImageSource.camera,
-                                imageQuality: 85,
-                                maxWidth: 1280,
+                              captured = await CatchCamera.takePhoto(
+                                kind: CatchKind.personal,
                               );
-                              if (picked != null) captured = File(picked.path);
                             } catch (e) {
                               if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
                               return;
