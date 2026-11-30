@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/widgets/app_svg.dart';
@@ -1450,6 +1451,16 @@ class _CommentTile extends StatefulWidget {
 }
 
 class _CommentTileState extends State<_CommentTile> {
+  /// 닉네임 탭을 TextSpan 에서 받는다. WidgetSpan 으로 Text 를 끼워 넣으면
+  /// 그 위젯의 줄높이가 통째로 줄상자가 되어 첫 줄만 과하게 벌어진다.
+  final _nameTap = TapGestureRecognizer();
+
+  @override
+  void dispose() {
+    _nameTap.dispose();
+    super.dispose();
+  }
+
   /// 댓글 본문의 @멘션을 accent 색으로 구분해 렌더 (나머지는 기본색)
   List<InlineSpan> _buildContentSpans(String text, Color mentionColor) {
     final spans = <InlineSpan>[];
@@ -1484,7 +1495,7 @@ class _CommentTileState extends State<_CommentTile> {
     return AppTappable(
       onLongPress: widget.onLongPress,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1506,16 +1517,10 @@ class _CommentTileState extends State<_CommentTile> {
                 Text.rich(
                   TextSpan(
                     children: [
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.baseline,
-                        baseline: TextBaseline.alphabetic,
-                        child: AppTappable(
-                          onTap: goToProfile,
-                          child: Text(
-                            c.user,
-                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
+                      TextSpan(
+                        text: c.user,
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
+                        recognizer: _nameTap..onTap = goToProfile,
                       ),
                       const TextSpan(text: '  '),
                       TextSpan(
@@ -1525,16 +1530,18 @@ class _CommentTileState extends State<_CommentTile> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
+                // 시간·답글은 본문이 아니라 흔적이다. 본문과 같은 13이면
+                // 댓글 한 건이 두 덩이로 읽히고 목록이 성기게 벌어진다.
                 Row(
                   children: [
-                    Text(c.timeAgo, style: AppTextStyles.bodySm.copyWith(color: widget.subColor)),
+                    Text(c.timeAgo, style: AppTextStyles.label.copyWith(color: widget.subColor)),
                     const SizedBox(width: 14),
                     AppTappable(
                       onTap: () => widget.onReply(c.userKey.isNotEmpty ? c.userKey : c.user),
                       child: Text(
                         '답글 달기',
-                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: widget.subColor),
+                        style: AppTextStyles.label.copyWith(color: widget.subColor),
                       ),
                     ),
                   ],
