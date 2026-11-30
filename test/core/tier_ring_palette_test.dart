@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 멈추는 것처럼 보였다. 색은 디자인 취향이라 값을 고정하지 않고, 끊겨
 /// 보이게 만드는 두 가지만 막는다.
 void main() {
+  _seamGuard();
+
   final src = File('lib/core/widgets/tier_avatar.dart').readAsStringSync();
 
   List<int> palette(String name) {
@@ -66,4 +68,25 @@ void main() {
       });
     });
   }
+}
+
+/// 돌아가는 색띠에 '잘린 선' 이 생기지 않게 막는다.
+///
+/// `SweepGradient` 의 각도는 0~2π 로 계산된다. `startAngle` 을 옮기면 한
+/// 바퀴를 벗어나는 구간이 생기고, 그 구간은 끝 색으로 뭉개진다(clamp).
+/// 예전에는 -π/2 ~ 3π/2 로 돌려놔서 사분면 하나가 통째로 단색이 됐고,
+/// 그 경계가 그라데이션이 잘린 선으로 보였다. 시작 위치는
+/// `GradientRotation` 으로 옮긴다.
+void _seamGuard() {
+  test('SweepGradient 에 startAngle / endAngle 을 쓰지 않는다', () {
+    // 주석은 뺀다 — 이 금지 사항을 설명하는 주석이 그 안에 있다.
+    final src = File('lib/core/widgets/tier_avatar.dart')
+        .readAsLinesSync()
+        .where((l) => !l.trimLeft().startsWith('//'))
+        .join('\n');
+    expect(src.contains('startAngle'), isFalse,
+        reason: '사분면이 단색으로 뭉개져 고리가 잘려 보인다. '
+            '시작 위치는 GradientRotation 으로 옮길 것');
+    expect(src.contains('endAngle'), isFalse);
+  });
 }

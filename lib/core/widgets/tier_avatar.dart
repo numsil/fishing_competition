@@ -265,11 +265,15 @@ class _FancyPainter extends CustomPainter {
       ..strokeWidth = bw);
 
     // 3. 그라데이션 테두리 — 테두리 모양 고정, 색상만 순환 회전
+    //
+    // startAngle / endAngle 을 건드리지 않는다. 기본값 0~2π 가 아니면
+    // 한 바퀴를 벗어나는 구간이 생기고, 그 구간은 끝 색으로 뭉개진다
+    // (clamp). 예전에는 -π/2 ~ 3π/2 로 돌려놔서 사분면 하나가 통째로
+    // 단색이 됐고, 그 경계가 '그라데이션이 잘린 선' 으로 보였다.
+    // 시작 위치를 옮기고 싶으면 GradientRotation 에 더한다.
     canvas.drawRRect(rr, Paint()
       ..shader = SweepGradient(
         colors: colors,
-        startAngle: -pi / 2,
-        endAngle: 3 * pi / 2,
         transform: GradientRotation(progress * 2 * pi),
       ).createShader(rect)
       ..strokeWidth = bw
