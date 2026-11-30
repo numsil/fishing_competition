@@ -403,15 +403,27 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
               child: ConstrainedBox(
                 // 키보드가 올라와 있어도 뒤의 피드가 보일 만큼만 차지한다.
                 constraints: BoxConstraints(maxHeight: maxH),
-                child: _searchQuery.trim().isEmpty
-                    // 아무것도 안 쳤으면 팔로잉을 깔아 준다.
-                    ? _FollowingSearchPicker(onPick: _openProfile)
-                    // 치고 있으면 낙스타 가입자를 찾는다.
-                    : _UserSearchPicker(
-                        query: _userQuery,
-                        typing: _userQuery != _searchQuery.trim(),
-                        onPick: _openProfile,
-                      ),
+                // 패널의 스크롤 알림이 피드까지 올라가지 않게 막는다.
+                //
+                // OverlayPortal 의 자식은 렌더 트리에서는 따로 그려지지만
+                // **엘리먼트 트리에서는 그대로 자식**이다. 그래서 패널
+                // 목록을 끌면 그 ScrollUpdateNotification 이 아래 피드의
+                // CustomScrollView 까지 올라가고, 피드는
+                // keyboardDismissBehavior.onDrag 라 '사용자가 피드를 끌었다'
+                // 로 보고 키보드를 닫는다. 포커스가 풀리면 패널도 닫힌다 —
+                // '끌면 바로 꺼진다' 의 정체다.
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (_) => true,
+                    child: _searchQuery.trim().isEmpty
+                      // 아무것도 안 쳤으면 팔로잉을 깔아 준다.
+                      ? _FollowingSearchPicker(onPick: _openProfile)
+                      // 치고 있으면 낙스타 가입자를 찾는다.
+                      : _UserSearchPicker(
+                          query: _userQuery,
+                          typing: _userQuery != _searchQuery.trim(),
+                          onPick: _openProfile,
+                        ),
+                ),
               ),
             ),
           ),

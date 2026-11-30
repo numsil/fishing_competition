@@ -315,15 +315,22 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
           offset: const Offset(0, 8),
           child: SizedBox(
             width: width,
-            child: _SuggestionPanel(
+            // 패널의 스크롤 알림이 뒤 화면까지 올라가지 않게 막는다.
+            // 지금 이 화면 뒤는 keyboardDismissBehavior 가 manual 이라
+            // 증상이 없지만, 피드에서는 같은 구조가 키보드를 닫아 패널을
+            // 꺼뜨렸다. 구조가 같으면 같이 막아 둔다.
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (_) => true,
+              child: _SuggestionPanel(
               invited: _invited,
               maxHeight: maxH,
               query: _query,
               searching: _searching,
               error: _searchError,
               hits: _hits,
-              inviting: _inviting,
-              onPick: _onInvite,
+                inviting: _inviting,
+                onPick: _onInvite,
+              ),
             ),
           ),
         ),

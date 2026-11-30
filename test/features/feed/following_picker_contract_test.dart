@@ -22,6 +22,12 @@ void main() {
     expect(src.contains('onPick(u.id)'), isTrue);
   });
 
+  test('패널 스크롤이 피드까지 올라가지 않게 막혀 있다', () {
+    // 막지 않으면 피드의 keyboardDismissBehavior.onDrag 가 키보드를 닫고,
+    // 포커스가 풀리며 패널이 사라진다. 재현은 overlay_hit_area_test 에 있다.
+    expect(src.contains('onNotification: (_) => true'), isTrue);
+  });
+
   test('패널 바깥 배리어는 불투명하다', () {
     // translucent 면 바깥을 끄는 손짓이 뒤 피드로 새고, 그 스크롤이
     // 키보드를 닫아 패널까지 사라진다.
