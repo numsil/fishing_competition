@@ -8,7 +8,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../widgets/post_image_carousel.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/utils/overlay_panel_height.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../profile/data/profile_repository.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../auth/data/auth_repository.dart';
@@ -56,12 +59,24 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   /// 탭하기만 해도 보던 글이 사라져, 취소하려면 다시 바깥을 눌러야 했다.
   /// 지금은 글 위로 떠오르므로 뒤가 그대로 보이고, 아무 데나 누르면 닫힌다.
   final _followLink = LayerLink();
+  /// 검색칸의 실제 위치를 재려고 둔다 — 패널이 키보드 밑으로 들어가지
+  /// 않게 '칸 아래부터 키보드 위까지' 를 계산한다.
+  final _fieldKey = GlobalKey();
   final _followPanel = OverlayPortalController();
+
+  /// 사람 찾기에 실제로 쓰는 검색어. 입력칸(`_searchQuery`)과 따로 두는
+  /// 이유는 디바운스다 — 한 글자마다 서버에 묻지 않는다.
+  String _userQuery = '';
+
+  /// '맨 위로' 버튼을 띄울 때인가.
+  bool _showToTop = false;
+  Timer? _userSearchDebounce;
   late final ScrollController _scrollCtrl;
 
-  /// 팔로잉을 보여줄 때인가 — 검색칸에 들어와 있고 입력은 비었을 때.
-  bool get _showFollowingPicker =>
-      _searchFocus.hasFocus && _searchQuery.isEmpty;
+  /// 패널을 띄울 때인가 — 검색칸에 들어와 있으면 늘.
+  ///
+  /// 비어 있으면 팔로잉을, 치고 있으면 가입자 검색 결과를 보여 준다.
+  bool get _showFollowingPicker => _searchFocus.hasFocus;
 
   // 영상 게시물용 GlobalKey 저장소 (post.id → key). 스크롤 종료 시
   // 가까운 영상 카드를 viewport 상단에 정렬하기 위해 사용.
@@ -98,6 +113,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     _tabController.dispose();
     _searchCtrl.dispose();
     _searchFocus.dispose();
+    _userSearchDebounce?.cancel();
     _scrollCtrl
       ..removeListener(_onScroll)
       ..dispose();
@@ -105,12 +121,30 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   }
 
   void _onScroll() {
-    if (_searchQuery.isNotEmpty) return;
     if (!_scrollCtrl.hasClients) return;
     final pos = _scrollCtrl.position;
+
+    // 한 화면쯤 내려가면 '맨 위로' 를 띄운다. 검색칸이 최상단 항목이라
+    // 조금만 내려도 사라지는데, 다시 보려면 그만큼 손으로 쓸어 올려야
+    // 했다. 임계값을 넘을 때만 setState 한다 — 매 프레임 다시 그리면
+    // 스크롤이 버벅인다.
+    final show = pos.pixels > 600;
+    if (show != _showToTop) setState(() => _showToTop = show);
+
+    if (_searchQuery.isNotEmpty) return;
     if (pos.pixels >= pos.maxScrollExtent - 300) {
       ref.read(feedPostsProvider.notifier).loadMore();
     }
+  }
+
+  /// 검색칸이 보이는 맨 위까지 되돌아간다.
+  void _scrollToTop() {
+    if (!_scrollCtrl.hasClients) return;
+    _scrollCtrl.animateTo(
+      0,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   /// 게시물 사이에 광고를 minGap~maxGap 인터벌로 결정적 삽입.
@@ -222,8 +256,17 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     setState(() {
       _searchQuery = value;
     });
-    // 한 글자라도 치면 팔로잉은 접고 검색 결과를 본다.
     _syncFollowPanel();
+    // 한 글자마다 서버에 묻지 않는다. 타이핑이 멎으면 그때 찾는다.
+    _userSearchDebounce?.cancel();
+    final q = value.trim();
+    if (q.isEmpty) {
+      setState(() => _userQuery = '');
+      return;
+    }
+    _userSearchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) setState(() => _userQuery = q);
+    });
   }
 
   void _onSearchClear() {
@@ -242,6 +285,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     final isDark = context.isDark;
     final hint = isDark ? const Color(0xFF888888) : const Color(0xFFAAAAAA);
     final field = Container(
+      key: _fieldKey,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0),
@@ -269,6 +313,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
                 contentPadding: const EdgeInsets.symmetric(vertical: 10),
               ),
               textInputAction: TextInputAction.search,
+              // 검색을 누르면 패널을 닫는다. 뒤에서 이미 걸러진 피드가
+              // 드러난다 — 오버레이는 사람 찾기, 피드는 글 찾기다.
+              onSubmitted: (_) => _searchFocus.unfocus(),
             ),
           ),
           if (_searchQuery.isNotEmpty)
@@ -304,6 +351,15 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     );
   }
 
+  /// 고른 사람의 프로필로 간다.
+  ///
+  /// 예전에는 검색어를 그 사람 고유 이름으로 바꿔 피드를 걸렀다. 그런데
+  /// 그 사람 글은 프로필에 다 모여 있으므로 한 번 더 거를 이유가 없다.
+  void _openProfile(String userId) {
+    _searchFocus.unfocus();
+    context.push('${AppRoutes.userProfile}/$userId');
+  }
+
   /// 검색칸 아래로 떠오르는 팔로잉 패널.
   ///
   /// 폭은 칸과 같게 직접 맞춘다 (검색바 좌우 패딩 12 × 2). 오버레이는
@@ -312,9 +368,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     final isDark = context.isDark;
     final screen = MediaQuery.of(context).size;
     final width = screen.width - 24;
-    // 300 고정이면 다섯 줄에서 끊긴다. 화면의 절반까지 쓰되 너무 길어지지
-    // 않게 480 에서 멈춘다 — 뒤의 피드가 보여야 '덮인 것' 으로 안 읽힌다.
-    final maxH = screen.height * 0.5 < 480 ? screen.height * 0.5 : 480.0;
+    final maxH = panelMaxHeight(context, _fieldKey);
 
     return Stack(
       children: [
@@ -344,13 +398,15 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
               child: ConstrainedBox(
                 // 키보드가 올라와 있어도 뒤의 피드가 보일 만큼만 차지한다.
                 constraints: BoxConstraints(maxHeight: maxH),
-                child: _FollowingSearchPicker(
-                  onPick: (userKey) {
-                    _searchCtrl.text = userKey;
-                    _onSearchChanged(userKey);
-                    _searchFocus.unfocus();
-                  },
-                ),
+                child: _searchQuery.trim().isEmpty
+                    // 아무것도 안 쳤으면 팔로잉을 깔아 준다.
+                    ? _FollowingSearchPicker(onPick: _openProfile)
+                    // 치고 있으면 낙스타 가입자를 찾는다.
+                    : _UserSearchPicker(
+                        query: _userQuery,
+                        typing: _userQuery != _searchQuery.trim(),
+                        onPick: _openProfile,
+                      ),
               ),
             ),
           ),
@@ -423,6 +479,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
         physics: const NeverScrollableScrollPhysics(),
         children: [
           // 탭 1: 조과 피드 — 검색바는 최상단 스크롤 항목(아래로 스크롤하면 사라짐)
+          Stack(children: [
           RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(feedPostsProvider);
@@ -549,6 +606,15 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
         ),
         ),
       ),
+      // 검색칸이 보이는 맨 위로. 피드가 길어지면 손으로 한참 쓸어
+      // 올려야 검색칸이 나온다.
+      if (_showToTop)
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: _ToTopButton(onTap: _scrollToTop, isDark: isDark),
+        ),
+      ]),
           // 탭 2: 중고거래 — 검색바(축소) + 카드/리스트 보기 토글 상단 고정
           Column(
             children: [
@@ -1679,6 +1745,158 @@ class _Comment {
   final String userId;
   final String userKey;
   final String avatarUrl;
+}
+
+/// 검색칸이 있는 맨 위로 되돌아가는 동그란 버튼.
+///
+/// 검색칸은 피드의 **최상단 항목**이라 조금만 내려도 사라진다. 다시
+/// 검색하려면 그만큼 손으로 쓸어 올려야 했다.
+///
+/// 하단 네비(+ LIVE 바) 위에 뜨므로 작게, 오른쪽 아래에 둔다 — 글을
+/// 읽는 자리를 가리지 않게.
+class _ToTopButton extends StatelessWidget {
+  const _ToTopButton({required this.onTap, required this.isDark});
+
+  final VoidCallback onTap;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppTappable(
+      onTap: onTap,
+      minHitSize: 0,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.surface2 : AppColors.lightSurface,
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.18),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Icon(
+          LucideIcons.arrowUp,
+          size: AppIconSize.md,
+          color: isDark ? AppColors.textPrimary : AppColors.lightText,
+        ),
+      ),
+    );
+  }
+}
+
+/// 친 글자로 낙스타 가입자를 찾아 보여 주는 패널.
+///
+/// 예전 피드 검색은 **이미 받아 온 게시물 안에서만** 찾았다. 그래서 아직
+/// 글이 없거나 내가 불러온 범위 밖인 사람은 아무리 쳐도 안 나왔다.
+/// 여기서는 서버에 물어 가입자 전체에서 찾는다.
+///
+/// 고르면 그 사람 **프로필**로 간다. 그 사람 글은 프로필에 다 모여 있으니
+/// 피드를 한 번 더 거를 이유가 없다.
+class _UserSearchPicker extends ConsumerWidget {
+  const _UserSearchPicker({
+    required this.query,
+    required this.typing,
+    required this.onPick,
+  });
+
+  /// 서버에 실제로 물을 검색어 (디바운스를 거친 값).
+  final String query;
+
+  /// 아직 타이핑 중인가 — 결과가 한 박자 늦게 온다는 표시.
+  final bool typing;
+
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDark;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+
+    Widget note(String msg) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Text(msg,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodySm.copyWith(color: sub)),
+        );
+
+    const spinner = Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: Center(
+        child: SizedBox(
+          width: 20,
+          height: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    );
+
+    if (query.isEmpty) return spinner;
+
+    return ref.watch(userSearchProvider(query)).when(
+      loading: () => spinner,
+      error: (_, __) => note('검색하지 못했어요.\n잠시 뒤 다시 시도해주세요.'),
+      data: (list) {
+        if (typing) return spinner;
+        if (list.isEmpty) {
+          return note('그런 이름을 가진 사람이 없어요.\n검색을 누르면 글에서 찾습니다.');
+        }
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const ClampingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          itemCount: list.length,
+          itemBuilder: (context, i) {
+            final u = list[i];
+            return AppTappable(
+              onTap: () => onPick(u.id),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    UserAvatar(
+                      username: u.username,
+                      avatarUrl: (u.avatarUrl?.isNotEmpty ?? false)
+                          ? u.avatarUrl
+                          : null,
+                      radius: 18,
+                      isDark: isDark,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(u.username,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.bodySmTight
+                                  .copyWith(fontWeight: FontWeight.w700)),
+                          if (u.userKey.isNotEmpty)
+                            Text('@${u.userKey}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    AppTextStyles.label.copyWith(color: sub)),
+                        ],
+                      ),
+                    ),
+                    Icon(LucideIcons.chevronRight,
+                        size: AppIconSize.sm, color: sub),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 }
 
 /// 검색칸을 탭했는데 아직 아무것도 안 쳤을 때 까는 팔로잉 목록.

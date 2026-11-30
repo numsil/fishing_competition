@@ -3,6 +3,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/stat_block.dart';
 import '../../../../core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -347,7 +348,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('불러오기 실패: $e')),
+        error: (e, _) => _loadError(context, e, '조과'),
       ),
     );
   }
@@ -654,4 +655,16 @@ class _CatchMemoEditSheetState extends ConsumerState<_CatchMemoEditSheet> {
       ),
     );
   }
+}
+
+
+/// 못 불러왔을 때의 두 줄. 서버 예외 문장을 그대로 보여 주지 않는다.
+Widget _loadError(BuildContext context, Object error, String subject) {
+  final t = loadErrorText(error, subject: subject);
+  return EmptyState(
+    message: t.title,
+    subMessage: t.hint,
+    subColor:
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub,
+  );
 }

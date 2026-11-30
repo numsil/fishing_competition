@@ -259,6 +259,28 @@ Future<List<Post>> myPersonalRecords(MyPersonalRecordsRef ref) {
   return ref.watch(profileRepositoryProvider).getMyPersonalRecords();
 }
 
+/// 사람 찾기 결과 한 줄.
+class UserSearchHit {
+  const UserSearchHit({
+    required this.id,
+    required this.username,
+    required this.userKey,
+    this.avatarUrl,
+  });
+
+  final String id;
+  final String username;
+  final String userKey;
+  final String? avatarUrl;
+
+  factory UserSearchHit.fromJson(Map<String, dynamic> j) => UserSearchHit(
+        id: j['id'] as String,
+        username: (j['username'] as String?) ?? '',
+        userKey: (j['user_key'] as String?) ?? '',
+        avatarUrl: j['avatar_url'] as String?,
+      );
+}
+
 @riverpod
 Future<UserProfile> userProfile(UserProfileRef ref, String userId) async {
   final link = ref.keepAlive();
@@ -266,6 +288,21 @@ Future<UserProfile> userProfile(UserProfileRef ref, String userId) async {
   // userPosts는 이미 Riverpod이 캐싱 — posts DB 호출 1회로 통계+목록 모두 처리
   final posts = await ref.watch(userPostsProvider(userId).future);
   return ref.watch(profileRepositoryProvider).buildUserProfileFromPosts(userId, posts);
+}
+
+/// 가입자를 닉네임·고유 유저명으로 찾는다 (부분 일치).
+///
+/// 피드 검색이 받아 온 게시물 안에서만 찾던 것을 서버 검색으로 바꾼 자리다.
+/// 아직 피드에 글이 없는 사람은 예전 방식으로는 영영 안 나왔다.
+@riverpod
+Future<List<UserSearchHit>> userSearch(UserSearchRef ref, String query) async {
+  final q = query.trim();
+  if (q.isEmpty) return const [];
+  final res = await Supabase.instance.client
+      .rpc('search_users', params: {'p_query': q, 'p_limit': 20});
+  return (res as List)
+      .map((e) => UserSearchHit.fromJson(e as Map<String, dynamic>))
+      .toList();
 }
 
 @riverpod

@@ -91,4 +91,33 @@ void main() {
       expect(filterPosts(posts, '홍길동').length, 1);
     });
   });
+
+  group('장소로 찾기', () {
+    // '대호만' 같은 낚시터 이름은 캡션이 아니라 위치에만 적혀 있는 글이
+    // 대부분이다. 거기서 못 찾으면 검색이 비어 보인다.
+    final atPlace = <Post>[
+      Post(
+        id: 'p9',
+        userId: 'u9',
+        username: '낚시왕',
+        userKey: 'king',
+        imageUrl: '',
+        createdAt: DateTime(2026, 12, 1),
+        location: '대호만',
+        caption: '오늘 조황 좋네요',
+      ),
+    ];
+
+    test('위치에 있는 말로 찾는다', () {
+      expect(filterPosts(atPlace, '대호만').length, 1);
+    });
+
+    test('일부만 쳐도 맞는다', () {
+      expect(filterPosts(atPlace, '대호').length, 1);
+    });
+
+    test('없는 장소는 안 걸린다', () {
+      expect(filterPosts(atPlace, '백곡지'), isEmpty);
+    });
+  });
 }

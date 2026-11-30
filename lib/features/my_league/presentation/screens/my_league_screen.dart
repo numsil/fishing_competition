@@ -2,6 +2,8 @@ import 'dart:io';
 import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/widgets/empty_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -881,7 +883,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('불러오기 실패: $e', style: TextStyle(color: sub))),
+            error: (e, _) => _loadError(context, e, '기록'),
           ),
         ),
         // ── 하단 고정 버튼 (카메라 + 앨범 / 선택 모드) ──
@@ -1515,5 +1517,17 @@ Widget _inlineChip(IconData icon, String label, Color color) {
             .copyWith(fontWeight: FontWeight.w600, color: color),
       ),
     ],
+  );
+}
+
+
+/// 못 불러왔을 때의 두 줄. 서버 예외 문장을 그대로 보여 주지 않는다.
+Widget _loadError(BuildContext context, Object error, String subject) {
+  final t = loadErrorText(error, subject: subject);
+  return EmptyState(
+    message: t.title,
+    subMessage: t.hint,
+    subColor:
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub,
   );
 }

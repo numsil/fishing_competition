@@ -10,15 +10,15 @@ void main() {
   group('없는 리그', () {
     test('리포지토리가 던지는 전용 예외', () {
       final t = leagueLoadErrorText(const LeagueNotFoundException('abc'));
-      expect(t.title, '리그를 찾을 수 없어요');
-      expect(t.hint, contains('지워졌거나'));
+      expect(t.title, '삭제된 리그입니다');
+      expect(t.hint, contains('지웠거나'));
     });
 
     test('리포지토리를 안 거치고 올라온 PostgREST 오류도 같은 말로', () {
       final raw = Exception(
           'PostgrestException(message: Cannot coerce the result to a single '
           'JSON object, code: PGRST116, details: The result contains 0 rows)');
-      expect(leagueLoadErrorText(raw).title, '리그를 찾을 수 없어요');
+      expect(leagueLoadErrorText(raw).title, '삭제된 리그입니다');
     });
   });
 
@@ -30,7 +30,7 @@ void main() {
 
     test('모르는 오류는 다시 시도하라고만 한다', () {
       final t = leagueLoadErrorText(Exception('무슨 일인지 모르겠는 오류'));
-      expect(t.title, '리그를 불러오지 못했어요');
+      expect(t.title, '리그를 불러오지 못했어요');  // '리그을' 이 아니다
       expect(t.hint, contains('다시 시도'));
     });
 

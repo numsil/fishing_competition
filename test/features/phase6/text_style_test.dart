@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 const ratchet = <String, int>{
   'league': 9,
   'ranking': 4,
-  'my_league': 2,
+  'my_league': 1,
   'verification': 1,
   // feed_screen.dart 는 phase6 이전으로 되돌려 검사에서 뺐다 (2026-11-30).
   'feed': 1,

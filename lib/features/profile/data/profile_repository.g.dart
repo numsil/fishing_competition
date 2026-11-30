@@ -216,6 +216,156 @@ class _UserProfileProviderElement
   String get userId => (origin as UserProfileProvider).userId;
 }
 
+String _$userSearchHash() => r'951e7d6b394a6ce8f49bc568536096232e4ad31b';
+
+/// 가입자를 닉네임·고유 유저명으로 찾는다 (부분 일치).
+///
+/// 피드 검색이 받아 온 게시물 안에서만 찾던 것을 서버 검색으로 바꾼 자리다.
+/// 아직 피드에 글이 없는 사람은 예전 방식으로는 영영 안 나왔다.
+///
+/// Copied from [userSearch].
+@ProviderFor(userSearch)
+const userSearchProvider = UserSearchFamily();
+
+/// 가입자를 닉네임·고유 유저명으로 찾는다 (부분 일치).
+///
+/// 피드 검색이 받아 온 게시물 안에서만 찾던 것을 서버 검색으로 바꾼 자리다.
+/// 아직 피드에 글이 없는 사람은 예전 방식으로는 영영 안 나왔다.
+///
+/// Copied from [userSearch].
+class UserSearchFamily extends Family<AsyncValue<List<UserSearchHit>>> {
+  /// 가입자를 닉네임·고유 유저명으로 찾는다 (부분 일치).
+  ///
+  /// 피드 검색이 받아 온 게시물 안에서만 찾던 것을 서버 검색으로 바꾼 자리다.
+  /// 아직 피드에 글이 없는 사람은 예전 방식으로는 영영 안 나왔다.
+  ///
+  /// Copied from [userSearch].
+  const UserSearchFamily();
+
+  /// 가입자를 닉네임·고유 유저명으로 찾는다 (부분 일치).
+  ///
+  /// 피드 검색이 받아 온 게시물 안에서만 찾던 것을 서버 검색으로 바꾼 자리다.
+  /// 아직 피드에 글이 없는 사람은 예전 방식으로는 영영 안 나왔다.
+  ///
+  /// Copied from [userSearch].
+  UserSearchProvider call(String query) {
+    return UserSearchProvider(query);
+  }
+
+  @override
+  UserSearchProvider getProviderOverride(
+    covariant UserSearchProvider provider,
+  ) {
+    return call(provider.query);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'userSearchProvider';
+}
+
+/// 가입자를 닉네임·고유 유저명으로 찾는다 (부분 일치).
+///
+/// 피드 검색이 받아 온 게시물 안에서만 찾던 것을 서버 검색으로 바꾼 자리다.
+/// 아직 피드에 글이 없는 사람은 예전 방식으로는 영영 안 나왔다.
+///
+/// Copied from [userSearch].
+class UserSearchProvider
+    extends AutoDisposeFutureProvider<List<UserSearchHit>> {
+  /// 가입자를 닉네임·고유 유저명으로 찾는다 (부분 일치).
+  ///
+  /// 피드 검색이 받아 온 게시물 안에서만 찾던 것을 서버 검색으로 바꾼 자리다.
+  /// 아직 피드에 글이 없는 사람은 예전 방식으로는 영영 안 나왔다.
+  ///
+  /// Copied from [userSearch].
+  UserSearchProvider(String query)
+    : this._internal(
+        (ref) => userSearch(ref as UserSearchRef, query),
+        from: userSearchProvider,
+        name: r'userSearchProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$userSearchHash,
+        dependencies: UserSearchFamily._dependencies,
+        allTransitiveDependencies: UserSearchFamily._allTransitiveDependencies,
+        query: query,
+      );
+
+  UserSearchProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.query,
+  }) : super.internal();
+
+  final String query;
+
+  @override
+  Override overrideWith(
+    FutureOr<List<UserSearchHit>> Function(UserSearchRef provider) create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: UserSearchProvider._internal(
+        (ref) => create(ref as UserSearchRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        query: query,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<List<UserSearchHit>> createElement() {
+    return _UserSearchProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is UserSearchProvider && other.query == query;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, query.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin UserSearchRef on AutoDisposeFutureProviderRef<List<UserSearchHit>> {
+  /// The parameter `query` of this provider.
+  String get query;
+}
+
+class _UserSearchProviderElement
+    extends AutoDisposeFutureProviderElement<List<UserSearchHit>>
+    with UserSearchRef {
+  _UserSearchProviderElement(super.provider);
+
+  @override
+  String get query => (origin as UserSearchProvider).query;
+}
+
 String _$userPostsHash() => r'c442fc9d6d9412a3802843c99bdfbff0ff9838fd';
 
 /// See also [userPosts].

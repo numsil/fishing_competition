@@ -30,6 +30,9 @@ List<Post> filterPosts(List<Post> posts, String query) {
     if (p.username.toLowerCase().contains(q)) return true;
     if (p.userKey.toLowerCase().contains(q.replaceAll('@', ''))) return true;
     if ((p.caption ?? '').toLowerCase().contains(q)) return true;
+    // 장소도 본다. '대호만' 처럼 낚시터 이름으로 찾는 사람이 많은데,
+    // 그 이름은 캡션이 아니라 위치에만 적혀 있는 글이 대부분이다.
+    if ((p.location ?? '').toLowerCase().contains(q)) return true;
     return extractHashtags(p.caption)
         .any((t) => t.toLowerCase().replaceAll('#', '').contains(q));
   }).toList();

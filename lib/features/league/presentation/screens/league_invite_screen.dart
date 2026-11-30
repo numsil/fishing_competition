@@ -10,6 +10,8 @@ import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/utils/overlay_panel_height.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
@@ -49,6 +51,9 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
   final _link = LayerLink();
+  /// 검색칸의 실제 위치를 재려고 둔다 — 패널이 키보드 밑으로 들어가지
+  /// 않게 '칸 아래부터 키보드 위까지' 를 계산한다.
+  final _fieldKey = GlobalKey();
   final _panel = OverlayPortalController();
 
   /// 타이핑이 멎기를 기다리는 타이머. 한 글자마다 서버에 묻지 않는다.
@@ -211,6 +216,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
                 controller: _panel,
                 overlayChildBuilder: _buildOverlay,
                 child: AppTextField(
+                  key: _fieldKey,
                   controller: _searchCtrl,
                   focusNode: _searchFocus,
                   hint: '닉네임 또는 고유 이름',
@@ -245,7 +251,8 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
               ),
               error: (e, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text('불러오기 실패: $e',
+                child: Text(loadErrorText(e, subject: '초대 내역').title,
+                    textAlign: TextAlign.center,
                     style:
                         AppTextStyles.bodySm.copyWith(color: AppColors.danger)),
               ),
@@ -285,6 +292,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
     // (본문 좌우 패딩 16 × 2).
     final screen = MediaQuery.of(context).size;
     final width = screen.width - 32;
+    final maxH = panelMaxHeight(context, _fieldKey);
 
     return Stack(
       children: [
@@ -309,7 +317,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
             width: width,
             child: _SuggestionPanel(
               invited: _invited,
-              maxHeight: screen.height * 0.5 < 480 ? screen.height * 0.5 : 480.0,
+              maxHeight: maxH,
               query: _query,
               searching: _searching,
               error: _searchError,

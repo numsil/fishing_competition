@@ -1,6 +1,7 @@
 import 'dart:async';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -123,7 +124,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
         Expanded(
           child: items.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('불러오기 실패: $e')),
+            error: (e, _) => _loadError(context, e, '상품'),
             data: (list) {
               if (list.isEmpty) {
                 // 빈 상태에서도 당겨서 새로고침 가능하게 스크롤 가능 영역으로 감쌈
@@ -438,4 +439,16 @@ class _MarketplaceListCard extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// 못 불러왔을 때의 두 줄. 서버 예외 문장을 그대로 보여 주지 않는다.
+Widget _loadError(BuildContext context, Object error, String subject) {
+  final t = loadErrorText(error, subject: subject);
+  return EmptyState(
+    message: t.title,
+    subMessage: t.hint,
+    subColor:
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub,
+  );
 }
