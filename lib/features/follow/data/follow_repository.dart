@@ -117,7 +117,12 @@ class FollowRepository {
         .toList();
   }
 
-  /// 피드 상단 바 전용: 팔로잉 + 시즌 max_score 포함.
+  /// 팔로잉 + 시즌 max_score 포함.
+  ///
+  /// 원래 피드 상단 팔로우 바가 쓰던 쿼리다. 그 바는 없앴고 지금은
+  /// 검색 보조로 쓴다 — 피드 검색칸을 탭했을 때, 리그 초대에서 빈 칸으로
+  /// 검색했을 때 깔아 주는 목록. max_score 는 그 두 곳에서 쓰지 않지만
+  /// RPC 를 따로 만들 만큼은 아니라 그대로 둔다.
   Future<List<FollowUser>> getFollowingWithScore(
     String userId, {
     int limit = 100,
@@ -137,8 +142,13 @@ FollowRepository followRepository(FollowRepositoryRef ref) {
   return FollowRepository(Supabase.instance.client);
 }
 
-/// 피드 상단 팔로우 바 용 — 내가 팔로우한 유저 최대 100명을 캐시.
-/// keepAlive 10분: 위젯이 자체 Timer로 셔플하니 잦은 재페치 불필요.
+/// 내가 팔로우한 유저 최대 100명을 캐시.
+///
+/// 이름은 피드 상단 팔로우 바에서 왔지만 그 바는 없앴다. 지금 쓰는 곳은
+/// 검색 보조 두 군데다 — 피드 검색칸을 탭했을 때, 리그 초대에서 빈 칸으로
+/// 검색했을 때. 두 화면이 이 캐시를 함께 쓴다.
+///
+/// keepAlive 10분: 팔로잉 명단은 자주 바뀌지 않는다.
 @riverpod
 Future<List<FollowUser>> myFollowingsForFeed(
   MyFollowingsForFeedRef ref,

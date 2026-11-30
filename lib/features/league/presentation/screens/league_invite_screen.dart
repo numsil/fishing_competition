@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/user_avatar.dart';
+import '../../../follow/data/follow_repository.dart';
 import '../../data/league_invite_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
@@ -38,7 +39,10 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
   bool _searching = false;
   bool _inviting = false;
   bool _searched = false;
-  LeagueInviteUserHit? _hit;
+  List<LeagueInviteUserHit> _hits = const [];
+  /// 빈 칸으로 검색을 눌렀는가. 그때만 팔로잉을 깔아 준다 — 화면에
+  /// 들어오자마자 깔면 '보낸 초대' 목록이 한참 아래로 밀린다.
+  bool _emptySearch = false;
 
   @override
   void dispose() {
@@ -48,16 +52,28 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
 
   Future<void> _onSearch() async {
     FocusScope.of(context).unfocus();
+    final q = _searchCtrl.text.trim();
+    // 빈 칸으로 눌렀으면 서버에 묻지 않고 팔로잉을 보여준다.
+    if (q.isEmpty) {
+      setState(() {
+        _hits = const [];
+        _emptySearch = true;
+        _searched = true;
+        _searching = false;
+      });
+      return;
+    }
+
     setState(() {
       _searching = true;
       _searched = false;
-      _hit = null;
+      _emptySearch = false;
+      _hits = const [];
     });
     try {
-      final hit = await ref
-          .read(leagueInviteRepositoryProvider)
-          .findUserByKey(_searchCtrl.text);
-      if (mounted) setState(() => _hit = hit);
+      final hits =
+          await ref.read(leagueInviteRepositoryProvider).searchUsers(q);
+      if (mounted) setState(() => _hits = hits);
     } catch (e) {
       if (mounted) AppSnackBar.error(context, '검색 실패: $e');
     } finally {
@@ -81,7 +97,8 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
       if (mounted) {
         AppSnackBar.success(context, '@${hit.userKey}님께 초대를 보냈어요');
         setState(() {
-          _hit = null;
+          _hits = const [];
+          _emptySearch = false;
           _searched = false;
           _searchCtrl.clear();
         });
@@ -155,7 +172,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
             // 검색
             AppTextField(
               controller: _searchCtrl,
-              hint: '고유 이름 (예: jun_fish)',
+              hint: '닉네임 또는 고유 이름',
               prefixIcon: const Icon(LucideIcons.atSign, size: AppIconSize.md),
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _onSearch(),
@@ -169,14 +186,30 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
             const SizedBox(height: 20),
 
             // 검색 결과
+            // 빈 칸으로 검색을 누르면 팔로잉을 깔아 준다. 리그에 부르는
+            // 상대는 대개 이미 팔로우한 사람이라, 이름을 떠올려 치게 하는
+            // 것보다 고르게 하는 편이 빠르다.
+            //
+            // 닉네임은 중복될 수 있어 검색 결과는 여럿이다. 한 명만
+            // 보여주면 동명이인 중 누구를 부르는지 고를 수 없다.
             if (_searched && !_searching)
-              _hit == null
-                  ? _NotFound()
-                  : _UserHitCard(
-                      hit: _hit!,
-                      onInvite: _inviting ? null : () => _onInvite(_hit!),
-                      inviting: _inviting,
-                    ),
+              if (_emptySearch)
+                _FollowingPicker(onInvite: _onInvite, inviting: _inviting)
+              else if (_hits.isEmpty)
+                _NotFound()
+              else
+                Column(
+                  children: [
+                    for (final hit in _hits) ...[
+                      _UserHitCard(
+                        hit: hit,
+                        onInvite: _inviting ? null : () => _onInvite(hit),
+                        inviting: _inviting,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ],
+                ),
 
             const SizedBox(height: 28),
             Text(
@@ -378,6 +411,72 @@ class _SentInviteTile extends StatelessWidget {
         ],
       ),
       ),
+    );
+  }
+}
+
+/// 검색 전에 깔아 주는 팔로잉 목록.
+///
+/// 리그에 부르는 상대는 대개 이미 팔로우한 사람이다. 고유 이름을 외워
+/// 치게 하는 것보다 고르게 하는 편이 빠르고, 오타로 못 찾는 일도 없다.
+///
+/// 이미 초대했거나 참가 중인 사람도 함께 보인다 — 거르려면 두 목록을 더
+/// 받아와야 하고, 눌러도 서버가 막으면서 이유를 말해 준다.
+class _FollowingPicker extends ConsumerWidget {
+  const _FollowingPicker({required this.onInvite, required this.inviting});
+
+  final void Function(LeagueInviteUserHit) onInvite;
+  final bool inviting;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(myFollowingsForFeedProvider);
+
+    return async.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      // 팔로잉은 곁들이다. 못 불러왔다고 검색까지 막을 이유가 없다.
+      error: (_, __) => const SizedBox.shrink(),
+      data: (list) {
+        if (list.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '팔로잉',
+              style: AppTextStyles.body.copyWith(
+                fontWeight: FontWeight.w700,
+                color: context.isDark
+                    ? AppColors.textPrimary
+                    : AppColors.lightText,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final u in list) ...[
+              _UserHitCard(
+                hit: LeagueInviteUserHit(
+                  id: u.userId,
+                  username: u.username,
+                  userKey: u.userKey,
+                  avatarUrl: u.avatarUrl,
+                ),
+                onInvite: inviting
+                    ? null
+                    : () => onInvite(LeagueInviteUserHit(
+                          id: u.userId,
+                          username: u.username,
+                          userKey: u.userKey,
+                          avatarUrl: u.avatarUrl,
+                        )),
+                inviting: inviting,
+              ),
+              const SizedBox(height: 8),
+            ],
+          ],
+        );
+      },
     );
   }
 }

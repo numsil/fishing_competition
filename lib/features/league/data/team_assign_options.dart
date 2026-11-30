@@ -23,10 +23,15 @@ List<LeagueRankEntry> memberAddCandidates({
   required String query,
 }) {
   final q = query.trim().toLowerCase();
+  // 고유 유저명도 함께 본다. 닉네임이 겹치는 참가자가 있으면 `@` 뒤의
+  // 이름이 유일한 구분 수단인데, 그걸로는 찾을 수 없었다. 앞의 `@` 는
+  // 떼고 비교한다 — 화면에 `@빌런` 으로 보이므로 그대로 따라 친다.
+  final qKey = q.replaceAll('@', '');
   return participants.where((e) {
     if (teamIdByUserId[e.userId] == thisTeamId) return false;
     if (q.isEmpty) return teamIdByUserId[e.userId] == null;
-    return e.username.toLowerCase().contains(q);
+    if (e.username.toLowerCase().contains(q)) return true;
+    return qKey.isNotEmpty && e.userKey.toLowerCase().contains(qKey);
   }).toList(growable: false);
 }
 

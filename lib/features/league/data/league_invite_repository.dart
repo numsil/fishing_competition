@@ -66,6 +66,31 @@ class LeagueInviteRepository {
   /// `@` 접두/공백 무시, 정확 매칭(대소문자 구분). 본인은 결과에서 제외.
   /// 타인의 status/is_deleted 컬럼 노출 차단을 위해 find_invitable_user RPC 사용
   /// (서버에서 active && !is_deleted && id <> auth.uid() 필터링).
+  /// 닉네임·고유 유저명을 함께, 부분 일치로 찾는다.
+  ///
+  /// 닉네임은 중복될 수 있으므로 결과가 여럿이다. 서버가 정확히 맞는 것을
+  /// 맨 위로 올려 주므로 순서를 그대로 쓴다.
+  Future<List<LeagueInviteUserHit>> searchUsers(String input) async {
+    final q = input.trim();
+    if (q.isEmpty) return const [];
+
+    final res = await _supabase.rpc(
+      'search_invitable_users',
+      params: {'p_query': q},
+    );
+    if (res is! List) return const [];
+
+    return res.map((e) {
+      final row = e as Map<String, dynamic>;
+      return LeagueInviteUserHit(
+        id: row['id'] as String,
+        username: row['username'] as String? ?? '',
+        userKey: row['user_key'] as String? ?? '',
+        avatarUrl: row['avatar_url'] as String?,
+      );
+    }).toList(growable: false);
+  }
+
   Future<LeagueInviteUserHit?> findUserByKey(String input) async {
     var key = input.trim();
     if (key.startsWith('@')) key = key.substring(1).trim();

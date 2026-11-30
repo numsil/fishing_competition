@@ -9,6 +9,7 @@ import '../widgets/post_image_carousel.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
+import '../../../../core/widgets/app_tappable.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../data/feed_repository.dart';
 import '../../data/post_model.dart';
@@ -45,7 +46,13 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   late final TabController _tabController;
   String _searchQuery = '';
   late final TextEditingController _searchCtrl;
+  // 검색칸을 탭했는데 아직 아무것도 안 쳤으면 팔로잉을 깔아 준다.
+  final _searchFocus = FocusNode();
   late final ScrollController _scrollCtrl;
+
+  /// 팔로잉을 보여줄 때인가 — 검색칸에 들어와 있고 입력은 비었을 때.
+  bool get _showFollowingPicker =>
+      _searchFocus.hasFocus && _searchQuery.isEmpty;
 
   // 영상 게시물용 GlobalKey 저장소 (post.id → key). 스크롤 종료 시
   // 가까운 영상 카드를 viewport 상단에 정렬하기 위해 사용.
@@ -58,6 +65,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_onTabChanged);
     _searchCtrl = TextEditingController();
+    _searchFocus.addListener(() => setState(() {}));
     _scrollCtrl = ScrollController()..addListener(_onScroll);
   }
 
@@ -77,6 +85,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   void dispose() {
     _tabController.dispose();
     _searchCtrl.dispose();
+    _searchFocus.dispose();
     _scrollCtrl
       ..removeListener(_onScroll)
       ..dispose();
@@ -217,6 +226,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
           Expanded(
             child: TextField(
               controller: _searchCtrl,
+              focusNode: _searchFocus,
               onChanged: _onSearchChanged,
               style: TextStyle(
                   fontSize: 14, color: isDark ? Colors.white : Colors.black),
@@ -332,6 +342,18 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
           slivers: [
             // 검색바: 피드 최상단에만 (스크롤하면 함께 사라짐)
             SliverToBoxAdapter(child: _buildSearchBar(context)),
+            if (_showFollowingPicker)
+              SliverFillRemaining(
+                hasScrollBody: true,
+                child: _FollowingSearchPicker(
+                  onPick: (userKey) {
+                    _searchCtrl.text = userKey;
+                    _onSearchChanged(userKey);
+                    _searchFocus.unfocus();
+                  },
+                ),
+              )
+            else
             ...ref.watch(feedPostsProvider).when(
               data: (posts) {
                 final filtered = filterPosts(posts, _searchQuery);
@@ -1574,4 +1596,91 @@ class _Comment {
   final String userId;
   final String userKey;
   final String avatarUrl;
+}
+
+/// 검색칸을 탭했는데 아직 아무것도 안 쳤을 때 까는 팔로잉 목록.
+///
+/// 보고 싶은 사람 이름을 떠올려 치게 하는 것보다 고르게 하는 편이 빠르다.
+/// 고르면 검색어가 그 사람의 고유 이름으로 채워져 그 사람 글만 남는다 —
+/// 닉네임으로 채우면 동명이인 글까지 섞인다.
+class _FollowingSearchPicker extends ConsumerWidget {
+  const _FollowingSearchPicker({required this.onPick});
+
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDark;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final async = ref.watch(myFollowingsForFeedProvider);
+
+    return async.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      // 곁들이다. 못 불러왔다고 검색을 막지 않는다.
+      error: (_, __) => const SizedBox.shrink(),
+      data: (list) {
+        if (list.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text('팔로우한 사람이 없습니다.\n이름을 검색해보세요.',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.bodySm.copyWith(color: sub)),
+            ),
+          );
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.only(top: 4, bottom: 24),
+          itemCount: list.length + 1,
+          itemBuilder: (context, i) {
+            if (i == 0) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Text('팔로잉',
+                    style: AppTextStyles.bodySm
+                        .copyWith(fontWeight: FontWeight.w700, color: sub)),
+              );
+            }
+            final u = list[i - 1];
+            return AppTappable(
+              onTap: () => onPick(u.userKey.isNotEmpty ? u.userKey : u.username),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    UserAvatar(
+                      username: u.username,
+                      avatarUrl:
+                          (u.avatarUrl?.isNotEmpty ?? false) ? u.avatarUrl : null,
+                      radius: 18,
+                      isDark: isDark,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(u.username,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.bodySmTight
+                                  .copyWith(fontWeight: FontWeight.w700)),
+                          if (u.userKey.isNotEmpty)
+                            Text('@${u.userKey}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.label.copyWith(color: sub)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 }

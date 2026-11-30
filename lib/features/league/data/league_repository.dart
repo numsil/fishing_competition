@@ -15,6 +15,9 @@ const int kLeagueListPageSize = 20;
 class LeagueRankEntry {
   final String userId;
   final String username;
+  /// 프로필에 `@` 와 함께 보이는 고유 이름. 팀원 추가·이동 시트의
+  /// 검색이 닉네임과 함께 이 값도 본다.
+  final String userKey;
   final String? avatarUrl;
   final double? bestLength;   // 최대어 (cm)
   final double totalLength;   // 합산 길이 (cm)
@@ -27,6 +30,7 @@ class LeagueRankEntry {
   const LeagueRankEntry({
     required this.userId,
     required this.username,
+    this.userKey = '',
     this.avatarUrl,
     this.bestLength,
     required this.totalLength,
@@ -291,6 +295,7 @@ class LeagueRepository {
       return LeagueRankEntry(
         userId: m['user_id'] as String,
         username: m['username'] as String? ?? '알 수 없음',
+        userKey: m['user_key'] as String? ?? '',
         avatarUrl: m['avatar_url'] as String?,
         bestLength: (m['best_length'] as num?)?.toDouble(),
         totalLength: (m['total_length'] as num?)?.toDouble() ?? 0.0,
