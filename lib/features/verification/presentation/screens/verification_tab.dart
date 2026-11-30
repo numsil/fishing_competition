@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -115,7 +116,7 @@ class _VerificationTabState extends ConsumerState<VerificationTab> {
                   ),
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) =>
-                Center(child: Text('오류: $e', style: TextStyle(color: sub))),
+                Center(child: Text(loadErrorText(e, subject: '인증 목록').title, style: TextStyle(color: sub))),
           ),
         ],
       ),

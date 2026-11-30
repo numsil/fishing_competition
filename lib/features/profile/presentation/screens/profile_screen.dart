@@ -457,7 +457,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         );
       },
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('오류: $e'))),
+      error: (e, st) => Scaffold(body: Center(child: Text(loadErrorText(e, subject: '프로필').title))),
     );
   }
 }

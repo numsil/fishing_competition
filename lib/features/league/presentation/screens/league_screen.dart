@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/utils/entry_fee.dart';
 import 'package:go_router/go_router.dart';
@@ -243,8 +244,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                   children: [
                     const SizedBox(height: 160),
                     Center(
-                      child: Text(
-                        '오류가 발생했습니다: $e',
+                      child: Text(loadErrorText(e, subject: '리그').title,
                         style: const TextStyle(color: Colors.grey),
                       ),
                     ),

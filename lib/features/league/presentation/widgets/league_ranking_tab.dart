@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -94,7 +95,7 @@ class LeagueRankingTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('순위를 불러오지 못했습니다: $e')),
+      error: (e, _) => Center(child: Text(loadErrorText(e, subject: '순위').title)),
     );
   }
 }

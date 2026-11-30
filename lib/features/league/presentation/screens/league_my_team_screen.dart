@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -92,7 +93,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
       appBar: const AppAppBar(title: '내 팀 선택'),
       body: teamsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('팀 정보를 불러오지 못했습니다: $e')),
+        error: (e, _) => Center(child: Text(loadErrorText(e, subject: '팀 정보').title)),
         data: (teams) {
           final capacity = leagueAsync.valueOrNull?.teamCapacity ?? 0;
           final ranking = rankingAsync.valueOrNull ?? const <LeagueRankEntry>[];

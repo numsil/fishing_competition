@@ -142,7 +142,7 @@ class _ActiveTabConsumer extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(child: Text('오류: $e')),
+      error: (e, st) => Center(child: Text(loadErrorText(e, subject: '기록').title)),
     );
   }
 }
@@ -179,7 +179,7 @@ class _MyLeaguesConsumer extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(child: Text('오류: $e')),
+      error: (e, st) => Center(child: Text(loadErrorText(e, subject: '기록').title)),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/extensions/theme_extensions.dart';
@@ -109,10 +110,10 @@ class _LeagueTeamManageScreenState
       appBar: const AppAppBar(title: '팀 관리'),
       body: teamsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('팀 정보를 불러오지 못했습니다: $e')),
+        error: (e, _) => Center(child: Text(loadErrorText(e, subject: '팀 정보').title)),
         data: (teams) => rankingAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('참가자를 불러오지 못했습니다: $e')),
+          error: (e, _) => Center(child: Text(loadErrorText(e, subject: '참가자').title)),
           data: (participants) {
             final byUserId = {for (final p in participants) p.userId: p};
             final assigned = <String>{};

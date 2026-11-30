@@ -304,7 +304,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
           // 목록을 끌어내리려는 손짓에서 패널이 먼저 사라진다.
           // 제스처 예외: 패널 바깥을 눌러 닫는 투명 배리어.
           child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
+            behavior: HitTestBehavior.opaque,
             onTapUp: (_) => _searchFocus.unfocus(),
           ),
         ),

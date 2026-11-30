@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -181,7 +182,7 @@ class _LeagueScoreTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('오류: $e', style: TextStyle(color: sub))),
+      error: (e, _) => Center(child: Text(loadErrorText(e, subject: '랭킹').title, style: TextStyle(color: sub))),
     );
   }
 }
@@ -255,7 +256,7 @@ class _PersonalScoreTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('오류: $e', style: TextStyle(color: sub))),
+      error: (e, _) => Center(child: Text(loadErrorText(e, subject: '랭킹').title, style: TextStyle(color: sub))),
     );
   }
 }

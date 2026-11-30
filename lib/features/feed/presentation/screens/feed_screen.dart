@@ -377,9 +377,14 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
           // 자리라 AppTappable 의 최소 히트영역·눌림 축소가 맞지 않는다.
           // 누르는 순간이 아니라 뗄 때 닫는다 — 손이 닿자마자 닫으면
           // 목록을 끌어내리려는 손짓에서 패널이 먼저 사라진다.
-          // 제스처 예외: 패널 바깥을 눌러 닫는 투명 배리어.
+          //
+          // opaque 인 이유: translucent 면 패널 바깥을 끄는 손짓이 뒤의
+          // 피드로 새어 피드가 스크롤되고, 그 스크롤이 키보드를 닫아
+          // (keyboardDismissBehavior.onDrag) 포커스가 풀리며 패널까지
+          // 사라진다. '끌면 그냥 꺼진다' 의 정체다.
+          // 제스처 예외: 패널 바깥을 눌러 닫는 배리어.
           child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
+            behavior: HitTestBehavior.opaque,
             onTapUp: (_) => _searchFocus.unfocus(),
           ),
         ),
@@ -1907,6 +1912,8 @@ class _UserSearchPicker extends ConsumerWidget {
 class _FollowingSearchPicker extends ConsumerStatefulWidget {
   const _FollowingSearchPicker({required this.onPick});
 
+  /// 고른 사람의 **유저 id**. 고유 이름이 아니다 — 프로필 경로가 uuid 를
+  /// 받는다.
   final ValueChanged<String> onPick;
 
   @override
@@ -1981,8 +1988,9 @@ class _FollowingSearchPickerState
             }
             final u = list[i - 1];
             return AppTappable(
-              onTap: () => widget
-                  .onPick(u.userKey.isNotEmpty ? u.userKey : u.username),
+              // 프로필 경로는 유저 id 를 받는다. 예전처럼 고유 이름을
+              // 넘기면 서버가 uuid 로 읽다가 22P02 로 떨어진다.
+              onTap: () => widget.onPick(u.userId),
               child: Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
