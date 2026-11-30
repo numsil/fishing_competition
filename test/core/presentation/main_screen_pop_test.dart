@@ -48,7 +48,11 @@ Future<void> pumpAt(WidgetTester tester, String path,
       routerConfig: _router(path),
     ),
   ));
-  await tester.pumpAndSettle();
+  // pumpAndSettle 을 쓰지 않는다 — LIVE 바의 점이 끝없이 반복하는
+  // 애니메이션이라 settle 이 영원히 끝나지 않는다. 이 테스트들이 보는 것은
+  // 레이아웃뿐이므로 라우트 전환이 끝날 만큼만 돌린다.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }
 
 void main() {
