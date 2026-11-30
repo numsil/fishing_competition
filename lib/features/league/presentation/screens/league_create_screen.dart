@@ -1,6 +1,7 @@
 import 'dart:io';
 import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter/services.dart';
@@ -51,6 +52,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   bool _dateRangeError = false;
   final _startTimeCtrl = TextEditingController();
   final _endTimeCtrl = TextEditingController();
+  // 칸에서 손을 뗄 때 '715' 를 '07:15' 로 정리한다. 치는 동안 끼어들면
+  // 커서가 튀므로 포커스가 빠질 때만 건드린다.
+  final _startTimeFocus = FocusNode();
+  final _endTimeFocus = FocusNode();
   String _rule = '합산 길이';
   // 기본 룰이 `합산 길이` 이므로 1마리를 기본값으로 둘 수 없다 (= 최대어).
   int _catchLimit = 3; // 0=전체, 1,3,5,10, 그 외=직접입력
@@ -106,6 +111,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   @override
   void initState() {
     super.initState();
+    _startTimeFocus.addListener(() => _normalizeOnBlur(_startTimeFocus, _startTimeCtrl));
+    _endTimeFocus.addListener(() => _normalizeOnBlur(_endTimeFocus, _endTimeCtrl));
     final l = widget.league;
     if (l != null) {
       _nameCtrl.text = l.title;
@@ -156,6 +163,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
     _etcPrizeCtrl.dispose();
     _startTimeCtrl.dispose();
     _endTimeCtrl.dispose();
+    _startTimeFocus.dispose();
+    _endTimeFocus.dispose();
     _customLimitCtrl.dispose();
     super.dispose();
   }
@@ -206,6 +215,19 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       return;
     }
 
+    // 시각도 조용히 넘어가면 안 된다. 예전에는 읽을 수 없는 값이 00:00 으로
+    // 저장돼, 호스트는 7시로 넣은 줄 아는데 자정으로 열리는 리그가 됐다.
+    final startHm = normalizeTime(_startTimeCtrl.text);
+    final endHm = normalizeTime(_endTimeCtrl.text);
+    if (startHm == null || endHm == null) {
+      AppSnackBar.warning(context, '시작·종료 시각을 확인해주세요. (예: 715 → 07:15)');
+      await _scrollToFirstError();
+      return;
+    }
+    // 읽은 대로 칸에 되비쳐 준다 — 저장된 값과 보이는 값이 어긋나지 않게.
+    _startTimeCtrl.text = startHm;
+    _endTimeCtrl.text = endHm;
+
     setState(() => _submitting = true);
     try {
       if (_isEditMode) {
@@ -218,8 +240,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           location: _locationCtrl.text.trim().isEmpty ? '미정' : _locationCtrl.text.trim(),
           lat: _selectedLatLng?.latitude,
           lng: _selectedLatLng?.longitude,
-          startTime: _dateRange != null ? _applyTime(_dateRange!.start, _startTimeCtrl.text) : null,
-          endTime: _dateRange != null ? _applyTime(_dateRange!.end, _endTimeCtrl.text) : null,
+          startTime: _dateRange != null ? _applyTime(_dateRange!.start, startHm) : null,
+          endTime: _dateRange != null ? _applyTime(_dateRange!.end, endHm) : null,
           entryFee: int.tryParse(_feeCtrl.text.replaceAll(',', '')) ?? widget.league!.entryFee,
           maxParticipants: int.tryParse(_maxCtrl.text) ?? widget.league!.maxParticipants,
           rule: _rule,
@@ -255,8 +277,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           location: _locationCtrl.text.trim().isEmpty ? '미정' : _locationCtrl.text.trim(),
           lat: _selectedLatLng?.latitude,
           lng: _selectedLatLng?.longitude,
-          startTime: _dateRange != null ? _applyTime(_dateRange!.start, _startTimeCtrl.text) : null,
-          endTime: _dateRange != null ? _applyTime(_dateRange!.end, _endTimeCtrl.text) : null,
+          startTime: _dateRange != null ? _applyTime(_dateRange!.start, startHm) : null,
+          endTime: _dateRange != null ? _applyTime(_dateRange!.end, endHm) : null,
           entryFee: int.tryParse(_feeCtrl.text.replaceAll(',', '')) ?? 0,
           maxParticipants: maxN,
           fishTypes: '배스',
@@ -328,14 +350,34 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
     return lines.isEmpty ? null : lines.join('\n');
   }
 
+  /// 칸을 떠날 때 '715' → '07:15' 로 정리하고, 다시 들어오면 '0715' 로
+  /// 되돌린다. 포맷터가 숫자만 남기므로, 콜론이 박힌 채로 고치려 들면
+  /// 타이핑이 한 글자씩 먹힌다.
+  ///
+  /// 읽을 수 없는 값은 건드리지 않고 그대로 둔다 — 지우면 뭘 잘못 쳤는지
+  /// 알 수 없다. 막는 것은 제출 시점의 검증이 맡는다.
+  void _normalizeOnBlur(FocusNode node, TextEditingController ctrl) {
+    if (node.hasFocus) {
+      final digits = ctrl.text.replaceAll(RegExp(r'[^0-9]'), '');
+      if (digits != ctrl.text) {
+        ctrl.value = TextEditingValue(
+          text: digits,
+          selection: TextSelection.collapsed(offset: digits.length),
+        );
+      }
+      return;
+    }
+    final hm = normalizeTime(ctrl.text);
+    if (hm != null && hm != ctrl.text) ctrl.text = hm;
+  }
+
   // ── 날짜+시간 조합 ──
+  //
+  // timeText 는 normalizeTime 을 통과한 'HH:mm' 이다.
   DateTime _applyTime(DateTime date, String timeText) {
-    final parts = timeText.trim().split(':');
-    if (parts.length != 2) return date;
-    final hour = int.tryParse(parts[0]);
-    final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null || hour > 23 || minute > 59) return date;
-    return DateTime(date.year, date.month, date.day, hour, minute);
+    final parts = timeText.split(':');
+    return DateTime(date.year, date.month, date.day,
+        int.parse(parts[0]), int.parse(parts[1]));
   }
 
   // ── 날짜 선택 ──
@@ -826,6 +868,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     Expanded(
                       child: TextField(
                         controller: _startTimeCtrl,
+                        focusNode: _startTimeFocus,
                         readOnly: _isEnded,
                         keyboardType: TextInputType.number,
                         inputFormatters: [_TimeInputFormatter()],
@@ -850,6 +893,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     Expanded(
                       child: TextField(
                         controller: _endTimeCtrl,
+                        focusNode: _endTimeFocus,
                         readOnly: _isEnded,
                         keyboardType: TextInputType.number,
                         inputFormatters: [_TimeInputFormatter()],
@@ -1664,17 +1708,21 @@ class _ThousandsFormatter extends TextInputFormatter {
 }
 
 // ── HH:mm 자동 포맷 입력 ──
+/// 치는 동안에는 숫자만 남긴다 (최대 4자리).
+///
+/// 예전에는 세 자리째에서 곧바로 `71:5` 처럼 콜론을 끼워 넣었다. 7시 15분을
+/// 노리고 `715` 를 치는 사람에게 없는 시각을 보여주고, 그대로 저장하면
+/// 자정이 됐다. 콜론은 칸에서 손을 뗄 때 한 번만 붙인다
+/// (`normalizeTime`).
 class _TimeInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
       TextEditingValue oldValue, TextEditingValue newValue) {
-    final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.isEmpty) return newValue.copyWith(text: '');
-    if (digits.length <= 2) return newValue.copyWith(text: digits);
-    final formatted = '${digits.substring(0, 2)}:${digits.substring(2, digits.length.clamp(2, 4))}';
-    return newValue.copyWith(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
+    var digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length > 4) digits = digits.substring(0, 4);
+    return TextEditingValue(
+      text: digits,
+      selection: TextSelection.collapsed(offset: digits.length),
     );
   }
 }
@@ -1723,4 +1771,40 @@ class _AssignModeChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 최상위 함수다 — 테스트가 위젯을 띄우지 않고 규칙만 검증한다.
+@visibleForTesting
+/// 사람이 친 대로 시각을 읽는다. 자릿수가 의도를 말해 준다.
+///
+///   `7`    → 07:00      `19`   → 19:00
+///   `715`  → 07:15      `1830` → 18:30
+///
+/// 앞 두 자리를 무조건 '시'로 자르면 7시 15분을 노리고 `715` 를 친 사람이
+/// `71:5` 를 얻는다. 71시는 없으므로 예전 코드는 이걸 통째로 버리고 자정을
+/// 돌려줬다 — 경고도 없이. 앞에 0 을 붙이는 사람만 제대로 입력되던 셈이다.
+///
+/// 읽을 수 없으면 null 이다. 호출부가 막아야 하고, 조용히 자정으로
+/// 떨어뜨리지 않는다.
+String? normalizeTime(String raw) {
+  final d = raw.replaceAll(RegExp(r'[^0-9]'), '');
+  if (d.isEmpty) return null;
+
+  final int h, m;
+  switch (d.length) {
+    case 1:
+    case 2:
+      h = int.parse(d);
+      m = 0;
+    case 3:
+      h = int.parse(d.substring(0, 1));
+      m = int.parse(d.substring(1));
+    case 4:
+      h = int.parse(d.substring(0, 2));
+      m = int.parse(d.substring(2));
+    default:
+      return null; // 5자리 이상은 시각이 아니다
+  }
+  if (h > 23 || m > 59) return null;
+  return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
 }
