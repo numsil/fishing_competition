@@ -28,7 +28,6 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
@@ -349,27 +348,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   ),
                   const SizedBox(height: 14),
                   // 버튼
-                  // 테두리 대신 면으로 구분한다 (spec §3.2). 둘 다 40 으로
-                  // 높이·모서리를 맞춘다.
-                  Row(children: [
-                    Expanded(
-                      child: AppButton(
-                        label: '프로필 수정',
-                        variant: AppButtonVariant.secondary,
-                        size: AppButtonSize.md,
-                        fullWidth: true,
-                        onPressed: () => context.push(AppRoutes.profileEdit,
-                            extra: profile),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    AppIconButton(
-                      icon: LucideIcons.userPlus,
-                      filled: true,
-                      semanticLabel: '친구 추가',
-                      onTap: () {},
-                    ),
-                  ]),
+                  // 테두리 대신 면으로 구분한다 (spec §3.2).
+                  //
+                  // 옆에 '친구 추가'(userPlus) 아이콘 버튼이 있었으나 onTap 이
+                  // 비어 있었다 — 친구 추가 기능 자체가 앱에 없고, 여기는 내
+                  // 프로필이라 자기에게 친구 요청을 보낼 일도 없다. 눌러도
+                  // 아무 일이 없는 버튼이라 지운다.
+                  AppButton(
+                    label: '프로필 수정',
+                    variant: AppButtonVariant.secondary,
+                    size: AppButtonSize.md,
+                    fullWidth: true,
+                    onPressed: () =>
+                        context.push(AppRoutes.profileEdit, extra: profile),
+                  ),
                   const SizedBox(height: 16),
 
                   ScoreCard(

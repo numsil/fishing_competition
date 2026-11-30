@@ -430,6 +430,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     const SizedBox(height: 24),
                     AppButton(
                       label: '가입하기',
+                      fullWidth: true,
                       onPressed: _loading ? null : _signup,
                       loading: _loading,
                     ),

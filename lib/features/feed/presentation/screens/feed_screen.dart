@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
-import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/widgets/app_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -34,9 +33,6 @@ import '../../../report/presentation/widgets/report_reason_sheet.dart';
 import '../../../marketplace/presentation/screens/marketplace_screen.dart';
 import '../../../marketplace/presentation/screens/marketplace_upload_screen.dart';
 import '../../../notifications/data/notification_repository.dart';
-import '../../../../core/theme/app_icon_size.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/widgets/app_tappable.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -207,27 +203,28 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   // [trailing]을 주면 검색창을 줄이고 오른쪽에 버튼을 배치(중고거래 보기 토글 등).
   Widget _buildSearchBar(BuildContext context, {Widget? trailing}) {
     final isDark = context.isDark;
-    final hint = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final hint = isDark ? const Color(0xFF888888) : const Color(0xFFAAAAAA);
     final field = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.surface1 : AppColors.lightBg,
-        borderRadius: AppRadius.brLg,
+        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         children: [
-          Icon(LucideIcons.search, size: AppIconSize.md, color: hint),
+          Icon(LucideIcons.search, size: 18, color: hint),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
               controller: _searchCtrl,
               onChanged: _onSearchChanged,
-              style: AppTextStyles.body.copyWith(color: isDark ? Colors.white : Colors.black),
+              style: TextStyle(
+                  fontSize: 14, color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
                 isCollapsed: true,
                 filled: false,
                 hintText: '검색',
-                hintStyle: AppTextStyles.body.copyWith(color: hint),
+                hintStyle: TextStyle(fontSize: 14, color: hint),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -237,9 +234,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
             ),
           ),
           if (_searchQuery.isNotEmpty)
-            AppTappable(
+            GestureDetector(
               onTap: _onSearchClear,
-              child: Icon(LucideIcons.x, size: AppIconSize.sm, color: hint),
+              child: Icon(LucideIcons.x, size: 16, color: hint),
             ),
         ],
       ),
@@ -262,25 +259,25 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   Widget _marketplaceViewToggle() {
     final isDark = context.isDark;
     final isList = ref.watch(marketplaceListViewProvider);
-    final track = isDark ? AppColors.surface1 : AppColors.lightBg;
-    final activeBg = isDark ? AppColors.surface3 : AppColors.lightSurface;
+    final track = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0);
+    final activeBg = isDark ? const Color(0xFF3A3A3C) : Colors.white;
     final activeFg = isDark ? Colors.white : Colors.black;
-    final inactiveFg = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final inactiveFg = isDark ? const Color(0xFF888888) : const Color(0xFF999999);
 
     Widget btn(IconData icon, bool listMode) {
       final selected = isList == listMode;
-      return AppTappable(
+      return GestureDetector(
         onTap: () =>
-        ref.read(marketplaceListViewProvider.notifier).state = listMode,
+            ref.read(marketplaceListViewProvider.notifier).state = listMode,
         child: Container(
           width: 38,
           height: 34,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected ? activeBg : Colors.transparent,
-            borderRadius: AppRadius.brSm,
+            borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, size: AppIconSize.md, color: selected ? activeFg : inactiveFg),
+          child: Icon(icon, size: 18, color: selected ? activeFg : inactiveFg),
         ),
       );
     }
@@ -289,7 +286,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: track,
-        borderRadius: AppRadius.brMd,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -471,10 +468,13 @@ class _SearchResultBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: isDark ? AppColors.surface1 : AppColors.lightBg,
+      color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
       child: Text(
         '결과 $count개',
-        style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
+        style: TextStyle(
+          fontSize: 12,
+          color: isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373),
+        ),
       ),
     );
   }
@@ -502,7 +502,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
     Widget unitsBtn() => IconButton(
           onPressed: () => context.push(AppRoutes.units),
           icon: Icon(LucideIcons.ruler,
-              color: isDark ? Colors.white : Colors.black, size: AppIconSize.lg),
+              color: isDark ? Colors.white : Colors.black, size: 22),
           visualDensity: VisualDensity.compact,
         );
 
@@ -516,7 +516,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
                 IconButton(
                   onPressed: () => context.push(AppRoutes.notifications),
                   icon: Icon(LucideIcons.bell,
-                      color: isDark ? Colors.white : Colors.black, size: AppIconSize.lg),
+                      color: isDark ? Colors.white : Colors.black, size: 22),
                   visualDensity: VisualDensity.compact,
                 ),
                 if (hasUnread)
@@ -547,7 +547,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
                 IconButton(
                   onPressed: () => context.push(AppRoutes.dm),
                   icon: Icon(LucideIcons.send,
-                      color: isDark ? Colors.white : Colors.black, size: AppIconSize.lg),
+                      color: isDark ? Colors.white : Colors.black, size: 22),
                   visualDensity: VisualDensity.compact,
                 ),
                 if (hasUnread)
@@ -568,24 +568,24 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
           },
         );
 
-    Widget plusBtn(VoidCallback onTap) => AppTappable(
-      onTap: onTap,
-      child: Container(
+    Widget plusBtn(VoidCallback onTap) => GestureDetector(
+          onTap: onTap,
+          child: Container(
             width: 30,
             height: 30,
             margin: const EdgeInsets.only(left: 4, right: 12),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: accent,
-              borderRadius: AppRadius.brSm,
+              borderRadius: BorderRadius.circular(9),
             ),
             child: Icon(
               LucideIcons.plus,
               color: isDark ? Colors.black : Colors.white,
-              size: AppIconSize.md,
+              size: 18,
             ),
           ),
-    );
+        );
 
     return AppBar(
       toolbarHeight: 44,
@@ -732,12 +732,10 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
     final isDark = widget.isDark;
     final accent = widget.accent;
     final iconColor = isDark ? Colors.white : Colors.black;
-    final subColor = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
     final bgColor = isDark ? AppColors.bg : Colors.white;
     final commentCount = p.commentsCount;
     final hashTags = extractHashtags(p.caption);
-    // 아이디와 장소는 둘 다 메타다. 닉네임 밑에 각각 한 줄씩 쌓으면 헤더가
-    // 세 줄이 되고, 같은 크기라 뭐가 이름인지 안 읽힌다. 한 줄로 합친다.
     final metaLine = [
       if (p.userKey.isNotEmpty) '@${p.userKey}',
       if (p.location != null && p.location!.isNotEmpty) p.location!,
@@ -752,7 +750,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
-              AppTappable(
+              GestureDetector(
                 onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
                 child: UserAvatar(
                   username: p.username,
@@ -763,33 +761,30 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: AppTappable(
+                child: GestureDetector(
                   onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // 이름은 본문보다 커야 이름으로 읽힌다. 긴 닉네임·장소가
-                      // 들어와도 넘치지 않게 둘 다 한 줄로 자른다.
-                      Text(
-                        p.username,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                      Row(
+                        children: [
+                          Text(
+                            p.username,
+                            style: AppTextStyles.bodySmTight.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
                       ),
+                      // 아이디와 장소는 둘 다 메타다. 각각 한 줄씩 쌓으면
+                      // 아바타 옆이 세 줄이 된다. 한 줄로 합쳐 두 줄로 둔다.
                       if (metaLine.isNotEmpty)
-                        Text(
-                          metaLine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodySm.copyWith(color: subColor),
-                        ),
+                        Text(metaLine, style: TextStyle(fontSize: 11, color: subColor)),
                     ],
                   ),
                 ),
               ),
               IconButton(
                 onPressed: _openMoreMenu,
-                icon: Icon(LucideIcons.moreHorizontal, color: iconColor, size: AppIconSize.md),
+                icon: Icon(LucideIcons.moreHorizontal, color: iconColor, size: 20),
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
               ),
@@ -805,31 +800,29 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
             child: Row(
               children: [
                 if (p.length != null) ...[
-                  Icon(LucideIcons.ruler, size: AppIconSize.xs, color: accent),
+                  Icon(LucideIcons.ruler, size: 12, color: accent),
                   const SizedBox(width: 4),
-                  // 길이가 이 카드의 주 수치다. 무게·마릿수는 곁들이라
-                  // 한 단 작게 둬서 눈이 먼저 길이에 간다.
                   Text(
                     '${p.length!.toStringAsFixed(1)}cm',
-                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: accent),
+                    style: AppTextStyles.bodySmTight.copyWith(fontWeight: FontWeight.w700, color: accent),
                   ),
                   const SizedBox(width: 12),
                 ],
                 if (p.weight != null) ...[
-                  Icon(LucideIcons.scale, size: AppIconSize.xs, color: subColor),
+                  Icon(LucideIcons.scale, size: 12, color: subColor),
                   const SizedBox(width: 4),
                   Text(
                     '${(p.weight! / 1000).toStringAsFixed(p.weight! >= 1000 ? 2 : 1)}kg',
-                    style: AppTextStyles.bodySm.copyWith(color: subColor),
+                    style: AppTextStyles.bodySmTight.copyWith(color: subColor),
                   ),
                   const SizedBox(width: 12),
                 ],
                 if (p.catchCount > 1) ...[
-                  Icon(LucideIcons.fish, size: AppIconSize.xs, color: subColor),
+                  Icon(LucideIcons.fish, size: 12, color: subColor),
                   const SizedBox(width: 4),
                   Text(
                     '${p.catchCount}마리',
-                    style: AppTextStyles.bodySm.copyWith(color: subColor),
+                    style: AppTextStyles.bodySmTight.copyWith(color: subColor),
                   ),
                 ],
               ],
@@ -844,26 +837,19 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
         ),
 
         // ── 액션 버튼 ──
-        //
-        // 간격이 0 인 것은 의도다. AppTappable 이 각 아이콘을 44px 최소
-        // 터치 영역으로 감싸므로(spec 5.1.1) 아이콘 좌우에 10px 씩 여백이
-        // 이미 생긴다. 여기에 SizedBox(16) 을 더하면 아이콘 중심 간격이
-        // 40dp → 68dp 로 벌어져 액션들이 흩어져 보인다 (실기기 확인,
-        // 2026-11-27). 0 을 주면 44dp 가 되어 원래 40dp 와 거의 같다.
         Container(
           color: bgColor,
-          padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
           child: Row(
             children: [
               // 좋아요
-              AppTappable(
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () =>
-                ref.read(feedPostsProvider.notifier).toggleLike(p.id),
+                    ref.read(feedPostsProvider.notifier).toggleLike(p.id),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Icon(
-                    // 아이콘 예외: lucide 에는 채워진 하트가 없다.
-                    // 좋아요 on/off 를 채움으로 구분해야 해서 Material 을 쓴다.
                     p.isLiked ? Icons.favorite : Icons.favorite_border,
                     color: p.isLiked ? AppColors.danger : iconColor,
                     size: 22,
@@ -871,34 +857,38 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                 ),
               ),
               if (p.likeCount > 0) ...[
-                const SizedBox(width: 0),
+                const SizedBox(width: 4),
                 Text(
                   '${p.likeCount}',
-                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor),
+                  style: AppTextStyles.bodySmTight.copyWith(
+                      fontWeight: FontWeight.w600, color: iconColor),
                 ),
               ],
-              const SizedBox(width: 0),
+              const SizedBox(width: 16),
               // 댓글
-              AppTappable(
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: _openComments,
-                child: Icon(LucideIcons.messageCircle, color: iconColor, size: AppIconSize.lg),
+                child: Icon(LucideIcons.messageCircle, color: iconColor, size: 22),
               ),
               if (commentCount > 0) ...[
-                const SizedBox(width: 0),
+                const SizedBox(width: 4),
                 Text(
                   '$commentCount',
-                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor),
+                  style: AppTextStyles.bodySmTight.copyWith(
+                      fontWeight: FontWeight.w600, color: iconColor),
                 ),
               ],
-              const SizedBox(width: 0),
+              const SizedBox(width: 16),
               // 공유
-              AppTappable(
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () {
                   final link = 'https://nakstar.app/post/${p.id}';
                   Clipboard.setData(ClipboardData(text: link));
                   AppSnackBar.info(context, '링크가 복사되었습니다');
                 },
-                child: Icon(LucideIcons.share2, color: iconColor, size: AppIconSize.lg),
+                child: Icon(LucideIcons.share2, color: iconColor, size: 22),
               ),
             ],
           ),
@@ -911,16 +901,14 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
             child: Text.rich(
               TextSpan(
                 children: [
-                  // 캡션은 카드의 본문이다. 메타(13)와 같은 크기면
-                  // 읽을 것과 곁들이가 구분되지 않는다.
                   TextSpan(
                     text: p.username,
-                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                    style: AppTextStyles.bodySmTight.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const TextSpan(text: '  '),
                   TextSpan(
                     text: _stripHashtags(p.caption!),
-                    style: AppTextStyles.body,
+                    style: AppTextStyles.bodySmTight,
                   ),
                 ],
               ),
@@ -935,26 +923,28 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
             padding: const EdgeInsets.fromLTRB(16, 3, 16, 0),
             child: Text(
               hashTags.join('  '),
-              style: AppTextStyles.bodySm.copyWith(color: AppColors.info),
+              style: AppTextStyles.bodySmTight.copyWith(
+                color: isDark ? const Color(0xFF4A9ECC) : const Color(0xFF00376B),
+              ),
             ),
           ),
 
         // ── 댓글 더보기 ──
         if (commentCount > 0)
-          AppTappable(
+          GestureDetector(
             onTap: _openComments,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 5, 16, 0),
               child: Text(
                 '댓글 $commentCount개 모두 보기',
-                style: AppTextStyles.bodySm.copyWith(color: subColor),
+                style: AppTextStyles.bodySmTight.copyWith(color: subColor),
               ),
             ),
           ),
 
         // ── 최신 댓글 1개 미리보기 ──
         if (_comments.isNotEmpty)
-          AppTappable(
+          GestureDetector(
             onTap: _openComments,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 3, 16, 0),
@@ -963,12 +953,12 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   children: [
                     TextSpan(
                       text: _comments.last.user,
-                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
+                      style: AppTextStyles.bodySmTight.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const TextSpan(text: '  '),
                     TextSpan(
                       text: _comments.last.text,
-                      style: AppTextStyles.bodySm,
+                      style: AppTextStyles.bodySmTight,
                     ),
                   ],
                 ),
@@ -983,11 +973,15 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
           padding: const EdgeInsets.fromLTRB(16, 5, 16, 12),
           child: Text(
             formatTimeAgo(p.createdAt),
-            style: AppTextStyles.label.copyWith(color: subColor),
+            style: TextStyle(fontSize: 10, color: subColor),
           ),
         ),
 
-        const Divider(height: 1),
+        Divider(
+          height: 0.5,
+          thickness: 0.5,
+          color: isDark ? const Color(0xFF262626) : const Color(0xFFDBDBDB),
+        ),
       ],
     );
   }
@@ -1239,9 +1233,9 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final accent = widget.accent;
-    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
-    final subColor = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
+    final bg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final divColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -1251,7 +1245,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
         return Container(
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
           ),
           child: Column(
             children: [
@@ -1260,8 +1254,8 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
               Container(
                 width: 36, height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.surface3 : AppColors.lightDivider,
-                  borderRadius: AppRadius.brXs,
+                  color: isDark ? const Color(0xFF444444) : const Color(0xFFCCCCCC),
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
               // 제목
@@ -1269,10 +1263,10 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Text(
                   '댓글',
-                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: divColor),
 
               // 댓글 목록
               Expanded(
@@ -1282,7 +1276,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         ? Center(
                             child: Text(
                               '첫 번째 댓글을 달아보세요',
-                              style: AppTextStyles.body.copyWith(color: subColor),
+                              style: TextStyle(color: subColor, fontSize: 14),
                             ),
                           )
                         : ListView.builder(
@@ -1306,23 +1300,18 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
               // 답글 대상 표시
               if (_replyTo != null)
                 Container(
-                  color: isDark ? AppColors.surface2 : AppColors.lightBg,
+                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF5F5F5),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
-                      // 긴 핸들 + 44px 닫기 버튼이 360dp 에서 넘친다.
-                      // Spacer 는 남는 폭을 먹을 뿐 글자를 줄이지 못한다.
-                      Expanded(
-                        child: Text(
-                          '@$_replyTo 에게 답글 작성 중',
-                          style: AppTextStyles.bodySm.copyWith(color: subColor),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      Text(
+                        '@$_replyTo 에게 답글 작성 중',
+                        style: TextStyle(fontSize: 12, color: subColor),
                       ),
-                      AppTappable(
+                      const Spacer(),
+                      GestureDetector(
                         onTap: () => setState(() => _replyTo = null),
-                        child: Icon(LucideIcons.x, size: AppIconSize.sm, color: subColor),
+                        child: Icon(LucideIcons.x, size: 16, color: subColor),
                       ),
                     ],
                   ),
@@ -1331,26 +1320,26 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
               // 수정 중 표시
               if (_editingId != null)
                 Container(
-                  color: isDark ? AppColors.surface2 : AppColors.lightBg,
+                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF5F5F5),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
-                      Icon(LucideIcons.pencil, size: AppIconSize.sm, color: subColor),
+                      Icon(LucideIcons.pencil, size: 14, color: subColor),
                       const SizedBox(width: 6),
                       Text(
                         '댓글 수정 중',
-                        style: AppTextStyles.bodySm.copyWith(color: subColor),
+                        style: TextStyle(fontSize: 12, color: subColor),
                       ),
                       const Spacer(),
-                      AppTappable(
+                      GestureDetector(
                         onTap: _cancelEdit,
-                        child: Icon(LucideIcons.x, size: AppIconSize.sm, color: subColor),
+                        child: Icon(LucideIcons.x, size: 16, color: subColor),
                       ),
                     ],
                   ),
                 ),
 
-              const Divider(height: 1),
+              Divider(height: 1, color: divColor),
 
               // 댓글 입력창
               SafeArea(
@@ -1368,12 +1357,15 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         width: 32, height: 32,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isDark ? AppColors.surface3 : AppColors.lightDivider,
+                          color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
                         ),
                         child: Center(
                           child: Text(
                             '나',
-                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black),
+                            style: AppTextStyles.bodySmTight.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
                           ),
                         ),
                       ),
@@ -1382,39 +1374,48 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                         child: TextField(
                           controller: _ctrl,
                           focusNode: _focusNode,
-                          style: AppTextStyles.body,
+                          style: const TextStyle(fontSize: 14),
                           decoration: InputDecoration(
                             hintText: _editingId != null ? '댓글 수정...' : '댓글 달기...',
-                            hintStyle: AppTextStyles.body.copyWith(color: subColor),
+                            hintStyle: TextStyle(color: subColor, fontSize: 14),
                             border: OutlineInputBorder(
-                              borderRadius: AppRadius.brLg,
+                              borderRadius: BorderRadius.circular(22),
                               borderSide: BorderSide(color: divColor),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: AppRadius.brLg,
+                              borderRadius: BorderRadius.circular(22),
                               borderSide: BorderSide(color: divColor),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: AppRadius.brLg,
+                              borderRadius: BorderRadius.circular(22),
                               borderSide: BorderSide(color: accent),
                             ),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             isDense: true,
                           ),
-                          onSubmitted: (_) => _submit(),
-                          textInputAction: TextInputAction.send,
+                          // 여러 줄 입력. 엔터는 줄바꿈이고, 보내는 건 옆
+                          // '게시' 버튼이 맡는다. textInputAction 을 send 로
+                          // 두면 엔터가 전송이 되어 줄바꿈 자체를 못 넣는다.
+                          minLines: 1,
+                          maxLines: 5,
+                          keyboardType: TextInputType.multiline,
+                          textInputAction: TextInputAction.newline,
                         ),
                       ),
                       const SizedBox(width: 8),
                       ValueListenableBuilder(
                         valueListenable: _ctrl,
-                        builder: (_, val, __) => AppTappable(
+                        builder: (_, val, __) => GestureDetector(
                           onTap: val.text.trim().isNotEmpty ? _submit : null,
                           child: Text(
                             _editingId != null ? '수정' : '게시',
-                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: val.text.trim().isNotEmpty
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: val.text.trim().isNotEmpty
                                   ? accent
-                                  : subColor),
+                                  : subColor,
+                            ),
                           ),
                         ),
                       ),
@@ -1451,16 +1452,6 @@ class _CommentTile extends StatefulWidget {
 }
 
 class _CommentTileState extends State<_CommentTile> {
-  /// 닉네임 탭을 TextSpan 에서 받는다. WidgetSpan 으로 Text 를 끼워 넣으면
-  /// 그 위젯의 줄높이가 통째로 줄상자가 되어 첫 줄만 과하게 벌어진다.
-  final _nameTap = TapGestureRecognizer();
-
-  @override
-  void dispose() {
-    _nameTap.dispose();
-    super.dispose();
-  }
-
   /// 댓글 본문의 @멘션을 accent 색으로 구분해 렌더 (나머지는 기본색)
   List<InlineSpan> _buildContentSpans(String text, Color mentionColor) {
     final spans = <InlineSpan>[];
@@ -1492,15 +1483,16 @@ class _CommentTileState extends State<_CommentTile> {
       }
     }
 
-    return AppTappable(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onLongPress: widget.onLongPress,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 아바타
-          AppTappable(
+          GestureDetector(
             onTap: goToProfile,
             child: UserAvatar(
               username: c.user,
@@ -1517,31 +1509,39 @@ class _CommentTileState extends State<_CommentTile> {
                 Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(
-                        text: c.user,
-                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
-                        recognizer: _nameTap..onTap = goToProfile,
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: GestureDetector(
+                          onTap: goToProfile,
+                          child: Text(
+                            c.user,
+                            style: AppTextStyles.bodySmTight.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
                       ),
                       const TextSpan(text: '  '),
                       TextSpan(
-                        style: AppTextStyles.bodySm,
+                        style: AppTextStyles.bodySmTight,
                         children: _buildContentSpans(c.text, context.accentColor),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 2),
-                // 시간·답글은 본문이 아니라 흔적이다. 본문과 같은 13이면
-                // 댓글 한 건이 두 덩이로 읽히고 목록이 성기게 벌어진다.
+                const SizedBox(height: 4),
                 Row(
                   children: [
-                    Text(c.timeAgo, style: AppTextStyles.label.copyWith(color: widget.subColor)),
+                    Text(c.timeAgo, style: TextStyle(fontSize: 11, color: widget.subColor)),
                     const SizedBox(width: 14),
-                    AppTappable(
+                    GestureDetector(
                       onTap: () => widget.onReply(c.userKey.isNotEmpty ? c.userKey : c.user),
                       child: Text(
                         '답글 달기',
-                        style: AppTextStyles.label.copyWith(color: widget.subColor),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: widget.subColor,
+                        ),
                       ),
                     ),
                   ],

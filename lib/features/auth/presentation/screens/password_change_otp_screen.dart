@@ -200,6 +200,7 @@ class _PasswordChangeOtpScreenState
                 const SizedBox(height: 28),
                 AppButton(
                   label: '비밀번호 변경',
+                  fullWidth: true,
                   onPressed: _loading ? null : _submit,
                   loading: _loading,
                 ),

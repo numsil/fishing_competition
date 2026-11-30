@@ -150,6 +150,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                     AppButton(
                       label: '로그인',
+                      fullWidth: true,
                       onPressed: _loading ? null : _login,
                       loading: _loading,
                     ),

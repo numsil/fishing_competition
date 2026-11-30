@@ -611,8 +611,11 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                             const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         isDense: true,
                       ),
-                      onSubmitted: (_) => _submit(),
-                      textInputAction: TextInputAction.send,
+                      // 피드 시트와 같은 규칙: 엔터는 줄바꿈, 전송은 옆 버튼.
+                      minLines: 1,
+                      maxLines: 5,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
                     ),
                   ),
                   const SizedBox(width: 8),

@@ -107,6 +107,7 @@ class _PasswordChangeEmailScreenState
                 const SizedBox(height: 28),
                 AppButton(
                   label: '인증 코드 받기',
+                  fullWidth: true,
                   onPressed: _loading ? null : _sendOtp,
                   loading: _loading,
                 ),

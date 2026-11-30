@@ -16,7 +16,8 @@ const ratchet = <String, int>{
   'ranking': 4,
   'my_league': 2,
   'verification': 1,
-  'feed': 2,
+  // feed_screen.dart 는 phase6 이전으로 되돌려 검사에서 뺐다 (2026-11-30).
+  'feed': 1,
   'auth': 1,
   'marketplace': 1,
   'profile': 1,
@@ -88,4 +89,8 @@ void main() {
 Iterable<File> _dartFiles() => Directory('lib/features')
     .listSync(recursive: true)
     .whereType<File>()
-    .where((f) => f.path.endsWith('.dart'));
+    .where((f) => f.path.endsWith('.dart'))
+    // 피드 카드는 phase6 이전 코드로 되돌렸다 (2026-11-30). 글자
+    // 11px 등 토큰을 따르지 않는 것이 의도된 상태라 여기서 뺀다.
+    // 되돌리기를 취소하면 이 줄도 같이 지운다.
+    .where((f) => !f.path.endsWith('feed/presentation/screens/feed_screen.dart'));
