@@ -30,6 +30,7 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.onSubmitted,
     this.inputFormatters,
+    this.focusNode,
   });
 
   final String? label;
@@ -52,6 +53,10 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final List<TextInputFormatter>? inputFormatters;
 
+  /// 칸이 포커스를 얻었는지 바깥에서 알아야 할 때 넘긴다.
+  /// 탭하는 순간 추천 목록을 띄우는 화면(리그 초대 등)이 쓴다.
+  final FocusNode? focusNode;
+
   @override
   Widget build(BuildContext context) {
     final labelColor =
@@ -72,6 +77,7 @@ class AppTextField extends StatelessWidget {
         ],
         TextFormField(
           controller: controller,
+          focusNode: focusNode,
           initialValue: initialValue,
           onChanged: onChanged,
           validator: validator,

@@ -1,23 +1,34 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../follow/data/follow_repository.dart';
 import '../../data/league_invite_repository.dart';
-import '../../../../core/widgets/app_app_bar.dart';
-import '../../../../core/theme/app_icon_size.dart';
-import '../../../../core/theme/app_text_styles.dart';
 
+/// 유저 초대 화면.
+///
+/// 검색은 버튼이 아니라 칸에 달려 있다. 칸을 탭하면 팔로잉이 바로 깔리고,
+/// 글자를 치면 잠깐 뒤 알아서 검색한다. 예전에는 '빈 칸으로 검색 버튼을
+/// 눌러야' 팔로잉이 나왔는데, 아무도 하지 않는 동작이라 목록이 없는 것과
+/// 같았다.
+///
+/// 목록은 칸 아래로 떠오르는 오버레이다. 본문에 끼워 넣으면 아래의
+/// '보낸 초대'가 한참 밀려 내려간다.
 class LeagueInviteScreen extends ConsumerStatefulWidget {
   const LeagueInviteScreen({
     super.key,
@@ -36,57 +47,77 @@ class LeagueInviteScreen extends ConsumerStatefulWidget {
 
 class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
   final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
+  final _link = LayerLink();
+  final _panel = OverlayPortalController();
+
+  /// 타이핑이 멎기를 기다리는 타이머. 한 글자마다 서버에 묻지 않는다.
+  Timer? _debounce;
+
+  String _query = '';
   bool _searching = false;
   bool _inviting = false;
-  bool _searched = false;
   List<LeagueInviteUserHit> _hits = const [];
-  /// 빈 칸으로 검색을 눌렀는가. 그때만 팔로잉을 깔아 준다 — 화면에
-  /// 들어오자마자 깔면 '보낸 초대' 목록이 한참 아래로 밀린다.
-  bool _emptySearch = false;
+  String? _searchError;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(_onFocusChange);
+  }
 
   @override
   void dispose() {
+    _debounce?.cancel();
+    _searchFocus.removeListener(_onFocusChange);
+    _searchFocus.dispose();
     _searchCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _onSearch() async {
-    FocusScope.of(context).unfocus();
-    final q = _searchCtrl.text.trim();
-    // 빈 칸으로 눌렀으면 서버에 묻지 않고 팔로잉을 보여준다.
-    if (q.isEmpty) {
+  void _onFocusChange() {
+    if (_searchFocus.hasFocus) {
+      _panel.show();
+    } else {
+      _panel.hide();
+    }
+  }
+
+  void _onChanged(String raw) {
+    final q = raw.trim();
+    if (q == _query) return;
+    setState(() {
+      _query = q;
+      _hits = const [];
+      _searchError = null;
+      // 지운 경우엔 팔로잉으로 돌아가므로 로딩을 보일 필요가 없다.
+      _searching = q.isNotEmpty;
+    });
+    _debounce?.cancel();
+    if (q.isEmpty) return;
+    _debounce = Timer(const Duration(milliseconds: 300), () => _search(q));
+  }
+
+  Future<void> _search(String q) async {
+    try {
+      final hits = await ref.read(leagueInviteRepositoryProvider).searchUsers(q);
+      // 그 사이 더 쳤으면 이 결과는 버린다.
+      if (!mounted || q != _query) return;
       setState(() {
-        _hits = const [];
-        _emptySearch = true;
-        _searched = true;
+        _hits = hits;
         _searching = false;
       });
-      return;
-    }
-
-    setState(() {
-      _searching = true;
-      _searched = false;
-      _emptySearch = false;
-      _hits = const [];
-    });
-    try {
-      final hits =
-          await ref.read(leagueInviteRepositoryProvider).searchUsers(q);
-      if (mounted) setState(() => _hits = hits);
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '검색 실패: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _searching = false;
-          _searched = true;
-        });
-      }
+      if (!mounted || q != _query) return;
+      setState(() {
+        _searchError = '검색하지 못했어요: $e';
+        _searching = false;
+      });
     }
   }
 
   Future<void> _onInvite(LeagueInviteUserHit hit) async {
+    _searchFocus.unfocus();
     setState(() => _inviting = true);
     try {
       await ref.read(leagueInviteRepositoryProvider).inviteUser(
@@ -96,11 +127,11 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
       ref.invalidate(sentLeagueInvitesProvider(widget.leagueId));
       if (mounted) {
         AppSnackBar.success(context, '@${hit.userKey}님께 초대를 보냈어요');
+        _searchCtrl.clear();
         setState(() {
+          _query = '';
           _hits = const [];
-          _emptySearch = false;
-          _searched = false;
-          _searchCtrl.clear();
+          _searchError = null;
         });
       }
     } catch (e) {
@@ -160,8 +191,9 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '@고유 이름으로 유저를 검색해 초대하세요.\n비공개 리그는 초대받은 사람만 참여할 수 있어요.',
-                      style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
+                      '검색칸을 누르면 팔로잉 목록이 떠요. 닉네임이나 고유 이름을 쳐도 찾을 수 있어요.\n비공개 리그는 초대받은 사람만 참여할 수 있어요.',
+                      style:
+                          AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                     ),
                   ),
                 ],
@@ -169,52 +201,37 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 검색
-            AppTextField(
-              controller: _searchCtrl,
-              hint: '닉네임 또는 고유 이름',
-              prefixIcon: const Icon(LucideIcons.atSign, size: AppIconSize.md),
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _onSearch(),
-            ),
-            const SizedBox(height: 12),
-            AppButton(
-              label: '검색',
-              loading: _searching,
-              onPressed: _searching ? null : _onSearch,
-            ),
-            const SizedBox(height: 20),
-
-            // 검색 결과
-            // 빈 칸으로 검색을 누르면 팔로잉을 깔아 준다. 리그에 부르는
-            // 상대는 대개 이미 팔로우한 사람이라, 이름을 떠올려 치게 하는
-            // 것보다 고르게 하는 편이 빠르다.
-            //
-            // 닉네임은 중복될 수 있어 검색 결과는 여럿이다. 한 명만
-            // 보여주면 동명이인 중 누구를 부르는지 고를 수 없다.
-            if (_searched && !_searching)
-              if (_emptySearch)
-                _FollowingPicker(onInvite: _onInvite, inviting: _inviting)
-              else if (_hits.isEmpty)
-                _NotFound()
-              else
-                Column(
-                  children: [
-                    for (final hit in _hits) ...[
-                      _UserHitCard(
-                        hit: hit,
-                        onInvite: _inviting ? null : () => _onInvite(hit),
-                        inviting: _inviting,
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                  ],
+            // 검색칸 + 아래로 떠오르는 결과 오버레이
+            CompositedTransformTarget(
+              link: _link,
+              child: OverlayPortal(
+                controller: _panel,
+                overlayChildBuilder: _buildOverlay,
+                child: AppTextField(
+                  controller: _searchCtrl,
+                  focusNode: _searchFocus,
+                  hint: '닉네임 또는 고유 이름',
+                  prefixIcon:
+                      const Icon(LucideIcons.search, size: AppIconSize.md),
+                  textInputAction: TextInputAction.search,
+                  onChanged: _onChanged,
+                  onSubmitted: (v) {
+                    // 엔터는 기다리지 않고 바로 묻는다.
+                    _debounce?.cancel();
+                    final q = v.trim();
+                    if (q.isNotEmpty) _search(q);
+                  },
                 ),
-
+              ),
+            ),
             const SizedBox(height: 28),
+
             Text(
               '보낸 초대',
-              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: isDark ? AppColors.textPrimary : AppColors.lightText),
+              style: AppTextStyles.body.copyWith(
+                fontWeight: FontWeight.w700,
+                color: isDark ? AppColors.textPrimary : AppColors.lightText,
+              ),
             ),
             const SizedBox(height: 8),
 
@@ -226,7 +243,8 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
               error: (e, _) => Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Text('불러오기 실패: $e',
-                    style: AppTextStyles.bodySm.copyWith(color: AppColors.danger)),
+                    style:
+                        AppTextStyles.bodySm.copyWith(color: AppColors.danger)),
               ),
               data: (list) {
                 if (list.isEmpty) {
@@ -256,95 +274,261 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
       ),
     );
   }
+
+  // ──────────────────────────────────────────
+  // 검색칸 아래 오버레이
+  // ──────────────────────────────────────────
+  Widget _buildOverlay(BuildContext context) {
+    // 오버레이는 화면 전체를 덮으므로 칸과 같은 폭을 직접 맞춰 준다
+    // (본문 좌우 패딩 16 × 2).
+    final width = MediaQuery.of(context).size.width - 32;
+
+    return Stack(
+      children: [
+        // 바깥을 누르면 닫힌다. 포커스를 놓으면 _onFocusChange 가 닫는다.
+        Positioned.fill(
+          // 버튼이 아니라 '여기 말고 다른 곳을 건드렸다' 는 신호를 받는
+          // 자리라 AppTappable 의 최소 히트영역·눌림 축소가 맞지 않는다.
+          // 손이 닿는 순간 닫는다 — 떼기를 기다리면 스크롤을 시작하려던
+          // 손짓에서 패널이 남아 글을 가린다.
+          // 제스처 예외: 패널 바깥을 눌러 닫는 투명 배리어.
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTapDown: (_) => _searchFocus.unfocus(),
+          ),
+        ),
+        CompositedTransformFollower(
+          link: _link,
+          targetAnchor: Alignment.bottomLeft,
+          followerAnchor: Alignment.topLeft,
+          offset: const Offset(0, 8),
+          child: SizedBox(
+            width: width,
+            child: _SuggestionPanel(
+              query: _query,
+              searching: _searching,
+              error: _searchError,
+              hits: _hits,
+              inviting: _inviting,
+              onPick: _onInvite,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-// ──────────────────────────────────────────
-// 검색 결과 카드
-// ──────────────────────────────────────────
-class _UserHitCard extends StatelessWidget {
-  const _UserHitCard({
-    required this.hit,
-    required this.onInvite,
+/// 떠오르는 추천 패널. 입력이 비면 팔로잉, 있으면 검색 결과.
+class _SuggestionPanel extends ConsumerWidget {
+  const _SuggestionPanel({
+    required this.query,
+    required this.searching,
+    required this.error,
+    required this.hits,
     required this.inviting,
+    required this.onPick,
   });
-  final LeagueInviteUserHit hit;
-  final VoidCallback? onInvite;
+
+  final String query;
+  final bool searching;
+  final String? error;
+  final List<LeagueInviteUserHit> hits;
   final bool inviting;
+  final void Function(LeagueInviteUserHit) onPick;
+
+  /// 키보드가 올라와 있어도 두세 줄은 보이도록 낮게 잡는다.
+  static const double _maxHeight = 300;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDark;
+
+    return Material(
+      elevation: 8,
+      borderRadius: AppRadius.brMd,
+      color: isDark ? AppColors.surface1 : AppColors.lightSurface,
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: _maxHeight),
+        child: _body(context, ref),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, WidgetRef ref) {
+    if (error != null) return _PanelNote(error!);
+    if (searching) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    // 입력이 있으면 검색 결과.
+    if (query.isNotEmpty) {
+      if (hits.isEmpty) {
+        return const _PanelNote('그런 유저를 찾을 수 없어요.');
+      }
+      return _rows(hits);
+    }
+
+    // 비었으면 팔로잉. 리그에 부르는 상대는 대개 이미 팔로우한 사람이라
+    // 이름을 떠올려 치게 하는 것보다 고르게 하는 편이 빠르다.
+    //
+    // 이미 초대했거나 참가 중인 사람도 함께 보인다 — 거르려면 두 목록을 더
+    // 받아와야 하고, 눌러도 서버가 막으면서 이유를 말해 준다.
+    final async = ref.watch(myFollowingsForFeedProvider);
+    return async.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      ),
+      // 말없이 비워두면 '눌러도 아무 일이 없다' 로 보인다.
+      error: (e, __) => _PanelNote('팔로잉을 불러오지 못했어요: $e'),
+      data: (list) {
+        if (list.isEmpty) {
+          return const _PanelNote(
+              '아직 팔로우한 사람이 없어요.\n닉네임이나 고유 이름으로 검색해보세요.');
+        }
+        return _rows([
+          for (final u in list)
+            LeagueInviteUserHit(
+              id: u.userId,
+              username: u.username,
+              userKey: u.userKey,
+              avatarUrl: u.avatarUrl,
+            ),
+        ], header: '팔로잉');
+      },
+    );
+  }
+
+  Widget _rows(List<LeagueInviteUserHit> items, {String? header}) {
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      children: [
+        if (header != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.xs),
+            child: _PanelHeader(header),
+          ),
+        for (final hit in items)
+          _SuggestionRow(
+            hit: hit,
+            onTap: inviting ? null : () => onPick(hit),
+          ),
+      ],
+    );
+  }
+}
+
+class _PanelHeader extends StatelessWidget {
+  const _PanelHeader(this.text);
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-    final border = isDark ? AppColors.surface2 : AppColors.lightDivider;
-    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      radius: 14,
-      borderColor: border,
-      child: Row(
-        children: [
-          UserAvatar(
-            username: hit.username,
-            avatarUrl: hit.avatarUrl,
-            radius: 22,
-            isDark: isDark,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  hit.username,
-                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '@${hit.userKey}',
-                  style: AppTextStyles.bodySm.copyWith(color: sub),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 96,
-            child: AppButton(
-              label: '초대',
-              size: AppButtonSize.sm,
-              loading: inviting,
-              onPressed: onInvite,
-              fullWidth: true,
-            ),
-          ),
-        ],
+    return Text(
+      text,
+      style: AppTextStyles.label.copyWith(
+        color: context.isDark
+            ? AppColors.textSecondary
+            : AppColors.lightTextSub,
       ),
     );
   }
 }
 
-class _NotFound extends StatelessWidget {
+/// 추천 패널의 한 줄. 줄 전체가 초대 버튼이다 — 좁은 패널에
+/// 따로 버튼을 두면 조준해서 눌러야 한다.
+class _SuggestionRow extends StatelessWidget {
+  const _SuggestionRow({required this.hit, required this.onTap});
+
+  final LeagueInviteUserHit hit;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      radius: 14,
-      borderColor: isDark ? AppColors.surface2 : AppColors.lightDivider,
-      child: Row(
-        children: [
-          Icon(LucideIcons.userX, size: AppIconSize.md, color: sub),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              '해당 고유 이름의 유저를 찾을 수 없어요.',
-              style: AppTextStyles.bodySm.copyWith(color: sub),
+
+    return AppTappable(
+      onTap: onTap,
+      minHitSize: 0,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            UserAvatar(
+              username: hit.username,
+              avatarUrl: hit.avatarUrl,
+              radius: 18,
+              isDark: isDark,
             ),
-          ),
-        ],
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hit.username,
+                    style: AppTextStyles.bodySmTight
+                        .copyWith(fontWeight: FontWeight.w700),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    '@${hit.userKey}',
+                    style: AppTextStyles.bodySmTight.copyWith(color: sub),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Icon(LucideIcons.userPlus,
+                size: AppIconSize.md, color: AppColors.accent),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 패널이 비었거나 못 불러왔을 때의 한 줄 안내.
+class _PanelNote extends StatelessWidget {
+  const _PanelNote(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg, vertical: 20),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: AppTextStyles.bodySm.copyWith(
+          color: context.isDark
+              ? AppColors.textSecondary
+              : AppColors.lightTextSub,
+        ),
       ),
     );
   }
@@ -373,135 +557,43 @@ class _SentInviteTile extends StatelessWidget {
         radius: 12,
         borderColor: isDark ? AppColors.surface2 : AppColors.lightDivider,
         child: Row(
-        children: [
-          UserAvatar(
-            username: invite.inviteeUsername ?? '?',
-            avatarUrl: invite.inviteeAvatarUrl,
-            radius: 18,
-            isDark: isDark,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  invite.inviteeUsername ?? '알 수 없음',
-                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '@${invite.inviteeUserKey ?? ''}',
-                  style: AppTextStyles.bodySm.copyWith(color: sub),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: onCancel,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.danger,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              minimumSize: const Size(0, 32),
-            ),
-            child: const Text('취소', style: AppTextStyles.bodySm),
-          ),
-        ],
-      ),
-      ),
-    );
-  }
-}
-
-/// 검색 전에 깔아 주는 팔로잉 목록.
-///
-/// 리그에 부르는 상대는 대개 이미 팔로우한 사람이다. 고유 이름을 외워
-/// 치게 하는 것보다 고르게 하는 편이 빠르고, 오타로 못 찾는 일도 없다.
-///
-/// 이미 초대했거나 참가 중인 사람도 함께 보인다 — 거르려면 두 목록을 더
-/// 받아와야 하고, 눌러도 서버가 막으면서 이유를 말해 준다.
-class _FollowingPicker extends ConsumerWidget {
-  const _FollowingPicker({required this.onInvite, required this.inviting});
-
-  final void Function(LeagueInviteUserHit) onInvite;
-  final bool inviting;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(myFollowingsForFeedProvider);
-
-    return async.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: CircularProgressIndicator()),
-      ),
-      // 말없이 비워두면 '눌러도 아무 일이 없다' 로 보인다. 왜 비었는지
-      // 말해 줘야 사용자도, 고치는 사람도 원인을 안다.
-      error: (e, __) => _PickerNote('팔로잉을 불러오지 못했어요: $e'),
-      data: (list) {
-        if (list.isEmpty) {
-          return const _PickerNote(
-              '아직 팔로우한 사람이 없어요.\n이름이나 고유 이름으로 검색해보세요.');
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '팔로잉',
-              style: AppTextStyles.body.copyWith(
-                fontWeight: FontWeight.w700,
-                color: context.isDark
-                    ? AppColors.textPrimary
-                    : AppColors.lightText,
+            UserAvatar(
+              username: invite.inviteeUsername ?? '?',
+              avatarUrl: invite.inviteeAvatarUrl,
+              radius: 18,
+              isDark: isDark,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    invite.inviteeUsername ?? '알 수 없음',
+                    style: AppTextStyles.bodySm
+                        .copyWith(fontWeight: FontWeight.w700),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '@${invite.inviteeUserKey ?? ''}',
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            for (final u in list) ...[
-              _UserHitCard(
-                hit: LeagueInviteUserHit(
-                  id: u.userId,
-                  username: u.username,
-                  userKey: u.userKey,
-                  avatarUrl: u.avatarUrl,
-                ),
-                onInvite: inviting
-                    ? null
-                    : () => onInvite(LeagueInviteUserHit(
-                          id: u.userId,
-                          username: u.username,
-                          userKey: u.userKey,
-                          avatarUrl: u.avatarUrl,
-                        )),
-                inviting: inviting,
+            TextButton(
+              onPressed: onCancel,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.danger,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 32),
               ),
-              const SizedBox(height: 8),
-            ],
+              child: const Text('취소', style: AppTextStyles.bodySm),
+            ),
           ],
-        );
-      },
-    );
-  }
-}
-
-/// 팔로잉 목록이 비었거나 못 불러왔을 때의 한 줄 안내.
-class _PickerNote extends StatelessWidget {
-  const _PickerNote(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Text(
-        message,
-        textAlign: TextAlign.center,
-        style: AppTextStyles.bodySm.copyWith(
-          color: context.isDark
-              ? AppColors.textSecondary
-              : AppColors.lightTextSub,
         ),
       ),
     );
