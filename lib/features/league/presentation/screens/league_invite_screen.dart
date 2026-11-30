@@ -437,10 +437,14 @@ class _FollowingPicker extends ConsumerWidget {
         padding: EdgeInsets.symmetric(vertical: 24),
         child: Center(child: CircularProgressIndicator()),
       ),
-      // 팔로잉은 곁들이다. 못 불러왔다고 검색까지 막을 이유가 없다.
-      error: (_, __) => const SizedBox.shrink(),
+      // 말없이 비워두면 '눌러도 아무 일이 없다' 로 보인다. 왜 비었는지
+      // 말해 줘야 사용자도, 고치는 사람도 원인을 안다.
+      error: (e, __) => _PickerNote('팔로잉을 불러오지 못했어요: $e'),
       data: (list) {
-        if (list.isEmpty) return const SizedBox.shrink();
+        if (list.isEmpty) {
+          return const _PickerNote(
+              '아직 팔로우한 사람이 없어요.\n이름이나 고유 이름으로 검색해보세요.');
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -477,6 +481,29 @@ class _FollowingPicker extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// 팔로잉 목록이 비었거나 못 불러왔을 때의 한 줄 안내.
+class _PickerNote extends StatelessWidget {
+  const _PickerNote(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: AppTextStyles.bodySm.copyWith(
+          color: context.isDark
+              ? AppColors.textSecondary
+              : AppColors.lightTextSub,
+        ),
+      ),
     );
   }
 }

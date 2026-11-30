@@ -159,18 +159,27 @@ class _LiveDotState extends State<_LiveDot>
   }
 }
 
-/// 숨 쉬듯 발광하는 '조과 등록' pill.
+/// 빛이 한 번씩 스쳐 지나가는 '조과 등록' pill.
 ///
-/// 크기는 고정이고 바깥으로 번지는 초록 그림자만 커졌다 옅어진다. 크기를
-/// 키웠다 줄이면 옆 리그 제목과의 간격이 매 프레임 달라져 줄 전체가
-/// 들썩인다 — 눈에 띄는 대신 싸구려로 보인다.
+/// 이 바는 모든 화면 하단에 항상 떠 있다. 그래서 쉬지 않고 움직이면 글을
+/// 읽는 내내 시야 구석에서 거슬린다. 3초에 한 번, 0.8초 동안만 흰 빛띠가
+/// 왼쪽에서 오른쪽으로 지나가고 나머지 시간에는 완전히 멈춰 있다.
 ///
-/// 배경(LIVE 16% 틴트)이 붉은 계열이라 빨간 점만으로는 묻힌다. 보색인
-/// 초록 발광이 그 위에서 가장 멀리 떨어진 신호다.
+/// 크기도 위치도 바뀌지 않는다. 키웠다 줄이면 옆 리그 제목과의 간격이 매
+/// 프레임 달라져 줄 전체가 들썩인다.
+///
+/// 앞서 쓰던 바깥 발광은 걷어냈다. 바 배경이 LIVE 16% 틴트라 붉고 어두워
+/// 초록 번짐이 묻혔고, 번지는 그림자 자체가 또렷하지 않았다.
 class _CatchPill extends StatefulWidget {
   const _CatchPill();
 
   static const double _height = 32;
+
+  /// 한 바퀴 = 빛이 지나가는 시간 + 쉬는 시간.
+  static const Duration _period = Duration(milliseconds: 3800);
+
+  /// 그중 빛이 실제로 지나가는 몫.
+  static const double _sweepPortion = 0.8 / 3.8;
 
   @override
   State<_CatchPill> createState() => _CatchPillState();
@@ -180,13 +189,13 @@ class _CatchPillState extends State<_CatchPill>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1500),
+    duration: _CatchPill._period,
   );
 
   @override
   void initState() {
     super.initState();
-    _c.repeat(reverse: true);
+    _c.repeat();
   }
 
   @override
@@ -220,28 +229,60 @@ class _CatchPillState extends State<_CatchPill>
       ),
     );
 
-    // 동작 줄이기를 켠 사용자에게는 발광 없이 버튼만 보인다.
+    // 동작 줄이기를 켠 사용자에게는 빛 없이 버튼만 보인다.
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return pill;
 
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, child) {
-        final t = Curves.easeInOut.transform(_c.value);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.accent.withValues(alpha: 0.10 + 0.35 * t),
-                blurRadius: 6 + 10 * t,
-                spreadRadius: 1 * t,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      child: Stack(
+        children: [
+          pill,
+          // 빛띠는 글자 위를 지나가되 탭을 가로채면 안 된다.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) {
+                  final t = _c.value / _CatchPill._sweepPortion;
+                  if (t > 1) return const SizedBox.shrink(); // 쉬는 구간
+                  return _Sweep(progress: Curves.easeInOut.transform(t));
+                },
               ),
-            ],
+            ),
           ),
-          child: child,
-        );
-      },
-      child: pill,
+        ],
+      ),
+    );
+  }
+}
+
+/// 왼쪽 밖에서 오른쪽 밖으로 비스듬히 지나가는 흰 빛띠.
+class _Sweep extends StatelessWidget {
+  const _Sweep({required this.progress});
+
+  /// 0 = 왼쪽 밖, 1 = 오른쪽 밖.
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    // -1 → 1 로 옮기면 버튼 폭의 두 배를 지나간다. 양 끝에서 완전히
+    // 바깥에 있으므로 들어오고 나가는 순간이 끊겨 보이지 않는다.
+    final x = -1 + 2 * progress;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment(x - 0.6, -1),
+          end: Alignment(x + 0.6, 1),
+          // 빛띠는 거의 흰색이다. 토큰 중 가장 밝은 textPrimary 를
+          // 투명도만 바꿔 쓴다 — 하드코딩 색은 디자인 가드가 잡는다.
+          colors: [
+            AppColors.textPrimary.withValues(alpha: 0),
+            AppColors.textPrimary.withValues(alpha: 0.42),
+            AppColors.textPrimary.withValues(alpha: 0),
+          ],
+          stops: const [0.0, 0.5, 1.0],
+        ),
+      ),
     );
   }
 }

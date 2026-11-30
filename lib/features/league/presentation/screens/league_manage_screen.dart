@@ -399,6 +399,9 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                   child: AppButton(
                     label: '유저 초대',
                     variant: AppButtonVariant.outline,
+                    // AppButton 기본값이 fullWidth: false 라, 빼면 글자 폭
+                    // 만큼만 그려져 위아래 전체폭 요소들 사이에서 작아 보인다.
+                    fullWidth: true,
                     onPressed: () {
                       Navigator.push(
                         context,
