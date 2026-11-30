@@ -284,6 +284,7 @@ class _LeagueTeamManageScreenState
                   ],
 
                   AppButton(
+                    fullWidth: true,
                     label: '팀 추가',
                     variant: AppButtonVariant.outline,
                     onPressed: () => _createTeam(teams),
@@ -452,7 +453,13 @@ class _LeagueTeamManageScreenState
   }
 
   Future<void> _createTeam(List<LeagueTeam> teams) async {
-    final name = await promptTeamName(context, title: '팀 추가', initial: '');
+    // 이름 짓는 수고를 덜어 준다. A, B, C … 가 미리 채워져 있고 그대로
+    // 확인만 눌러도 된다. 바꾸고 싶으면 지우고 치면 된다.
+    final name = await promptTeamName(
+      context,
+      title: '팀 추가',
+      initial: nextDefaultTeamName(teams.map((t) => t.name)),
+    );
     if (name == null || !mounted) return;
     try {
       await ref.read(leagueRepositoryProvider).createLeagueTeam(

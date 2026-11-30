@@ -28,6 +28,12 @@ abstract class League with _$League {
     @JsonKey(name: 'catch_limit') @Default(1) int catchLimit,
     @JsonKey(name: 'prize_info') String? prizeInfo,
     @JsonKey(name: 'is_public') @Default(true) bool isPublic,
+    /// 비공개 리그에 참가 비밀번호가 걸려 있는가.
+    ///
+    /// 비밀번호 자체는 해시로만 서버에 있고 내려오지 않는다. 앱은 참가
+    /// 버튼을 '비밀번호 입력' 으로 그릴지 '초대 전용' 안내로 그릴지만
+    /// 알면 되므로 이 플래그 하나로 충분하다.
+    @JsonKey(name: 'has_join_password') @Default(false) bool hasJoinPassword,
     @JsonKey(name: 'allow_gallery') @Default(true) bool allowGallery,
     @JsonKey(name: 'is_team_mode') @Default(false) bool isTeamMode,
     @JsonKey(name: 'team_assign_mode') @Default('host') String teamAssignMode,

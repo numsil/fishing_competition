@@ -280,6 +280,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
           ? SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: AppButton(
+                fullWidth: true,
                 label: canBump
                     ? '끌어올리기'
                     : '${_bumpRemainLabel(bumpRemain)} 후 끌어올리기',
@@ -290,6 +291,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
           : SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: AppButton(
+                fullWidth: true,
                 label: '문의하기',
                 onPressed: () async {
                   try {

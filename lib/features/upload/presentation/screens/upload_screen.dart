@@ -362,6 +362,7 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
           ),
           const SizedBox(height: 20),
           AppButton(
+            fullWidth: true,
             label: '다음',
             onPressed: _submitYoutubeUrl,
           ),

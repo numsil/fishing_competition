@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../widgets/league_mode_badge.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
@@ -76,6 +77,13 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
     }
 
     return result;
+  }
+
+  /// 당겨서 새로고침. 목록만 다시 받으면 들어갔을 때 상세가 옛 화면이라
+  /// '새로고침이 안 먹는다' 로 보인다 — 상세 캐시도 같이 버린다.
+  Future<void> _refreshAll() async {
+    ref.invalidate(leagueDetailProvider);
+    await ref.refresh(leaguesProvider.future);
   }
 
   @override
@@ -156,7 +164,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
 
                 if (filtered.isEmpty) {
                   return RefreshIndicator(
-                    onRefresh: () => ref.refresh(leaguesProvider.future),
+                    onRefresh: _refreshAll,
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
                       children: [
@@ -181,7 +189,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                 final itemCount = filtered.length + (showLoadMore ? 1 : 0);
 
                 return RefreshIndicator(
-                  onRefresh: () => ref.refresh(leaguesProvider.future),
+                  onRefresh: _refreshAll,
                   child: ListView.builder(
                     controller: _scrollCtrl,
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -221,6 +229,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                         startTime: l.startTime,
                         endTime: l.endTime,
                         isPublic: l.isPublic,
+                        isTeamMode: l.isTeamMode,
                       );
                     },
                   ),
@@ -228,7 +237,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
               },
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, st) => RefreshIndicator(
-                onRefresh: () => ref.refresh(leaguesProvider.future),
+                onRefresh: _refreshAll,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
@@ -267,6 +276,7 @@ class _LeagueItem extends StatelessWidget {
     required this.startTime,
     required this.endTime,
     required this.isPublic,
+    required this.isTeamMode,
   });
 
   final String id, title, location, date, prize, rule, hostUsername;
@@ -274,6 +284,7 @@ class _LeagueItem extends StatelessWidget {
   final _Status status;
   final DateTime startTime, endTime;
   final bool isPublic;
+  final bool isTeamMode;
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +326,10 @@ class _LeagueItem extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 _VisibilityBadge(isPublic: isPublic, sub: sub),
+                if (isTeamMode) ...[
+                  const SizedBox(width: 6),
+                  const LeagueModeBadge(isTeamMode: true),
+                ],
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

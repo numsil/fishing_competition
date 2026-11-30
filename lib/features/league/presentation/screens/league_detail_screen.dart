@@ -35,6 +35,27 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../widgets/join_password_dialog.dart';
+import '../widgets/league_load_error.dart';
+
+/// 이 리그를 열 때 서버에서 다시 받아야 하는가.
+///
+/// 캐시를 믿어도 되는 때까지 매번 다시 받으면 리그를 열 때마다 중복
+/// 조회가 된다. 그래서 **상태가 바뀌었을 법한 때만** 다시 받는다:
+///
+/// - 모집중인데 시작 1시간 전을 지났다 → 호스트가 시작했을 수 있다
+/// - 진행중인데 종료 시각을 지났다 → 호스트가 끝냈거나 서버 cron 이
+///   끝냈을 수 있다 (cron 은 알림을 보내지 않는다)
+///
+/// 종료·취소된 리그는 더 바뀌지 않으므로 캐시를 그대로 쓴다.
+@visibleForTesting
+bool shouldRefetchLeague(League l, DateTime now) {
+  if (l.status == 'recruiting') {
+    return !now.isBefore(l.startTime.subtract(const Duration(hours: 1)));
+  }
+  if (l.status == 'in_progress') return !now.isBefore(l.endTime);
+  return false;
+}
 
 class LeagueDetailScreen extends ConsumerWidget {
   const LeagueDetailScreen({super.key, required this.leagueId});
@@ -50,10 +71,7 @@ class LeagueDetailScreen extends ConsumerWidget {
         accent: context.accentColor,
       ),
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(
-        appBar: const AppAppBar(),
-        body: Center(child: Text('불러오기 실패: $e')),
-      ),
+      error: (e, _) => LeagueLoadError(error: e),
     );
   }
 }
@@ -160,14 +178,15 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
     _refreshIfMaybeStarted();
   }
 
-  /// 보조 장치: 시작 알림을 놓쳤을 수 있다(실시간 끊김 등). 모집중으로
-  /// 캐시된 리그가 시작 1시간 전 이후라면 한 번 새로 불러온다.
-  /// 그 외 모집중 리그까지 매번 다시 받으면 진입마다 중복 조회가 된다.
+  /// 보조 장치: 상태가 바뀌었을 법한 리그는 들어올 때 한 번 다시 받는다.
+  ///
+  /// 실시간 신호를 놓쳤을 수 있다(앱이 꺼져 있었거나 연결이 끊겼거나).
+  /// 그때 목록은 새로고침으로 맞출 수 있지만 상세는 5분 캐시가 남아
+  /// '시작했는데 들어가면 시작 전' 이 된다. 자세한 조건은
+  /// [shouldRefetchLeague] 에 있다.
   void _refreshIfMaybeStarted() {
     final l = widget.league;
-    if (l.status != 'recruiting') return;
-    final soon = l.startTime.subtract(const Duration(hours: 1));
-    if (DateTime.now().isBefore(soon)) return;
+    if (!shouldRefetchLeague(l, DateTime.now())) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.invalidate(leagueDetailProvider(l.id));
     });
@@ -265,6 +284,35 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
       case 'completed':   return Colors.grey;
       case 'canceled':    return AppColors.danger;
       default:            return Colors.grey;
+    }
+  }
+
+  /// 비밀번호를 받아 참가한다. 맞으면 승인 대기 없이 바로 들어간다.
+  Future<void> _joinWithPassword() async {
+    final pw = await showJoinPasswordDialog(context);
+    if (pw == null || !mounted) return;
+
+    setState(() => _joining = true);
+    try {
+      final code = await ref
+          .read(leagueRepositoryProvider)
+          .joinWithPassword(widget.league.id, pw);
+      if (!mounted) return;
+      if (code == 'joined' || code == 'already') {
+        ref.invalidate(leagueDetailProvider(widget.league.id));
+        ref.invalidate(isJoinedProvider(widget.league.id));
+        ref.invalidate(myParticipantStatusProvider(widget.league.id));
+        ref.invalidate(leagueRankingProvider(widget.league.id));
+        ref.invalidate(myJoinedLeaguesProvider);
+        AppSnackBar.success(
+            context, code == 'already' ? '이미 참가 중이에요.' : '참가했습니다!');
+      } else {
+        AppSnackBar.warning(context, joinPasswordMessage(code));
+      }
+    } catch (e) {
+      if (mounted) AppSnackBar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _joining = false);
     }
   }
 
@@ -515,7 +563,9 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
         joining: _joining,
         cancelling: _cancelling,
         onJoin: _join,
+        onJoinWithPassword: _joinWithPassword,
         onCancelJoin: _cancelJoin,
+        isHost: _isHost,
         showCatchButton: isRankingTabIndex(_currentTabIndex,
             isTeamMode: widget.league.isTeamMode),
       ),
@@ -881,7 +931,9 @@ class _BottomBar extends ConsumerWidget {
     required this.joining,
     required this.cancelling,
     required this.onJoin,
+    required this.onJoinWithPassword,
     required this.onCancelJoin,
+    required this.isHost,
     this.showCatchButton = true,
   });
   final League league;
@@ -890,7 +942,9 @@ class _BottomBar extends ConsumerWidget {
   final bool joining;
   final bool cancelling;
   final VoidCallback onJoin;
+  final VoidCallback onJoinWithPassword;
   final VoidCallback onCancelJoin;
+  final bool isHost;
   final bool showCatchButton;
 
   @override
@@ -966,6 +1020,7 @@ class _BottomBar extends ConsumerWidget {
                   // 카메라 버튼
                   Expanded(
                     child: AppButton(
+                      fullWidth: true,
                       label: '조과 사진 등록',
                       onPressed: () async {
                         File? captured;
@@ -1034,6 +1089,7 @@ class _BottomBar extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   AppButton(
+                    fullWidth: true,
                     label: '신청 취소',
                     onPressed: cancelling ? null : onCancelJoin,
                     variant: AppButtonVariant.outline,
@@ -1062,6 +1118,7 @@ class _BottomBar extends ConsumerWidget {
             if (status == 'approved') {
               // 참가 완료 상태 → 취소 버튼
               return AppButton(
+                fullWidth: true,
                 label: '참가 취소',
                 onPressed: cancelling ? null : onCancelJoin,
                 variant: AppButtonVariant.outline,
@@ -1069,29 +1126,26 @@ class _BottomBar extends ConsumerWidget {
                 loading: cancelling,
               );
             }
-            // 미참가 → 비공개 리그는 초대 전용 안내 (위에서 invite는 이미 처리됨)
+            // 미참가 → 비공개 리그.
             if (!league.isPublic) {
-              return Container(
-                width: double.infinity,
-                height: 54,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.surface3 : AppColors.lightDivider,
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(LucideIcons.lock,
-                        size: AppIconSize.sm,
-                        color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
-                    const SizedBox(width: 8),
-                    Text(
-                      '초대받은 사람만 참여할 수 있어요',
-                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
-                    ),
-                  ],
-                ),
+              // 개설자는 자기 리그에 그냥 들어간다. 예전에는 호스트에게도
+              // '초대받은 사람만' 이 떠서 자기 리그에 못 들어갔다.
+              if (isHost) {
+                return AppButton(
+                  fullWidth: true,
+                  label: '참가하기',
+                  onPressed: joining ? null : onJoin,
+                  loading: joining,
+                );
+              }
+              // 비공개 리그는 비번방이다. 초대 전용 모드는 없앴다 —
+              // 두 갈래를 두면 설명할 것도, 빈 화면도 하나씩 늘어난다.
+              // 초대는 그대로 쓸 수 있다(초대받은 사람은 비번 없이 들어온다).
+              return AppButton(
+                fullWidth: true,
+                label: '비밀번호 입력하고 참가',
+                onPressed: joining ? null : onJoinWithPassword,
+                loading: joining,
               );
             }
             // 미참가 → 정원 초과 여부 확인
@@ -1099,6 +1153,7 @@ class _BottomBar extends ConsumerWidget {
                 league.participantsCount >= league.maxParticipants;
             if (isFull) {
               return AppButton(
+                fullWidth: true,
                 label: '모집 마감',
                 onPressed: null,
                 disabledColor:
@@ -1108,17 +1163,20 @@ class _BottomBar extends ConsumerWidget {
               );
             }
             return AppButton(
+              fullWidth: true,
               label: '참가 신청하기',
               onPressed: joining ? null : onJoin,
               loading: joining,
             );
           },
           loading: () => const AppButton(
+            fullWidth: true,
             label: '참가 신청하기',
             onPressed: null,
             loading: true,
           ),
           error: (_, __) => AppButton(
+            fullWidth: true,
             label: '참가 신청하기',
             onPressed: onJoin,
           ),

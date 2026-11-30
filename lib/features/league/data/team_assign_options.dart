@@ -69,3 +69,37 @@ String? undoFailureMessage(Object error) {
 /// 다시 올라와서 `6 → 5 → 6` 으로 깜빡인다.
 bool canClearCapacityDraft({required int? draft, required int serverCapacity}) =>
     draft == null || draft == serverCapacity;
+
+/// 다음 기본 팀 이름 — A, B, C … 그리고 Z 를 넘기면 AA, AB …
+///
+/// 팀을 만들 때마다 이름을 지어내는 것이 번거롭다. 대부분은 그냥
+/// 가르기만 하면 되고, 이름은 나중에 바꿀 수 있다. 그래서 **비어 있는
+/// 다음 글자**를 미리 채워 준다.
+///
+/// 이미 쓰는 이름은 건너뛴다 — 'A' 가 있으면 'B' 를 준다. 지웠다 다시
+/// 만들면 빈 자리가 다시 쓰인다(A, B, C 중 B 를 지우면 다음은 B).
+/// 대소문자와 앞뒤 공백은 같은 이름으로 본다.
+String nextDefaultTeamName(Iterable<String> existingNames) {
+  final taken = existingNames
+      .map((n) => n.trim().toUpperCase())
+      .where((n) => n.isNotEmpty)
+      .toSet();
+
+  for (var i = 0; i < 26 * 27; i++) {
+    final name = _excelName(i);
+    if (!taken.contains(name)) return name;
+  }
+  return 'A'; // 702개를 다 쓰는 일은 없다. 그래도 빈 문자열은 주지 않는다.
+}
+
+/// 0 → A, 25 → Z, 26 → AA … 엑셀 열 이름과 같은 방식.
+String _excelName(int index) {
+  var n = index;
+  final buf = StringBuffer();
+  while (true) {
+    buf.write(String.fromCharCode(65 + n % 26));
+    n = n ~/ 26 - 1;
+    if (n < 0) break;
+  }
+  return String.fromCharCodes(buf.toString().codeUnits.reversed);
+}

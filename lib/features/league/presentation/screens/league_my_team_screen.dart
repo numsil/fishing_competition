@@ -250,6 +250,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
                   child: Column(children: [
                     AppButton(
+                      fullWidth: true,
                       label: '팀에서 나가기',
                       variant: AppButtonVariant.outline,
                       onPressed: _busy ? null : () => _pick(null),

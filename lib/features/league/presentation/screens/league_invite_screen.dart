@@ -60,6 +60,10 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
   List<LeagueInviteUserHit> _hits = const [];
   String? _searchError;
 
+  /// 이 화면에서 방금 초대한 사람들. 목록을 닫지 않으므로 같은 사람을
+  /// 두 번 누르기 쉽다 — 누른 줄은 '초대됨' 으로 바꿔 둔다.
+  final _invited = <String>{};
+
   @override
   void initState() {
     super.initState();
@@ -116,8 +120,12 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
     }
   }
 
+  /// 한 명 보내고도 목록을 그대로 둔다.
+  ///
+  /// 예전에는 보내자마자 패널을 닫고 검색어까지 지웠다. 리그에 부르는
+  /// 상대는 보통 여럿이라, 한 명 부를 때마다 칸을 다시 탭하고 다시 쳐야
+  /// 했다. 이제 목록은 그대로 있고 방금 부른 사람만 '초대됨' 으로 바뀐다.
   Future<void> _onInvite(LeagueInviteUserHit hit) async {
-    _searchFocus.unfocus();
     setState(() => _inviting = true);
     try {
       await ref.read(leagueInviteRepositoryProvider).inviteUser(
@@ -127,12 +135,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
       ref.invalidate(sentLeagueInvitesProvider(widget.leagueId));
       if (mounted) {
         AppSnackBar.success(context, '@${hit.userKey}님께 초대를 보냈어요');
-        _searchCtrl.clear();
-        setState(() {
-          _query = '';
-          _hits = const [];
-          _searchError = null;
-        });
+        setState(() => _invited.add(hit.id));
       }
     } catch (e) {
       if (mounted) AppSnackBar.error(context, _humanizeError(e));
@@ -191,7 +194,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '검색칸을 누르면 팔로잉 목록이 떠요. 닉네임이나 고유 이름을 쳐도 찾을 수 있어요.\n비공개 리그는 초대받은 사람만 참여할 수 있어요.',
+                      '검색칸을 누르면 팔로잉 목록이 떠요. 닉네임이나 고유 이름을 쳐도 찾을 수 있어요.\n초대받은 사람은 참가 비밀번호 없이 들어옵니다.',
                       style:
                           AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                     ),
@@ -280,7 +283,8 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
   Widget _buildOverlay(BuildContext context) {
     // 오버레이는 화면 전체를 덮으므로 칸과 같은 폭을 직접 맞춰 준다
     // (본문 좌우 패딩 16 × 2).
-    final width = MediaQuery.of(context).size.width - 32;
+    final screen = MediaQuery.of(context).size;
+    final width = screen.width - 32;
 
     return Stack(
       children: [
@@ -288,12 +292,12 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
         Positioned.fill(
           // 버튼이 아니라 '여기 말고 다른 곳을 건드렸다' 는 신호를 받는
           // 자리라 AppTappable 의 최소 히트영역·눌림 축소가 맞지 않는다.
-          // 손이 닿는 순간 닫는다 — 떼기를 기다리면 스크롤을 시작하려던
-          // 손짓에서 패널이 남아 글을 가린다.
+          // 누르는 순간이 아니라 뗄 때 닫는다 — 손이 닿자마자 닫으면
+          // 목록을 끌어내리려는 손짓에서 패널이 먼저 사라진다.
           // 제스처 예외: 패널 바깥을 눌러 닫는 투명 배리어.
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
-            onTapDown: (_) => _searchFocus.unfocus(),
+            onTapUp: (_) => _searchFocus.unfocus(),
           ),
         ),
         CompositedTransformFollower(
@@ -304,6 +308,8 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
           child: SizedBox(
             width: width,
             child: _SuggestionPanel(
+              invited: _invited,
+              maxHeight: screen.height * 0.5 < 480 ? screen.height * 0.5 : 480.0,
               query: _query,
               searching: _searching,
               error: _searchError,
@@ -319,8 +325,10 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
 }
 
 /// 떠오르는 추천 패널. 입력이 비면 팔로잉, 있으면 검색 결과.
-class _SuggestionPanel extends ConsumerWidget {
+class _SuggestionPanel extends ConsumerStatefulWidget {
   const _SuggestionPanel({
+    required this.invited,
+    required this.maxHeight,
     required this.query,
     required this.searching,
     required this.error,
@@ -329,6 +337,11 @@ class _SuggestionPanel extends ConsumerWidget {
     required this.onPick,
   });
 
+  /// 이 화면에서 이미 초대한 사람들의 id.
+  final Set<String> invited;
+
+  /// 패널이 차지할 수 있는 최대 높이. 고정값(300)이면 다섯 줄에서 끊긴다.
+  final double maxHeight;
   final String query;
   final bool searching;
   final String? error;
@@ -336,11 +349,23 @@ class _SuggestionPanel extends ConsumerWidget {
   final bool inviting;
   final void Function(LeagueInviteUserHit) onPick;
 
-  /// 키보드가 올라와 있어도 두세 줄은 보이도록 낮게 잡는다.
-  static const double _maxHeight = 300;
+  @override
+  ConsumerState<_SuggestionPanel> createState() => _SuggestionPanelState();
+}
+
+class _SuggestionPanelState extends ConsumerState<_SuggestionPanel> {
+  /// 목록이 패널보다 길면 끌어올려 봐야 한다. 스크롤바를 항상 띄워
+  /// '여기서 끝이 아니다' 를 보이게 하려면 컨트롤러가 필요하다.
+  final _scrollCtrl = ScrollController();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isDark = context.isDark;
 
     return Material(
@@ -349,15 +374,15 @@ class _SuggestionPanel extends ConsumerWidget {
       color: isDark ? AppColors.surface1 : AppColors.lightSurface,
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: _maxHeight),
+        constraints: BoxConstraints(maxHeight: widget.maxHeight),
         child: _body(context, ref),
       ),
     );
   }
 
   Widget _body(BuildContext context, WidgetRef ref) {
-    if (error != null) return _PanelNote(error!);
-    if (searching) {
+    if (widget.error != null) return _PanelNote(widget.error!);
+    if (widget.searching) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
         child: Center(
@@ -371,11 +396,11 @@ class _SuggestionPanel extends ConsumerWidget {
     }
 
     // 입력이 있으면 검색 결과.
-    if (query.isNotEmpty) {
-      if (hits.isEmpty) {
+    if (widget.query.isNotEmpty) {
+      if (widget.hits.isEmpty) {
         return const _PanelNote('그런 유저를 찾을 수 없어요.');
       }
-      return _rows(hits);
+      return _rows(widget.hits);
     }
 
     // 비었으면 팔로잉. 리그에 부르는 상대는 대개 이미 팔로우한 사람이라
@@ -416,8 +441,14 @@ class _SuggestionPanel extends ConsumerWidget {
   }
 
   Widget _rows(List<LeagueInviteUserHit> items, {String? header}) {
-    return ListView(
+    return Scrollbar(
+      controller: _scrollCtrl,
+      thumbVisibility: true,
+      child: ListView(
+      controller: _scrollCtrl,
       shrinkWrap: true,
+      // 패널 안에서 끝까지 끌어내릴 수 있어야 한다.
+      physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       children: [
         if (header != null)
@@ -429,9 +460,13 @@ class _SuggestionPanel extends ConsumerWidget {
         for (final hit in items)
           _SuggestionRow(
             hit: hit,
-            onTap: inviting ? null : () => onPick(hit),
+            invited: widget.invited.contains(hit.id),
+            onTap: (widget.inviting || widget.invited.contains(hit.id))
+                ? null
+                : () => widget.onPick(hit),
           ),
       ],
+      ),
     );
   }
 }
@@ -456,10 +491,18 @@ class _PanelHeader extends StatelessWidget {
 /// 추천 패널의 한 줄. 줄 전체가 초대 버튼이다 — 좁은 패널에
 /// 따로 버튼을 두면 조준해서 눌러야 한다.
 class _SuggestionRow extends StatelessWidget {
-  const _SuggestionRow({required this.hit, required this.onTap});
+  const _SuggestionRow({
+    required this.hit,
+    required this.onTap,
+    this.invited = false,
+  });
 
   final LeagueInviteUserHit hit;
   final VoidCallback? onTap;
+
+  /// 이미 보냈는가. 같은 사람을 두 번 부르면 서버가 막지만, 누르기 전에
+  /// 보이는 편이 낫다.
+  final bool invited;
 
   @override
   Widget build(BuildContext context) {
@@ -500,8 +543,17 @@ class _SuggestionRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Icon(LucideIcons.userPlus,
-                size: AppIconSize.md, color: AppColors.accent),
+            if (invited)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(LucideIcons.check,
+                    size: AppIconSize.sm, color: AppColors.accent),
+                const SizedBox(width: AppSpacing.xxs),
+                Text('초대됨',
+                    style: AppTextStyles.label.copyWith(color: sub)),
+              ])
+            else
+              const Icon(LucideIcons.userPlus,
+                  size: AppIconSize.md, color: AppColors.accent),
           ],
         ),
       ),

@@ -125,6 +125,7 @@ class LeagueMyTeamBanner extends StatelessWidget {
         ]),
         const SizedBox(height: 12),
         AppButton(
+          fullWidth: true,
           label: '내 팀 선택',
           onPressed: (hasAnyTeam && canPick) ? () => _open(context) : null,
         ),

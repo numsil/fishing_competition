@@ -10,6 +10,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../league/presentation/widgets/league_mode_badge.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_icon_button.dart';
@@ -473,6 +474,10 @@ class _ActiveLeagueCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 _VisibilityBadge(isPublic: league.isPublic, sub: sub),
+                if (league.isTeamMode) ...[
+                  const SizedBox(width: 6),
+                  const LeagueModeBadge(isTeamMode: true),
+                ],
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -884,6 +889,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
           left: 16, right: 16, bottom: 16,
           child: _selectMode
               ? AppButton(
+                  fullWidth: true,
                   label: _orderedSelected.isEmpty
                       ? '사진을 선택하세요'
                       : '${_orderedSelected.length}장 선택됨 · 피드에 공유하기',
@@ -1085,7 +1091,7 @@ class _EmptyStateWithCta extends StatelessWidget {
           const SizedBox(height: 16),
           Text(message, style: AppTextStyles.body.copyWith(color: sub)),
           const SizedBox(height: 20),
-          AppButton(label: buttonLabel, onPressed: onTap),
+          AppButton(fullWidth: true, label: buttonLabel, onPressed: onTap),
         ],
       ),
     );
@@ -1253,6 +1259,10 @@ class _MyLeagueCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: 6),
                   _VisibilityBadge(isPublic: league.isPublic, sub: sub),
+                  if (league.isTeamMode) ...[
+                    const SizedBox(width: 6),
+                    const LeagueModeBadge(isTeamMode: true),
+                  ],
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

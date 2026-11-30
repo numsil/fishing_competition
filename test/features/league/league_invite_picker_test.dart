@@ -80,6 +80,71 @@ void main() {
     });
   });
 
+  group('목록이 길면 끌어서 다 본다', () {
+    // 패널 높이는 고정이라 한 번에 보이는 줄 수가 정해져 있다. 끌어내리지
+    // 못하면 그 아래 사람들은 없는 것과 같다 — 다섯 명만 보인다는 제보가
+    // 그래서 나왔다.
+    testWidgets('화면 밖 사람도 끌어내리면 나온다', (tester) async {
+      final many = [
+        for (var i = 0; i < 20; i++) _u('낚시인$i', 'angler$i'),
+      ];
+      await _pump(tester, followings: many);
+
+      await tester.tap(find.byType(TextFormField));
+      await tester.pumpAndSettle();
+
+      // 처음엔 앞쪽만 보인다.
+      expect(find.text('낚시인0'), findsOneWidget);
+      expect(find.text('낚시인19'), findsNothing);
+
+      // 패널 안을 끝까지 끌어올린다.
+      await tester.drag(find.text('낚시인0'), const Offset(0, -1500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('낚시인19'), findsOneWidget);
+      // 끝까지 갔으면 앞쪽은 화면 밖이다 — 패널이 닫힌 게 아니라 스크롤된 것.
+      expect(find.text('낚시인0'), findsNothing);
+    });
+
+    testWidgets('끌 수 있다는 표시(스크롤바)가 있다', (tester) async {
+      await _pump(tester, followings: [
+        for (var i = 0; i < 20; i++) _u('낚시인$i', 'angler$i'),
+      ]);
+
+      await tester.tap(find.byType(TextFormField));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Scrollbar), findsOneWidget);
+    });
+  });
+
+  group('여러 명 연달아 초대', () {
+    // 한 명 보낼 때마다 패널이 닫히고 검색어까지 지워지면, 리그에 다섯
+    // 명을 부르는 데 다섯 번 다시 치게 된다.
+    testWidgets('초대 버튼을 눌러도 목록이 닫히지 않는다', (tester) async {
+      await _pump(tester, followings: [
+        _u('입질가즘', 'bite'),
+        _u('바르칸', 'barkan'),
+        _u('진천런커', 'lunker'),
+      ]);
+
+      await tester.tap(find.byType(TextFormField));
+      await tester.pumpAndSettle();
+      expect(find.text('팔로잉'), findsOneWidget);
+
+      // 초대는 서버를 타므로 실패하지만, 패널이 닫히는지만 본다.
+      await tester.tap(find.text('입질가즘'));
+      await tester.pump();
+
+      expect(find.text('팔로잉'), findsOneWidget,
+          reason: '한 명 부른 뒤에도 다음 사람을 고를 수 있어야 한다');
+      expect(find.text('바르칸'), findsOneWidget);
+
+      // 서버가 없어 실패 스낵바가 뜬다. 그 타이머를 흘려보내고 끝낸다.
+      await tester.pump(const Duration(seconds: 6));
+    });
+  });
+
   group('예전 조작 방식은 사라졌다', () {
     testWidgets('검색 버튼이 없다 — 칸 자체가 검색이다', (tester) async {
       await _pump(tester, followings: [_u('입질가즘', 'bite')]);

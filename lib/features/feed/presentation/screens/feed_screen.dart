@@ -310,19 +310,23 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   /// 화면 전체를 덮으므로 앵커의 폭을 물려받지 않는다.
   Widget _buildFollowingOverlay(BuildContext context) {
     final isDark = context.isDark;
-    final width = MediaQuery.of(context).size.width - 24;
+    final screen = MediaQuery.of(context).size;
+    final width = screen.width - 24;
+    // 300 고정이면 다섯 줄에서 끊긴다. 화면의 절반까지 쓰되 너무 길어지지
+    // 않게 480 에서 멈춘다 — 뒤의 피드가 보여야 '덮인 것' 으로 안 읽힌다.
+    final maxH = screen.height * 0.5 < 480 ? screen.height * 0.5 : 480.0;
 
     return Stack(
       children: [
         Positioned.fill(
           // 버튼이 아니라 '여기 말고 다른 곳을 건드렸다' 는 신호를 받는
           // 자리라 AppTappable 의 최소 히트영역·눌림 축소가 맞지 않는다.
-          // 손이 닿는 순간 닫는다 — 떼기를 기다리면 피드를 넘기려던
-          // 손짓에서 패널이 남아 글을 가린다.
+          // 누르는 순간이 아니라 뗄 때 닫는다 — 손이 닿자마자 닫으면
+          // 목록을 끌어내리려는 손짓에서 패널이 먼저 사라진다.
           // 제스처 예외: 패널 바깥을 눌러 닫는 투명 배리어.
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
-            onTapDown: (_) => _searchFocus.unfocus(),
+            onTapUp: (_) => _searchFocus.unfocus(),
           ),
         ),
         CompositedTransformFollower(
@@ -339,7 +343,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
               clipBehavior: Clip.antiAlias,
               child: ConstrainedBox(
                 // 키보드가 올라와 있어도 뒤의 피드가 보일 만큼만 차지한다.
-                constraints: const BoxConstraints(maxHeight: 300),
+                constraints: BoxConstraints(maxHeight: maxH),
                 child: _FollowingSearchPicker(
                   onPick: (userKey) {
                     _searchCtrl.text = userKey;
@@ -1682,13 +1686,30 @@ class _Comment {
 /// 보고 싶은 사람 이름을 떠올려 치게 하는 것보다 고르게 하는 편이 빠르다.
 /// 고르면 검색어가 그 사람의 고유 이름으로 채워져 그 사람 글만 남는다 —
 /// 닉네임으로 채우면 동명이인 글까지 섞인다.
-class _FollowingSearchPicker extends ConsumerWidget {
+class _FollowingSearchPicker extends ConsumerStatefulWidget {
   const _FollowingSearchPicker({required this.onPick});
 
   final ValueChanged<String> onPick;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_FollowingSearchPicker> createState() =>
+      _FollowingSearchPickerState();
+}
+
+class _FollowingSearchPickerState
+    extends ConsumerState<_FollowingSearchPicker> {
+  /// 목록이 패널보다 길면 끌어올려 봐야 한다. 스크롤바를 항상 띄워
+  /// '여기서 끝이 아니다' 를 보이게 하려면 컨트롤러가 필요하다.
+  final _scrollCtrl = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final isDark = context.isDark;
     final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final async = ref.watch(myFollowingsForFeedProvider);
@@ -1720,8 +1741,15 @@ class _FollowingSearchPicker extends ConsumerWidget {
         if (list.isEmpty) {
           return note('팔로우한 사람이 없습니다.\n이름을 검색해보세요.');
         }
-        return ListView.builder(
+        return Scrollbar(
+          controller: _scrollCtrl,
+          thumbVisibility: true,
+          child: ListView.builder(
+          controller: _scrollCtrl,
           shrinkWrap: true,
+          // 패널 안에서 끝까지 끌어내릴 수 있어야 한다. 기본 physics 는
+          // 부모가 안 밀리면 그대로 멈춰 '더 없는 줄' 알게 된다.
+          physics: const ClampingScrollPhysics(),
           padding: const EdgeInsets.symmetric(vertical: 6),
           itemCount: list.length + 1,
           itemBuilder: (context, i) {
@@ -1735,7 +1763,8 @@ class _FollowingSearchPicker extends ConsumerWidget {
             }
             final u = list[i - 1];
             return AppTappable(
-              onTap: () => onPick(u.userKey.isNotEmpty ? u.userKey : u.username),
+              onTap: () => widget
+                  .onPick(u.userKey.isNotEmpty ? u.userKey : u.username),
               child: Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1771,6 +1800,7 @@ class _FollowingSearchPicker extends ConsumerWidget {
               ),
             );
           },
+          ),
         );
       },
     );

@@ -9,6 +9,17 @@ import 'league_team_model.dart';
 
 part 'league_repository.g.dart';
 
+/// 리그가 성립하는 최소 인원.
+///
+/// 혼자 하는 리그는 없다 — 겨룰 상대가 있어야 순위도 기록도 뜻이 생긴다.
+/// 개설할 때의 정원 하한이자, 대회를 시작할 수 있는 참가자 수 하한이다.
+/// 서버도 같은 값으로 막는다 (마이그레이션 20261201_min_participants_to_start).
+const int kMinLeagueParticipants = 2;
+
+/// 참가 비밀번호 최소 길이. 1234 같은 짧은 숫자를 허용하되 빈 값·한 자는
+/// 막는다 — 비번방의 비번은 외워서 단톡방에 적는 용도다.
+const int kMinJoinPasswordLength = 2;
+
 const int kLeagueListPageSize = 20;
 
 // ── 순위 항목 모델 ──────────────────────────────────────
@@ -81,6 +92,15 @@ String catchMeasureErrorMessage(Object error) {
   return '수정 실패: $error';
 }
 
+/// 리그가 없다 — 지워졌거나 내 권한으로는 안 보인다.
+class LeagueNotFoundException implements Exception {
+  const LeagueNotFoundException(this.leagueId);
+  final String leagueId;
+
+  @override
+  String toString() => 'LeagueNotFoundException($leagueId)';
+}
+
 class LeagueRepository {
   final SupabaseClient _supabase;
 
@@ -107,7 +127,8 @@ class LeagueRepository {
     return Future.wait(futures);
   }
 
-  Future<void> createLeague({
+  /// 만든 리그의 ID 를 돌려준다 — 개설 직후 참가 비밀번호를 거는 데 쓴다.
+  Future<String> createLeague({
     required String hostId,
     required String title,
     String? description,
@@ -133,7 +154,7 @@ class LeagueRepository {
     final imageUrls = introImageFiles.isNotEmpty
         ? await _uploadIntroImages(hostId, introImageFiles)
         : <String>[];
-    await _supabase.from('leagues').insert({
+    final row = await _supabase.from('leagues').insert({
       'host_id': hostId,
       'title': title,
       'description': description,
@@ -156,9 +177,16 @@ class LeagueRepository {
       'team_assign_mode': teamAssignMode,
       'team_capacity': teamCapacity,
       'intro_image_urls': imageUrls,
-    });
+    }).select('id').single();
+    return row['id'] as String;
   }
 
+  /// 그 리그가 없을 때 던진다.
+  ///
+  /// 삭제됐거나, 비공개로 바뀌어 내 권한으로는 안 보이는 경우다. 예전에는
+  /// `.single()` 이 PostgrestException(PGRST116) 을 던졌고 화면이 그 문장을
+  /// 그대로 보여 줬다 — 사용자에게 'Cannot coerce the result to a single
+  /// JSON object' 라고 말하는 셈이었다.
   Future<League> getLeague(String id) async {
     final data = await _supabase
         .from('leagues')
@@ -167,12 +195,13 @@ class LeagueRepository {
           'lat, lng, start_time, end_time, entry_fee, max_participants, '
           'status, fish_types, rule, catch_limit, prize_info, is_public, '
           'allow_gallery, is_team_mode, team_assign_mode, team_capacity, '
-          'intro_image_urls, created_at, '
+          'intro_image_urls, created_at, has_join_password, '
           'league_participants(count), users!host_id(username, avatar_url)',
         )
         .eq('id', id)
         .eq('league_participants.status', 'approved')
-        .single();
+        .maybeSingle();
+    if (data == null) throw LeagueNotFoundException(id);
     final lpData = data['league_participants'];
     final pCount = (lpData is List && lpData.isNotEmpty)
         ? ((lpData[0] as Map)['count'] as int? ?? 0)
@@ -192,7 +221,7 @@ class LeagueRepository {
   }) async {
     var query = _supabase
         .from('leagues')
-        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username)')
+        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username)')
         .eq('league_participants.status', 'approved')
         .neq('status', 'canceled');
 
@@ -238,6 +267,30 @@ class LeagueRepository {
     });
   }
 
+  // ── 비번방 ──────────────────────────────────────────
+  /// 참가 비밀번호를 정하거나(빈 값이면) 없앤다. 호스트만 가능하다.
+  ///
+  /// 평문은 서버에서 바로 해시로 바뀌고 저장되지 않는다. 앱이 직접
+  /// `leagues.join_password` 를 쓰지 못하도록 컬럼 권한이 막혀 있다.
+  Future<void> setJoinPassword(String leagueId, String? password) async {
+    await _supabase.rpc('set_league_join_password', params: {
+      'p_league_id': leagueId,
+      'p_password': password,
+    });
+  }
+
+  /// 비밀번호를 넣어 참가한다. 맞으면 승인 대기 없이 바로 들어간다.
+  ///
+  /// 반환값은 서버가 주는 코드다 — joined / already / wrong / no_password /
+  /// full / not_recruiting / not_found. 화면이 이 코드로 문구를 고른다.
+  Future<String> joinWithPassword(String leagueId, String password) async {
+    final res = await _supabase.rpc('join_league_with_password', params: {
+      'p_league_id': leagueId,
+      'p_password': password,
+    });
+    return res is String ? res : 'not_found';
+  }
+
   // ── 내가 참가한 리그 목록 ──────────────────────────────
   Future<List<League>> getMyJoinedLeagues() async {
     final userId = _supabase.auth.currentUser?.id;
@@ -245,7 +298,7 @@ class LeagueRepository {
 
     final response = await _supabase
         .from('league_participants')
-        .select('leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, is_team_mode, team_assign_mode, team_capacity, created_at)')
+        .select('leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at)')
         .eq('user_id', userId)
         .eq('status', 'approved');
 

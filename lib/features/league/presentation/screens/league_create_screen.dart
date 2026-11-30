@@ -43,6 +43,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   final _nameCtrl = TextEditingController();
   final _locationCtrl = TextEditingController();
   final _maxCtrl = TextEditingController();
+  final _teamCapCtrl = TextEditingController();
+  /// 비공개 리그 참가 비밀번호. 비워 두면 예전처럼 초대 전용이다.
+  final _joinPwCtrl = TextEditingController();
+  final _teamCapFocus = FocusNode();
   final _feeCtrl = TextEditingController();
   final _shortDescCtrl = TextEditingController();
   final _introCtrl = TextEditingController();
@@ -112,6 +116,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
     super.initState();
     _startTimeFocus.addListener(() => _normalizeOnBlur(_startTimeFocus, _startTimeCtrl));
     _endTimeFocus.addListener(() => _normalizeOnBlur(_endTimeFocus, _endTimeCtrl));
+    _teamCapFocus.addListener(_normalizeTeamCapOnBlur);
     final l = widget.league;
     if (l != null) {
       _nameCtrl.text = l.title;
@@ -135,6 +140,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       _isTeamMode = l.isTeamMode;
     _teamAssignMode = l.teamAssignMode;
     _teamCapacity = l.teamCapacity;
+    _teamCapCtrl.text = l.teamCapacity == 0 ? '' : '${l.teamCapacity}';
     // 수정 모드는 항상 DB 값을 그대로 보여준다. 자동 5 세팅이 걸리면
     // 무제한으로 운영 중인 리그가 저장만 눌렀을 때 정원 5 로 바뀐다.
     _teamCapacityTouched = true;
@@ -156,6 +162,9 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
     _nameCtrl.dispose();
     _locationCtrl.dispose();
     _maxCtrl.dispose();
+    _teamCapCtrl.dispose();
+    _joinPwCtrl.dispose();
+    _teamCapFocus.dispose();
     _feeCtrl.dispose();
     _shortDescCtrl.dispose();
     _introCtrl.dispose();
@@ -207,9 +216,20 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
     // 자식을 언마운트하면 그 칸은 validate() 대상에서 빠지므로, 비어 있어도
     // formValid 가 true 로 나온다. 컨트롤러 값으로 한 번 더 막아야
     // int.parse('') 가 FormatException 으로 터지지 않는다.
+    // 비공개 리그는 비밀번호로 들어온다. 비번이 없으면 개설자 말고는
+    // 아무도 못 들어가는 리그가 만들어진다.
+    if (!_isPublic &&
+        !_keepsExistingPassword &&
+        _joinPwCtrl.text.trim().length < kMinJoinPasswordLength) {
+      AppSnackBar.warning(context,
+          '비공개 리그는 참가 비밀번호가 필요해요. ($kMinJoinPasswordLength자 이상)');
+      return;
+    }
+
     final maxN = int.tryParse(_maxCtrl.text.trim());
-    if (maxN == null || maxN < 1) {
-      AppSnackBar.warning(context, '최대 참가자를 1명 이상 입력해주세요.');
+    if (maxN == null || maxN < kMinLeagueParticipants) {
+      AppSnackBar.warning(
+          context, '최대 참가자를 $kMinLeagueParticipants명 이상 입력해주세요.');
       await _scrollToFirstError();
       return;
     }
@@ -255,6 +275,12 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           existingImageUrls: _existingImageUrls,
           hostId: widget.league!.hostId,
         );
+        // 비워 두면 건드리지 않는다 — 수정 때마다 비번이 풀리면 곤란하다.
+        // 지우고 싶으면 공개 리그로 바꾸거나 아래 '비밀번호 해제' 를 쓴다.
+        if (_joinPwCtrl.text.trim().isNotEmpty) {
+          await ref.read(leagueRepositoryProvider).setJoinPassword(
+              widget.league!.id, _joinPwCtrl.text.trim());
+        }
         ref.invalidate(leagueDetailProvider(widget.league!.id));
         ref.invalidate(leaguesProvider);
         if (mounted) {
@@ -268,7 +294,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     AppSnackBar.warning(context, '로그인이 필요합니다.');
           return;
         }
-        await ref.read(leagueRepositoryProvider).createLeague(
+        final newId = await ref.read(leagueRepositoryProvider).createLeague(
           hostId: user.id,
           title: _nameCtrl.text.trim(),
           description: _introCtrl.text.trim().isEmpty ? null : _introCtrl.text.trim(),
@@ -291,6 +317,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           teamCapacity: _teamCapacity,
           introImageFiles: _newImageFiles,
         );
+        if (!_isPublic && _joinPwCtrl.text.trim().isNotEmpty) {
+          await ref
+              .read(leagueRepositoryProvider)
+              .setJoinPassword(newId, _joinPwCtrl.text.trim());
+        }
         ref.invalidate(leaguesProvider);
         if (mounted) context.pop();
       }
@@ -353,6 +384,35 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   /// 되돌린다. 포맷터가 숫자만 남기므로, 콜론이 박힌 채로 고치려 들면
   /// 타이핑이 한 글자씩 먹힌다.
   ///
+  /// 이미 걸린 비밀번호를 그대로 두는 상황인가.
+  ///
+  /// 수정 화면에서 리그 이름만 고쳤는데 비번이 풀리면 곤란하다. 비워 두면
+  /// 건드리지 않고, 새로 치면 그때 바꾼다.
+  bool get _keepsExistingPassword =>
+      _isEditMode && (widget.league?.hasJoinPassword ?? false);
+
+  /// 팀당 정원을 한 값으로 맞춘다. +/- 버튼과 입력칸이 같은 숫자를 본다.
+  void _setTeamCapacity(int v) {
+    final n = v < 0 ? 0 : (v > kMaxTeamCapacity ? kMaxTeamCapacity : v);
+    setState(() {
+      _teamCapacity = n;
+      _teamCapacityTouched = true;
+    });
+    final text = n == 0 ? '' : '$n';
+    if (_teamCapCtrl.text != text) _teamCapCtrl.text = text;
+  }
+
+  /// 칸에서 손을 뗄 때 글자를 실제 저장될 값으로 되돌린다.
+  ///
+  /// 두 자리까지 칠 수 있어 99 를 넣을 수 있는데 저장되는 값은 50 이다.
+  /// 화면에 99 가 남아 있으면 무엇이 저장됐는지 알 수 없다. 빈 칸은
+  /// 그대로 둔다 — 힌트가 '무제한' 이라 뜻이 보인다.
+  void _normalizeTeamCapOnBlur() {
+    if (_teamCapFocus.hasFocus) return;
+    final text = _teamCapacity == 0 ? '' : '$_teamCapacity';
+    if (_teamCapCtrl.text != text) _teamCapCtrl.text = text;
+  }
+
   /// 읽을 수 없는 값은 건드리지 않고 그대로 둔다 — 지우면 뭘 잘못 쳤는지
   /// 알 수 없다. 막는 것은 제출 시점의 검증이 맡는다.
   void _normalizeOnBlur(FocusNode node, TextEditingController ctrl) {
@@ -708,6 +768,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   ),
                   const SizedBox(height: 16),
                   AppButton(
+                    fullWidth: true,
                     label: '완료 ($totalCount장)',
                     onPressed: () => Navigator.pop(ctx),
                   ),
@@ -1157,6 +1218,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                 _isTeamMode = v;
                                 if (v && !_teamCapacityTouched) {
                                   _teamCapacity = 5;
+                                  _teamCapCtrl.text = '5';
                                   _teamCapacityTouched = true;
                                 }
                               }),
@@ -1218,28 +1280,36 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           IconButton(
                             onPressed: (_isEnded || _teamCapacity <= 0)
                                 ? null
-                                : () => setState(() {
-                                      _teamCapacity--;
-                                      _teamCapacityTouched = true;
-                                    }),
+                                : () => _setTeamCapacity(_teamCapacity - 1),
                             icon: const Icon(LucideIcons.minus, size: AppIconSize.md),
                             tooltip: '정원 줄이기',
                           ),
+                          // 버튼만 두면 20명을 맞추는 데 스무 번을 눌러야
+                          // 한다. 직접 쳐 넣을 수 있게 입력칸으로 바꿨다.
                           SizedBox(
-                            width: 56,
-                            child: Text(
-                              _teamCapacity == 0 ? '무제한' : '$_teamCapacity명',
+                            width: 92,
+                            child: AppTextField(
+                              controller: _teamCapCtrl,
+                              focusNode: _teamCapFocus,
+                              enabled: !_isEnded,
+                              hint: '무제한',
                               textAlign: TextAlign.center,
-                              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(2),
+                              ],
+                              onChanged: (v) => setState(() {
+                                _teamCapacity = normalizeTeamCapacity(v);
+                                _teamCapacityTouched = true;
+                              }),
                             ),
                           ),
                           IconButton(
-                            onPressed: (_isEnded || _teamCapacity >= 50)
+                            onPressed: (_isEnded ||
+                                    _teamCapacity >= kMaxTeamCapacity)
                                 ? null
-                                : () => setState(() {
-                                      _teamCapacity++;
-                                      _teamCapacityTouched = true;
-                                    }),
+                                : () => _setTeamCapacity(_teamCapacity + 1),
                             icon: const Icon(LucideIcons.plus, size: AppIconSize.md),
                             tooltip: '정원 늘리기',
                           ),
@@ -1289,9 +1359,14 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         decoration: const InputDecoration(hintText: '0', suffixText: '명'),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return '참가 인원을 입력해주세요';
+                          if (v == null || v.trim().isEmpty) {
+                            return '참가 인원을 입력해주세요';
+                          }
                           final n = int.tryParse(v);
-                          if (n == null || n < 1) return '1명 이상 입력해주세요';
+                          // 혼자 하는 리그는 없다. 겨룰 상대가 있어야 한다.
+                          if (n == null || n < kMinLeagueParticipants) {
+                            return '$kMinLeagueParticipants명 이상 입력해주세요';
+                          }
                           return null;
                         },
                       ),
@@ -1580,7 +1655,9 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
-                      _isPublic ? '누구나 참가 신청 가능' : '초대 링크로만 참가 가능',
+                      _isPublic
+                          ? '누구나 참가 신청 가능'
+                          : '비밀번호를 아는 사람만 참가',
                       style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                     value: _isPublic,
@@ -1588,6 +1665,26 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     activeColor: context.accentColor,
                     onChanged: _isEnded ? null : (v) => setState(() => _isPublic = v),
                   ),
+                  // 비공개 리그는 비번방이다. 비밀번호가 있어야 개설된다.
+                  if (!_isPublic) ...[
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                      child: AppTextField(
+                        controller: _joinPwCtrl,
+                        enabled: !_isEnded,
+                        label: _keepsExistingPassword
+                            ? '참가 비밀번호'
+                            : '참가 비밀번호 (필수)',
+                        hint: _keepsExistingPassword
+                            ? '설정됨 — 바꾸려면 새 비밀번호 입력'
+                            : '예: 1234',
+                        maxLength: 20,
+                        helperText:
+                            '이 비밀번호를 아는 사람은 승인 없이 바로 참가합니다.',
+                      ),
+                    ),
+                  ],
                   const Divider(height: 1),
                   SwitchListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -1610,6 +1707,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
             ),
 
             AppButton(
+              fullWidth: true,
               label: _isEditMode ? '수정 완료' : '리그 개설하기',
               onPressed: _submitting ? null : _submit,
               loading: _submitting,
@@ -1773,6 +1871,21 @@ class _AssignModeChip extends StatelessWidget {
 }
 
 /// 최상위 함수다 — 테스트가 위젯을 띄우지 않고 규칙만 검증한다.
+/// 팀 하나에 넣을 수 있는 최대 인원.
+const kMaxTeamCapacity = 50;
+
+/// 팀당 정원 입력칸의 글자를 숫자로 바꾼다.
+///
+/// 비면 0 = 무제한이다. 칸이 두 자리라 99 까지 칠 수 있으므로 상한을
+/// 넘긴 값은 상한으로 접는다 — 50 까지만 저장되는데 화면엔 99 가 남아
+/// 있으면 무엇이 저장됐는지 알 수 없다.
+@visibleForTesting
+int normalizeTeamCapacity(String raw) {
+  final n = int.tryParse(raw.trim());
+  if (n == null || n < 0) return 0;
+  return n > kMaxTeamCapacity ? kMaxTeamCapacity : n;
+}
+
 @visibleForTesting
 /// 사람이 친 대로 시각을 읽는다. 자릿수가 의도를 말해 준다.
 ///

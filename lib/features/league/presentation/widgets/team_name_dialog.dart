@@ -13,6 +13,9 @@ Future<String?> promptTeamName(
   String initial = '',
 }) async {
   final ctrl = TextEditingController(text: initial);
+  // 기본 이름이 채워진 채로 열리면, 그대로 확인하거나 바로 쳐서 덮어쓸 수
+  // 있어야 한다. 커서만 끝에 두면 지우는 동작이 한 번 더 필요하다.
+  ctrl.selection = TextSelection(baseOffset: 0, extentOffset: initial.length);
   final result = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(

@@ -437,6 +437,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: AppButton(
+            fullWidth: true,
             label: '조과 기록하기',
             onPressed: _submitting ? null : _submit,
             loading: _submitting,

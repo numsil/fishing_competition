@@ -178,6 +178,7 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
               ],
               const SizedBox(height: 16),
               AppButton(
+                fullWidth: true,
                 label: '신고 제출',
                 variant: AppButtonVariant.destructive,
                 onPressed:
@@ -186,6 +187,7 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
               ),
               const SizedBox(height: 8),
               AppButton(
+                fullWidth: true,
                 label: '취소',
                 variant: AppButtonVariant.ghost,
                 onPressed:

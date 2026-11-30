@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../auth/data/auth_repository.dart';
+import '../../my_league/data/my_league_repository.dart';
 import 'league_repository.dart';
 
-/// 대회 시작을 앱 전체에 즉시 반영한다.
+/// 리그 상태 변화를 앱 전체에 즉시 반영한다.
 ///
 /// `leagues` 테이블은 Realtime 대상이 아니라서 상태 변경을 직접 받을 수 없다.
 /// 대신 대회가 시작되면 서버 트리거(on_league_started)가 승인된 참가자 전원에게
@@ -15,6 +16,12 @@ import 'league_repository.dart';
 /// 이게 없으면 리그 상세가 5분 캐시에 남은 '모집중' 화면을 계속 보여 주고,
 /// 카메라 대신 '참가 취소' 버튼이 떠서 참가자가 스스로 빠지는 사고가 난다
 /// (2026-11-28 백곡지 미니게임).
+///
+/// 시작 말고도 종료·취소가 있고, 종료는 호스트가 누르지 않아도 서버
+/// cron(auto-complete-leagues)이 처리한다. 알림은 시작 때만 오므로 그것만
+/// 들으면 '종료했는데 아직 리그중' 이 5분 캐시가 끝날 때까지 남는다.
+/// 그래서 `leagues` 테이블 자체도 Realtime 으로 듣는다 (마이그레이션
+/// 20261130_realtime_leagues 에서 publication 에 추가).
 ///
 /// MainScreen 이 watch 해서 로그인 동안 살아 있는다.
 final leagueLiveSyncProvider = Provider<void>((ref) {
@@ -50,8 +57,49 @@ final leagueLiveSyncProvider = Provider<void>((ref) {
       )
       .subscribe();
 
-  ref.onDispose(() => sb.removeChannel(channel));
+  // 리그 행이 바뀌면(시작·종료·취소·수정) 목록과 상세를 다시 받는다.
+  // 누가 바꿨든 상관없다 — 내가 참가자가 아니어도 목록은 맞아야 한다.
+  final leagueChannel = sb
+      .channel('leagues_live_$myId')
+      .onPostgresChanges(
+        event: PostgresChangeEvent.update,
+        schema: 'public',
+        table: 'leagues',
+        callback: (payload) {
+          final id = leagueRowId(payload.newRecord);
+          if (id == null) return;
+          debugPrint('[LeagueLiveSync] 리그 변경 수신: $id');
+          invalidateChangedLeague(ref.invalidate, id);
+        },
+      )
+      .subscribe();
+
+  ref.onDispose(() {
+    sb.removeChannel(channel);
+    sb.removeChannel(leagueChannel);
+  });
 });
+
+/// 리그 행에서 ID. 못 읽으면 null.
+String? leagueRowId(Map<String, dynamic> row) {
+  final id = row['id'];
+  return id is String && id.isNotEmpty ? id : null;
+}
+
+/// 리그 행이 바뀌었을 때 버릴 캐시.
+///
+/// 상태가 바뀐 리그는 세 군데에 동시에 나온다 — 리그 목록, 그 상세,
+/// 내 리그. 하나만 버리면 다른 쪽이 옛 상태를 계속 보여 준다.
+/// 순위(무거운 RPC)는 버리지 않는다 — 상태가 바뀌어도 기록은 그대로다.
+void invalidateChangedLeague(
+  void Function(ProviderOrFamily provider) invalidate,
+  String leagueId,
+) {
+  invalidate(leaguesProvider);
+  invalidate(leagueDetailProvider(leagueId));
+  invalidate(myJoinedLeaguesProvider);
+  invalidate(myLeaguesProvider);
+}
 
 /// 알림 행이 대회 시작 알림이면 리그 ID, 아니면 null.
 String? leagueStartedId(Map<String, dynamic> row) =>
@@ -87,4 +135,8 @@ void invalidateStartedLeague(
   invalidate(myParticipantStatusProvider(leagueId));
   invalidate(isJoinedProvider(leagueId));
   invalidate(myJoinedLeaguesProvider);
+  // 목록도 같이 버린다. 상세만 고치면 리그 탭은 '모집중' 인 채로 남아
+  // 들어가 보면 진행중이라 둘이 어긋난다.
+  invalidate(leaguesProvider);
+  invalidate(myLeaguesProvider);
 }

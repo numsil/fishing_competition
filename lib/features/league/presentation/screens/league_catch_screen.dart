@@ -323,6 +323,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: AppButton(
+            fullWidth: true,
             label: '조과 등록하기',
             onPressed: _submitting ? null : _submit,
             loading: _submitting,

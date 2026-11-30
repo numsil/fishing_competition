@@ -183,6 +183,7 @@ Future<List<String>?> showTeamMemberAddSheet({
                   padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                   child: Column(children: [
                     AppButton(
+                      fullWidth: true,
                       label: selected.isEmpty
                           ? '추가할 사람을 고르세요'
                           : '${selected.length}명 추가',

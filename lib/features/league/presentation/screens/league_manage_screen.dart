@@ -26,6 +26,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../widgets/league_load_error.dart';
 
 // ─────────────────────────────────────────────────────────────────
 //  상태 enum
@@ -125,6 +126,22 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
   // ── DB 액션들 ──────────────────────────────────────────────────
 
   void _startLeague() async {
+    // 혼자서는 대회가 아니다. 서버도 같은 값으로 막지만(트리거), 눌러 놓고
+    // 오류를 보는 것보다 누르기 전에 알려 주는 편이 낫다.
+    final approved = ref
+            .read(leagueDetailProvider(widget.leagueId))
+            .valueOrNull
+            ?.participantsCount ??
+        0;
+    if (approved < kMinLeagueParticipants) {
+      AppSnackBar.warning(
+        context,
+        '참가자가 $kMinLeagueParticipants명 이상이어야 시작할 수 있어요. '
+        '(현재 $approved명)',
+      );
+      return;
+    }
+
     final confirmed = await showConfirmDialog(
       context,
       title: '대회 시작',
@@ -320,10 +337,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
 
     return leagueAsync.when(
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(
-        appBar: const AppAppBar(),
-        body: Center(child: Text('불러오기 실패: $e')),
-      ),
+      error: (e, _) => LeagueLoadError(error: e),
       data: (league) {
         final status = _statusFromString(league.status);
         final dateRange =
@@ -384,6 +398,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: AppButton(
+                    fullWidth: true,
                     label: '팀 관리',
                     variant: AppButtonVariant.outline,
                     onPressed: () =>

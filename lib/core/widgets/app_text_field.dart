@@ -31,6 +31,7 @@ class AppTextField extends StatelessWidget {
     this.onSubmitted,
     this.inputFormatters,
     this.focusNode,
+    this.textAlign = TextAlign.start,
   });
 
   final String? label;
@@ -52,6 +53,10 @@ class AppTextField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
   final List<TextInputFormatter>? inputFormatters;
+
+  /// 숫자처럼 짧은 값은 가운데로 둔다. 칸이 좁을 때 왼쪽 정렬이면
+  /// 값이 한쪽에 붙어 버튼 사이에서 비뚤어 보인다.
+  final TextAlign textAlign;
 
   /// 칸이 포커스를 얻었는지 바깥에서 알아야 할 때 넘긴다.
   /// 탭하는 순간 추천 목록을 띄우는 화면(리그 초대 등)이 쓴다.
@@ -78,6 +83,7 @@ class AppTextField extends StatelessWidget {
         TextFormField(
           controller: controller,
           focusNode: focusNode,
+          textAlign: textAlign,
           initialValue: initialValue,
           onChanged: onChanged,
           validator: validator,

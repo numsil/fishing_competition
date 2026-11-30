@@ -377,6 +377,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
             const SizedBox(height: 24),
 
             AppButton(
+              fullWidth: true,
               label: _isEdit ? '수정하기' : '등록하기',
               onPressed: _loading ? null : _submit,
               loading: _loading,

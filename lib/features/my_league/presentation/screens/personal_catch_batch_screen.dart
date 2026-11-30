@@ -275,6 +275,7 @@ class _PersonalCatchBatchScreenState
             ),
             const SizedBox(height: 24),
             AppButton(
+              fullWidth: true,
               label: _submitting
                   ? '등록 중 $_doneCount/${_entries.where((e) => e.isReady).length}'
                   : '$_readyCount건 등록하기',
