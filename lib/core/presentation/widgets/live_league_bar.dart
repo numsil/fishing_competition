@@ -5,6 +5,7 @@ import '../../../features/league/data/league_model.dart';
 import '../../router/app_router.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_icon_size.dart';
+import '../../theme/app_radius.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_tappable.dart';
@@ -33,7 +34,9 @@ class LiveLeagueBar extends StatelessWidget {
   final League league;
   final VoidCallback onTap;
 
-  static const double height = 44;
+  /// 하단 네비 위에 얹히는 높이. 모든 화면의 콘텐츠 영역이 이만큼 줄므로
+  /// 함부로 키우지 않는다. 52 는 안쪽 pill(32) + 상하 여백(10×2) 이다.
+  static const double height = 52;
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +73,31 @@ class LiveLeagueBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            Text('조과 등록',
-                style: AppTextStyles.label.copyWith(color: AppColors.textPrimary)),
-            const Icon(LucideIcons.chevronRight,
-                size: AppIconSize.sm, color: AppColors.textPrimary),
+            // 액션은 버튼처럼 보여야 눌린다. 10px label 을 본문색으로 두면
+            // 옆 리그 제목과 구분이 안 가 글자로 읽히고 아무도 누르지 않는다.
+            // 탭 영역은 이 pill 이 아니라 바 전체다 — 조준하지 않아도 눌린다.
+            Container(
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              decoration: BoxDecoration(
+                color: AppColors.accent,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    '조과 등록',
+                    style: AppTextStyles.bodySm.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.onAccent,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xxs),
+                  const Icon(LucideIcons.chevronRight,
+                      size: AppIconSize.sm, color: AppColors.onAccent),
+                ],
+              ),
+            ),
           ],
         ),
       ),
