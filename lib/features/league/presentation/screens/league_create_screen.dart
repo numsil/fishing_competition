@@ -195,6 +195,17 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       return;
     }
 
+    // 최대 참가자는 validator 로 끝나지 않는다. Form 이 감싼 ListView 가 화면 밖
+    // 자식을 언마운트하면 그 칸은 validate() 대상에서 빠지므로, 비어 있어도
+    // formValid 가 true 로 나온다. 컨트롤러 값으로 한 번 더 막아야
+    // int.parse('') 가 FormatException 으로 터지지 않는다.
+    final maxN = int.tryParse(_maxCtrl.text.trim());
+    if (maxN == null || maxN < 1) {
+      AppSnackBar.warning(context, '최대 참가자를 1명 이상 입력해주세요.');
+      await _scrollToFirstError();
+      return;
+    }
+
     setState(() => _submitting = true);
     try {
       if (_isEditMode) {
@@ -247,7 +258,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           startTime: _dateRange != null ? _applyTime(_dateRange!.start, _startTimeCtrl.text) : null,
           endTime: _dateRange != null ? _applyTime(_dateRange!.end, _endTimeCtrl.text) : null,
           entryFee: int.tryParse(_feeCtrl.text.replaceAll(',', '')) ?? 0,
-          maxParticipants: int.parse(_maxCtrl.text),
+          maxParticipants: maxN,
           fishTypes: '배스',
           rule: _rule,
           catchLimit: _catchLimit,
