@@ -215,7 +215,6 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
     }
     if (_items.isEmpty) {
       return EmptyState(
-        icon: LucideIcons.users,
         message: widget.type == FollowListType.followers
             ? '아직 팔로워가 없어요'
             : '팔로우한 사용자가 없어요',

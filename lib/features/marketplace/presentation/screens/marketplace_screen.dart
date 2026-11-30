@@ -136,7 +136,6 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                       child: SizedBox(
                         height: c.maxHeight,
                         child: EmptyState(
-                          icon: LucideIcons.shoppingBag,
                           message: widget.searchQuery.trim().isNotEmpty
                               ? '검색 결과가 없습니다.'
                               : '등록된 중고거래 상품이 없습니다.',

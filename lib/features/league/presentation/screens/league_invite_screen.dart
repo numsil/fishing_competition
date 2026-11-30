@@ -251,7 +251,6 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
                     child: EmptyState(
-                      icon: LucideIcons.mailOpen,
                       message: '보낸 초대가 없어요',
                       subColor: sub,
                     ),
