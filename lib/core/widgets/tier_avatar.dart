@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show PathMetric;
 import 'package:flutter/material.dart';
 import 'score_card.dart';
 import 'user_avatar.dart';
@@ -205,6 +206,15 @@ class _FancyFrame extends AnimatedWidget {
 }
 
 // ── Fancy Painter ─────────────────────────────────────────
+/// 티어 고리.
+///
+/// 네 겹이 같은 방향으로 함께 돈다 — 색띠, 그 위를 달리는 흰 불꽃, 테두리를
+/// 따라 도는 보석, 숨 쉬는 글로우.
+///
+/// 예전에는 보석이 고정이었다. 색띠만 돌고 보석은 제자리에 박혀 있어
+/// 고리가 보석 자리에서 토막 난 것처럼 보였다 — 도는 부분이 '짤려' 보인
+/// 원인이다. 지금은 보석도 테두리 위를 함께 돈다. 원 위에 좌표로 찍지 않고
+/// 테두리 선 자체를 따라가므로 모서리에서도 선을 벗어나지 않는다.
 class _FancyPainter extends CustomPainter {
   const _FancyPainter({
     required this.colors,
@@ -233,10 +243,12 @@ class _FancyPainter extends CustomPainter {
     final rr = _rrect(size);
     final rect = Offset.zero & size;
 
-    // 1. 외부 글로우 (정적)
+    // 1. 외부 글로우 — 한 바퀴에 두 번 숨 쉰다. 색띠의 밝은 지점이 둘이라
+    //    그 리듬에 맞춰야 번짐과 테두리가 따로 놀지 않는다.
+    final breath = 0.5 + 0.5 * sin(progress * 4 * pi);
     canvas.drawRRect(rr, Paint()
-      ..color = glow.withValues(alpha: 0.55)
-      ..maskFilter = MaskFilter.blur(BlurStyle.outer, bw * 2.0)
+      ..color = glow.withValues(alpha: 0.45 + 0.3 * breath)
+      ..maskFilter = MaskFilter.blur(BlurStyle.outer, bw * (1.8 + 0.8 * breath))
       ..style = PaintingStyle.stroke
       ..strokeWidth = bw);
 
@@ -258,38 +270,79 @@ class _FancyPainter extends CustomPainter {
       ..strokeWidth = bw
       ..style = PaintingStyle.stroke);
 
-    // 4. 보석 (정적)
-    _drawGems(canvas, size);
+    // 4. 테두리를 달리는 흰 불꽃과, 함께 도는 보석.
+    final metric = (Path()..addRRect(rr)).computeMetrics().first;
+    _drawSpark(canvas, metric);
+    _drawGems(canvas, metric);
   }
 
-  void _drawGems(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-    final r  = size.width / 2 - bw * 0.5;
+  /// 테두리 위를 달리는 흰 불꽃. 색띠만으로는 '밝은 쪽이 옮겨간다' 정도라
+  /// 한눈에 돈다고 읽히지 않는다. 또렷한 머리 하나가 있어야 눈이 따라간다.
+  void _drawSpark(Canvas canvas, PathMetric metric) {
+    const steps = 18;
+    final total = metric.length;
+    final tail = total * 0.16;
+    final head = progress * total;
+
+    for (var i = 0; i < steps; i++) {
+      final k = 1 - i / steps;
+      final seg = _segment(metric, total, head - tail * (i + 1) / steps,
+          head - tail * i / steps);
+      canvas.drawPath(seg, Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = bw * 0.55
+        ..strokeCap = i == 0 ? StrokeCap.round : StrokeCap.butt
+        ..color = Colors.white.withValues(alpha: k * k * 0.9));
+    }
+  }
+
+  /// 보석. 테두리 선 위를 같은 속도로 돈다.
+  void _drawGems(Canvas canvas, PathMetric metric) {
+    final total = metric.length;
     final gs = bw * 1.1;
 
-    for (int i = 0; i < gemCount; i++) {
-      final angle = (2 * pi * i / gemCount) - pi / 2;
-      final mx = cx + cos(angle) * r * 0.91;
-      final my = cy + sin(angle) * r * 0.91;
+    for (var i = 0; i < gemCount; i++) {
+      final at = ((i / gemCount + progress) % 1) * total;
+      final pos = metric.getTangentForOffset(at)?.position;
+      if (pos == null) continue;
+      final mx = pos.dx;
+      final my = pos.dy;
 
-      canvas.drawPath(_diamond(mx, my, gs + 0.5),
-          Paint()
-            ..color = Colors.black.withValues(alpha: 0.45)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5));
+      // 보석마다 다른 위상으로 반짝인다 — 전부 같이 커졌다 작아지면
+      // 고리 전체가 들썩이는 것처럼 보인다.
+      final twinkle =
+          1 + 0.22 * sin((progress * 2 + i / gemCount) * 2 * pi);
+      final s = gs * twinkle;
 
-      canvas.drawPath(_diamond(mx, my, gs + 0.3),
+      // 번짐은 한 프레임에 보석 수만큼 쌓인다. 레전드(8개)처럼 촘촘한
+      // 티어는 이미 충분히 밝으므로 생략해 랭킹 목록에서의 비용을 줄인다.
+      if (gemCount <= 4) {
+        canvas.drawCircle(Offset(mx, my), s * 1.6,
+            Paint()
+              ..color = gem.withValues(alpha: 0.35)
+              ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.7));
+      }
+
+      canvas.drawPath(_diamond(mx, my, s + 0.3),
           Paint()..color = glow.withValues(alpha: 0.6));
 
-      canvas.drawPath(_diamond(mx, my, gs),
-          Paint()..color = gem);
+      canvas.drawPath(_diamond(mx, my, s), Paint()..color = gem);
 
       canvas.drawCircle(
-        Offset(mx - gs * 0.15, my - gs * 0.3),
-        gs * 0.22,
+        Offset(mx - s * 0.15, my - s * 0.3),
+        s * 0.22,
         Paint()..color = Colors.white.withValues(alpha: 0.85),
       );
     }
+  }
+
+  /// 둘레 위의 [from]~[to] 구간. 0 을 넘어가면 끝에서 이어 붙인다.
+  Path _segment(PathMetric m, double total, double from, double to) {
+    if (from >= 0) return m.extractPath(from, to);
+    final wrapped = Path()
+      ..addPath(m.extractPath(total + from, total), Offset.zero);
+    if (to > 0) wrapped.addPath(m.extractPath(0, to), Offset.zero);
+    return wrapped;
   }
 
   Path _diamond(double x, double y, double s) => Path()

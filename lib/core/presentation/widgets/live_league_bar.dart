@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -30,7 +30,12 @@ bool hideLiveBarOn(String path, String leagueId) =>
     path.startsWith('${AppRoutes.league}/detail/$leagueId');
 
 /// 하단바 바로 위에 붙는 진행중 리그 바. MainScreen 전용.
-class LiveLeagueBar extends StatelessWidget {
+///
+/// 빛은 **바 테두리 전체**를 돈다. 처음엔 안쪽 '조과 등록' pill 에만
+/// 효과를 뒀는데, pill 안은 accent 한 색으로 꽉 차 있어 무엇을 올려도
+/// 묻혔고 크기도 작아 눈에 띄지 않았다. 바 전체 둘레는 화면 폭만큼 길고
+/// 어두운 배경과 맞닿아 있어 같은 밝기로도 훨씬 또렷하다.
+class LiveLeagueBar extends StatefulWidget {
   const LiveLeagueBar({super.key, required this.league, required this.onTap});
 
   final League league;
@@ -40,43 +45,165 @@ class LiveLeagueBar extends StatelessWidget {
   /// 함부로 키우지 않는다. 52 는 안쪽 pill(32) + 상하 여백(10×2) 이다.
   static const double height = 52;
 
+  /// 빛이 바 둘레를 한 바퀴 도는 시간.
+  static const Duration period = Duration(milliseconds: 3000);
+
+  @override
+  State<LiveLeagueBar> createState() => _LiveLeagueBarState();
+}
+
+class _LiveLeagueBarState extends State<LiveLeagueBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: LiveLeagueBar.period,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AppTappable(
-      onTap: onTap,
-      minHitSize: 0,
-      child: Container(
-        height: height,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-        // 테두리 대신 면 색으로 구분 (디자인 시스템 규칙).
-        color: Color.alphaBlend(
-          AppColors.live.withValues(alpha: 0.16),
-          AppColors.surface1,
-        ),
-        child: Row(
-          children: [
-            const _LiveDot(),
-            const SizedBox(width: AppSpacing.sm),
-            Text('LIVE', style: AppTextStyles.label.copyWith(color: AppColors.live)),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                league.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
-              ),
+    final bar = Container(
+      height: LiveLeagueBar.height,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      // 테두리 대신 면 색으로 구분 (디자인 시스템 규칙).
+      color: Color.alphaBlend(
+        AppColors.live.withValues(alpha: 0.16),
+        AppColors.surface1,
+      ),
+      child: Row(
+        children: [
+          const _LiveDot(),
+          const SizedBox(width: AppSpacing.sm),
+          Text('LIVE',
+              style: AppTextStyles.label.copyWith(color: AppColors.live)),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              widget.league.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style:
+                  AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary),
             ),
-            const SizedBox(width: AppSpacing.md),
-            // 액션은 버튼처럼 보여야 눌린다. 10px label 을 본문색으로 두면
-            // 옆 리그 제목과 구분이 안 가 글자로 읽히고 아무도 누르지 않는다.
-            // 탭 영역은 이 pill 이 아니라 바 전체다 — 조준하지 않아도 눌린다.
-            const _CatchPill(),
-          ],
-        ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          // 액션은 버튼처럼 보여야 눌린다. 10px label 을 본문색으로 두면
+          // 옆 리그 제목과 구분이 안 가 글자로 읽히고 아무도 누르지 않는다.
+          // 탭 영역은 이 pill 이 아니라 바 전체다 — 조준하지 않아도 눌린다.
+          const _CatchPill(),
+        ],
       ),
     );
+
+    // 손떨림·어지럼 때문에 애니메이션을 끈 사용자는 존중한다.
+    final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    return AppTappable(
+      onTap: widget.onTap,
+      minHitSize: 0,
+      child: reduceMotion
+          ? bar
+          : Stack(
+              children: [
+                bar,
+                // 빛은 글자 위를 지나가되 탭을 가로채면 안 된다.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedBuilder(
+                      animation: _c,
+                      builder: (context, _) => CustomPaint(
+                        painter: _RunningEdge(progress: _c.value),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+    );
   }
+}
+
+/// 바 둘레를 일정한 속도로 도는 빛 한 줄.
+///
+/// 각도로 도는 SweepGradient 를 쓰지 않는다. 바는 폭 390에 높이 52 로
+/// 납작해서, 같은 각도라도 긴 변에서는 수백 px 을 건너뛰고 짧은 변에서는
+/// 거의 제자리다 — 빛이 양끝에서 튕기듯 빨라진다. 둘레 길이를 직접 재서
+/// 같은 속도로 보낸다.
+class _RunningEdge extends CustomPainter {
+  _RunningEdge({required this.progress});
+
+  /// 0 → 1 이 한 바퀴.
+  final double progress;
+
+  /// 선 두께. 바 안쪽으로만 그린다 — 바깥으로 넘치면 아래 네비와 겹친다.
+  static const double _stroke = 2.5;
+
+  /// 꼬리 길이(px)와 꼬리를 나눠 그리는 토막 수. 토막마다 투명도를 낮춰
+  /// 혜성처럼 사그라들게 한다.
+  static const double _tail = 190;
+
+  /// 토막이 적으면 꼬리가 점선처럼 끊겨 보인다. 토막 사이를 둥근 캡으로
+  /// 메우지 않고 수를 늘려 잇는다 — 캡으로 메우면 토막마다 혹이 생긴다.
+  static const int _steps = 30;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRect((Offset.zero & size).deflate(_stroke / 2));
+    final metric = path.computeMetrics().first;
+    final total = metric.length;
+    final head = progress * total;
+
+    for (var i = 0; i < _steps; i++) {
+      final from = head - _tail * (i + 1) / _steps;
+      final to = head - _tail * i / _steps;
+      // 머리는 흰색에 가깝고 꼬리로 갈수록 빠르게 사그라든다.
+      final k = 1 - i / _steps;
+      final alpha = k * k * 0.95;
+      final seg = _segment(metric, total, from, to);
+
+      // 번짐을 먼저 깔아 두께감을 준다. 선 하나만 그으면 가늘어 보인다.
+      canvas.drawPath(
+        seg,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _stroke * 2.2
+          ..color = AppColors.live.withValues(alpha: alpha * 0.5)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawPath(
+        seg,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = _stroke
+          // 머리만 둥글게. 꼬리 토막까지 둥글면 이음매마다 혹이 생긴다.
+          ..strokeCap = i == 0 ? StrokeCap.round : StrokeCap.butt
+          ..color = AppColors.textPrimary.withValues(alpha: alpha),
+      );
+    }
+  }
+
+  /// 둘레 위의 [from]~[to] 구간. 0 을 넘어가면 끝에서 이어 붙인다.
+  Path _segment(PathMetric m, double total, double from, double to) {
+    if (from >= 0) return m.extractPath(from, to);
+    final wrapped = Path()..addPath(m.extractPath(total + from, total), Offset.zero);
+    if (to > 0) wrapped.addPath(m.extractPath(0, to), Offset.zero);
+    return wrapped;
+  }
+
+  @override
+  bool shouldRepaint(_RunningEdge old) => old.progress != progress;
 }
 
 /// 숨 쉬듯 깜빡이는 LIVE 점.
@@ -161,53 +288,19 @@ class _LiveDotState extends State<_LiveDot>
   }
 }
 
-/// 테두리를 빛이 한 바퀴 도는 '조과 등록' pill.
+/// '조과 등록' pill. 움직이지 않는다.
 ///
-/// 이 바는 모든 화면 하단에 항상 떠 있다. 그래서 크기도 위치도 바꾸지
-/// 않는다 — 키웠다 줄이면 옆 리그 제목과의 간격이 매 프레임 달라져 줄
-/// 전체가 들썩인다.
-///
-/// 움직임은 테두리에만 둔다. 앞서 쓴 두 가지는 전부 버튼 **안**이었고,
-/// 안쪽은 accent 한 색으로 꽉 차 있어 무엇을 올려도 묻혔다 — 바깥 발광은
-/// 바 배경(LIVE 16% 틴트)에 묻혔고, 지나가는 흰 빛띠는 accent 위에서
-/// 대비가 나지 않았다. 테두리는 버튼과 배경이 맞닿는 선이라 같은 밝기로도
-/// 훨씬 또렷하다.
-class _CatchPill extends StatefulWidget {
+/// 움직임은 바 테두리가 맡는다. pill 까지 함께 움직이면 좁은 바 안에서
+/// 두 가지가 각자 깜빡여 어디를 봐야 할지 알 수 없다.
+class _CatchPill extends StatelessWidget {
   const _CatchPill();
 
   static const double _height = 32;
 
-  /// 빛이 한 바퀴 도는 시간. 쉬는 구간은 없다 — 테두리 한 줄이라
-  /// 계속 돌아도 글을 읽는 데 거슬리지 않는다.
-  static const Duration _period = Duration(milliseconds: 2000);
-
-  @override
-  State<_CatchPill> createState() => _CatchPillState();
-}
-
-class _CatchPillState extends State<_CatchPill>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: _CatchPill._period,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _c.repeat();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final pill = Container(
-      height: _CatchPill._height,
+    return Container(
+      height: _height,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.accent,
@@ -228,84 +321,5 @@ class _CatchPillState extends State<_CatchPill>
         ],
       ),
     );
-
-    // 동작 줄이기를 켠 사용자에게는 도는 빛 없이 버튼만 보인다.
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return pill;
-
-    return Stack(
-      children: [
-        pill,
-        // 테두리는 글자 위를 지나가되 탭을 가로채면 안 된다.
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _c,
-              builder: (context, _) => CustomPaint(
-                painter: _RunningBorder(progress: _c.value),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
-}
-
-/// pill 테두리를 한 바퀴 도는 빛.
-///
-/// 꼬리를 남기며 도는 혜성 하나다. 테두리 전체를 균일하게 밝히면 그냥
-/// 두꺼운 외곽선으로 보여 움직임이 읽히지 않는다.
-class _RunningBorder extends CustomPainter {
-  _RunningBorder({required this.progress});
-
-  /// 0 → 1 이 한 바퀴.
-  final double progress;
-
-  /// 선 두께. 1 은 얇아서 바 배경에 섞이고, 3 은 버튼이 테두리에 먹힌다.
-  static const double _stroke = 2;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    // 선의 가운데가 버튼 경계에 놓이도록 반만 들인다.
-    final rrect = RRect.fromRectAndRadius(
-      rect.deflate(_stroke / 2),
-      Radius.circular(size.height / 2),
-    );
-
-    // 바탕 테두리: 빛이 지나가지 않는 동안에도 '테두리가 있다' 는 것이
-    // 보여야 도는 빛이 한 줄 위를 달리는 것으로 읽힌다.
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _stroke
-        ..color = AppColors.textPrimary.withValues(alpha: 0.22),
-    );
-
-    // 혜성: 꼬리(투명)에서 머리(거의 흰색)로 차오르다 바로 끊긴다.
-    final shader = SweepGradient(
-      colors: [
-        AppColors.textPrimary.withValues(alpha: 0),
-        AppColors.textPrimary.withValues(alpha: 0),
-        AppColors.textPrimary.withValues(alpha: 0.55),
-        AppColors.textPrimary.withValues(alpha: 0.95),
-        AppColors.textPrimary.withValues(alpha: 0),
-      ],
-      stops: const [0.0, 0.52, 0.86, 0.97, 1.0],
-      transform: GradientRotation(2 * pi * progress),
-    ).createShader(rect);
-
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _stroke
-        ..strokeCap = StrokeCap.round
-        ..shader = shader,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RunningBorder old) => old.progress != progress;
 }
