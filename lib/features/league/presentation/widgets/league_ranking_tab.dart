@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../data/league_model.dart';
@@ -52,19 +53,15 @@ class LeagueRankingTab extends ConsumerWidget {
     return ref.watch(leagueRankingProvider(league.id)).when(
       data: (entries) {
         if (entries.isEmpty) {
-          return Center(
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(LucideIcons.fish, size: 48,
-                  color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
-              const SizedBox(height: 12),
-              Text(preStart ? '아직 참가자가 없습니다' : '아직 조과 기록이 없습니다',
-                  style: AppTextStyles.body.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
-              if (showRegisterHint && league.status == 'in_progress') ...[
-                const SizedBox(height: 8),
-                Text('아래 버튼으로 첫 조과를 등록해보세요!',
-                    style: AppTextStyles.bodySm.copyWith(color: accent, fontWeight: FontWeight.w600)),
-              ],
-            ]),
+          return EmptyState(
+            message: preStart ? '아직 참가자가 없습니다' : '아직 조과 기록이 없습니다',
+            subColor:
+                isDark ? AppColors.textSecondary : AppColors.lightTextSub,
+            footer: showRegisterHint && league.status == 'in_progress'
+                ? Text('아래 버튼으로 첫 조과를 등록해보세요!',
+                    style: AppTextStyles.bodySm
+                        .copyWith(color: accent, fontWeight: FontWeight.w600))
+                : null,
           );
         }
         return RefreshIndicator(

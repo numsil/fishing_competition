@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/utils/address_utils.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/league_repository.dart';
@@ -227,25 +228,11 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
             // ── 조과 목록 ─────────────────────────────────
             if (posts.isEmpty)
               SliverFillRemaining(
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(LucideIcons.fish,
-                          size: 48,
-                          color: context.isDark
-                              ? AppColors.textSecondary
-                              : AppColors.lightTextSub),
-                      const SizedBox(height: 12),
-                      Text(
-                        '등록된 조과가 없습니다',
-                        style: TextStyle(
-                            color: context.isDark
-                                ? AppColors.textSecondary
-                                : AppColors.lightTextSub),
-                      ),
-                    ],
-                  ),
+                child: EmptyState(
+                  message: '등록된 조과가 없습니다',
+                  subColor: context.isDark
+                      ? AppColors.textSecondary
+                      : AppColors.lightTextSub,
                 ),
               )
             else

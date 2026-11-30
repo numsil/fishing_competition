@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _byArea = <String, int>{
   'dm': 1,
   'feed': 7,
-  'league': 12,
+  'league': 10,
   'marketplace': 1,
   'my_league': 6,
   'notifications': 1,

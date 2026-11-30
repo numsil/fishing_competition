@@ -450,9 +450,18 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
             const SizedBox(
               height: 160,
               child: EmptyState(
-                icon: LucideIcons.fish,
+                icon: LucideIcons.shoppingBag,
                 message: '아직 게시물이 없어요',
                 subMessage: '첫 번째 조과를 기록해보세요',
+                subColor: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            // icon 을 생략하면 NAKSTAR 워드마크가 들어간다.
+            const SizedBox(
+              height: 160,
+              child: EmptyState(
+                message: '아직 참가자가 없습니다',
                 subColor: AppColors.textSecondary,
               ),
             ),
