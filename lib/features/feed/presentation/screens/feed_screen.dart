@@ -735,6 +735,12 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
     final bgColor = isDark ? AppColors.bg : Colors.white;
     final commentCount = p.commentsCount;
     final hashTags = extractHashtags(p.caption);
+    // 아이디와 장소는 둘 다 메타다. 닉네임 밑에 각각 한 줄씩 쌓으면 헤더가
+    // 세 줄이 되고, 같은 크기라 뭐가 이름인지 안 읽힌다. 한 줄로 합친다.
+    final metaLine = [
+      if (p.userKey.isNotEmpty) '@${p.userKey}',
+      if (p.location != null && p.location!.isNotEmpty) p.location!,
+    ].join(' · ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -761,18 +767,21 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Text(
-                            p.username,
-                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ],
+                      // 이름은 본문보다 커야 이름으로 읽힌다. 긴 닉네임·장소가
+                      // 들어와도 넘치지 않게 둘 다 한 줄로 자른다.
+                      Text(
+                        p.username,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      if (p.userKey.isNotEmpty)
-                        Text('@${p.userKey}', style: AppTextStyles.bodySm.copyWith(color: subColor)),
-                      if (p.location != null)
-                        Text(p.location!, style: AppTextStyles.bodySm.copyWith(color: subColor)),
+                      if (metaLine.isNotEmpty)
+                        Text(
+                          metaLine,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodySm.copyWith(color: subColor),
+                        ),
                     ],
                   ),
                 ),
@@ -797,9 +806,11 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
                 if (p.length != null) ...[
                   Icon(LucideIcons.ruler, size: AppIconSize.xs, color: accent),
                   const SizedBox(width: 4),
+                  // 길이가 이 카드의 주 수치다. 무게·마릿수는 곁들이라
+                  // 한 단 작게 둬서 눈이 먼저 길이에 간다.
                   Text(
                     '${p.length!.toStringAsFixed(1)}cm',
-                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: accent),
                   ),
                   const SizedBox(width: 12),
                 ],
@@ -899,14 +910,16 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
             child: Text.rich(
               TextSpan(
                 children: [
+                  // 캡션은 카드의 본문이다. 메타(13)와 같은 크기면
+                  // 읽을 것과 곁들이가 구분되지 않는다.
                   TextSpan(
                     text: p.username,
-                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const TextSpan(text: '  '),
                   TextSpan(
                     text: _stripHashtags(p.caption!),
-                    style: AppTextStyles.bodySm,
+                    style: AppTextStyles.body,
                   ),
                 ],
               ),
@@ -921,7 +934,7 @@ class _InstaPostState extends ConsumerState<_InstaPost> {
             padding: const EdgeInsets.fromLTRB(16, 3, 16, 0),
             child: Text(
               hashTags.join('  '),
-              style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.info : AppColors.info),
+              style: AppTextStyles.bodySm.copyWith(color: AppColors.info),
             ),
           ),
 
