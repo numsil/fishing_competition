@@ -208,13 +208,18 @@ class _FancyFrame extends AnimatedWidget {
 // ── Fancy Painter ─────────────────────────────────────────
 /// 티어 고리.
 ///
-/// 네 겹이 같은 방향으로 함께 돈다 — 색띠, 그 위를 달리는 흰 불꽃, 테두리를
-/// 따라 도는 보석, 숨 쉬는 글로우.
+/// 세 겹이 같은 방향으로 함께 돈다 — 색띠, 테두리를 따라 도는 보석,
+/// 숨 쉬는 글로우.
 ///
 /// 예전에는 보석이 고정이었다. 색띠만 돌고 보석은 제자리에 박혀 있어
-/// 고리가 보석 자리에서 토막 난 것처럼 보였다 — 도는 부분이 '짤려' 보인
-/// 원인이다. 지금은 보석도 테두리 위를 함께 돈다. 원 위에 좌표로 찍지 않고
-/// 테두리 선 자체를 따라가므로 모서리에서도 선을 벗어나지 않는다.
+/// 고리가 보석 자리에서 토막 난 것처럼 보였다. 지금은 보석도 테두리 위를
+/// 함께 돈다. 원 위에 좌표로 찍지 않고 테두리 선 자체를 따라가므로
+/// 모서리에서도 선을 벗어나지 않는다.
+///
+/// **여기에 '달리는 흰 불꽃' 같은 걸 덧그리지 않는다.** 한 번 넣어 봤다가
+/// 걷어냈다 — 랭킹 목록의 아바타는 반지름 19, 둘레가 150px 뿐이라 둘레의
+/// 몇 %로 잡은 꼬리가 한 변을 통째로 덮고 끝이 뚝 끊겼다. 고리가 반쯤
+/// 잘려 보이는 원인이었다. 움직임은 색띠와 보석만으로 충분하다.
 class _FancyPainter extends CustomPainter {
   const _FancyPainter({
     required this.colors,
@@ -270,30 +275,9 @@ class _FancyPainter extends CustomPainter {
       ..strokeWidth = bw
       ..style = PaintingStyle.stroke);
 
-    // 4. 테두리를 달리는 흰 불꽃과, 함께 도는 보석.
+    // 4. 테두리를 따라 함께 도는 보석.
     final metric = (Path()..addRRect(rr)).computeMetrics().first;
-    _drawSpark(canvas, metric);
     _drawGems(canvas, metric);
-  }
-
-  /// 테두리 위를 달리는 흰 불꽃. 색띠만으로는 '밝은 쪽이 옮겨간다' 정도라
-  /// 한눈에 돈다고 읽히지 않는다. 또렷한 머리 하나가 있어야 눈이 따라간다.
-  void _drawSpark(Canvas canvas, PathMetric metric) {
-    const steps = 18;
-    final total = metric.length;
-    final tail = total * 0.16;
-    final head = progress * total;
-
-    for (var i = 0; i < steps; i++) {
-      final k = 1 - i / steps;
-      final seg = _segment(metric, total, head - tail * (i + 1) / steps,
-          head - tail * i / steps);
-      canvas.drawPath(seg, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = bw * 0.55
-        ..strokeCap = i == 0 ? StrokeCap.round : StrokeCap.butt
-        ..color = Colors.white.withValues(alpha: k * k * 0.9));
-    }
   }
 
   /// 보석. 테두리 선 위를 같은 속도로 돈다.
@@ -334,15 +318,6 @@ class _FancyPainter extends CustomPainter {
         Paint()..color = Colors.white.withValues(alpha: 0.85),
       );
     }
-  }
-
-  /// 둘레 위의 [from]~[to] 구간. 0 을 넘어가면 끝에서 이어 붙인다.
-  Path _segment(PathMetric m, double total, double from, double to) {
-    if (from >= 0) return m.extractPath(from, to);
-    final wrapped = Path()
-      ..addPath(m.extractPath(total + from, total), Offset.zero);
-    if (to > 0) wrapped.addPath(m.extractPath(0, to), Offset.zero);
-    return wrapped;
   }
 
   Path _diamond(double x, double y, double s) => Path()

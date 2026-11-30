@@ -1,4 +1,4 @@
-import 'dart:ui' show PathMetric;
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -31,10 +31,15 @@ bool hideLiveBarOn(String path, String leagueId) =>
 
 /// 하단바 바로 위에 붙는 진행중 리그 바. MainScreen 전용.
 ///
-/// 빛은 **바 테두리 전체**를 돈다. 처음엔 안쪽 '조과 등록' pill 에만
-/// 효과를 뒀는데, pill 안은 accent 한 색으로 꽉 차 있어 무엇을 올려도
-/// 묻혔고 크기도 작아 눈에 띄지 않았다. 바 전체 둘레는 화면 폭만큼 길고
-/// 어두운 배경과 맞닿아 있어 같은 밝기로도 훨씬 또렷하다.
+/// 바 **배경 전체**가 숨 쉬듯 깜빡인다.
+///
+/// 둘레를 도는 빛도 써 봤지만 정신 사나웠다. 이 바는 모든 화면 하단에
+/// 쉬지 않고 떠 있어서, 눈이 따라가게 만드는 움직임(도는 것, 지나가는 것)은
+/// 글을 읽는 내내 시야 구석을 끈다. 밝기만 오르내리면 '저기 뭔가 켜져
+/// 있다' 는 신호는 남으면서 눈이 따라갈 것이 없다.
+///
+/// 왼쪽 LIVE 점과 **같은 주기**로 함께 밝아졌다 어두워진다. 주기가 다르면
+/// 둘이 어긋나며 맥놀이가 생겨 오히려 산만하다.
 class LiveLeagueBar extends StatefulWidget {
   const LiveLeagueBar({super.key, required this.league, required this.onTap});
 
@@ -45,8 +50,8 @@ class LiveLeagueBar extends StatefulWidget {
   /// 함부로 키우지 않는다. 52 는 안쪽 pill(32) + 상하 여백(10×2) 이다.
   static const double height = 52;
 
-  /// 빛이 바 둘레를 한 바퀴 도는 시간.
-  static const Duration period = Duration(milliseconds: 3000);
+  /// 한 번 밝아졌다 어두워지는 데 걸리는 시간. LIVE 점도 같은 값을 쓴다.
+  static const Duration period = Duration(milliseconds: 1600);
 
   @override
   State<LiveLeagueBar> createState() => _LiveLeagueBarState();
@@ -117,14 +122,20 @@ class _LiveLeagueBarState extends State<LiveLeagueBar>
           : Stack(
               children: [
                 bar,
-                // 빛은 글자 위를 지나가되 탭을 가로채면 안 된다.
+                // 덧칠은 글자 위에 얹히되 탭을 가로채면 안 된다.
                 Positioned.fill(
                   child: IgnorePointer(
                     child: AnimatedBuilder(
                       animation: _c,
-                      builder: (context, _) => CustomPaint(
-                        painter: _RunningEdge(progress: _c.value),
-                      ),
+                      builder: (context, _) {
+                        // 0 → 1 → 0. 사인이라 켜지고 꺼지는 순간이
+                        // 뾰족하지 않다 — 네온사인처럼 깜빡이면 거슬린다.
+                        final breath = (1 - cos(_c.value * 2 * pi)) / 2;
+                        return ColoredBox(
+                          color: AppColors.live
+                              .withValues(alpha: 0.14 * breath),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -132,78 +143,6 @@ class _LiveLeagueBarState extends State<LiveLeagueBar>
             ),
     );
   }
-}
-
-/// 바 둘레를 일정한 속도로 도는 빛 한 줄.
-///
-/// 각도로 도는 SweepGradient 를 쓰지 않는다. 바는 폭 390에 높이 52 로
-/// 납작해서, 같은 각도라도 긴 변에서는 수백 px 을 건너뛰고 짧은 변에서는
-/// 거의 제자리다 — 빛이 양끝에서 튕기듯 빨라진다. 둘레 길이를 직접 재서
-/// 같은 속도로 보낸다.
-class _RunningEdge extends CustomPainter {
-  _RunningEdge({required this.progress});
-
-  /// 0 → 1 이 한 바퀴.
-  final double progress;
-
-  /// 선 두께. 바 안쪽으로만 그린다 — 바깥으로 넘치면 아래 네비와 겹친다.
-  static const double _stroke = 2.5;
-
-  /// 꼬리 길이(px)와 꼬리를 나눠 그리는 토막 수. 토막마다 투명도를 낮춰
-  /// 혜성처럼 사그라들게 한다.
-  static const double _tail = 190;
-
-  /// 토막이 적으면 꼬리가 점선처럼 끊겨 보인다. 토막 사이를 둥근 캡으로
-  /// 메우지 않고 수를 늘려 잇는다 — 캡으로 메우면 토막마다 혹이 생긴다.
-  static const int _steps = 30;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..addRect((Offset.zero & size).deflate(_stroke / 2));
-    final metric = path.computeMetrics().first;
-    final total = metric.length;
-    final head = progress * total;
-
-    for (var i = 0; i < _steps; i++) {
-      final from = head - _tail * (i + 1) / _steps;
-      final to = head - _tail * i / _steps;
-      // 머리는 흰색에 가깝고 꼬리로 갈수록 빠르게 사그라든다.
-      final k = 1 - i / _steps;
-      final alpha = k * k * 0.95;
-      final seg = _segment(metric, total, from, to);
-
-      // 번짐을 먼저 깔아 두께감을 준다. 선 하나만 그으면 가늘어 보인다.
-      canvas.drawPath(
-        seg,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = _stroke * 2.2
-          ..color = AppColors.live.withValues(alpha: alpha * 0.5)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-      );
-      canvas.drawPath(
-        seg,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = _stroke
-          // 머리만 둥글게. 꼬리 토막까지 둥글면 이음매마다 혹이 생긴다.
-          ..strokeCap = i == 0 ? StrokeCap.round : StrokeCap.butt
-          ..color = AppColors.textPrimary.withValues(alpha: alpha),
-      );
-    }
-  }
-
-  /// 둘레 위의 [from]~[to] 구간. 0 을 넘어가면 끝에서 이어 붙인다.
-  Path _segment(PathMetric m, double total, double from, double to) {
-    if (from >= 0) return m.extractPath(from, to);
-    final wrapped = Path()..addPath(m.extractPath(total + from, total), Offset.zero);
-    if (to > 0) wrapped.addPath(m.extractPath(0, to), Offset.zero);
-    return wrapped;
-  }
-
-  @override
-  bool shouldRepaint(_RunningEdge old) => old.progress != progress;
 }
 
 /// 숨 쉬듯 깜빡이는 LIVE 점.
@@ -226,9 +165,10 @@ class _LiveDot extends StatefulWidget {
 
 class _LiveDotState extends State<_LiveDot>
     with SingleTickerProviderStateMixin {
+  // 바 배경과 같은 주기로 숨 쉰다 — 어긋나면 맥놀이가 생겨 산만하다.
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1500),
+    duration: LiveLeagueBar.period,
   );
 
   @override
