@@ -8,6 +8,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../widgets/post_image_carousel.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../auth/data/auth_repository.dart';
@@ -48,6 +49,14 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   late final TextEditingController _searchCtrl;
   // 검색칸을 탭했는데 아직 아무것도 안 쳤으면 팔로잉을 깔아 준다.
   final _searchFocus = FocusNode();
+
+  /// 팔로잉 목록을 검색칸 바로 아래에 띄우기 위한 연결과 제어기.
+  ///
+  /// 예전에는 피드 전체를 목록으로 갈아끼웠다(SliverFillRemaining). 칸을
+  /// 탭하기만 해도 보던 글이 사라져, 취소하려면 다시 바깥을 눌러야 했다.
+  /// 지금은 글 위로 떠오르므로 뒤가 그대로 보이고, 아무 데나 누르면 닫힌다.
+  final _followLink = LayerLink();
+  final _followPanel = OverlayPortalController();
   late final ScrollController _scrollCtrl;
 
   /// 팔로잉을 보여줄 때인가 — 검색칸에 들어와 있고 입력은 비었을 때.
@@ -65,7 +74,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_onTabChanged);
     _searchCtrl = TextEditingController();
-    _searchFocus.addListener(() => setState(() {}));
+    _searchFocus.addListener(() {
+      _syncFollowPanel();
+      setState(() {});
+    });
     _scrollCtrl = ScrollController()..addListener(_onScroll);
   }
 
@@ -197,20 +209,36 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
     });
   }
 
-  void _onSearchChanged(String value) => setState(() {
-        _searchQuery = value;
-      });
+  /// 떠 있어야 할 때만 떠 있게 맞춘다. 조건은 [_showFollowingPicker] 하나다.
+  void _syncFollowPanel() {
+    if (_showFollowingPicker) {
+      _followPanel.show();
+    } else {
+      _followPanel.hide();
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value;
+    });
+    // 한 글자라도 치면 팔로잉은 접고 검색 결과를 본다.
+    _syncFollowPanel();
+  }
 
   void _onSearchClear() {
     _searchCtrl.clear();
     setState(() {
       _searchQuery = '';
     });
+    _syncFollowPanel();
   }
 
   // 피드/중고거래 상단 검색 입력 바 (그 자리에서 바로 입력)
   // [trailing]을 주면 검색창을 줄이고 오른쪽에 버튼을 배치(중고거래 보기 토글 등).
-  Widget _buildSearchBar(BuildContext context, {Widget? trailing}) {
+  // [followingOverlay]를 주면 칸 바로 아래에 팔로잉 목록을 띄운다 (피드 탭만).
+  Widget _buildSearchBar(BuildContext context,
+      {Widget? trailing, bool followingOverlay = false}) {
     final isDark = context.isDark;
     final hint = isDark ? const Color(0xFF888888) : const Color(0xFFAAAAAA);
     final field = Container(
@@ -251,17 +279,79 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
         ],
       ),
     );
+    final anchored = followingOverlay
+        ? CompositedTransformTarget(
+            link: _followLink,
+            child: OverlayPortal(
+              controller: _followPanel,
+              overlayChildBuilder: _buildFollowingOverlay,
+              child: field,
+            ),
+          )
+        : field;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
       child: trailing == null
-          ? field
+          ? anchored
           : Row(
               children: [
-                Expanded(child: field),
+                Expanded(child: anchored),
                 const SizedBox(width: 8),
                 trailing,
               ],
             ),
+    );
+  }
+
+  /// 검색칸 아래로 떠오르는 팔로잉 패널.
+  ///
+  /// 폭은 칸과 같게 직접 맞춘다 (검색바 좌우 패딩 12 × 2). 오버레이는
+  /// 화면 전체를 덮으므로 앵커의 폭을 물려받지 않는다.
+  Widget _buildFollowingOverlay(BuildContext context) {
+    final isDark = context.isDark;
+    final width = MediaQuery.of(context).size.width - 24;
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          // 버튼이 아니라 '여기 말고 다른 곳을 건드렸다' 는 신호를 받는
+          // 자리라 AppTappable 의 최소 히트영역·눌림 축소가 맞지 않는다.
+          // 손이 닿는 순간 닫는다 — 떼기를 기다리면 피드를 넘기려던
+          // 손짓에서 패널이 남아 글을 가린다.
+          // 제스처 예외: 패널 바깥을 눌러 닫는 투명 배리어.
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTapDown: (_) => _searchFocus.unfocus(),
+          ),
+        ),
+        CompositedTransformFollower(
+          link: _followLink,
+          targetAnchor: Alignment.bottomLeft,
+          followerAnchor: Alignment.topLeft,
+          offset: const Offset(0, 8),
+          child: SizedBox(
+            width: width,
+            child: Material(
+              elevation: 8,
+              borderRadius: AppRadius.brMd,
+              color: isDark ? AppColors.surface1 : AppColors.lightSurface,
+              clipBehavior: Clip.antiAlias,
+              child: ConstrainedBox(
+                // 키보드가 올라와 있어도 뒤의 피드가 보일 만큼만 차지한다.
+                constraints: const BoxConstraints(maxHeight: 300),
+                child: _FollowingSearchPicker(
+                  onPick: (userKey) {
+                    _searchCtrl.text = userKey;
+                    _onSearchChanged(userKey);
+                    _searchFocus.unfocus();
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -341,19 +431,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
             // 검색바: 피드 최상단에만 (스크롤하면 함께 사라짐)
-            SliverToBoxAdapter(child: _buildSearchBar(context)),
-            if (_showFollowingPicker)
-              SliverFillRemaining(
-                hasScrollBody: true,
-                child: _FollowingSearchPicker(
-                  onPick: (userKey) {
-                    _searchCtrl.text = userKey;
-                    _onSearchChanged(userKey);
-                    _searchFocus.unfocus();
-                  },
-                ),
-              )
-            else
+            SliverToBoxAdapter(
+                child: _buildSearchBar(context, followingOverlay: true)),
             ...ref.watch(feedPostsProvider).when(
               data: (posts) {
                 final filtered = filterPosts(posts, _searchQuery);
@@ -1614,23 +1693,36 @@ class _FollowingSearchPicker extends ConsumerWidget {
     final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final async = ref.watch(myFollowingsForFeedProvider);
 
+    // 패널은 내용만큼만 높아야 한다. Center 를 쓰면 한 줄짜리 안내에도
+    // 패널이 최대 높이까지 늘어나 뒤의 피드를 덮는다.
+    Widget note(String msg) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          child: Text(msg,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.bodySm.copyWith(color: sub)),
+        );
+
     return async.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      // 곁들이다. 못 불러왔다고 검색을 막지 않는다.
-      error: (_, __) => const SizedBox.shrink(),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      ),
+      // 못 불러왔다고 검색을 막지는 않는다. 다만 빈 패널을 띄워 두면
+      // '눌러도 아무 일이 없다' 로 보이므로 이유를 적는다.
+      error: (_, __) => note('팔로잉을 불러오지 못했어요.\n이름으로 검색해보세요.'),
       data: (list) {
         if (list.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text('팔로우한 사람이 없습니다.\n이름을 검색해보세요.',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.bodySm.copyWith(color: sub)),
-            ),
-          );
+          return note('팔로우한 사람이 없습니다.\n이름을 검색해보세요.');
         }
         return ListView.builder(
-          padding: const EdgeInsets.only(top: 4, bottom: 24),
+          shrinkWrap: true,
+          padding: const EdgeInsets.symmetric(vertical: 6),
           itemCount: list.length + 1,
           itemBuilder: (context, i) {
             if (i == 0) {

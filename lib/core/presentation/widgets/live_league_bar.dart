@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -159,27 +161,25 @@ class _LiveDotState extends State<_LiveDot>
   }
 }
 
-/// 빛이 한 번씩 스쳐 지나가는 '조과 등록' pill.
+/// 테두리를 빛이 한 바퀴 도는 '조과 등록' pill.
 ///
-/// 이 바는 모든 화면 하단에 항상 떠 있다. 그래서 쉬지 않고 움직이면 글을
-/// 읽는 내내 시야 구석에서 거슬린다. 3초에 한 번, 0.8초 동안만 흰 빛띠가
-/// 왼쪽에서 오른쪽으로 지나가고 나머지 시간에는 완전히 멈춰 있다.
+/// 이 바는 모든 화면 하단에 항상 떠 있다. 그래서 크기도 위치도 바꾸지
+/// 않는다 — 키웠다 줄이면 옆 리그 제목과의 간격이 매 프레임 달라져 줄
+/// 전체가 들썩인다.
 ///
-/// 크기도 위치도 바뀌지 않는다. 키웠다 줄이면 옆 리그 제목과의 간격이 매
-/// 프레임 달라져 줄 전체가 들썩인다.
-///
-/// 앞서 쓰던 바깥 발광은 걷어냈다. 바 배경이 LIVE 16% 틴트라 붉고 어두워
-/// 초록 번짐이 묻혔고, 번지는 그림자 자체가 또렷하지 않았다.
+/// 움직임은 테두리에만 둔다. 앞서 쓴 두 가지는 전부 버튼 **안**이었고,
+/// 안쪽은 accent 한 색으로 꽉 차 있어 무엇을 올려도 묻혔다 — 바깥 발광은
+/// 바 배경(LIVE 16% 틴트)에 묻혔고, 지나가는 흰 빛띠는 accent 위에서
+/// 대비가 나지 않았다. 테두리는 버튼과 배경이 맞닿는 선이라 같은 밝기로도
+/// 훨씬 또렷하다.
 class _CatchPill extends StatefulWidget {
   const _CatchPill();
 
   static const double _height = 32;
 
-  /// 한 바퀴 = 빛이 지나가는 시간 + 쉬는 시간.
-  static const Duration _period = Duration(milliseconds: 3800);
-
-  /// 그중 빛이 실제로 지나가는 몫.
-  static const double _sweepPortion = 0.8 / 3.8;
+  /// 빛이 한 바퀴 도는 시간. 쉬는 구간은 없다 — 테두리 한 줄이라
+  /// 계속 돌아도 글을 읽는 데 거슬리지 않는다.
+  static const Duration _period = Duration(milliseconds: 2000);
 
   @override
   State<_CatchPill> createState() => _CatchPillState();
@@ -229,60 +229,83 @@ class _CatchPillState extends State<_CatchPill>
       ),
     );
 
-    // 동작 줄이기를 켠 사용자에게는 빛 없이 버튼만 보인다.
+    // 동작 줄이기를 켠 사용자에게는 도는 빛 없이 버튼만 보인다.
     if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return pill;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      child: Stack(
-        children: [
-          pill,
-          // 빛띠는 글자 위를 지나가되 탭을 가로채면 안 된다.
-          Positioned.fill(
-            child: IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (context, _) {
-                  final t = _c.value / _CatchPill._sweepPortion;
-                  if (t > 1) return const SizedBox.shrink(); // 쉬는 구간
-                  return _Sweep(progress: Curves.easeInOut.transform(t));
-                },
+    return Stack(
+      children: [
+        pill,
+        // 테두리는 글자 위를 지나가되 탭을 가로채면 안 된다.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) => CustomPaint(
+                painter: _RunningBorder(progress: _c.value),
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-/// 왼쪽 밖에서 오른쪽 밖으로 비스듬히 지나가는 흰 빛띠.
-class _Sweep extends StatelessWidget {
-  const _Sweep({required this.progress});
+/// pill 테두리를 한 바퀴 도는 빛.
+///
+/// 꼬리를 남기며 도는 혜성 하나다. 테두리 전체를 균일하게 밝히면 그냥
+/// 두꺼운 외곽선으로 보여 움직임이 읽히지 않는다.
+class _RunningBorder extends CustomPainter {
+  _RunningBorder({required this.progress});
 
-  /// 0 = 왼쪽 밖, 1 = 오른쪽 밖.
+  /// 0 → 1 이 한 바퀴.
   final double progress;
 
+  /// 선 두께. 1 은 얇아서 바 배경에 섞이고, 3 은 버튼이 테두리에 먹힌다.
+  static const double _stroke = 2;
+
   @override
-  Widget build(BuildContext context) {
-    // -1 → 1 로 옮기면 버튼 폭의 두 배를 지나간다. 양 끝에서 완전히
-    // 바깥에 있으므로 들어오고 나가는 순간이 끊겨 보이지 않는다.
-    final x = -1 + 2 * progress;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment(x - 0.6, -1),
-          end: Alignment(x + 0.6, 1),
-          // 빛띠는 거의 흰색이다. 토큰 중 가장 밝은 textPrimary 를
-          // 투명도만 바꿔 쓴다 — 하드코딩 색은 디자인 가드가 잡는다.
-          colors: [
-            AppColors.textPrimary.withValues(alpha: 0),
-            AppColors.textPrimary.withValues(alpha: 0.42),
-            AppColors.textPrimary.withValues(alpha: 0),
-          ],
-          stops: const [0.0, 0.5, 1.0],
-        ),
-      ),
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    // 선의 가운데가 버튼 경계에 놓이도록 반만 들인다.
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(_stroke / 2),
+      Radius.circular(size.height / 2),
+    );
+
+    // 바탕 테두리: 빛이 지나가지 않는 동안에도 '테두리가 있다' 는 것이
+    // 보여야 도는 빛이 한 줄 위를 달리는 것으로 읽힌다.
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _stroke
+        ..color = AppColors.textPrimary.withValues(alpha: 0.22),
+    );
+
+    // 혜성: 꼬리(투명)에서 머리(거의 흰색)로 차오르다 바로 끊긴다.
+    final shader = SweepGradient(
+      colors: [
+        AppColors.textPrimary.withValues(alpha: 0),
+        AppColors.textPrimary.withValues(alpha: 0),
+        AppColors.textPrimary.withValues(alpha: 0.55),
+        AppColors.textPrimary.withValues(alpha: 0.95),
+        AppColors.textPrimary.withValues(alpha: 0),
+      ],
+      stops: const [0.0, 0.52, 0.86, 0.97, 1.0],
+      transform: GradientRotation(2 * pi * progress),
+    ).createShader(rect);
+
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _stroke
+        ..strokeCap = StrokeCap.round
+        ..shader = shader,
     );
   }
+
+  @override
+  bool shouldRepaint(_RunningBorder old) => old.progress != progress;
 }
