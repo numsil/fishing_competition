@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -309,109 +310,238 @@ class _SeasonDropdown extends StatelessWidget {
 }
 
 // ── 포디움 ───────────────────────────────────────────────
+/// 1·2·3위 — 앞으로 나온 카드 하나와 뒤에 깔린 두 장.
+///
+/// 포디움 막대를 버린 이유: 빈 막대가 화면의 절반을 먹으면서 전하는 건
+/// "N위" 넉 자뿐이었다. 대신 **깊이**로 등수를 말한다 — 1위는 크고 앞에,
+/// 2·3위는 작고 뒤에 반쯤 가려서.
+///
+/// 역할을 섞지 않는다:
+///   · 아바타 **테두리** = 티어 (마스터 5000점부터 그라데이션이 돈다)
+///   · 카드 **면 색**   = 등수 (금·은·동)
+/// 둘을 한 자리에 겹치면 공들여 만든 티어 링이 등수 표시로 읽힌다.
 class _ScorePodium extends StatelessWidget {
   const _ScorePodium({required this.entries, required this.isDark});
   final List<ScoreRankingEntry> entries;
   final bool isDark;
 
+  // 높이를 직접 준다. Stack 은 Positioned 자식을 높이 계산에 넣지 않아서,
+  // 바깥이 높이를 안 정하면 뒤 카드의 아래쪽(점수 줄)이 잘린다.
+  static const double _firstH = 240;
+  static const double _sideH = 192;
+  static const double _sideTop = 40;
+  static const double _stackH = _firstH;
+
   @override
   Widget build(BuildContext context) {
     if (entries.isEmpty) return const SizedBox();
 
-    // 화면 순서: 2위(좌) → 1위(중) → 3위(우)
-    final displayOrder = <int>[];
-    if (entries.length > 1) displayOrder.add(1); // 2위
-    if (entries.isNotEmpty) displayOrder.add(0); // 1위
-    if (entries.length > 2) displayOrder.add(2); // 3위
-
     final medals = [AppColors.gold, AppColors.silver, AppColors.bronze];
-    // 포디움 바 높이: rank 기준 (1위=100, 2위=72, 3위=50)
-    final barHeights = [100.0, 72.0, 50.0];
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: displayOrder.map((idx) {
-        final rank = idx + 1;
-        final entry = entries[idx];
-        final medal = medals[idx];
-        final barH = barHeights[idx];
-        final isFirst = rank == 1;
+    return SizedBox(
+      // 폭을 꽉 채워야 한다. Positioned 자식만 있는 Stack 은 제 크기를
+      // 0 으로 잡아서, 폭을 안 주면 카드 세 장이 0 폭 상자를 기준으로
+      // 놓인다 — 겹침도 위치도 전부 틀어진다. 실제로 그렇게 깨져 있었다.
+      width: double.infinity,
+      height: _stackH,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final w = c.maxWidth;
+          // 폭의 합이 1을 넘는 만큼 1위가 양옆을 덮는다.
+          // 0.455 + 0.395 × 2 = 1.245
+          final firstW = w * 0.455;
+          final sideW = w * 0.395;
+          // 1위가 옆 카드를 덮는 폭. 그만큼 옆 카드의 내용을 바깥으로
+          // 민다. 다만 덮인 만큼 다 밀면 남는 폭이 74px 밖에 안 돼 이름이
+          // 끼이므로 절반만 민다 — 아바타 가장자리가 조금 물리는 편이
+          // 오히려 '뒤에 있다' 로 읽힌다.
+          final covered = (sideW - (w - firstW) / 2) * 0.55;
 
-        return Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // 왕관 (1위만)
-              if (isFirst)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Icon(LucideIcons.crown, size: AppIconSize.md, color: AppColors.gold),
-                ),
-              // 아바타 (티어 스킨)
-              AppTappable(
-                onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
-                child: TierAvatar(
-                  username: entry.username,
-                  avatarUrl: entry.avatarUrl,
-                  score: entry.score,
-                  radius: isFirst ? 29 : 23,
-                  isDark: isDark,
-                  borderWidth: isFirst ? 3.0 : 2.5,
-                ),
+          final children = <Widget>[];
+
+          // 뒤 → 앞. 1위를 마지막에 그려야 위로 올라온다.
+          if (entries.length > 1) {
+            children.add(Positioned(
+              left: 0,
+              top: _sideTop,
+              width: sideW,
+              height: _sideH,
+              child: _PodiumCard(
+                entry: entries[1],
+                rank: 2,
+                medal: medals[1],
+                isDark: isDark,
+                isFirst: false,
+                coveredInset: EdgeInsets.only(right: covered),
               ),
-              const SizedBox(height: 8),
-              // 이름
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  entry.username,
-                  style: AppTextStyles.bodySm
-                      .copyWith(fontWeight: FontWeight.w700),
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                ),
+            ));
+          }
+          if (entries.length > 2) {
+            children.add(Positioned(
+              right: 0,
+              top: _sideTop,
+              width: sideW,
+              height: _sideH,
+              child: _PodiumCard(
+                entry: entries[2],
+                rank: 3,
+                medal: medals[2],
+                isDark: isDark,
+                isFirst: false,
+                coveredInset: EdgeInsets.only(left: covered),
               ),
-              const SizedBox(height: 2),
-              // 점수
-              Text(
-                '${entry.score}pt',
-                style: (isFirst ? AppTextStyles.body : AppTextStyles.bodySm)
-                    .copyWith(fontWeight: FontWeight.w700, color: medal),
-              ),
-              const SizedBox(height: 6),
-              // 포디움 바
-              Container(
-                height: barH,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                // 테두리를 지웠다. 위 3px 과 좌우 1px 의 색이 달라
-                // `borderRadius` 와 함께 쓸 수 없고(Flutter 는 균일한 색만
-                // 허용한다), 실제로 paint() 가 어서션으로 터지면서 바 안의
-                // "N위" 글자가 통째로 안 그려지고 있었다 — 실기기에서
-                // 발견(2026-11-27). 메달 틴트 배경과 높이가 이미 순위를
-                // 전달하므로 선은 필요 없다.
-                decoration: BoxDecoration(
-                  color: medal.withValues(alpha: isDark ? 0.18 : 0.12),
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(AppRadius.sm)),
-                ),
-                child: Center(
-                  child: Text(
-                    '$rank위',
-                    style: (isFirst ? AppTextStyles.h3 : AppTextStyles.body)
-                        .copyWith(fontWeight: FontWeight.w700, color: medal),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
+            ));
+          }
+          children.add(Positioned(
+            left: (w - firstW) / 2,
+            top: 0,
+            width: firstW,
+            height: _firstH,
+            child: _PodiumCard(
+              entry: entries[0],
+              rank: 1,
+              medal: medals[0],
+              isDark: isDark,
+              isFirst: true,
+            ),
+          ));
+
+          return SizedBox(
+            width: w,
+            height: _stackH,
+            child: Stack(clipBehavior: Clip.none, children: children),
+          );
+        },
+      ),
     );
   }
 }
 
-// ── 4위~ 행 ──────────────────────────────────────────────
+/// 포디움 한 칸. 랭킹 화면에서만 쓰는 화면 전용 위젯이다.
+///
+/// 공통 `AppCard` 를 쓰지 않는다. 공통 카드는 면 하나로만 그리고 틴트도
+/// 그림자도 일부러 안 그린다. 여기서는 **금·은·동 면이 등수 그 자체**이고,
+/// 1위가 앞으로 나와 보이려면 그림자가 필요하다. 카드 세 장짜리 장식
+/// 요소에 한해 그 규칙에서 벗어난다.
+class _PodiumCard extends StatelessWidget {
+  const _PodiumCard({
+    required this.entry,
+    required this.rank,
+    required this.medal,
+    required this.isDark,
+    required this.isFirst,
+    this.coveredInset = EdgeInsets.zero,
+  });
+
+  final ScoreRankingEntry entry;
+  final int rank;
+  final Color medal;
+  final bool isDark, isFirst;
+
+  /// 1위 카드에 가려지는 쪽의 여백. 그만큼 내용을 바깥으로 민다.
+  final EdgeInsets coveredInset;
+
+  static const _labels = ['1ST', '2ND', '3RD'];
+
+  @override
+  Widget build(BuildContext context) {
+    final face = isDark ? AppColors.surface1 : AppColors.lightSurface;
+
+    final card = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: isFirst ? AppRadius.brXl : AppRadius.brLg,
+        // 1위는 위에서 아래로 금색이 빠지는 면. 2·3위는 은·동이 고르게
+        // 옅게 깔린 면 — 뒤로 물러나 보여야 하므로 더 흐리다.
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isFirst
+              ? [
+                  Color.alphaBlend(
+                      medal.withValues(alpha: isDark ? 0.26 : 0.18), face),
+                  Color.alphaBlend(
+                      medal.withValues(alpha: isDark ? 0.05 : 0.04), face),
+                ]
+              : [
+                  // 라이트에서는 흰 면 위라 같은 알파가 훨씬 옅게 보인다.
+                  Color.alphaBlend(
+                      medal.withValues(alpha: isDark ? 0.10 : 0.16), face),
+                  Color.alphaBlend(
+                      medal.withValues(alpha: isDark ? 0.03 : 0.06), face),
+                ],
+        ),
+        boxShadow: isFirst
+            ? [
+                BoxShadow(
+                  color: AppColors.bg.withValues(alpha: isDark ? 0.60 : 0.18),
+                  blurRadius: 34,
+                  offset: const Offset(0, 14),
+                ),
+              ]
+            : null,
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: isFirst ? AppSpacing.xxl : AppSpacing.lg,
+          bottom: isFirst ? AppSpacing.xxl : AppSpacing.lg,
+          left: AppSpacing.md + coveredInset.left,
+          right: AppSpacing.md + coveredInset.right,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              _labels[rank - 1],
+              style: AppTextStyles.bodySmTight.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.6,
+                color: isFirst ? medal : AppColors.textSecondary,
+              ),
+            ),
+            SizedBox(height: isFirst ? AppSpacing.lg : AppSpacing.md),
+
+            // 아바타는 손대지 않는다 — 테두리는 티어다.
+            TierAvatar(
+              username: entry.username,
+              avatarUrl: entry.avatarUrl,
+              score: entry.score,
+              radius: isFirst ? 32 : 28,
+              isDark: isDark,
+              borderWidth: isFirst ? 3.0 : 2.5,
+            ),
+
+            SizedBox(height: isFirst ? AppSpacing.lg : AppSpacing.lg),
+            Text(
+              entry.username,
+              style: (isFirst ? AppTextStyles.body : AppTextStyles.bodySm)
+                  .copyWith(fontWeight: FontWeight.w700),
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '${entry.score}pt',
+              style: (isFirst ? AppTextStyles.h3 : AppTextStyles.body)
+                  .copyWith(fontWeight: FontWeight.w700, color: medal),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return AppTappable(
+      onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
+      radius: isFirst ? AppRadius.brXl : AppRadius.brLg,
+      // 받은 칸을 꽉 채운다. 안 그러면 카드가 글자 폭만큼 줄어들어
+      // (1위 179 → 116) 서로 겹치지 않는다. 겹침이 이 디자인의 전부다.
+      child: SizedBox.expand(
+        // 뒤 카드는 한 겹 물러난 느낌이 나도록 살짝 가라앉힌다.
+        child: isFirst ? card : Opacity(opacity: 0.86, child: card),
+      ),
+    );
+  }
+}
+
 class _ScoreRankRow extends StatelessWidget {
   const _ScoreRankRow({
     required this.entry,
@@ -481,4 +611,25 @@ class _ScoreRankRow extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// 포디움만 떼어 그려 보기 위한 창구 (테스트·골든 전용).
+///
+/// `_ScorePodium` 은 비공개라 바깥에서 띄울 수 없다. 화면 전체를 띄우려면
+/// 로그인과 네트워크가 필요해서, 디자인을 눈으로 확인할 방법이 없었다.
+/// 그 결과 보지 않고 고치는 일이 반복됐다. 이 창구는 그걸 막는다.
+@visibleForTesting
+class ScorePodiumPreview extends StatelessWidget {
+  const ScorePodiumPreview({
+    super.key,
+    required this.entries,
+    required this.isDark,
+  });
+
+  final List<ScoreRankingEntry> entries;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) =>
+      _ScorePodium(entries: entries, isDark: isDark);
 }
