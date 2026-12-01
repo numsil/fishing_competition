@@ -167,14 +167,14 @@ class ProfileRepository {
 
     final response = await _supabase
         .from('posts')
-        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, location, created_at, users(username, avatar_url)')
+        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, location, created_at, users(username, avatar_url), post_likes(count), post_comments(count)')
         .eq('user_id', userId)
         .isFilter('league_id', null)
         .eq('is_personal_record', false)
         .or('is_deleted.is.null,is_deleted.eq.false')
         .order('created_at', ascending: false);
 
-    return response.map((data) => _mapPost(data)).toList();
+    return _withMyLikes(response.map((data) => _mapPost(data)).toList());
   }
 
   Future<List<Post>> getMyPersonalRecords() async {
@@ -183,14 +183,14 @@ class ProfileRepository {
 
     final response = await _supabase
         .from('posts')
-        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, location, created_at, users(username, avatar_url)')
+        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, location, created_at, users(username, avatar_url), post_likes(count), post_comments(count)')
         .eq('user_id', userId)
         .isFilter('league_id', null)
         .eq('is_personal_record', true)
         .or('is_deleted.is.null,is_deleted.eq.false')
         .order('created_at', ascending: false);
 
-    return response.map((data) => _mapPost(data)).toList();
+    return _withMyLikes(response.map((data) => _mapPost(data)).toList());
   }
 
   Post _mapPost(Map<String, dynamic> data) {
@@ -202,7 +202,47 @@ class ProfileRepository {
     final String avatarUrl = (usersData != null && usersData is Map)
         ? usersData['avatar_url'] ?? ''
         : '';
-    return post.copyWith(username: username, avatarUrl: avatarUrl);
+    return post.copyWith(
+      username: username,
+      avatarUrl: avatarUrl,
+      likeCount: _embeddedCount(data['post_likes']),
+      commentsCount: _embeddedCount(data['post_comments']),
+    );
+  }
+
+  /// PostgREST 의 `table(count)` 임베드는 `[{count: 3}]` 로 온다.
+  ///
+  /// 글마다 따로 세면 N+1 이 되므로 목록 조회 한 번에 묻어 온다.
+  int _embeddedCount(Object? embedded) {
+    if (embedded is List && embedded.isNotEmpty) {
+      final first = embedded.first;
+      if (first is Map) return (first['count'] as num?)?.toInt() ?? 0;
+    }
+    if (embedded is Map) return (embedded['count'] as num?)?.toInt() ?? 0;
+    return 0;
+  }
+
+  /// 돌려줄 글 중 **내가** 좋아요를 누른 것을 표시한다.
+  ///
+  /// 개수는 임베드로 따라오지만 '내가 눌렀는지' 는 보는 사람에 따라
+  /// 달라서 같이 못 가져온다. 글 묶음 하나당 조회 한 번이면 된다.
+  ///
+  /// 이게 없으면 프로필에서 연 상세 화면의 하트가 늘 비어 있다 — 상세
+  /// 화면은 넘겨받은 Post 로 상태를 시작하고 다시 조회하지 않는다.
+  Future<List<Post>> _withMyLikes(List<Post> posts) async {
+    final uid = _supabase.auth.currentUser?.id;
+    if (uid == null || posts.isEmpty) return posts;
+
+    final rows = await _supabase
+        .from('post_likes')
+        .select('post_id')
+        .eq('user_id', uid)
+        .inFilter('post_id', posts.map((p) => p.id).toList());
+
+    final liked = rows.map((r) => r['post_id'] as String).toSet();
+    return [
+      for (final p in posts) p.copyWith(isLiked: liked.contains(p.id)),
+    ];
   }
 
   /// posts는 userPostsProvider에서 이미 받아온 것을 재사용
@@ -216,7 +256,8 @@ class ProfileRepository {
         .select(
           'id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, '
           'fish_type, length, location, is_lunker, is_personal_record, '
-          'created_at, users(username, avatar_url)',
+          'created_at, users(username, avatar_url), '
+          'post_likes(count), post_comments(count)',
         )
         .eq('user_id', userId)
         .isFilter('league_id', null)
@@ -224,7 +265,7 @@ class ProfileRepository {
         .or('is_deleted.is.null,is_deleted.eq.false')
         .order('created_at', ascending: false);
 
-    return response.map((data) => _mapPost(data)).toList();
+    return _withMyLikes(response.map((data) => _mapPost(data)).toList());
   }
 }
 
