@@ -16,6 +16,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class AlbumBundleShareScreen extends ConsumerStatefulWidget {
   const AlbumBundleShareScreen({super.key, required this.posts});
@@ -86,7 +87,7 @@ class _AlbumBundleShareScreenState
     } catch (e) {
       if (mounted) {
         setState(() => _sharing = false);
-        AppSnackBar.error(context, '공유 실패: $e');
+        AppSnackBar.error(context, actionErrorText(e, failed: '공유하지 못했어요.'));
       }
     }
   }

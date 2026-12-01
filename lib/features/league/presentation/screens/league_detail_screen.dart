@@ -37,6 +37,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../widgets/join_password_dialog.dart';
 import '../widgets/league_load_error.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 /// 이 리그를 열 때 서버에서 다시 받아야 하는가.
 ///
@@ -352,7 +353,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
           .read(leagueRepositoryProvider)
           .getLeagueStatus(widget.league.id);
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '상태 확인 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '상태를 확인하지 못했어요.'));
       return;
     } finally {
       if (mounted) setState(() => _cancelling = false);
@@ -388,7 +389,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
             AppSnackBar.warning(context, _leaveBlockedMsg);
           }
         } catch (e) {
-          if (mounted) AppSnackBar.error(context, '취소 실패: $e');
+          if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '취소하지 못했어요.'));
         } finally {
           if (mounted) setState(() => _cancelling = false);
         }
@@ -1001,7 +1002,7 @@ class _BottomBar extends ConsumerWidget {
                           );
                           if (img != null) picked = File(img.path);
                         } catch (e) {
-                          if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
+                          if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '갤러리를 열지 못했어요.'));
                           return;
                         }
                         if (picked == null || !context.mounted) return;
@@ -1030,7 +1031,7 @@ class _BottomBar extends ConsumerWidget {
                             leagueId: league.id,
                           );
                         } catch (e) {
-                          if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
+                          if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '카메라를 열지 못했어요.'));
                           return;
                         }
                         if (captured == null || !context.mounted) return;

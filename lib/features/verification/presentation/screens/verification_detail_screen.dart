@@ -17,6 +17,7 @@ import '../../data/verification_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class VerificationDetailScreen extends ConsumerStatefulWidget {
   const VerificationDetailScreen({super.key, required this.request});
@@ -62,7 +63,7 @@ class _VerificationDetailScreenState
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (await handleIfBanned(e)) return;
-      if (mounted) AppSnackBar.error(context, '처리 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '처리하지 못했어요.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

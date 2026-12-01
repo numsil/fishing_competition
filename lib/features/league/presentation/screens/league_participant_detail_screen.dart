@@ -286,7 +286,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                   ref.invalidate(feedPostsProvider);
                                   if (context.mounted) AppSnackBar.success(context, '내 피드에 공유되었습니다.');
                                 } catch (e) {
-                                  if (context.mounted) AppSnackBar.error(context, '공유 실패: $e');
+                                  if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '공유하지 못했어요.'));
                                 }
                               },
                             ),
@@ -299,7 +299,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                   await downloadImageToGallery(post.imageUrl);
                                   if (context.mounted) AppSnackBar.success(context, '갤러리에 저장되었습니다');
                                 } catch (e) {
-                                  if (context.mounted) AppSnackBar.error(context, '저장 실패: $e');
+                                  if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '저장하지 못했어요.'));
                                 }
                               },
                             ),
@@ -323,7 +323,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                       ref.invalidate(mySeasonStatsProvider);
                                       invalidateScoreCaches(ref);
                                     } catch (e) {
-                                      if (context.mounted) AppSnackBar.error(context, '삭제 실패: $e');
+                                      if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '삭제하지 못했어요.'));
                                     }
                                   },
                                 );
@@ -601,7 +601,7 @@ class _CatchMemoEditSheetState extends ConsumerState<_CatchMemoEditSheet> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (await handleIfBanned(e)) return;
-      if (mounted) AppSnackBar.error(context, '수정 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '수정하지 못했어요.'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

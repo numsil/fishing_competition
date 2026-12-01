@@ -18,6 +18,7 @@ import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 const _categories = ['낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -156,7 +157,13 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
         context.pop(e == null ? null : true);
       }
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '${_isEdit ? '수정' : '등록'} 실패: $e');
+      if (mounted) {
+        AppSnackBar.error(
+          context,
+          actionErrorText(e,
+              failed: _isEdit ? '수정하지 못했어요.' : '등록하지 못했어요.'),
+        );
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }

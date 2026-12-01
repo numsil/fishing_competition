@@ -27,6 +27,7 @@ import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../widgets/league_load_error.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 // ─────────────────────────────────────────────────────────────────
 //  상태 enum
@@ -186,7 +187,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
       }
     } catch (e) {
       if (mounted) {
-                AppSnackBar.error(context, '추방 실패: $e');
+                AppSnackBar.error(context, actionErrorText(e, failed: '내보내지 못했어요.'));
       }
     }
   }
@@ -250,7 +251,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
       canDelete = await repo.canDeleteLeague(league.id, league.hostId);
     } catch (e) {
       if (!context.mounted) return;
-      AppSnackBar.error(context, '확인 실패: $e');
+      AppSnackBar.error(context, actionErrorText(e, failed: '확인하지 못했어요.'));
       return;
     }
     if (!context.mounted) return;
@@ -284,7 +285,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
           }
         } catch (e) {
           if (context.mounted) {
-            AppSnackBar.error(context, '삭제 실패: $e');
+            AppSnackBar.error(context, actionErrorText(e, failed: '삭제하지 못했어요.'));
           }
         }
       },
@@ -318,7 +319,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
           }
         } catch (e) {
           if (context.mounted) {
-            AppSnackBar.error(context, '취소 실패: $e');
+            AppSnackBar.error(context, actionErrorText(e, failed: '취소하지 못했어요.'));
           }
         }
       },

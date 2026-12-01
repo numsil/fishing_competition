@@ -80,7 +80,7 @@ class CatchReviewTab extends ConsumerWidget {
                   } catch (e) {
                     if (await handleIfBanned(e)) return;
                     if (context.mounted) {
-                      AppSnackBar.error(context, '보류 처리 실패: $e');
+                      AppSnackBar.error(context, actionErrorText(e, failed: '보류 처리하지 못했어요.'));
                     }
                   }
                 },
@@ -93,7 +93,7 @@ class CatchReviewTab extends ConsumerWidget {
                   } catch (e) {
                     if (await handleIfBanned(e)) return;
                     if (context.mounted) {
-                      AppSnackBar.error(context, '보류 해지 실패: $e');
+                      AppSnackBar.error(context, actionErrorText(e, failed: '보류를 해지하지 못했어요.'));
                     }
                   }
                 },

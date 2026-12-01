@@ -99,7 +99,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       }
     } catch (e) {
       if (mounted) {
-                AppSnackBar.error(context, '업로드 실패: $e');
+                AppSnackBar.error(context, actionErrorText(e, failed: '올리지 못했어요.'));
       }
     } finally {
       if (mounted) setState(() => _uploadingAvatar = false);

@@ -84,7 +84,10 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
   /// '새로고침이 안 먹는다' 로 보인다 — 상세 캐시도 같이 버린다.
   Future<void> _refreshAll() async {
     ref.invalidate(leagueDetailProvider);
-    await ref.refresh(leaguesProvider.future);
+    // invalidate 뒤 read 로 기다린다. refresh 는 반환값을 쓰지 않으면
+    // unused_result 경고가 나고, 여기서는 목록이 다 올 때까지만 기다리면 된다.
+    ref.invalidate(leaguesProvider);
+    await ref.read(leaguesProvider.future);
   }
 
   @override

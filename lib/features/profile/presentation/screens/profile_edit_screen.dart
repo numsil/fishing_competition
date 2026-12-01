@@ -22,6 +22,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key, required this.profile});
@@ -126,7 +127,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       ref.invalidate(myProfileProvider);
       if (mounted) AppSnackBar.success(context, '프로필 사진이 업데이트되었습니다!');
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '업로드 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '올리지 못했어요.'));
     } finally {
       if (mounted) setState(() => _uploadingAvatar = false);
     }
@@ -165,7 +166,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         Navigator.of(context).pop();
       }
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '저장 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '저장하지 못했어요.'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

@@ -166,7 +166,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen>
         context.pop();
       }
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '차단 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '차단하지 못했어요.'));
     }
   }
 

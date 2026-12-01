@@ -27,6 +27,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class PersonalCatchScreen extends ConsumerStatefulWidget {
   const PersonalCatchScreen({super.key, this.initialImage});
@@ -105,7 +106,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
       }
       if (mounted) setState(() {});
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '위치 가져오기 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '현재 위치를 가져오지 못했어요.'));
     } finally {
       if (mounted) setState(() => _fetchingLocation = false);
     }
@@ -197,7 +198,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
     } catch (e) {
       if (await handleIfBanned(e)) return;
       if (mounted) {
-                AppSnackBar.error(context, '등록 실패: $e');
+                AppSnackBar.error(context, actionErrorText(e, failed: '등록하지 못했어요.'));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
