@@ -24,6 +24,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class LeagueCatchScreen extends ConsumerStatefulWidget {
   const LeagueCatchScreen({super.key, required this.league, this.initialImage});
@@ -133,7 +134,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
     } catch (e) {
       if (await handleIfBanned(e)) return;
       if (mounted) {
-                AppSnackBar.error(context, '등록 실패: $e');
+                AppSnackBar.error(context, actionErrorText(e, failed: '등록하지 못했어요.'));
       }
     } finally {
       if (mounted) setState(() => _submitting = false);

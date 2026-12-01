@@ -6,6 +6,7 @@ import '../services/app_update_service.dart';
 import '../theme/app_colors.dart';
 import '../extensions/theme_extensions.dart';
 import 'app_svg.dart';
+import '../utils/load_error_text.dart';
 
 Future<void> showUpdateDialog(
   BuildContext context,
@@ -60,7 +61,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             _downloading = false;
             _error = e.toString().contains('install_permission_denied')
                 ? '앱 설정 → "출처를 알 수 없는 앱" → 허용 후 다시 시도해 주세요.'
-                : '다운로드 실패: $e';
+                : actionErrorText(e, failed: '업데이트를 내려받지 못했어요.');
           });
         }
       }

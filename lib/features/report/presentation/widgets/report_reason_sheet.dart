@@ -11,6 +11,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 const _reasons = <String>[
   '음란물·선정성',
@@ -117,7 +118,7 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
     } catch (e) {
       if (await handleIfBanned(e)) return;
       if (!mounted) return;
-      AppSnackBar.error(context, '신고 접수 실패: $e');
+      AppSnackBar.error(context, actionErrorText(e, failed: '신고를 접수하지 못했어요.'));
       setState(() => _submitting = false);
     }
   }

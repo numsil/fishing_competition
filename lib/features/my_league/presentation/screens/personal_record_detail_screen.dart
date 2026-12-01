@@ -27,6 +27,7 @@ import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class PersonalRecordDetailScreen extends ConsumerStatefulWidget {
   const PersonalRecordDetailScreen({super.key, required this.post});
@@ -61,7 +62,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
           invalidateScoreCaches(ref);
           if (mounted) Navigator.pop(context);
         } catch (e) {
-          if (mounted) AppSnackBar.error(context, '삭제 실패: $e');
+          if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '삭제하지 못했어요.'));
         }
       },
     );
@@ -137,7 +138,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
       await downloadImageToGallery(post.imageUrl);
       if (mounted) AppSnackBar.success(context, '갤러리에 저장되었습니다');
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '저장 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '저장하지 못했어요.'));
     } finally {
       if (mounted) setState(() => _downloading = false);
     }
@@ -154,7 +155,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
       if (mounted) AppSnackBar.success(context, '내 피드에 공유되었습니다');
     } catch (e) {
       if (await handleIfBanned(e)) return;
-      if (mounted) AppSnackBar.error(context, '공유 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '공유하지 못했어요.'));
     } finally {
       if (mounted) setState(() => _sharing = false);
     }
@@ -498,7 +499,7 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (await handleIfBanned(e)) return;
-      if (mounted) AppSnackBar.error(context, '수정 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '수정하지 못했어요.'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

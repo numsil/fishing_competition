@@ -11,6 +11,7 @@ import '../../../dm/data/dm_repository.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 /// 본인이 차단한 사용자 목록 + 해제 화면.
 /// Play Store UGC 정책상 사용자가 본인 차단 내역을 직접 확인·해제할 수 있어야 한다.
@@ -69,7 +70,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
         _refresh();
       }
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '해제 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '해제하지 못했어요.'));
     } finally {
       if (mounted) setState(() => _unblocking.remove(u.id));
     }

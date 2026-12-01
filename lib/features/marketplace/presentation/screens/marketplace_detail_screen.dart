@@ -23,6 +23,7 @@ import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class MarketplaceDetailScreen extends ConsumerWidget {
   const MarketplaceDetailScreen({super.key, required this.item});
@@ -62,7 +63,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
               context.pop();
             }
           } catch (e) {
-            if (context.mounted) AppSnackBar.error(context, '삭제 실패: $e');
+            if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '삭제하지 못했어요.'));
           }
         },
       );

@@ -930,7 +930,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                           );
                           picked = imgs.map((x) => File(x.path)).toList();
                         } catch (e) {
-                          if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
+                          if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '갤러리를 열지 못했어요.'));
                           return;
                         }
                         if (picked.isEmpty || !context.mounted) return;
@@ -963,7 +963,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                               kind: CatchKind.personal,
                             );
                           } catch (e) {
-                            if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
+                            if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '카메라를 열지 못했어요.'));
                             return;
                           }
                           if (captured == null || !context.mounted) return;

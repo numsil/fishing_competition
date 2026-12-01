@@ -29,6 +29,7 @@ import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   const PostDetailScreen({super.key, required this.post});
@@ -81,7 +82,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     } catch (e) {
       if (await handleIfBanned(e)) return;
       if (mounted) {
-                AppSnackBar.error(context, '공유 실패: $e');
+                AppSnackBar.error(context, actionErrorText(e, failed: '공유하지 못했어요.'));
       }
     }
   }
@@ -110,7 +111,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       if (mounted) Navigator.pop(context);
     } catch (e) {
       if (mounted) {
-                AppSnackBar.error(context, '삭제 실패: $e');
+                AppSnackBar.error(context, actionErrorText(e, failed: '삭제하지 못했어요.'));
       }
     }
   }

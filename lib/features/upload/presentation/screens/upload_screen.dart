@@ -23,6 +23,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 const int _kMaxMedia = 5;
 
@@ -674,7 +675,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
       if (await handleIfBanned(e)) return;
       if (mounted) {
         setState(() => _sharing = false);
-        AppSnackBar.error(context, '수정 실패: $e');
+        AppSnackBar.error(context, actionErrorText(e, failed: '수정하지 못했어요.'));
       }
     }
   }
@@ -816,7 +817,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
         setState(() => _sharing = false);
         final msg = e.toString().contains('413')
             ? '파일 크기가 너무 큽니다. 더 짧은 영상이나 작은 사진을 사용해주세요.'
-            : '업로드 실패: $e';
+            : actionErrorText(e, failed: '올리지 못했어요.');
         AppSnackBar.error(context, msg);
       }
     } finally {

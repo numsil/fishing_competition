@@ -18,6 +18,8 @@
 ///
 /// 정원은 여전히 **합류**를 막는다 (team_capacity.dart 의 isTeamFull).
 /// 이 함수는 개수만 센다.
+import '../../../core/utils/load_error_text.dart';
+
 int maxTeamCount({required int maxParticipants}) {
   // max_participants 는 DB 에서 nullable 이다. 셀 근거가 없으면 막지 않는다.
   if (maxParticipants <= 0) return 0;
@@ -66,5 +68,5 @@ String teamCreateErrorMessage(Object error) {
   if (s.contains('NOT_PARTICIPANT')) {
     return '참가가 승인된 뒤에 팀을 만들 수 있습니다.';
   }
-  return '팀 생성 실패: $error';
+  return actionErrorText(error, failed: '팀을 만들지 못했어요.');
 }

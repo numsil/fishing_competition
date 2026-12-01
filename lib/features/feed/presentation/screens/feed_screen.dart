@@ -38,6 +38,7 @@ import '../../../report/presentation/widgets/report_reason_sheet.dart';
 import '../../../marketplace/presentation/screens/marketplace_screen.dart';
 import '../../../marketplace/presentation/screens/marketplace_upload_screen.dart';
 import '../../../notifications/data/notification_repository.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -1323,7 +1324,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
           setState(() => _localComments.removeWhere((c) => c.id == comment.id));
           ref.invalidate(feedPostsProvider);
         } catch (e) {
-          if (mounted) AppSnackBar.error(context, '삭제 실패: $e');
+          if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '삭제하지 못했어요.'));
         }
       },
     );
@@ -1366,7 +1367,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
           setState(() => _localComments[idx] = prev);
         }
         if (await handleIfBanned(e)) return;
-        if (mounted) AppSnackBar.error(context, '댓글 수정 실패: $e');
+        if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '댓글을 수정하지 못했어요.'));
       }
       return;
     }

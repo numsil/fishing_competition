@@ -27,6 +27,7 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 class LeagueCreateScreen extends ConsumerStatefulWidget {
   const LeagueCreateScreen({super.key, this.league});
@@ -317,10 +318,24 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           teamCapacity: _teamCapacity,
           introImageFiles: _newImageFiles,
         );
+        // 리그는 이미 만들어졌다. 여기서 비번 설정이 실패했다고 '개설 실패'
+        // 를 띄우면 사용자는 다시 눌러 같은 리그를 하나 더 만든다. 그리고
+        // 비번 없는 비공개 리그가 남아 아무도 못 들어간다. 그래서 이 실패는
+        // 따로 잡아, 만들어졌다는 사실과 다음에 할 일을 말해 준다.
         if (!_isPublic && _joinPwCtrl.text.trim().isNotEmpty) {
-          await ref
-              .read(leagueRepositoryProvider)
-              .setJoinPassword(newId, _joinPwCtrl.text.trim());
+          try {
+            await ref
+                .read(leagueRepositoryProvider)
+                .setJoinPassword(newId, _joinPwCtrl.text.trim());
+          } catch (e) {
+            ref.invalidate(leaguesProvider);
+            if (mounted) {
+              AppSnackBar.warning(context,
+                  '리그는 만들어졌어요. 다만 비밀번호가 저장되지 않았으니 수정에서 다시 넣어주세요.');
+              context.pop();
+            }
+            return;
+          }
         }
         ref.invalidate(leaguesProvider);
         if (mounted) context.pop();
@@ -329,7 +344,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       if (await handleIfBanned(e)) return;
       if (mounted) {
         setState(() => _submitting = false);
-                AppSnackBar.error(context, _isEditMode ? '수정 실패: $e' : '개설 실패: $e');
+                AppSnackBar.error(context, actionErrorText(e,
+            failed: _isEditMode
+                ? '수정하지 못했어요.'
+                : '리그를 개설하지 못했어요.'));
       }
     }
   }

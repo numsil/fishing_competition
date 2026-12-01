@@ -25,6 +25,7 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/utils/load_error_text.dart';
 
 /// 앨범에서 고른 여러 장을 개인 기록으로 한 번에 등록한다.
 ///
@@ -134,7 +135,7 @@ class _PersonalCatchBatchScreenState
       }
       if (mounted) setState(() {});
     } catch (e) {
-      if (mounted) AppSnackBar.error(context, '위치 가져오기 실패: $e');
+      if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '현재 위치를 가져오지 못했어요.'));
     } finally {
       if (mounted) setState(() => _fetchingLocation = false);
     }

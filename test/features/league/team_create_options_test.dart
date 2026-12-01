@@ -128,9 +128,14 @@ void main() {
       expect(m, contains('호스트'));
     });
 
-    test('모르는 오류는 일반 문구로 떨어진다', () {
-      expect(teamCreateErrorMessage(Exception('SocketException')),
-          contains('실패'));
+    test('모르는 오류는 일반 문구로 떨어진다 — 예외 원문을 붙이지 않는다', () {
+      // 전에는 '팀 생성 실패: SocketException…' 처럼 예외를 그대로 붙였다.
+      // 이제 actionErrorText 가 사람 말로 바꾸고, 원문은 화면에 안 나온다.
+      final m = teamCreateErrorMessage(Exception('SocketException'));
+      expect(m, contains('팀을 만들지 못했어요'));
+      expect(m, contains('연결'));
+      expect(m, isNot(contains('SocketException')));
+      expect(m, isNot(contains('Exception')));
     });
   });
 }
