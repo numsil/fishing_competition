@@ -446,97 +446,147 @@ class _PodiumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final face = isDark ? AppColors.surface1 : AppColors.lightSurface;
+    final radius = isFirst ? AppRadius.brXl : AppRadius.brLg;
+
+    Color blend(double a) =>
+        Color.alphaBlend(medal.withValues(alpha: a), face);
+
+    // 면. 1위는 위가 진한 금색에서 아래로 빠지고, 2·3위는 은·동이 옅게.
+    final surface = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: isFirst
+          ? [
+              blend(isDark ? 0.30 : 0.20),
+              blend(isDark ? 0.12 : 0.09),
+              blend(isDark ? 0.04 : 0.04),
+            ]
+          : [
+              // 라이트에서는 흰 면 위라 같은 알파가 훨씬 옅게 보인다.
+              blend(isDark ? 0.20 : 0.22),
+              blend(isDark ? 0.07 : 0.09),
+            ],
+      stops: isFirst ? const [0, 0.45, 1] : null,
+    );
+
+    // 비스듬히 지나가는 **좁은** 섬광 한 줄. 넓게 번지는 광택은 뿌옇기만
+    // 하고 화려해지지 않는다 — 금속이 번쩍여 보이는 건 밝은 띠가 좁고
+    // 가장자리가 분명할 때다.
+    final sheen = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        medal.withValues(alpha: 0),
+        AppColors.textPrimary.withValues(alpha: isFirst ? 0.16 : 0.08),
+        medal.withValues(alpha: 0),
+      ],
+      stops: const [0.18, 0.30, 0.44],
+    );
 
     final card = DecoratedBox(
+      // 그림자는 바깥 상자에 둔다. ClipRRect 안에 두면 잘려서 안 보인다.
       decoration: BoxDecoration(
-        borderRadius: isFirst ? AppRadius.brXl : AppRadius.brLg,
-        // 1위는 위에서 아래로 금색이 빠지는 면. 2·3위는 은·동이 고르게
-        // 옅게 깔린 면 — 뒤로 물러나 보여야 하므로 더 흐리다.
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isFirst
-              ? [
-                  Color.alphaBlend(
-                      medal.withValues(alpha: isDark ? 0.26 : 0.18), face),
-                  Color.alphaBlend(
-                      medal.withValues(alpha: isDark ? 0.05 : 0.04), face),
-                ]
-              : [
-                  // 라이트에서는 흰 면 위라 같은 알파가 훨씬 옅게 보인다.
-                  Color.alphaBlend(
-                      medal.withValues(alpha: isDark ? 0.10 : 0.16), face),
-                  Color.alphaBlend(
-                      medal.withValues(alpha: isDark ? 0.03 : 0.06), face),
-                ],
-        ),
+        borderRadius: radius,
+        // 넓게 번지는 금색 후광은 뺐다 — 화면만 뿌옇게 만들고 1위가
+        // 또렷해지지도 않았다. 깊이는 검은 그림자 하나로 충분하다.
         boxShadow: isFirst
             ? [
                 BoxShadow(
-                  color: AppColors.bg.withValues(alpha: isDark ? 0.60 : 0.18),
-                  blurRadius: 34,
-                  offset: const Offset(0, 14),
+                  color: AppColors.bg.withValues(alpha: isDark ? 0.66 : 0.22),
+                  blurRadius: 28,
+                  offset: const Offset(0, 12),
                 ),
               ]
             : null,
       ),
-      child: Padding(
-        padding: EdgeInsets.only(
-          top: isFirst ? AppSpacing.xxl : AppSpacing.lg,
-          bottom: isFirst ? AppSpacing.xxl : AppSpacing.lg,
-          left: AppSpacing.md + coveredInset.left,
-          right: AppSpacing.md + coveredInset.right,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              _labels[rank - 1],
-              style: AppTextStyles.bodySmTight.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.6,
-                color: isFirst ? medal : AppColors.textSecondary,
+      child: ClipRRect(
+        borderRadius: radius,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: surface,
+            // 1px 금속 테두리. 화려함은 또렷한 가장자리에서 나온다 —
+            // 면만 칠하면 아무리 진해도 뭉개져 보인다. phase6 는 테두리를
+            // 기본적으로 지우지만, 여기서는 선이 곧 금·은·동이다.
+            border: Border.all(
+              color: medal.withValues(alpha: isFirst ? 0.62 : 0.40),
+              width: 1,
+            ),
+          ),
+          // fit 을 주지 않으면 Stack 이 자식에게 느슨한 제약을 주고
+          // 좌상단에 붙인다 — 카드 내용이 통째로 왼쪽으로 쏠린다.
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(gradient: sheen),
+                  ),
+                ),
               ),
-            ),
-            SizedBox(height: isFirst ? AppSpacing.lg : AppSpacing.md),
+              Padding(
+                padding: EdgeInsets.only(
+                  top: isFirst ? AppSpacing.xxl : AppSpacing.lg,
+                  bottom: isFirst ? AppSpacing.xxl : AppSpacing.lg,
+                  left: AppSpacing.md + coveredInset.left,
+                  right: AppSpacing.md + coveredInset.right,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _labels[rank - 1],
+                      style: AppTextStyles.bodySmTight.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.6,
+                        color: medal,
+                      ),
+                    ),
+                    SizedBox(height: isFirst ? AppSpacing.lg : AppSpacing.md),
 
-            // 아바타는 손대지 않는다 — 테두리는 티어다.
-            TierAvatar(
-              username: entry.username,
-              avatarUrl: entry.avatarUrl,
-              score: entry.score,
-              radius: isFirst ? 32 : 28,
-              isDark: isDark,
-              borderWidth: isFirst ? 3.0 : 2.5,
-            ),
+                    // 아바타는 손대지 않는다 — 테두리는 티어다.
+                    TierAvatar(
+                      username: entry.username,
+                      avatarUrl: entry.avatarUrl,
+                      score: entry.score,
+                      radius: isFirst ? 32 : 28,
+                      isDark: isDark,
+                      borderWidth: isFirst ? 3.0 : 2.5,
+                    ),
 
-            SizedBox(height: isFirst ? AppSpacing.lg : AppSpacing.lg),
-            Text(
-              entry.username,
-              style: (isFirst ? AppTextStyles.body : AppTextStyles.bodySm)
-                  .copyWith(fontWeight: FontWeight.w700),
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              '${entry.score}pt',
-              style: (isFirst ? AppTextStyles.h3 : AppTextStyles.body)
-                  .copyWith(fontWeight: FontWeight.w700, color: medal),
-            ),
-          ],
+                    const SizedBox(height: AppSpacing.lg),
+                    Text(
+                      entry.username,
+                      style:
+                          (isFirst ? AppTextStyles.body : AppTextStyles.bodySm)
+                              .copyWith(fontWeight: FontWeight.w700),
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      '${entry.score}pt',
+                      style: (isFirst ? AppTextStyles.h3 : AppTextStyles.body)
+                          .copyWith(
+                              fontWeight: FontWeight.w700, color: medal),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
 
     return AppTappable(
       onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
-      radius: isFirst ? AppRadius.brXl : AppRadius.brLg,
+      radius: radius,
       // 받은 칸을 꽉 채운다. 안 그러면 카드가 글자 폭만큼 줄어들어
-      // (1위 179 → 116) 서로 겹치지 않는다. 겹침이 이 디자인의 전부다.
+      // (1위 163 → 116) 서로 겹치지 않는다. 겹침이 이 디자인의 전부다.
       child: SizedBox.expand(
         // 뒤 카드는 한 겹 물러난 느낌이 나도록 살짝 가라앉힌다.
-        child: isFirst ? card : Opacity(opacity: 0.86, child: card),
+        child: isFirst ? card : Opacity(opacity: 0.95, child: card),
       ),
     );
   }
