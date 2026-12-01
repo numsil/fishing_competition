@@ -18,7 +18,10 @@ enum AppButtonVariant {
   /// 3차 액션. 배경 없음, 중성 텍스트. (취소 등)
   quiet,
 
-  /// 파괴적 액션. 배경 없음, 빨간 텍스트만 — 빨강 1겹.
+  /// 파괴적 액션. 중성 면(surface2) + 빨간 텍스트 — 빨강은 글자 1겹.
+  ///
+  /// 면을 까는 이유: 배경이 없으면 검은 바탕에서 글자만 떠 있어 버튼으로
+  /// 읽히지 않는다. 꽉 찬 주 액션 옆에 두면 더 심하다.
   danger,
 
   /// 면 채움 빨강. **최종 확인 다이얼로그 전용.**
@@ -140,7 +143,11 @@ class AppButton extends StatelessWidget {
       case AppButtonVariant.danger:
       // ignore: deprecated_member_use_from_same_package
       case AppButtonVariant.destructive:
-        return const _Colors(bg: Colors.transparent, fg: AppColors.danger);
+        // 면을 깐다. 배경이 없으면 검은 바탕에서는 글자만 떠 있어 버튼으로
+        // 읽히지 않는다 — 인증 심사의 '거부' 가 꽉 찬 '승인' 옆에 글자만
+        // 있어 눌리는 것인지 알 수 없었다. 빨강은 여전히 글자 한 겹뿐이고,
+        // 면은 보조 버튼과 같은 중성 surface2 다.
+        return const _Colors(bg: AppColors.surface2, fg: AppColors.danger);
       case AppButtonVariant.dangerSolid:
         return const _Colors(bg: AppColors.dangerSolid, fg: AppColors.onDanger);
     }

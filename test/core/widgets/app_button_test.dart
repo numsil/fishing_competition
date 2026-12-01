@@ -150,7 +150,7 @@ void main() {
       expect(bgOf(tester), Colors.transparent);
     });
 
-    testWidgets('danger 는 배경이 투명하고 라벨만 빨강이다 — 빨강 1겹', (tester) async {
+    testWidgets('danger 는 중성 면에 라벨만 빨강이다 — 빨강 1겹', (tester) async {
       await tester.pumpWidget(
         wrap(
           AppButton(
@@ -161,7 +161,9 @@ void main() {
         ),
       );
 
-      expect(bgOf(tester), Colors.transparent);
+      // 면을 깐다. 배경이 없으면 검은 바탕에서 글자만 떠 있어 버튼으로
+      // 읽히지 않는다. 빨강은 글자 한 겹 그대로다.
+      expect(bgOf(tester), AppColors.surface2);
       final text = tester.widget<Text>(find.text('삭제'));
       expect(text.style?.color, AppColors.danger);
     });
@@ -255,7 +257,7 @@ void main() {
         ),
       );
 
-      expect(bgOf(tester), Colors.transparent);
+      expect(bgOf(tester), AppColors.surface2);
       expect(
         tester.widget<Text>(find.text('삭제')).style?.color,
         AppColors.danger,

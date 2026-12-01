@@ -65,9 +65,28 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
   List<LeagueInviteUserHit> _hits = const [];
   String? _searchError;
 
-  /// 이 화면에서 방금 초대한 사람들. 목록을 닫지 않으므로 같은 사람을
-  /// 두 번 누르기 쉽다 — 누른 줄은 '초대됨' 으로 바꿔 둔다.
+  /// 방금 초대한 사람들의 **낙관적 표시**. 서버 목록이 올 때까지만 쓴다.
+  ///
+  /// 목록을 닫지 않으므로 같은 사람을 두 번 누르기 쉬워서 누른 줄을
+  /// 바로 '초대됨' 으로 바꾼다. 다만 이것만 보면 안 된다 — 보낸 초대를
+  /// 취소해도 이 집합에는 남아, 검색 목록이 계속 '초대됨' 이었다.
+  /// 진짜 기준은 서버의 보낸 초대 목록이고 ([_invitedIds] 참고),
+  /// 이 집합은 그 목록이 도착하기 전의 빈틈만 메운다.
   final _invited = <String>{};
+
+  /// 지금 '초대됨' 으로 보여야 할 사람들. build 에서 채운다.
+  ///
+  /// 오버레이(검색 목록)는 `overlayChildBuilder` 로 그려지는데, 거기서
+  /// `ref.watch` 를 부르면 안 된다 — 본 화면이 아니라 오버레이 트리에서
+  /// 돌기 때문이다. 그래서 본 build 에서 한 번 계산해 둔다.
+  Set<String> _invitedShown = const {};
+
+  /// 서버의 대기중 초대 ∪ 방금 누른 것.
+  Set<String> _computeInvited(AsyncValue<List<LeagueInvite>> sent) => {
+        for (final inv in sent.valueOrNull ?? const <LeagueInvite>[])
+          if (inv.status == 'pending') inv.inviteeId,
+        ..._invited,
+      };
 
   @override
   void initState() {
@@ -153,7 +172,13 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
     try {
       await ref.read(leagueInviteRepositoryProvider).cancelInvite(inv.id);
       ref.invalidate(sentLeagueInvitesProvider(widget.leagueId));
-      if (mounted) AppSnackBar.info(context, '초대를 취소했어요');
+      // 낙관적 표시도 같이 거둔다. 안 그러면 서버 목록에서는 사라졌는데
+      // 검색 목록은 계속 '초대됨' 이다 — 실수로 부른 사람을 취소해도
+      // 다시 부를 수 없었다.
+      if (mounted) {
+        setState(() => _invited.remove(inv.inviteeId));
+        AppSnackBar.info(context, '초대를 취소했어요');
+      }
     } catch (e) {
       if (mounted) AppSnackBar.error(context, _humanizeError(e));
     }
@@ -172,6 +197,9 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
     final isDark = context.isDark;
     final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final sentAsync = ref.watch(sentLeagueInvitesProvider(widget.leagueId));
+    // 검색 목록의 '초대됨' 표시는 서버의 보낸 초대가 기준이다. 취소하면
+    // 그 목록에서 빠지므로 표시도 같이 풀린다.
+    _invitedShown = _computeInvited(sentAsync);
 
     return Scaffold(
       appBar: const AppAppBar(title: '유저 초대'),
@@ -322,7 +350,7 @@ class _LeagueInviteScreenState extends ConsumerState<LeagueInviteScreen> {
             child: NotificationListener<ScrollNotification>(
               onNotification: (_) => true,
               child: _SuggestionPanel(
-              invited: _invited,
+              invited: _invitedShown,
               maxHeight: maxH,
               query: _query,
               searching: _searching,

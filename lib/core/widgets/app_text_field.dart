@@ -68,6 +68,10 @@ class AppTextField extends StatelessWidget {
         context.isDark ? AppColors.textPrimary : AppColors.lightText;
 
     return Column(
+      // 내용만큼만 차지한다. 기본값(max)이면 세로를 전부 먹어서, 다이얼로그
+      // 안에 넣었을 때 다이얼로그가 화면 끝까지 늘어난다 — 참가 비밀번호
+      // 창이 입력칸 하나에 화면 높이를 다 쓰고 있었다.
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (label != null) ...[
