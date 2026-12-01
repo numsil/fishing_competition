@@ -10,6 +10,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/deep_link/deep_link_service.dart';
+import 'core/notifications/notification_banner_host.dart';
 import 'core/router/app_router.dart';
 import 'core/services/last_seen_tracker.dart';
 import 'core/services/push_service.dart';
@@ -190,6 +191,10 @@ class _FishingCompetitionAppState extends ConsumerState<FishingCompetitionApp> {
       themeMode: ThemeMode.dark,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
+      // 알림 배너를 Navigator 위에 얹는다. 여기서 감싸야 셸 위에 띄운
+      // 전체화면(조과 등록 등)과 다이얼로그 위에서도 보인다.
+      builder: (context, child) =>
+          NotificationBannerHost(child: child ?? const SizedBox.shrink()),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

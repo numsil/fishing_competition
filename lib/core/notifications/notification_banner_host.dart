@@ -1,0 +1,144 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../theme/app_spacing.dart';
+import 'notification_banner.dart';
+import 'notification_banner_rules.dart';
+import 'notification_banner_service.dart';
+
+/// 앱 전체 위에 알림 배너를 띄우는 자리.
+///
+/// `MaterialApp.router` 의 `builder` 가 감싼다. 거기서 받는 `child` 가
+/// Navigator 이므로, 그 위에 `Stack` 으로 얹으면 **셸 위에 띄운 전체화면과
+/// 다이얼로그 위에서도** 보인다. `OverlayEntry` 를 직접 넣는 방법도 같은
+/// 결과지만, 이쪽이 생명주기가 단순하고 위젯 테스트로 확인할 수 있다.
+class NotificationBannerHost extends ConsumerStatefulWidget {
+  const NotificationBannerHost({super.key, required this.child});
+
+  final Widget child;
+
+  /// 떠 있는 시간. 읽고 판단하기에 충분하되 길어서 거슬리지 않을 만큼.
+  static const visible = Duration(seconds: 4);
+
+  @override
+  ConsumerState<NotificationBannerHost> createState() =>
+      _NotificationBannerHostState();
+}
+
+class _NotificationBannerHostState
+    extends ConsumerState<NotificationBannerHost>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  );
+
+  BannerPayload? _current;
+  Timer? _hideTimer;
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  /// 새 알림을 띄운다. 이미 떠 있으면 **내용만 바꾸고 시간을 다시 센다** —
+  /// 줄을 세우면 셔플 스낵바처럼 한참 동안 차례로 뜬다.
+  void _show(BannerPayload p) {
+    _hideTimer?.cancel();
+    setState(() => _current = p);
+    _ctrl.forward();
+    _hideTimer = Timer(NotificationBannerHost.visible, _hide);
+  }
+
+  void _hide() {
+    _hideTimer?.cancel();
+    if (!mounted) return;
+    _ctrl.reverse().whenComplete(() {
+      if (mounted) setState(() => _current = null);
+    });
+  }
+
+  /// 지금 보고 있는 경로. 라우터를 못 찾으면 빈 문자열.
+  ///
+  /// 이 위젯은 Navigator **위**에 얹히므로 첫 프레임에는 라우터가 아직
+  /// 없을 수 있다. 없다고 배너를 못 띄우면 안 되고, 빈 경로는 '어느
+  /// 화면도 아니다' 로 읽혀 규칙이 그대로 동작한다.
+  String _currentPath() {
+    final router = GoRouter.maybeOf(context);
+    return router?.routerDelegate.currentConfiguration.uri.path ?? '';
+  }
+
+  /// 앱이 화면에 떠 있는가. 상태를 모르면 떠 있는 것으로 본다 —
+  /// 앱이 막 떠서 아직 알려지지 않은 순간에 알림을 삼키지 않게.
+  bool _isForeground() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == null || state == AppLifecycleState.resumed;
+  }
+
+  void _onTap(BannerPayload p) {
+    final route = bannerRouteFor(
+      type: p.type,
+      targetId: p.targetId,
+      actorId: p.actorId,
+      currentPath: _currentPath(),
+      isForeground: true,
+    );
+    _hide();
+    if (route != null) context.go(route);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // 로그인 동안 구독을 살려 둔다.
+    ref.watch(notificationBannerSyncProvider);
+
+    ref.listen<BannerPayload?>(bannerPayloadProvider, (_, next) {
+      if (next == null) return;
+      // 띄울지는 규칙이 정한다. 보고 있는 화면의 알림이면 건너뛴다.
+      final route = bannerRouteFor(
+        type: next.type,
+        targetId: next.targetId,
+        actorId: next.actorId,
+        currentPath: _currentPath(),
+        isForeground: _isForeground(),
+      );
+      if (route == null) return;
+      _show(next);
+    });
+
+    final current = _current;
+
+    return Stack(
+      children: [
+        widget.child,
+        if (current != null)
+          Positioned(
+            left: AppSpacing.xl,
+            right: AppSpacing.xl,
+            top: 0,
+            child: SafeArea(
+              bottom: false,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, -1.2),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
+                ),
+                child: NotificationBanner(
+                  payload: current,
+                  onTap: () => _onTap(current),
+                  onDismiss: _hide,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
