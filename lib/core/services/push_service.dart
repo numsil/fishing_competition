@@ -18,7 +18,6 @@ class PushService {
 
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _messageOpenedSub;
-  StreamSubscription<RemoteMessage>? _foregroundSub;
   StreamSubscription<AuthState>? _authSub;
 
   /// 포그라운드 알림을 직접 그리기 위한 플러그인 (Android 전용).
@@ -64,7 +63,6 @@ class PushService {
         FirebaseMessaging.onMessageOpenedApp.listen(_handleTap);
 
     // 포그라운드(앱 보는 중)로 도착한 알림
-    _foregroundSub = FirebaseMessaging.onMessage.listen(_showForeground);
   }
 
   /// 포그라운드에서 알림을 보여줄 준비.
@@ -101,35 +99,6 @@ class PushService {
     }
   }
 
-  /// 포그라운드 메시지 → Android 로컬 알림.
-  void _showForeground(RemoteMessage message) {
-    if (!Platform.isAndroid) return;
-    final n = message.notification;
-    if (n == null) return; // data-only 메시지는 보여줄 문구가 없다
-    try {
-      _local.show(
-        // id 가 겹치면 알림이 서로를 덮어쓴다. 32비트 범위로 자른 시각.
-        id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
-        title: n.title,
-        body: n.body,
-        notificationDetails: NotificationDetails(
-          android: AndroidNotificationDetails(
-            _channel.id,
-            _channel.name,
-            channelDescription: _channel.description,
-            importance: Importance.high,
-            priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
-          ),
-        ),
-        // 탭 라우팅은 FCM data 를 그대로 받아서 처리한다.
-        payload: jsonEncode(message.data),
-      );
-    } catch (e) {
-      if (kDebugMode) debugPrint('[Push] foreground show error: $e');
-    }
-  }
-
   /// 로컬 알림 탭 → FCM 알림 탭과 같은 경로로 라우팅.
   void _onLocalTap(NotificationResponse res) {
     final raw = res.payload;
@@ -149,7 +118,6 @@ class PushService {
   void dispose() {
     _tokenRefreshSub?.cancel();
     _messageOpenedSub?.cancel();
-    _foregroundSub?.cancel();
     _authSub?.cancel();
   }
 
