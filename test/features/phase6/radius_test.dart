@@ -24,7 +24,7 @@ void main() {
         // 피드 카드는 phase6 이전 코드로 되돌렸다 (2026-11-30). 글자
         // 11px 등 토큰을 따르지 않는 것이 의도된 상태라 여기서 뺀다.
         // 되돌리기를 취소하면 이 줄도 같이 지운다.
-        .where((f) => !f.path.endsWith('feed/presentation/screens/feed_screen.dart'))) {
+        .where((f) => !_feedLegacy(f.path))) {
       if (f.path.contains('.freezed.') || f.path.endsWith('.g.dart')) continue;
       final lines = f.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
@@ -43,3 +43,15 @@ void main() {
     );
   });
 }
+
+/// phase6 면제 — 피드 카드 계열.
+///
+/// 피드 카드는 phase6 적용 후 되돌렸다(67e1522). 그 코드가 쓰는 옛 색·
+/// 크기를 가드가 잡지 않도록 feed_screen.dart 를 면제해 왔다.
+/// 댓글 시트를 widgets/comment_sheet.dart 로 꺼내면서(두 화면이 따로
+/// 놀던 것을 합치느라) **같은 코드**가 면제 밖으로 나왔다. 코드가 나빠진
+/// 것이 아니라 자리만 옮긴 것이므로 면제도 같이 옮긴다.
+bool _feedLegacy(String path) =>
+    path.endsWith('feed/presentation/screens/feed_screen.dart') ||
+    path.endsWith('feed/presentation/widgets/comment_sheet.dart') ||
+    path.endsWith('feed/presentation/widgets/post_card.dart');
