@@ -6,6 +6,7 @@ import '../../feed/data/post_model.dart';
 import '../../../core/utils/storage_cleanup.dart';
 import 'league_model.dart';
 import 'league_team_model.dart';
+import '../../../core/utils/load_error_text.dart';
 
 part 'league_repository.g.dart';
 
@@ -89,7 +90,7 @@ String catchMeasureErrorMessage(Object error) {
   if (text.contains('INVALID_VALUE')) return '올바른 값을 입력해주세요';
   if (text.contains('POST_NOT_FOUND')) return '수정할 조과를 찾을 수 없습니다';
   if (text.contains('AUTH_REQUIRED')) return '로그인이 필요합니다';
-  return '수정 실패: $error';
+  return actionErrorText(error, failed: '수정하지 못했어요.');
 }
 
 /// 리그가 없다 — 지워졌거나 내 권한으로는 안 보인다.
@@ -270,8 +271,9 @@ class LeagueRepository {
   // ── 비번방 ──────────────────────────────────────────
   /// 참가 비밀번호를 정하거나(빈 값이면) 없앤다. 호스트만 가능하다.
   ///
-  /// 평문은 서버에서 바로 해시로 바뀌고 저장되지 않는다. 앱이 직접
-  /// `leagues.join_password` 를 쓰지 못하도록 컬럼 권한이 막혀 있다.
+  /// 평문은 서버에서 바로 해시로 바뀌고 저장되지 않는다. 해시는 클라이언트
+  /// 롤에 권한이 없는 `league_join_secrets` 테이블에 있어 앱으로 내려오지
+  /// 않는다. `leagues` 에는 비번방인지 여부(`has_join_password`)만 있다.
   Future<void> setJoinPassword(String leagueId, String? password) async {
     await _supabase.rpc('set_league_join_password', params: {
       'p_league_id': leagueId,
