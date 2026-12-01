@@ -9,9 +9,10 @@ import 'package:flutter_test/flutter_test.dart';
 ///   · 색 요소를 배경에서 떼어내는 고리(순위 메달·아바타 점·선택 번호) 8곳
 ///   · 이미지 위의 선택/대표 표시 12곳 — 사진 위엔 면을 올릴 수 없다
 ///   · 팀 색 스와치의 선택 표시 1곳
+///   · 포디움 카드의 금·은·동 테두리 1곳 — 선이 곧 등수다
 ///   · 다이얼로그 입력 필드의 "수정됨" 표시 1곳
 /// 늘어나면 테스트가 잡는다.
-const borderRatchet = 22;
+const borderRatchet = 23;
 
 void main() {
   test('Border.all 이 선언된 수와 정확히 같다', () {
