@@ -16,7 +16,18 @@ import 'notification_banner_service.dart';
 /// 다이얼로그 위에서도** 보인다. `OverlayEntry` 를 직접 넣는 방법도 같은
 /// 결과지만, 이쪽이 생명주기가 단순하고 위젯 테스트로 확인할 수 있다.
 class NotificationBannerHost extends ConsumerStatefulWidget {
-  const NotificationBannerHost({super.key, required this.child});
+  const NotificationBannerHost({
+    super.key,
+    required this.router,
+    required this.child,
+  });
+
+  /// 라우터를 **주입받는다**. 이 위젯은 `MaterialApp.router` 의 `builder` 가
+  /// 짓는데, 그 builder 의 context 는 Router 의 **부모**다. `InheritedGoRouter`
+  /// 는 Router 아래에 깔리므로 `GoRouter.maybeOf(context)` 는 첫 프레임만이
+  /// 아니라 **언제나** null 이다. 그대로 뒀더니 탭이 터지고(`context.go`),
+  /// '보고 있는 화면이면 안 띄움' 규칙이 통째로 죽어 있었다.
+  final GoRouter router;
 
   final Widget child;
 
@@ -31,13 +42,24 @@ class NotificationBannerHost extends ConsumerStatefulWidget {
 class _NotificationBannerHostState
     extends ConsumerState<NotificationBannerHost>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 220),
-  );
+  /// `late final` 로 두면 안 된다. 배너가 한 번도 안 뜬 세션에서는
+  /// 그때까지 만들어지지 않은 채로 dispose 에 들어가고, 거기서 처음
+  /// 생성되면서 `vsync: this` 가 이미 떼어낸 위젯의 context 를 뒤진다
+  /// ("Looking up a deactivated widget's ancestor is unsafe"). initState
+  /// 에서 만든다.
+  late final AnimationController _ctrl;
 
   BannerPayload? _current;
   Timer? _hideTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    );
+  }
 
   @override
   void dispose() {
@@ -63,15 +85,9 @@ class _NotificationBannerHostState
     });
   }
 
-  /// 지금 보고 있는 경로. 라우터를 못 찾으면 빈 문자열.
-  ///
-  /// 이 위젯은 Navigator **위**에 얹히므로 첫 프레임에는 라우터가 아직
-  /// 없을 수 있다. 없다고 배너를 못 띄우면 안 되고, 빈 경로는 '어느
-  /// 화면도 아니다' 로 읽혀 규칙이 그대로 동작한다.
-  String _currentPath() {
-    final router = GoRouter.maybeOf(context);
-    return router?.routerDelegate.currentConfiguration.uri.path ?? '';
-  }
+  /// 지금 보고 있는 경로.
+  String _currentPath() =>
+      widget.router.routerDelegate.currentConfiguration.uri.path;
 
   /// 앱이 화면에 떠 있는가. 상태를 모르면 떠 있는 것으로 본다 —
   /// 앱이 막 떠서 아직 알려지지 않은 순간에 알림을 삼키지 않게.
@@ -89,7 +105,7 @@ class _NotificationBannerHostState
       isForeground: true,
     );
     _hide();
-    if (route != null) context.go(route);
+    if (route != null) widget.router.go(route);
   }
 
   @override

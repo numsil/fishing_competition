@@ -193,8 +193,10 @@ class _FishingCompetitionAppState extends ConsumerState<FishingCompetitionApp> {
       debugShowCheckedModeBanner: false,
       // 알림 배너를 Navigator 위에 얹는다. 여기서 감싸야 셸 위에 띄운
       // 전체화면(조과 등록 등)과 다이얼로그 위에서도 보인다.
-      builder: (context, child) =>
-          NotificationBannerHost(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => NotificationBannerHost(
+        router: router,
+        child: child ?? const SizedBox.shrink(),
+      ),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

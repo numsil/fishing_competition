@@ -33,10 +33,22 @@ String? bannerRouteFor({
 
 /// [currentPath] 가 [route] 와 같은 화면인가.
 ///
-/// 하위 경로(`/post/p1/comments`)와 쿼리(`/dm?x=1`)도 같은 화면으로 본다.
-/// 다만 **경계에서 끊어야** 한다 — `/post/p1` 과 `/post/p12` 는 다른 글이다.
+/// 쿼리(`/dm?x=1`)는 떼고 본다.
+///
+/// 하위 경로를 같은 화면으로 묶는 것은 **구체적인 대상을 가리키는 라우트**
+/// 에만 적용한다. `/post/p1` 과 `/post/p1/comments` 는 같은 글이지만,
+/// `/dm` 은 **목록**이고 `/dm/chat` 은 그 안의 대화다. 접두사만 보면 A 와
+/// 대화하는 동안 B 가 보낸 쪽지를 통째로 삼킨다.
+///
+/// 구분 기준은 경로 조각 수다. `/dm`(1조각)은 목록, `/post/p1`(2조각)은
+/// 대상 하나. 경계는 반드시 `/` 에서 끊는다 — `/post/p1` 과 `/post/p12` 는
+/// 다른 글이다.
 bool _isViewing(String currentPath, String route) {
   final path = currentPath.split('?').first;
   if (path == route) return true;
+
+  final segments = route.split('/').where((s) => s.isNotEmpty).length;
+  if (segments < 2) return false;
+
   return path.startsWith('$route/');
 }

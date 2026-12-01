@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/data/auth_repository.dart';
+import '../../features/notifications/data/notification_repository.dart';
 import 'notification_banner.dart';
 
 /// 지금 띄울 배너. null 이면 아무것도 안 떠 있다.
@@ -14,9 +15,8 @@ final bannerPayloadProvider = StateProvider<BannerPayload?>((ref) => null);
 
 /// 실시간 행을 [BannerPayload] 로. 필수 필드가 없으면 null.
 ///
-/// 실시간 payload 에는 **조인이 따라오지 않는다.** 그래서 보낸 사람 이름과
-/// 사진은 비워 둔다 — 그것들을 채우려면 행마다 유저를 한 번 더 조회해야
-/// 하고, 배너는 본문만으로도 읽힌다.
+/// 실시간 payload 에는 **조인이 따라오지 않는다.** 보낸 사람은 여기서 비워
+/// 두고, 배너를 띄운 뒤 [_fillActor] 가 채운다.
 BannerPayload? payloadFromRow(Map<String, dynamic> row) {
   final id = row['id'];
   final type = row['type'];
@@ -68,7 +68,10 @@ final notificationBannerSyncProvider = Provider<void>((ref) {
           if (p == null || p.id == lastShownId) return;
           lastShownId = p.id;
           debugPrint('[NotifBanner] 수신: ${p.type} ${p.id}');
+          // 먼저 띄우고 이름은 뒤따라 채운다. 조회를 기다렸다 띄우면
+          // 네트워크가 느릴 때 알림이 늦는다.
           ref.read(bannerPayloadProvider.notifier).state = p;
+          _fillActor(ref, p);
         },
       )
       .subscribe();
@@ -77,3 +80,31 @@ final notificationBannerSyncProvider = Provider<void>((ref) {
   // 이전 사용자 필터의 채널이 남아 남의 알림을 받는다.
   ref.onDispose(() => sb.removeChannel(channel));
 });
+
+/// 배너에 보낸 사람 이름·사진을 채운다.
+///
+/// 실시간 행에는 조인이 없어서 그대로 두면 **모든 배너**에 보낸 사람이 안
+/// 나온다. 팔로우 알림은 본문이 '회원님을 팔로우하기 시작했습니다' 뿐이라
+/// 누군지 알 수 없고, 쪽지도 누가 보냈는지 모른다.
+///
+/// 이미 다른 알림으로 바뀐 뒤면 덮어쓰지 않는다 — 늦게 온 이름이 새 배너의
+/// 이름을 가로채면 안 된다.
+Future<void> _fillActor(Ref ref, BannerPayload p) async {
+  final actorId = p.actorId;
+  if (actorId == null) return;
+  try {
+    final actor =
+        await ref.read(notificationRepositoryProvider).fetchActor(actorId);
+    if (actor == null || actor.username.isEmpty) return;
+
+    final notifier = ref.read(bannerPayloadProvider.notifier);
+    if (notifier.state?.id != p.id) return;
+    notifier.state = p.copyWithActor(
+      actorName: actor.username,
+      actorAvatarUrl: actor.avatarUrl,
+    );
+  } catch (e) {
+    // 이름을 못 채워도 배너는 이미 떠 있다. 본문은 보인다.
+    debugPrint('[NotifBanner] 보낸 사람 조회 실패: $e');
+  }
+}

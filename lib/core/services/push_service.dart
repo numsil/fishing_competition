@@ -20,7 +20,10 @@ class PushService {
   StreamSubscription<RemoteMessage>? _messageOpenedSub;
   StreamSubscription<AuthState>? _authSub;
 
-  /// 포그라운드 알림을 직접 그리기 위한 플러그인 (Android 전용).
+  /// 로컬 알림 플러그인.
+  ///
+  /// 지금은 **아무것도 띄우지 않는다** — 포그라운드 알림은 앱 안 배너가
+  /// 맡는다. 채널 생성과 탭 콜백만 남아 있다 (정리 대상).
   final _local = FlutterLocalNotificationsPlugin();
 
   /// 포그라운드 알림 채널. 백그라운드 FCM 알림은 Firebase SDK 가 만드는
@@ -61,25 +64,25 @@ class PushService {
     // 백그라운드(앱 살아있음)에서 알림 탭
     _messageOpenedSub =
         FirebaseMessaging.onMessageOpenedApp.listen(_handleTap);
-
-    // 포그라운드(앱 보는 중)로 도착한 알림
   }
 
-  /// 포그라운드에서 알림을 보여줄 준비.
+  /// 포그라운드에서 **시스템 알림을 끈다**.
   ///
-  /// iOS 는 `setForegroundNotificationPresentationOptions` 만으로 시스템이
-  /// 직접 배너를 띄운다. 그래서 iOS 에서는 로컬 알림을 쓰지 않는다 —
-  /// 둘 다 쓰면 같은 알림이 두 번 뜬다.
+  /// 앱이 켜져 있는 동안의 알림은 앱 안 배너(NotificationBannerHost)가
+  /// 맡는다. iOS 는 `setForegroundNotificationPresentationOptions` 의
+  /// `alert` 가 시스템 배너를 그리게 하는 옵션이라, 켜 두면 같은 알림이
+  /// 배너와 시스템 양쪽에 두 번 뜬다. 앱 아이콘 배지는 남긴다 — 그건
+  /// 겹치는 표시가 아니라 누적 표시다.
   ///
-  /// Android 는 FCM SDK 가 포그라운드에서 시스템 알림을 아예 그리지 않으므로
-  /// 로컬 알림으로 직접 다시 띄워야 한다.
+  /// Android 는 FCM SDK 가 포그라운드에서 시스템 알림을 그리지 않으므로
+  /// 끌 것이 없다.
   Future<void> _setupForeground(FirebaseMessaging messaging) async {
     try {
       if (Platform.isIOS) {
         await messaging.setForegroundNotificationPresentationOptions(
-          alert: true,
+          alert: false,
           badge: true,
-          sound: true,
+          sound: false,
         );
         return;
       }

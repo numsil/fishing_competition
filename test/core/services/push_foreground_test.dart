@@ -15,10 +15,16 @@ void main() {
     expect(src.contains('Platform.isAndroid'), isFalse);
   });
 
+  test('iOS 포그라운드에서 시스템 배너를 띄우지 않는다', () {
+    // setForegroundNotificationPresentationOptions(alert: true) 가 바로
+    // 그 배너를 그리게 하는 옵션이다. 앱 안 배너와 겹쳐 같은 알림이 두 번
+    // 뜬다 — 설계서의 '아이폰은 아무것도 안 뜬다' 는 전제가 틀렸다.
+    expect(src, contains('alert: false'));
+    expect(src.contains('alert: true'), isFalse);
+  });
+
   test('백그라운드 알림의 탭 라우팅은 그대로 둔다', () {
     expect(src, contains('onMessageOpenedApp'));
     expect(src, contains('getInitialMessage'));
-    // 로컬 알림 탭 콜백은 백그라운드 알림에도 쓰인다.
-    expect(src, contains('_local.initialize'));
   });
 }

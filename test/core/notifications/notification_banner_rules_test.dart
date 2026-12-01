@@ -78,6 +78,15 @@ void main() {
       );
     });
 
+    test('대화방에 있어도 다른 사람의 쪽지는 띄운다', () {
+      // /dm 은 **목록** 라우트다. 접두사만 보고 /dm/chat 까지 '같은 화면'
+      // 으로 묶으면, A 와 대화하는 동안 B 가 보낸 쪽지를 통째로 삼킨다.
+      expect(
+        bannerRouteFor(type: 'dm', currentPath: '/dm/chat', isForeground: true),
+        '/dm',
+      );
+    });
+
     test('다른 글을 보는 중이면 댓글 알림을 띄운다', () {
       // 앞 글자가 겹치는 id 가 같은 화면으로 오인되면 안 된다.
       expect(

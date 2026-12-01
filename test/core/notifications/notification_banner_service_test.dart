@@ -39,6 +39,27 @@ void main() {
     });
   });
 
+  group('보낸 사람을 채운다', () {
+    final src = File('lib/core/notifications/notification_banner_service.dart')
+        .readAsStringSync();
+
+    test('배너를 띄운 뒤 보낸 사람 이름·사진을 채운다', () {
+      // 실시간 payload 에는 조인이 없다. 그대로 두면 **모든 배너**에 보낸
+      // 사람이 안 나오고, 팔로우 알림은 '회원님을 팔로우하기 시작했습니다'
+      // 만 떠서 누군지 알 수 없다.
+      expect(src, contains('fetchActor'));
+      expect(src, contains('copyWithActor'));
+    });
+
+    test('먼저 띄우고 나중에 채운다 — 이름 때문에 배너가 늦지 않게', () {
+      // 조회를 기다렸다 띄우면 네트워크가 느릴 때 알림이 늦는다.
+      final show = src.indexOf('state = p');
+      final fetch = src.indexOf('fetchActor');
+      expect(show, greaterThan(-1));
+      expect(fetch, greaterThan(show));
+    });
+  });
+
   group('구독이 지켜야 하는 것', () {
     final src = File('lib/core/notifications/notification_banner_service.dart')
         .readAsStringSync();

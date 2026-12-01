@@ -32,6 +32,22 @@ class BannerPayload {
   final String? actorAvatarUrl;
   final String? targetId;
   final String? actorId;
+
+  /// 보낸 사람을 채운 사본. 실시간 행에는 조인이 없어서 배너를 먼저 띄우고
+  /// 이름·사진은 조회가 돌아오는 대로 채운다.
+  BannerPayload copyWithActor({
+    required String actorName,
+    String? actorAvatarUrl,
+  }) =>
+      BannerPayload(
+        id: id,
+        type: type,
+        body: body,
+        actorName: actorName,
+        actorAvatarUrl: actorAvatarUrl,
+        targetId: targetId,
+        actorId: actorId,
+      );
 }
 
 /// 화면 위쪽에서 내려오는 알림 한 줄.

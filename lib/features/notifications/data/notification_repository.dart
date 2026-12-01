@@ -37,6 +37,25 @@ class NotificationRepository {
     }).toList();
   }
 
+  /// 보낸 사람의 이름·사진만 읽는다. 없으면 null.
+  ///
+  /// 실시간으로 받은 알림 행에는 조인이 따라오지 않아 보낸 사람이 비어
+  /// 있다. 앱 안 배너가 '누가' 를 보여주려면 이 한 줄이 필요하다.
+  /// 배너 하나당 조회 한 번이다 — 목록을 훑는 N+1 이 아니다.
+  Future<({String username, String? avatarUrl})?> fetchActor(
+      String actorId) async {
+    final row = await _supabase
+        .from('users')
+        .select('username, avatar_url')
+        .eq('id', actorId)
+        .maybeSingle();
+    if (row == null) return null;
+    return (
+      username: row['username'] as String? ?? '',
+      avatarUrl: row['avatar_url'] as String?,
+    );
+  }
+
   Future<void> markAllRead() async {
     final myId = _myId;
     if (myId == null) return;
