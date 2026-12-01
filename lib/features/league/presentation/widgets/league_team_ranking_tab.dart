@@ -75,15 +75,20 @@ class LeagueTeamRankingTab extends ConsumerWidget {
     final isPending =
         ref.watch(myParticipantStatusProvider(league.id)).valueOrNull ==
             'pending';
+    // 끝난 대회에서는 팀을 못 바꾼다 — 서버가 막는다. 버튼을 숨겨
+    // 누르고 오류를 보는 일이 없게 한다.
+    final isEnded =
+        league.status == 'completed' || league.status == 'canceled';
     final showBanner = shouldShowMyTeamBanner(
       isSelfPick: league.isSelfPick,
       isApprovedParticipant: isApproved,
       isPendingParticipant: isPending,
+      isEnded: isEnded,
     );
     // 참가자가 직접 팀을 만들 수 있는가. 상한은 RPC 와 같은 규칙으로 센다
     // (team_create_options.dart) — 어긋나면 버튼이 거짓말을 한다.
     final maxTeams = maxTeamCount(maxParticipants: league.maxParticipants);
-    final createFooter = league.isSelfPick && isApproved
+    final createFooter = !isEnded && league.isSelfPick && isApproved
         ? _CreateTeamFooter(
             leagueId: league.id,
             usedColors: teams.map((t) => t.color).toList(growable: false),

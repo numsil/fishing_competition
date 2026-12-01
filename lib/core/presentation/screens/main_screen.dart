@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,22 @@ class MainScreen extends ConsumerStatefulWidget {
 
 class _MainScreenState extends ConsumerState<MainScreen>
     with WidgetsBindingObserver {
+  /// LIVE 바가 떠 있는 동안만 도는 재확인 타이머.
+  ///
+  /// 바가 안 내려가는 길이 두 가지였다.
+  ///
+  /// 1. [pickLiveLeague] 는 종료 시각을 보고 거르지만, 그 판단에 쓰는
+  ///    `DateTime.now()` 는 build 가 한 번 돌 때의 값이다. 리그가 끝나도
+  ///    다시 그릴 일이 없으면 바는 그대로 남는다.
+  /// 2. 호스트가 '대회 종료'를 눌러 status 가 바뀌어도, 그 사실은
+  ///    Realtime 으로만 온다. 끊겨 있거나 한 번 놓치면 캐시는 계속
+  ///    `in_progress` 다 — 실제로 종료된 리그의 바가 떠 있었다.
+  ///
+  /// 그래서 Realtime 하나에 기대지 않고, 바가 떠 있는 동안만 1분마다
+  /// 다시 확인한다. 참가 목록 조회는 가벼운 단일 쿼리이고, 타이머는
+  /// **바가 있을 때만** 돈다.
+  Timer? _liveBarTimer;
+
   @override
   void initState() {
     super.initState();
@@ -36,8 +53,30 @@ class _MainScreenState extends ConsumerState<MainScreen>
 
   @override
   void dispose() {
+    _liveBarTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// 바가 떠 있으면 재확인 타이머를 켜고, 없으면 끈다.
+  ///
+  /// build 마다 불리므로 **이미 돌고 있으면 그대로 둔다** — 매번 새로
+  /// 걸면 영원히 안 터진다.
+  void _syncLiveBarTimer({required bool hasLive}) {
+    if (!hasLive) {
+      _liveBarTimer?.cancel();
+      _liveBarTimer = null;
+      return;
+    }
+    if (_liveBarTimer?.isActive == true) return;
+
+    _liveBarTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) return;
+      // setState 는 DateTime.now() 를 다시 읽게 하고(종료 시각 경과),
+      // invalidate 는 서버의 status 를 다시 받아 온다(수동 종료).
+      ref.invalidate(myJoinedLeaguesProvider);
+      setState(() {});
+    });
   }
 
   /// 백그라운드 동안 놓친 시작·승인·종료를 LIVE 바에 반영 (단일 가벼운 쿼리).
@@ -130,6 +169,10 @@ class _MainScreenState extends ConsumerState<MainScreen>
       ref.watch(myJoinedLeaguesProvider).valueOrNull ?? const [],
       DateTime.now(),
     );
+    // 숨김 처리(hideLiveBarOn) 전에 잡는다 — 그 리그 상세를 보는 동안
+    // 바는 가려지지만, 끝났는지는 계속 확인해야 한다.
+    _syncLiveBarTimer(hasLive: live != null);
+
     if (live != null && hideLiveBarOn(path, live.id)) live = null;
     final navH = AppBottomNav.reservedHeight(context);
 

@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../widgets/league_mode_badge.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
+import '../../data/league_live_sync.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
@@ -84,9 +85,11 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
   /// '새로고침이 안 먹는다' 로 보인다 — 상세 캐시도 같이 버린다.
   Future<void> _refreshAll() async {
     ref.invalidate(leagueDetailProvider);
+    // 목록 셋(전체·참가·개설)을 같이 버린다. 전체 목록만 버리면 하단
+    // LIVE 바가 안 내려간다 (invalidateLeagueLists 주석 참고).
+    invalidateLeagueLists(ref.invalidate);
     // invalidate 뒤 read 로 기다린다. refresh 는 반환값을 쓰지 않으면
     // unused_result 경고가 나고, 여기서는 목록이 다 올 때까지만 기다리면 된다.
-    ref.invalidate(leaguesProvider);
     await ref.read(leaguesProvider.future);
   }
 

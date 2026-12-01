@@ -62,6 +62,29 @@ class _LeagueTeamManageScreenState
   /// 않는다. 커버 범위는 "방금 셔플이 실수였다" 하나다.
   List<TeamAssignment>? _undoSnapshot;
 
+  /// 이 화면에서 띄운 스낵바를 치우기 위해 들고 있는다.
+  ///
+  /// `ScaffoldMessenger` 는 앱 전역이라, 띄워 둔 채 화면을 나가면 스낵바가
+  /// 다음 화면까지 따라간다. 게다가 셔플을 여러 번 누르면 **줄을 서서**
+  /// 하나씩 6초씩 뜬다. 실제로 '나의 리그' 화면에 '2명을 다시 배정했습니다'
+  /// 가 계속 떠 있었다. dispose 에서 치우려면 그때는 context 로 찾을 수
+  /// 없으므로 미리 잡아 둔다.
+  ScaffoldMessengerState? _messenger;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.of(context);
+  }
+
+  @override
+  void dispose() {
+    // 이 화면을 떠나면 이 화면의 알림도 끝난다. '되돌리기' 는 화면 안에도
+    // 버튼이 있으므로 여기서 치워도 잃는 것이 없다.
+    _messenger?.removeCurrentSnackBar();
+    super.dispose();
+  }
+
   /// 정원 스테퍼의 낙관적 값. null 이면 서버 값을 그대로 쓴다.
   ///
   /// 서버 값만 보고 그리면 왕복이 끝날 때까지 숫자가 그대로여서, 호스트가
@@ -365,11 +388,15 @@ class _LeagueTeamManageScreenState
       if (!mounted) return;
       setState(() => _undoSnapshot = snapshot);
       _refreshTeams();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('${snapshot.length}명을 다시 배정했습니다'),
-        action: SnackBarAction(label: '되돌리기', onPressed: _undoShuffle),
-        duration: const Duration(seconds: 6),
-      ));
+      // 앞의 것을 치우고 띄운다. 안 치우면 셔플한 횟수만큼 줄을 서서
+      // 6초씩 차례로 뜬다.
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text('${snapshot.length}명을 다시 배정했습니다'),
+          action: SnackBarAction(label: '되돌리기', onPressed: _undoShuffle),
+          duration: const Duration(seconds: 6),
+        ));
     } catch (e) {
       if (mounted) AppSnackBar.error(context, _message(e));
     }
