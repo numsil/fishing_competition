@@ -28,6 +28,7 @@ import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../league/data/league_live_sync.dart';
 
 /// 개인 기록 일괄 등록 시 한 번에 고를 수 있는 최대 사진 수.
 /// 순차 업로드라 장수가 늘수록 대기 시간이 길어져 상한을 둔다.
@@ -135,7 +136,9 @@ class _ActiveTabConsumer extends ConsumerWidget {
           cardBg: cardBg,
           divColor: divColor,
           onRefresh: () async {
-            ref.invalidate(myLeaguesProvider);
+            // 목록 셋을 같이 버린다. 하나만 버리면 하단 LIVE 바가
+            // 안 내려간다 (invalidateLeagueLists 주석 참고).
+            invalidateLeagueLists(ref.invalidate);
             ref.invalidate(mySeasonStatsProvider);
             ref.invalidate(myProfileProvider);
           },
@@ -175,7 +178,7 @@ class _MyLeaguesConsumer extends ConsumerWidget {
           sub: sub,
           cardBg: cardBg,
           divColor: divColor,
-          onRefresh: () async => ref.invalidate(myLeaguesProvider),
+          onRefresh: () async => invalidateLeagueLists(ref.invalidate),
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),

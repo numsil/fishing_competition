@@ -101,6 +101,23 @@ void invalidateChangedLeague(
   invalidate(myLeaguesProvider);
 }
 
+/// 당겨서 새로고침할 때 버릴 리그 목록 캐시.
+///
+/// 리그 목록은 세 군데에 나뉘어 있다 — 전체 목록, 내가 참가한 목록,
+/// 내가 연 목록. 화면마다 보는 것이 달라서, 새로고침이 자기 화면 것만
+/// 버리면 나머지는 옛 상태로 남는다.
+///
+/// 실제로 그랬다. '내 리그' 새로고침이 `myLeaguesProvider` 만 버려서,
+/// **하단 LIVE 바는 아무리 당겨도 안 내려갔다** — 바가 보는 것은
+/// `myJoinedLeaguesProvider` 다.
+void invalidateLeagueLists(
+  void Function(ProviderOrFamily provider) invalidate,
+) {
+  invalidate(leaguesProvider);
+  invalidate(myJoinedLeaguesProvider);
+  invalidate(myLeaguesProvider);
+}
+
 /// 알림 행이 대회 시작 알림이면 리그 ID, 아니면 null.
 String? leagueStartedId(Map<String, dynamic> row) =>
     _leagueIdOf(row, 'league_start');
