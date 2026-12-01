@@ -394,8 +394,13 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                 onEnd: _endLeague,
               ),
 
-              // ── 팀 관리 (팀전 리그만) ──────────────────────────
-              if (league.isTeamMode)
+              // ── 팀 관리 (팀전 리그만, 끝나기 전까지) ────────────
+              //
+              // 끝난 뒤에는 숨긴다. 팀 점수는 현재 team_id 로 실시간
+              // 집계되므로, 종료 후 셔플 한 번이면 끝난 대회의 팀 순위가
+              // 뒤집힌다. 서버도 막지만(trg_lock_team_after_end) 버튼이
+              // 보이면 누르고 오류를 보게 된다.
+              if (league.isTeamMode && status != LeagueManageStatus.ended)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: AppButton(

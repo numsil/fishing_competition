@@ -20,12 +20,16 @@ import '../../../../core/theme/app_icon_size.dart';
 /// 승인 대기(`isPendingParticipant`)에게도 그린다 — 고를 수는 없지만
 /// "승인되면 팀을 고를 수 있다"는 사실은 모집중에 알아야 한다. 선택 가능
 /// 여부는 [LeagueMyTeamBanner.canPick] 이 따로 판단한다.
+/// 끝난 대회에서는 그리지 않는다 ([isEnded]). 팀 점수는 **현재** team_id 로
+/// 실시간 집계되므로, 종료 뒤에 팀을 옮기면 끝난 결과가 바뀐다. 서버가
+/// 막지만(trg_lock_team_after_end) 버튼이 보이면 누르고 오류를 보게 된다.
 bool shouldShowMyTeamBanner({
   required bool isSelfPick,
   required bool isApprovedParticipant,
   bool isPendingParticipant = false,
+  bool isEnded = false,
 }) =>
-    isSelfPick && (isApprovedParticipant || isPendingParticipant);
+    !isEnded && isSelfPick && (isApprovedParticipant || isPendingParticipant);
 
 /// 자율 선택 리그에서 본인의 팀 상태를 보여주는 배너.
 ///
