@@ -1,8 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../feed/data/post_model.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class CatchReviewItem extends StatelessWidget {
   const CatchReviewItem({
@@ -24,29 +28,25 @@ class CatchReviewItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final surface = isDark ? AppColors.darkSurface : Colors.white;
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final surface = isDark ? AppColors.surface1 : AppColors.lightSurface;
 
     return Opacity(
       opacity: _isHeld ? 0.6 : 1.0,
-      child: GestureDetector(
+      child: AppTappable(
         onTap: onTap,
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: _isHeld ? AppColors.error.withValues(alpha: 0.4) : divColor,
-            ),
+            borderRadius: AppRadius.brMd,
           ),
           child: Row(
             children: [
               // 썸네일
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadius.brSm,
                 child: SizedBox(
                   width: 60,
                   height: 60,
@@ -54,9 +54,9 @@ class CatchReviewItem extends StatelessWidget {
                     imageUrl: post.imageUrl,
                     fit: BoxFit.cover,
                     errorWidget: (_, __, ___) => Container(
-                      color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
-                      child: const Icon(Icons.image_not_supported_outlined,
-                          color: Colors.grey, size: 20),
+                      color: isDark ? AppColors.surface2 : AppColors.lightDivider,
+                      child: const Icon(LucideIcons.imageOff,
+                          color: Colors.grey, size: AppIconSize.md),
                     ),
                   ),
                 ),
@@ -69,14 +69,14 @@ class CatchReviewItem extends StatelessWidget {
                   children: [
                     Text(
                       post.username,
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 2),
                     Row(
                       children: [
                         Text(
                           _measureText(),
-                          style: TextStyle(fontSize: 12, color: sub),
+                          style: AppTextStyles.bodySm.copyWith(color: sub),
                         ),
                         if (post.reviewStatus == 'approved') ...[
                           const SizedBox(width: 6),
@@ -84,14 +84,13 @@ class CatchReviewItem extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.green.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(5),
-                              border: Border.all(color: Colors.green.withValues(alpha: 0.4)),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(LucideIcons.badgeCheck, size: 10, color: Colors.green[700]),
+                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
                               const SizedBox(width: 2),
                               Text('인증',
-                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.green[700])),
+                                  style: AppTextStyles.label.copyWith(color: Colors.green[700])),
                             ]),
                           ),
                         ],
@@ -102,11 +101,7 @@ class CatchReviewItem extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           '보류 중',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.error,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTextStyles.bodySm.copyWith(color: AppColors.danger, fontWeight: FontWeight.w600),
                         ),
                       ),
                     // 호스트가 수치를 고친 건은 목록에서 바로 구분되게 표시한다.
@@ -116,20 +111,16 @@ class CatchReviewItem extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(LucideIcons.pencil,
-                              size: 10,
+                              size: AppIconSize.xs,
                               color: isDark
-                                  ? AppColors.darkTextSub
+                                  ? AppColors.textSecondary
                                   : AppColors.lightTextSub),
                           const SizedBox(width: 3),
                           Text(
                             '수치 수정됨',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? AppColors.darkTextSub
-                                  : AppColors.lightTextSub,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: isDark
+                                  ? AppColors.textSecondary
+                                  : AppColors.lightTextSub),
                           ),
                         ]),
                       ),
@@ -138,26 +129,19 @@ class CatchReviewItem extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               // 보류 / 해지 버튼
-              GestureDetector(
+              AppTappable(
                 onTap: _isHeld ? onUnhold : onHold,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
                     color: _isHeld
-                        ? AppColors.error.withValues(alpha: 0.15)
-                        : (isDark ? AppColors.darkSurface2 : const Color(0xFFF0F0F0)),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: _isHeld ? AppColors.error : divColor,
-                    ),
+                        ? AppColors.danger.withValues(alpha: 0.15)
+                        : (isDark ? AppColors.surface2 : AppColors.lightBg),
+                    borderRadius: AppRadius.brSm,
                   ),
                   child: Text(
                     _isHeld ? '해지' : '보류',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: _isHeld ? AppColors.error : sub,
-                    ),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: _isHeld ? AppColors.danger : sub),
                   ),
                 ),
               ),
@@ -172,7 +156,8 @@ class CatchReviewItem extends StatelessWidget {
     final parts = <String>[];
     if (post.length != null) parts.add('${post.length!.toStringAsFixed(0)}cm');
     if (post.weight != null) parts.add('${post.weight!.toStringAsFixed(0)}g');
-    if (parts.isEmpty) parts.add(post.fishType);
+    // 길이도 무게도 없는 조과. 어종은 더 이상 보여주지 않으므로 빈 줄 대신 명시한다.
+    if (parts.isEmpty) parts.add('측정값 없음');
     return parts.join(' · ');
   }
 }

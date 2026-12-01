@@ -1,8 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_icon_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../auth/data/auth_repository.dart';
@@ -11,6 +14,9 @@ import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/ranking_repository.dart';
 import '../../data/verification_model.dart';
 import '../../data/verification_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 class VerificationDetailScreen extends ConsumerStatefulWidget {
   const VerificationDetailScreen({super.key, required this.request});
@@ -67,16 +73,11 @@ class _VerificationDetailScreenState
     final req = widget.request;
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final sub = isDark ? const Color(0xFF888888) : const Color(0xFF999999);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final alreadyVoted = req.myVote != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          '인증 심사',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-        ),
-      ),
+      appBar: const AppAppBar(title: '인증 심사'),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,7 +87,7 @@ class _VerificationDetailScreenState
                 maxHeight: MediaQuery.of(context).size.height * 0.7,
               ),
               child: Container(
-                color: isDark ? Colors.black : const Color(0xFFF5F5F5),
+                color: isDark ? AppColors.bg : AppColors.lightBg,
                 child: InteractiveViewer(
                   minScale: 1.0,
                   maxScale: 5.0,
@@ -125,27 +126,18 @@ class _VerificationDetailScreenState
                                 req.submitterName.isNotEmpty
                                     ? req.submitterName[0].toUpperCase()
                                     : '?',
-                                style: const TextStyle(fontSize: 14),
+                                style: AppTextStyles.body,
                               )
                             : null,
                       ),
                       const SizedBox(width: 10),
                       Text(
                         req.submitterName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  _InfoRow(
-                    icon: LucideIcons.fish,
-                    label: '어종',
-                    value: req.fishType,
-                    accent: accent,
-                  ),
                   if (req.length != null)
                     _InfoRow(
                       icon: LucideIcons.ruler,
@@ -172,44 +164,32 @@ class _VerificationDetailScreenState
                     Center(
                       child: Text(
                         req.myVote == 'approve' ? '✅ 승인 완료' : '❌ 거부 완료',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: req.myVote == 'approve'
+                        style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: req.myVote == 'approve'
                               ? Colors.green
-                              : Colors.red,
-                        ),
+                              : Colors.red),
                       ),
                     )
                   else
                     Row(
                       children: [
                         Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _loading ? null : () => _vote('reject'),
-                            icon: const Icon(LucideIcons.x, size: 18),
-                            label: const Text('거부'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.red,
-                              side: const BorderSide(color: Colors.red),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14),
-                            ),
+                          // Colors.red 생짜 + 테두리 + 아이콘이었다.
+                          // 거부는 글자만 빨강, 승인은 주 액션 1개 (spec §3.4).
+                          child: AppButton(
+                            label: '거부',
+                            variant: AppButtonVariant.danger,
+                            fullWidth: true,
+                            loading: _loading,
+                            onPressed: () => _vote('reject'),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.lg),
                         Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed:
-                                _loading ? null : () => _vote('approve'),
-                            icon: Icon(LucideIcons.check, size: 18, color: accent),
-                            label: Text('승인', style: TextStyle(color: accent)),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: accent,
-                              side: BorderSide(color: accent),
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14),
-                            ),
+                          child: AppButton(
+                            label: '승인',
+                            fullWidth: true,
+                            loading: _loading,
+                            onPressed: () => _vote('approve'),
                           ),
                         ),
                       ],
@@ -243,17 +223,17 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: accent),
+          Icon(icon, size: AppIconSize.sm, color: accent),
           const SizedBox(width: 8),
           Text(
             label,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 13),
+              style: AppTextStyles.bodySm,
               overflow: TextOverflow.ellipsis,
             ),
           ),

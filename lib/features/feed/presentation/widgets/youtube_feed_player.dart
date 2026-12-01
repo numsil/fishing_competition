@@ -1,9 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import '../../../../core/utils/youtube_url_parser.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 피드 카드 안에서 유튜브 영상을 보여주는 위젯.
 /// - 처음에는 썸네일 + ▶ (가벼움)
@@ -64,8 +69,8 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
         showVideoProgressIndicator: true,
         aspectRatio: isYoutubeShortsUrl(widget.youtubeUrl) ? 9 / 16 : 16 / 9,
         progressColors: const ProgressBarColors(
-          playedColor: Color(0xFFFF0000),
-          handleColor: Color(0xFFFF0000),
+          playedColor: AppColors.dangerSolid,
+          handleColor: AppColors.dangerSolid,
         ),
         // 영상 끝나면 패키지 기본 동작이 무한 스피너로 멈춰서,
         // 처음으로 되감고 일시정지 → 재생 버튼이 다시 나타나서 다시 누르면 처음부터 재생.
@@ -77,7 +82,7 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           const SizedBox(width: 8),
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.replay_5, color: Colors.white, size: 22),
+            icon: const Icon(LucideIcons.rotateCcw, color: Colors.white, size: AppIconSize.lg),
             onPressed: () {
               final pos = ctrl.value.position;
               final t = pos - const Duration(seconds: 5);
@@ -86,7 +91,7 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           ),
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.forward_5, color: Colors.white, size: 22),
+            icon: const Icon(LucideIcons.rotateCw, color: Colors.white, size: AppIconSize.lg),
             onPressed: () {
               ctrl.seekTo(ctrl.value.position + const Duration(seconds: 5));
             },
@@ -97,15 +102,15 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
           ProgressBar(
             isExpanded: true,
             colors: const ProgressBarColors(
-              playedColor: Color(0xFFFF0000),
-              handleColor: Color(0xFFFF0000),
+              playedColor: AppColors.dangerSolid,
+              handleColor: AppColors.dangerSolid,
             ),
           ),
           RemainingDuration(),
           // 인라인 풀스크린 대신 YouTube 앱으로 보내기 (휴대폰 전체 화면 = YT 앱이 가장 깔끔)
           IconButton(
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.open_in_new, color: Colors.white, size: 20),
+            icon: const Icon(LucideIcons.externalLink, color: Colors.white, size: AppIconSize.md),
             tooltip: 'YouTube 앱에서 보기',
             onPressed: _openInYoutubeApp,
           ),
@@ -113,9 +118,8 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
       );
     }
 
-    return GestureDetector(
+    return AppTappable(
       onTap: _start,
-      behavior: HitTestBehavior.opaque,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -142,16 +146,12 @@ class _YoutubeFeedPlayerState extends State<YoutubeFeedPlayer> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFFFF0000),
-                borderRadius: BorderRadius.circular(4),
+                color: AppColors.dangerSolid,
+                borderRadius: AppRadius.brXs,
               ),
-              child: const Text(
+              child: Text(
                 'YouTube',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
               ),
             ),
           ),

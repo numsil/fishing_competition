@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/app_svg.dart';
 import '../../../../core/router/app_router.dart';
@@ -12,6 +12,11 @@ import '../../data/auth_repository.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -213,18 +218,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              size: 24, color: context.isDark ? Colors.white : Colors.black),
-          onPressed: () => context.go(AppRoutes.login),
-        ),
-      ),
+      appBar: AppAppBar(onBack: () => context.go(AppRoutes.login)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -241,14 +238,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       color: context.accentColor,
                     ),
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       '회원가입',
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: -0.5),
+                      style: AppTextStyles.h1.copyWith(letterSpacing: -0.5),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Nakstar에 오신 걸 환영합니다',
-                      style: TextStyle(fontSize: 13, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                   ],
                 ),
@@ -264,7 +261,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       autofillHints: const [AutofillHints.nickname],
                       decoration: const InputDecoration(
                         hintText: '닉네임',
-                        prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
+                        prefixIcon: Icon(LucideIcons.user, size: AppIconSize.md),
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) return '닉네임을 입력해주세요';
@@ -281,7 +278,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       autofillHints: const [AutofillHints.username, AutofillHints.email],
                       decoration: const InputDecoration(
                         hintText: '이메일',
-                        prefixIcon: Icon(Icons.email_outlined, size: 20),
+                        prefixIcon: Icon(LucideIcons.mail, size: AppIconSize.md),
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) return '이메일을 입력해주세요';
@@ -297,11 +294,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       autofillHints: const [AutofillHints.newPassword],
                       decoration: InputDecoration(
                         hintText: '비밀번호 (6자 이상)',
-                        prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                        prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscurePw ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                            size: 20,
+                            _obscurePw ? LucideIcons.eye : LucideIcons.eyeOff,
+                            size: AppIconSize.md,
                           ),
                           onPressed: () => setState(() => _obscurePw = !_obscurePw),
                         ),
@@ -320,11 +317,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       autofillHints: const [AutofillHints.newPassword],
                       decoration: InputDecoration(
                         hintText: '비밀번호 확인',
-                        prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                        prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                            size: 20,
+                            _obscureConfirm ? LucideIcons.eye : LucideIcons.eyeOff,
+                            size: AppIconSize.md,
                           ),
                           onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
                         ),
@@ -352,7 +349,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             decoration: const InputDecoration(
                               hintText: '901223',
                               prefixIcon:
-                                  Icon(Icons.badge_outlined, size: 20),
+                                  Icon(LucideIcons.badge, size: AppIconSize.md),
                               counterText: '',
                             ),
                             validator: (v) {
@@ -365,11 +362,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: Text(
                             '-',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: sub,
-                            ),
+                            style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: sub),
                           ),
                         ),
                         SizedBox(
@@ -398,11 +391,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         const SizedBox(width: 6),
                         Text(
                           '••••••',
-                          style: TextStyle(
-                            fontSize: 16,
-                            letterSpacing: 2,
-                            color: sub,
-                          ),
+                          style: AppTextStyles.h3.copyWith(letterSpacing: 2, color: sub),
                         ),
                       ],
                     ),
@@ -411,14 +400,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         _rrnBackCtrl.text.length == 1 &&
                         _birthDate == null) ...[
                       const SizedBox(height: 6),
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(left: 4),
                         child: Text(
                           '올바른 생년월일·성별 코드가 아닙니다',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.red,
-                          ),
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.red),
                         ),
                       ),
                     ],
@@ -444,6 +430,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     const SizedBox(height: 24),
                     AppButton(
                       label: '가입하기',
+                      fullWidth: true,
                       onPressed: _loading ? null : _signup,
                       loading: _loading,
                     ),
@@ -451,12 +438,12 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('이미 계정이 있으신가요?  ', style: TextStyle(color: sub, fontSize: 13)),
-                        GestureDetector(
+                        Text('이미 계정이 있으신가요?  ', style: AppTextStyles.bodySm.copyWith(color: sub)),
+                        AppTappable(
                           onTap: () => context.go(AppRoutes.login),
                           child: Text(
                             '로그인',
-                            style: TextStyle(color: context.accentColor, fontWeight: FontWeight.w700, fontSize: 13),
+                            style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],
@@ -505,13 +492,11 @@ class _ConsentSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final divColor =
-        isDark ? AppColors.darkSurface2 : AppColors.lightDivider;
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: divColor),
-        borderRadius: BorderRadius.circular(10),
+        color: isDark ? AppColors.surface1 : AppColors.lightSurface,
+        borderRadius: AppRadius.brSm,
       ),
       child: Column(
         children: [
@@ -521,13 +506,13 @@ class _ConsentSection extends StatelessWidget {
             label: '전체 동의',
             bold: true,
           ),
-          Divider(height: 1, color: divColor),
+          const Divider(height: 1),
           _ConsentRow(
             value: agreeAge,
             onChanged: onAgreeAge,
             label: '[필수] 만 14세 이상입니다',
           ),
-          Divider(height: 1, color: divColor, indent: 12, endIndent: 12),
+          const Divider(height: 1, indent: 12, endIndent: 12),
           _ConsentRow(
             value: agreeTerms,
             onChanged: onAgreeTerms,
@@ -535,7 +520,7 @@ class _ConsentSection extends StatelessWidget {
             trailingLabel: '보기',
             onTrailingTap: onTapTerms,
           ),
-          Divider(height: 1, color: divColor, indent: 12, endIndent: 12),
+          const Divider(height: 1, indent: 12, endIndent: 12),
           _ConsentRow(
             value: agreePrivacy,
             onChanged: onAgreePrivacy,
@@ -543,7 +528,7 @@ class _ConsentSection extends StatelessWidget {
             trailingLabel: '보기',
             onTrailingTap: onTapPrivacy,
           ),
-          Divider(height: 1, color: divColor, indent: 12, endIndent: 12),
+          const Divider(height: 1, indent: 12, endIndent: 12),
           _ConsentRow(
             value: agreeMarketing,
             onChanged: onAgreeMarketing,
@@ -574,7 +559,7 @@ class _ConsentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return AppTappable(
       onTap: () => onChanged(!value),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -589,10 +574,7 @@ class _ConsentRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-                ),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w500),
               ),
             ),
             if (trailingLabel != null)
@@ -604,11 +586,7 @@ class _ConsentRow extends StatelessWidget {
                 ),
                 child: Text(
                   trailingLabel!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: context.accentColor,
-                    decoration: TextDecoration.underline,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(color: context.accentColor, decoration: TextDecoration.underline),
                 ),
               ),
           ],

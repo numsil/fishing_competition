@@ -6,6 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../providers/video_mute_provider.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 /// 동영상 풀스크린 뷰어.
 /// - 가로/세로 회전 지원 (디바이스 회전에 맞춰 동영상이 채워짐)
@@ -205,6 +209,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
       _controller?.setVolume(muted ? 0.0 : 1.0);
     });
 
+    // 제스처 예외: 아래로 끌어내려 닫는다 (드래그 거리 추적).
     return GestureDetector(
       onVerticalDragStart: (_) => setState(() => _dragging = true),
       onVerticalDragUpdate: (d) => setState(() => _dragDy += d.delta.dy),
@@ -263,7 +268,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                       children: [
                         IconButton(
                           onPressed: _close,
-                          icon: const Icon(Icons.close_rounded,
+                          icon: const Icon(LucideIcons.x,
                               color: Colors.white, size: 28),
                         ),
                         const Spacer(),
@@ -271,10 +276,10 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                           onPressed: _toggleMute,
                           icon: Icon(
                             isMuted
-                                ? Icons.volume_off_rounded
-                                : Icons.volume_up_rounded,
+                                ? LucideIcons.volumeX
+                                : LucideIcons.volume2,
                             color: Colors.white,
-                            size: 24,
+                            size: AppIconSize.lg,
                           ),
                         ),
                       ],
@@ -285,7 +290,7 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
 
               // 중앙: 재생/일시정지
               Center(
-                child: GestureDetector(
+                child: AppTappable(
                   onTap: _togglePlay,
                   child: Container(
                     width: 72, height: 72,
@@ -295,10 +300,10 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                     ),
                     child: Icon(
                       _hasEnded
-                          ? Icons.replay_rounded
+                          ? LucideIcons.rotateCcw
                           : (isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded),
+                              ? LucideIcons.pause
+                              : LucideIcons.play),
                       color: Colors.white,
                       size: 44,
                     ),
@@ -328,19 +333,18 @@ class _FullscreenVideoViewerState extends ConsumerState<FullscreenVideoViewer> {
                         Row(
                           children: [
                             _FsCtrlButton(
-                              icon: Icons.replay_5,
+                              icon: LucideIcons.rotateCcw,
                               onTap: () => _seekRelative(-5),
                             ),
                             const SizedBox(width: 6),
                             _FsCtrlButton(
-                              icon: Icons.forward_5,
+                              icon: LucideIcons.rotateCw,
                               onTap: () => _seekRelative(5),
                             ),
                             const Spacer(),
                             Text(
                               '${_formatDuration(c.value.position)} / ${_formatDuration(c.value.duration)}',
-                              style: const TextStyle(
-                                  color: Colors.white, fontSize: 12),
+                              style: AppTextStyles.bodySm.copyWith(color: Colors.white),
                             ),
                           ],
                         ),
@@ -401,7 +405,7 @@ class _FsCtrlButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AppTappable(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(8),
@@ -409,7 +413,7 @@ class _FsCtrlButton extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.5),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: Icon(icon, color: Colors.white, size: AppIconSize.md),
       ),
     );
   }

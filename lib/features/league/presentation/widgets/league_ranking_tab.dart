@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
+import '../../data/league_team_model.dart';
 import '../screens/league_participant_detail_screen.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LeagueRankingTab extends ConsumerWidget {
   const LeagueRankingTab({
@@ -17,6 +24,7 @@ class LeagueRankingTab extends ConsumerWidget {
     required this.isDark,
     required this.accent,
     this.showRegisterHint = false,
+    this.preStart = false,
   });
 
   final League league;
@@ -25,31 +33,44 @@ class LeagueRankingTab extends ConsumerWidget {
   /// 참가자 화면에서만 "아래 버튼으로 첫 조과를 등록해보세요!" 힌트 표시
   final bool showRegisterHint;
 
+  /// 아직 시작하지 않은(모집중) 리그인가. 조과가 존재할 수 없으므로
+  /// 순위·기록을 숨기고 참가자 명단으로만 그린다.
+  final bool preStart;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 팀전 리그에서만 팀 배지를 붙인다. 일반 리그는 추가 조회가 없다.
+    final teamByUserId = <String, LeagueTeam>{};
+    if (league.isTeamMode) {
+      final teams =
+          ref.watch(leagueTeamsProvider(league.id)).valueOrNull ?? const [];
+      for (final t in teams) {
+        for (final uid in t.memberUserIds) {
+          teamByUserId[uid] = t;
+        }
+      }
+    }
+
     return ref.watch(leagueRankingProvider(league.id)).when(
       data: (entries) {
         if (entries.isEmpty) {
-          return Center(
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(LucideIcons.fish, size: 48,
-                  color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub),
-              const SizedBox(height: 12),
-              Text('아직 조과 기록이 없습니다',
-                  style: TextStyle(fontSize: 14,
-                      color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub)),
-              if (showRegisterHint && league.status == 'in_progress') ...[
-                const SizedBox(height: 8),
-                Text('아래 버튼으로 첫 조과를 등록해보세요!',
-                    style: TextStyle(fontSize: 13, color: accent,
-                        fontWeight: FontWeight.w600)),
-              ],
-            ]),
+          return EmptyState(
+            message: preStart ? '아직 참가자가 없습니다' : '아직 조과 기록이 없습니다',
+            subColor:
+                isDark ? AppColors.textSecondary : AppColors.lightTextSub,
+            footer: showRegisterHint && league.status == 'in_progress'
+                ? Text('아래 버튼으로 첫 조과를 등록해보세요!',
+                    style: AppTextStyles.bodySm
+                        .copyWith(color: accent, fontWeight: FontWeight.w600))
+                : null,
           );
         }
         return RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(leagueRankingProvider(league.id));
+            // 이 탭이 `내 팀` 배너에서 팀 목록을 읽는다 (아래 teams).
+            // 안 비우면 5분 캐시가 남아 새로고침이 거짓말을 한다.
+            ref.invalidate(leagueTeamsProvider(league.id));
             ref.invalidate(leagueDetailProvider(league.id));
             ref.invalidate(isJoinedProvider(league.id));
             ref.invalidate(myParticipantStatusProvider(league.id));
@@ -58,19 +79,23 @@ class LeagueRankingTab extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
             itemCount: entries.length,
             itemBuilder: (_, i) => LeagueRankCard(
-              rank: i + 1,
+              // 모집중에는 순위가 없다. 0 을 넘기면 카드가 메달·기록을 숨긴다.
+              rank: preStart ? 0 : i + 1,
               entry: entries[i],
               leagueId: league.id,
               rule: league.rule,
               catchLimit: league.catchLimit,
               isDark: isDark,
               accent: accent,
+              team: teamByUserId[entries[i].userId],
+              showTeamBadge: league.isTeamMode,
+              preStart: preStart,
             ),
           ),
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('순위를 불러오지 못했습니다: $e')),
+      error: (e, _) => Center(child: Text(loadErrorText(e, subject: '순위').title)),
     );
   }
 }
@@ -85,6 +110,9 @@ class LeagueRankCard extends StatelessWidget {
     required this.catchLimit,
     required this.isDark,
     required this.accent,
+    this.team,
+    this.showTeamBadge = false,
+    this.preStart = false,
   });
 
   final int rank;
@@ -95,11 +123,19 @@ class LeagueRankCard extends StatelessWidget {
   final bool isDark;
   final Color accent;
 
+  /// 팀전 리그에서 이 참가자의 팀. null 이면 미배정.
+  final LeagueTeam? team;
+  final bool showTeamBadge;
+
+  /// 모집중 명단 모드. 순위 배지·기록·1위 강조를 모두 끄고,
+  /// 탭하면 순위 상세가 아니라 프로필로 보낸다 (볼 조과가 없다).
+  final bool preStart;
+
   Color get _rankColor {
     if (rank == 1) return AppColors.gold;
     if (rank == 2) return AppColors.silver;
     if (rank == 3) return AppColors.bronze;
-    return isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    return isDark ? AppColors.textSecondary : AppColors.lightTextSub;
   }
 
   String get _mainValue {
@@ -129,25 +165,30 @@ class LeagueRankCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
-    return GestureDetector(
-      onTap: () => context.push(
-        '/league/participant/$leagueId/${entry.userId}',
-        extra: LeagueParticipantArgs(entry: entry, rule: rule, catchLimit: catchLimit, rank: rank),
-      ),
+    return AppTappable(
+      onTap: () => preStart
+      ? context.push('${AppRoutes.userProfile}/${entry.userId}')
+      : context.push(
+              '/league/participant/$leagueId/${entry.userId}',
+              extra: LeagueParticipantArgs(
+                  entry: entry, rule: rule, catchLimit: catchLimit, rank: rank),
+            ),
       child: AppCard(
-        variant: rank == 1 ? AppCardVariant.tinted : AppCardVariant.surface,
+        variant: (rank == 1 && !preStart)
+            ? AppCardVariant.tinted
+            : AppCardVariant.surface,
         tintColor: AppColors.gold,
         tintAlpha: 0.06,
-        borderColor: rank == 1
+        borderColor: (rank == 1 && !preStart)
             ? AppColors.gold.withValues(alpha: 0.3)
-            : (isDark ? AppColors.darkDivider : AppColors.lightDivider),
+            : (isDark ? AppColors.surface3 : AppColors.lightDivider),
         radius: 14,
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         child: Row(children: [
-          GestureDetector(
+          AppTappable(
             onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
             child: Stack(
               clipBehavior: Clip.none,
@@ -158,7 +199,7 @@ class LeagueRankCard extends StatelessWidget {
                   radius: 21,
                   isDark: isDark,
                 ),
-                if (rank <= 3)
+                if (!preStart && rank >= 1 && rank <= 3)
                   Positioned(
                     bottom: -3, right: -3,
                     child: Container(
@@ -167,18 +208,14 @@ class LeagueRankCard extends StatelessWidget {
                         color: _rankColor,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isDark ? AppColors.darkBg : Colors.white,
+                          color: isDark ? AppColors.bg : Colors.white,
                           width: 1.5,
                         ),
                       ),
                       child: Center(
                         child: Text(
                           '$rank',
-                          style: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
+                          style: AppTextStyles.label.copyWith(color: Colors.white),
                         ),
                       ),
                     ),
@@ -191,21 +228,41 @@ class LeagueRankCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Text(entry.username,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                 if (entry.isLunker) ...[
                   const SizedBox(width: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                        color: AppColors.gold, borderRadius: BorderRadius.circular(4)),
-                    child: const Text('런커', style: TextStyle(
-                        fontSize: 9, fontWeight: FontWeight.w800, color: Colors.black)),
+                        color: AppColors.gold, borderRadius: AppRadius.brXs),
+                    child: Text('런커', style: AppTextStyles.label.copyWith(color: Colors.black)),
                   ),
                 ],
               ]),
               const SizedBox(height: 4),
-              Wrap(spacing: 8, children: [
-                LeagueSubStat(icon: LucideIcons.fish, value: '${entry.totalCount}마리', sub: sub),
+              Wrap(spacing: 8, runSpacing: 4, children: [
+                // 색만으로 구분되지 않도록 팀명을 항상 함께 표시한다.
+                if (showTeamBadge)
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: team != null
+                            ? AppColors.teamColor(team!.color)
+                            : sub,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(team?.name ?? '팀 미배정',
+                        style: AppTextStyles.bodySm.copyWith(color: sub)),
+                  ]),
+                if (!preStart)
+                  LeagueSubStat(
+                      icon: LucideIcons.fish,
+                      value: '${entry.totalCount}마리',
+                      sub: sub),
                 if (catchLimit > 1 && entry.bestLength != null)
                   LeagueSubStat(
                     icon: rule == '무게' ? LucideIcons.scale : LucideIcons.ruler,
@@ -217,18 +274,17 @@ class LeagueRankCard extends StatelessWidget {
               ]),
             ]),
           ),
-          const SizedBox(width: 8),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(
-              _mainValue,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: rank == 1 ? AppColors.gold : accent,
+          if (!preStart) ...[
+            const SizedBox(width: 8),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text(
+                _mainValue,
+                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: rank == 1 ? AppColors.gold : accent),
               ),
-            ),
-            Text(_mainLabel, style: TextStyle(fontSize: 10, color: sub)),
-          ]),
+              Text(_mainLabel, style: AppTextStyles.label.copyWith(color: sub)),
+            ]),
+          ] else
+            Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
         ]),
       ),
     );
@@ -244,9 +300,9 @@ class LeagueSubStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 11, color: sub),
+      Icon(icon, size: AppIconSize.xs, color: sub),
       const SizedBox(width: 3),
-      Text(value, style: TextStyle(fontSize: 11, color: sub)),
+      Text(value, style: AppTextStyles.bodySm.copyWith(color: sub)),
     ]);
   }
 }

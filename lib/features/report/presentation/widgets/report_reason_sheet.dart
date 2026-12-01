@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -6,6 +7,10 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../data/report_repository.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 const _reasons = <String>[
   '음란물·선정성',
@@ -120,17 +125,15 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final bg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
     final textColor = isDark ? Colors.white : Colors.black;
     final subColor =
-        isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor =
-        isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Container(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
       child: SafeArea(
         child: Padding(
@@ -145,21 +148,21 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF444444)
-                        : const Color(0xFFCCCCCC),
-                    borderRadius: BorderRadius.circular(2),
+                        ? AppColors.surface3
+                        : AppColors.lightDivider,
+                    borderRadius: AppRadius.brXs,
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 '신고 사유 선택',
-                style: AppTextStyles.heading2.copyWith(color: textColor),
+                style: AppTextStyles.h3.copyWith(color: textColor),
               ),
               const SizedBox(height: 4),
               Text(
                 '신고 내용은 운영팀이 검토 후 처리합니다.',
-                style: AppTextStyles.bodySmall.copyWith(color: subColor),
+                style: AppTextStyles.bodySm.copyWith(color: subColor),
               ),
               const SizedBox(height: 16),
               for (final r in _reasons) ...[
@@ -171,10 +174,11 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
                       ? null
                       : () => setState(() => _selected = r),
                 ),
-                Divider(height: 1, color: divColor),
+                const Divider(height: 1),
               ],
               const SizedBox(height: 16),
               AppButton(
+                fullWidth: true,
                 label: '신고 제출',
                 variant: AppButtonVariant.destructive,
                 onPressed:
@@ -183,6 +187,7 @@ class _ReportReasonSheetState extends ConsumerState<ReportReasonSheet> {
               ),
               const SizedBox(height: 8),
               AppButton(
+                fullWidth: true,
                 label: '취소',
                 variant: AppButtonVariant.ghost,
                 onPressed:
@@ -211,25 +216,22 @@ class _ReasonTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = context.accentColor;
-    return InkWell(
+    return AppTappable(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         child: Row(
           children: [
             Icon(
-              selected ? Icons.radio_button_checked : Icons.radio_button_off,
+              selected ? LucideIcons.circleDot : LucideIcons.circle,
               color: selected ? accent : textColor.withValues(alpha: 0.4),
-              size: 22,
+              size: AppIconSize.lg,
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,
-                style: AppTextStyles.body.copyWith(
-                  color: textColor,
-                  fontSize: 15,
-                ),
+                style: AppTextStyles.body.copyWith(color: textColor),
               ),
             ),
           ],

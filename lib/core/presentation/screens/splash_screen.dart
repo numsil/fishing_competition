@@ -8,6 +8,30 @@ import '../../../features/auth/data/auth_repository.dart';
 import '../../router/app_router.dart';
 import '../../services/app_update_service.dart';
 import '../../widgets/update_dialog.dart';
+import '../../theme/app_text_styles.dart';
+
+/// 스플래시 전용 팔레트.
+///
+/// 로고의 형광 그린과 짝을 이루는 녹색 기운이 도는 near-black 이다.
+/// `AppColors` 의 중성 회색(`bg` #09090B · `surface1` #18181D)으로 바꾸면
+/// 앱의 첫인상에서 브랜드 색조가 사라진다. 스플래시는 화면 전체가 하나의
+/// 브랜드 순간이라 토큰 밖에 두는 것이 맞다 — 가드의 `color-literal`
+/// allow 목록에 이 파일을 넣어 의도를 선언한다.
+class _SplashPalette {
+  _SplashPalette._();
+
+  /// 배경 아래쪽. 로고 녹색과 맞물리는 near-black.
+  static const Color base = Color(0xFF060A0A);
+
+  /// 배경 위쪽. 그라데이션의 밝은 끝.
+  static const Color top = Color(0xFF0D1818);
+
+  /// 비네트.
+  static const Color vignette = Color(0xFF0C1E1E);
+
+  /// 로고의 형광 그린. AppColors.accent 와 같은 값이다.
+  static const Color neon = Color(0xFF00FF88);
+}
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -106,7 +130,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF060A0A),
+      backgroundColor: _SplashPalette.base,
       body: Stack(
         children: [
           // ── 물결 배경 ──────────────────────────────────
@@ -124,9 +148,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 return Text(
                   'v${snap.data!.version}',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: AppTextStyles.bodySm.copyWith(
                     color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 12,
                     fontWeight: FontWeight.w300,
                     letterSpacing: 0.5,
                   ),
@@ -152,9 +175,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         opacity: _textFade,
                         child: Text(
                           '우리 동네 낚시 리그 & 조과 SNS',
-                          style: TextStyle(
+                          style: AppTextStyles.bodySm.copyWith(
                             color: Colors.white.withValues(alpha: 0.55),
-                            fontSize: 13,
                             fontWeight: FontWeight.w300,
                             letterSpacing: 0.8,
                             height: 1.0,
@@ -193,13 +215,13 @@ class _WaterPainter extends CustomPainter {
     final gradient = RadialGradient(
       center: Alignment.center,
       radius: 0.85,
-      colors: const [Color(0xFF0D1818), Color(0xFF060A0A)],
+      colors: const [_SplashPalette.top, _SplashPalette.base],
     );
     canvas.drawRect(rect, Paint()..shader = gradient.createShader(rect));
 
     // 미세한 파형 선
     final wavePaint = Paint()
-      ..color = const Color(0xFF0C1E1E).withValues(alpha: 0.9)
+      ..color = _SplashPalette.vignette.withValues(alpha: 0.9)
       ..strokeWidth = 0.6
       ..style = PaintingStyle.stroke;
 
@@ -229,7 +251,7 @@ class _NakSvgLogo extends StatelessWidget {
   const _NakSvgLogo({required this.glowIntensity});
   final double glowIntensity;
 
-  static const _neon = Color(0xFF00FF88);
+  static const _neon = _SplashPalette.neon;
 
   @override
   Widget build(BuildContext context) {

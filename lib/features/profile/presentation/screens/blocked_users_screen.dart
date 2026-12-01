@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
@@ -10,6 +9,8 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../dm/data/dm_repository.dart';
 import '../../../feed/data/feed_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 본인이 차단한 사용자 목록 + 해제 화면.
 /// Play Store UGC 정책상 사용자가 본인 차단 내역을 직접 확인·해제할 수 있어야 한다.
@@ -77,24 +78,11 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: const Text(
-          '차단한 사용자',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-        ),
-        backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      backgroundColor: isDark ? AppColors.bg : Colors.white,
+      appBar: const AppAppBar(title: '차단한 사용자'),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder<List<BlockedUser>>(
@@ -108,7 +96,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                 const SizedBox(height: 80),
                 Center(
                   child: Text('차단 목록을 불러오지 못했습니다',
-                      style: TextStyle(color: sub, fontSize: 13)),
+                      style: AppTextStyles.bodySm.copyWith(color: sub)),
                 ),
               ]);
             }
@@ -121,7 +109,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                     Icon(LucideIcons.ban, size: 48, color: sub),
                     const SizedBox(height: 12),
                     Text('차단한 사용자가 없습니다',
-                        style: TextStyle(color: sub, fontSize: 14)),
+                        style: AppTextStyles.body.copyWith(color: sub)),
                   ]),
                 ),
               ]);
@@ -129,12 +117,7 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
             return ListView.separated(
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: users.length,
-              separatorBuilder: (_, __) => Divider(
-                height: 1,
-                color: isDark
-                    ? const Color(0xFF222222)
-                    : const Color(0xFFEEEEEE),
-              ),
+              separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (_, i) {
                 final u = users[i];
                 final busy = _unblocking.contains(u.id);
@@ -147,11 +130,11 @@ class _BlockedUsersScreenState extends ConsumerState<BlockedUsersScreen> {
                   title: Text(u.username,
                       style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text('@${u.userKey}',
-                      style: TextStyle(color: sub, fontSize: 12)),
+                      style: AppTextStyles.bodySm.copyWith(color: sub)),
                   trailing: TextButton(
                     onPressed: busy ? null : () => _unblock(u),
                     style: TextButton.styleFrom(
-                      foregroundColor: AppColors.error,
+                      foregroundColor: AppColors.danger,
                     ),
                     child: busy
                         ? const SizedBox(

@@ -12,6 +12,11 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../data/follow_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_spacing.dart';
 
 enum FollowListType { followers, following }
 
@@ -169,35 +174,29 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final me = ref.watch(currentUserProvider)?.id;
 
     final title =
         widget.type == FollowListType.followers ? '팔로워' : '팔로잉';
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: Column(
+      appBar: AppAppBar(
+        titleWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(title,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 16)),
+                style: AppTextStyles.h3
+                    .copyWith(color: AppColors.textPrimary)),
             if (widget.username != null)
               Text(
                 '@${widget.username}',
-                style: TextStyle(fontSize: 11, color: sub),
+                style: AppTextStyles.label
+                    .copyWith(color: AppColors.textSecondary),
               ),
           ],
         ),
-        backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
       ),
       body: _buildBody(isDark, sub, me),
     );
@@ -216,7 +215,6 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
     }
     if (_items.isEmpty) {
       return EmptyState(
-        icon: LucideIcons.users,
         message: widget.type == FollowListType.followers
             ? '아직 팔로워가 없어요'
             : '팔로우한 사용자가 없어요',
@@ -248,7 +246,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
           final u = _items[i];
           final isMe = me == u.userId;
           final loading = _toggling.contains(u.userId);
-          return InkWell(
+          return AppTappable(
             onTap: () => context.push('${AppRoutes.userProfile}/${u.userId}'),
             child: Padding(
               padding: const EdgeInsets.symmetric(
@@ -268,87 +266,30 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                       children: [
                         Text(
                           u.username,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700, fontSize: 14),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '@${u.userKey}',
-                          style: TextStyle(fontSize: 12, color: sub),
+                          style: AppTextStyles.bodySm.copyWith(color: sub),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
                   if (!isMe) ...[
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      height: 32,
-                      child: u.isFollowing
-                          ? OutlinedButton(
-                              onPressed:
-                                  loading ? null : () => _toggle(u, i),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14),
-                                side: BorderSide(
-                                    color: isDark
-                                        ? AppColors.darkSurface2
-                                        : AppColors.lightDivider),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                              ),
-                              child: loading
-                                  ? SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: context.accentColor,
-                                      ),
-                                    )
-                                  : Text(
-                                      '팔로잉',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          color: isDark
-                                              ? Colors.white
-                                              : Colors.black),
-                                    ),
-                            )
-                          : FilledButton(
-                              onPressed:
-                                  loading ? null : () => _toggle(u, i),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: context.accentColor,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8)),
-                              ),
-                              child: loading
-                                  ? SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: isDark
-                                            ? Colors.black
-                                            : Colors.white,
-                                      ),
-                                    )
-                                  : Text(
-                                      '팔로우',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          color: isDark
-                                              ? Colors.black
-                                              : Colors.white),
-                                    ),
-                            ),
+                    const SizedBox(width: AppSpacing.md),
+                    // 테두리 대신 면으로 구분한다 (spec §3.2). 로딩 스피너는
+                    // AppButton 이 처리한다 — 직접 그리지 않는다.
+                    AppButton(
+                      label: u.isFollowing ? '팔로잉' : '팔로우',
+                      variant: u.isFollowing
+                          ? AppButtonVariant.secondary
+                          : AppButtonVariant.primary,
+                      size: AppButtonSize.sm,
+                      loading: loading,
+                      onPressed: () => _toggle(u, i),
                     ),
                   ],
                 ],

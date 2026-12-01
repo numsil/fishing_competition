@@ -23,10 +23,16 @@ class ConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final accent = confirmColor ?? AppColors.error;
-    final bg = isDark ? AppColors.darkSurface : Colors.white;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divider = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final accent = confirmColor ?? AppColors.danger;
+    // danger/live 는 어두운 면 위의 글자색이다. 버튼 면으로 쓰면 흰 글자
+    // 대비가 2.3:1 로 무너지므로 채움 토큰으로 바꾼다. 호출부가 AppColors.error
+    // / liveRed 를 넘겨도 값이 danger / live 라 여기서 걸러진다.
+    final fill = (accent == AppColors.danger || accent == AppColors.live)
+        ? AppColors.dangerSolid
+        : accent;
+    final bg = isDark ? AppColors.surface1 : Colors.white;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divider = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Dialog(
       backgroundColor: bg,
@@ -86,8 +92,8 @@ class ConfirmDialog extends StatelessWidget {
                   child: TextButton(
                     onPressed: () => Navigator.pop(context, true),
                     style: TextButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
+                      backgroundColor: fill,
+                      foregroundColor: AppColors.onDanger,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

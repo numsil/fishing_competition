@@ -1,7 +1,10 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/widgets/empty_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,7 +15,6 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../dm/data/dm_repository.dart';
-import '../../../../core/widgets/stat_widgets.dart';
 import '../../../../core/widgets/score_card.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/user_avatar.dart';
@@ -25,6 +27,14 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../widgets/profile_stat_tile.dart';
+import '../../../../core/widgets/stat_block.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -124,8 +134,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
       title: '로그아웃',
       content: '정말 로그아웃 하시겠어요?',
       confirmText: '로그아웃',
-      confirmColor: AppColors.error,
-      icon: Icons.logout_rounded,
+      confirmColor: AppColors.danger,
+      icon: LucideIcons.logOut,
     );
     if (!confirm) return;
     // navigate 먼저: signOut() 호출 시 authState 변화로
@@ -203,18 +213,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return ref.watch(myProfileProvider).when(
       data: (profile) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('프로필', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+          appBar: AppAppBar(
+            title: '프로필',
+            showBack: false,
             actions: [
-              IconButton(
-                icon: Icon(LucideIcons.menu,
-                    color: context.isDark ? Colors.white : Colors.black),
-                onPressed: () => _showSettingsSheet(context, profile),
+              AppIconButton(
+                icon: LucideIcons.menu,
+                semanticLabel: '메뉴',
+                onTap: () => _showSettingsSheet(context, profile),
               ),
             ],
           ),
@@ -234,14 +245,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   // 프로필 행
                   Row(
                     children: [
-                      GestureDetector(
+                      AppTappable(
                         onTap: _uploadingAvatar ? null : _pickAndUploadAvatar,
                         child: Stack(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(2),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: AppRadius.brMd,
                                 border: Border.all(color: context.accentColor.withValues(alpha: 0.35), width: 2),
                               ),
                               child: _uploadingAvatar
@@ -265,13 +276,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                                   color: context.accentColor,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: context.isDark ? AppColors.darkBg : Colors.white,
+                                    color: context.isDark ? AppColors.bg : Colors.white,
                                     width: 2,
                                   ),
                                 ),
                                 child: Icon(
-                                  Icons.camera_alt_rounded,
-                                  size: 12,
+                                  LucideIcons.camera,
+                                  size: AppIconSize.xs,
                                   color: context.isDark ? Colors.black : Colors.white,
                                 ),
                               ),
@@ -284,22 +295,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            StatNumber(value: '${profile.postCount}', label: '게시물', subColor: sub),
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
+                            StatBlock(value: '${profile.postCount}', label: '게시물', emphasis: StatEmphasis.tertiary, crossAxisAlignment: CrossAxisAlignment.center),
+                            AppTappable(
                               onTap: () => context.push(
                                 '${AppRoutes.userProfile}/${profile.id}/followers',
                                 extra: profile.username,
                               ),
-                              child: StatNumber(value: '${profile.followerCount}', label: '팔로워', subColor: sub),
+                              child: StatBlock(value: '${profile.followerCount}', label: '팔로워', emphasis: StatEmphasis.tertiary, crossAxisAlignment: CrossAxisAlignment.center),
                             ),
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
+                            AppTappable(
                               onTap: () => context.push(
                                 '${AppRoutes.userProfile}/${profile.id}/following',
                                 extra: profile.username,
                               ),
-                              child: StatNumber(value: '${profile.followingCount}', label: '팔로잉', subColor: sub),
+                              child: StatBlock(value: '${profile.followingCount}', label: '팔로잉', emphasis: StatEmphasis.tertiary, crossAxisAlignment: CrossAxisAlignment.center),
                             ),
                           ],
                         ),
@@ -309,7 +318,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Text(profile.username, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                      Text(profile.username, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                       const SizedBox(width: 6),
                       if (profile.isLunkerClub) const _LunkerBadge(),
                       const Spacer(),
@@ -317,17 +326,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         future: PackageInfo.fromPlatform(),
                         builder: (_, snap) {
                           if (!snap.hasData) return const SizedBox();
-                          final versionText = Text('v${snap.data!.version}', style: TextStyle(fontSize: 11, color: sub));
+                          final versionText = Text('v${snap.data!.version}', style: AppTextStyles.bodySm.copyWith(color: sub));
                           if (!kDebugMode) return versionText;
-                          return GestureDetector(
+                          return AppTappable(
                             onLongPress: () => context.push(AppRoutes.widgetCatalog),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                               decoration: BoxDecoration(
                                 color: AppColors.warning.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: AppRadius.brXs,
                               ),
-                              child: Text('v${snap.data!.version} DEV', style: TextStyle(fontSize: 11, color: AppColors.warning)),
+                              child: Text('v${snap.data!.version} DEV', style: AppTextStyles.bodySm.copyWith(color: AppColors.warning)),
                             ),
                           );
                         },
@@ -337,33 +346,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                   const SizedBox(height: 2),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('@${profile.userKey}', style: TextStyle(fontSize: 12, color: sub)),
+                    child: Text('@${profile.userKey}', style: AppTextStyles.bodySm.copyWith(color: sub)),
                   ),
                   const SizedBox(height: 14),
                   // 버튼
-                  Row(children: [
-                    Expanded(child: OutlinedButton(
-                      onPressed: () => context.push(AppRoutes.profileEdit, extra: profile),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: EdgeInsets.zero,
-                        side: BorderSide(color: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: Text('프로필 수정', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.isDark ? Colors.white : Colors.black)),
-                    )),
-                    const SizedBox(width: 8),
-                    OutlinedButton(
-                      onPressed: () {},
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(36, 36),
-                        padding: EdgeInsets.zero,
-                        side: BorderSide(color: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: Icon(LucideIcons.userPlus, size: 18, color: context.isDark ? Colors.white : Colors.black),
-                    ),
-                  ]),
+                  // 테두리 대신 면으로 구분한다 (spec §3.2).
+                  //
+                  // 옆에 '친구 추가'(userPlus) 아이콘 버튼이 있었으나 onTap 이
+                  // 비어 있었다 — 친구 추가 기능 자체가 앱에 없고, 여기는 내
+                  // 프로필이라 자기에게 친구 요청을 보낼 일도 없다. 눌러도
+                  // 아무 일이 없는 버튼이라 지운다.
+                  AppButton(
+                    label: '프로필 수정',
+                    variant: AppButtonVariant.secondary,
+                    size: AppButtonSize.md,
+                    fullWidth: true,
+                    onPressed: () =>
+                        context.push(AppRoutes.profileEdit, extra: profile),
+                  ),
                   const SizedBox(height: 16),
 
                   ScoreCard(
@@ -397,24 +397,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('역대 최대어', style: TextStyle(fontSize: 11, color: sub)),
+                            Text('역대 최대어', style: AppTextStyles.bodySm.copyWith(color: sub)),
                             Text(
-                              '${profile.maxFishPost!.fishType} ${profile.maxFishPost!.length!.toStringAsFixed(1)}cm',
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.gold),
+                              '${profile.maxFishPost!.length!.toStringAsFixed(1)}cm',
+                              style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: AppColors.gold),
                             ),
                             Text(
                               '${DateFormat('yyyy.MM.dd').format(profile.maxFishPost!.createdAt)}'
                               '${profile.maxFishPost!.location != null && profile.maxFishPost!.location!.isNotEmpty ? " · ${profile.maxFishPost!.location}" : ""}',
-                              style: TextStyle(fontSize: 11, color: sub),
+                              style: AppTextStyles.bodySm.copyWith(color: sub),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ]),
                         ),
                         const SizedBox(width: 8),
                         Column(children: [
-                          Icon(LucideIcons.checkCircle, color: AppColors.gold, size: 16),
+                          Icon(LucideIcons.checkCircle, color: AppColors.gold, size: AppIconSize.sm),
                           const SizedBox(height: 2),
-                          const Text('인증', style: TextStyle(fontSize: 10, color: AppColors.gold)),
+                          Text('인증', style: AppTextStyles.label.copyWith(color: AppColors.gold)),
                         ]),
                       ]),
                     ),
@@ -422,23 +422,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
                   // 통계 4칸
                   Row(children: [
-                    StatBox(icon: LucideIcons.waves, value: '${profile.participationCount}', label: '리그참가', isDark: context.isDark, accent: context.accentColor),
+                    ProfileStatTile(icon: LucideIcons.waves, value: '${profile.participationCount}', label: '리그참가'),
                     const SizedBox(width: 8),
-                    StatBox(icon: LucideIcons.medal, value: '${profile.winCount}', label: '우승', isDark: context.isDark, accent: context.accentColor),
+                    ProfileStatTile(icon: LucideIcons.medal, value: '${profile.winCount}', label: '우승'),
                     const SizedBox(width: 8),
-                    StatBox(icon: LucideIcons.fish, value: '${profile.lunkerCount}', label: '런커', isDark: context.isDark, accent: context.accentColor),
+                    ProfileStatTile(icon: LucideIcons.fish, value: '${profile.lunkerCount}', label: '런커'),
                     const SizedBox(width: 8),
-                    StatBox(icon: LucideIcons.heart, value: '${profile.totalLikesReceived}', label: '받은좋아요', isDark: context.isDark, accent: context.accentColor),
+                    ProfileStatTile(icon: LucideIcons.heart, value: '${profile.totalLikesReceived}', label: '받은좋아요'),
                   ]),
                   const SizedBox(height: 6),
 
                   // 탭
                   TabBar(
                     controller: _tab,
-                    indicatorSize: TabBarIndicatorSize.tab,
                     tabs: const [
-                      Tab(icon: Icon(LucideIcons.layoutGrid, size: 20)),
-                      Tab(icon: Icon(LucideIcons.shoppingBag, size: 20)),
+                      Tab(icon: Icon(LucideIcons.layoutGrid, size: AppIconSize.md)),
+                      Tab(icon: Icon(LucideIcons.shoppingBag, size: AppIconSize.md)),
                     ],
                   ),
                 ],
@@ -458,7 +457,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         );
       },
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('오류: $e'))),
+      error: (e, st) => Scaffold(body: Center(child: Text(loadErrorText(e, subject: '프로필').title))),
     );
   }
 }
@@ -472,12 +471,12 @@ class _LunkerBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: AppColors.gold.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: AppRadius.brXs,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(LucideIcons.award, size: 10, color: AppColors.gold),
+        Icon(LucideIcons.award, size: AppIconSize.xs, color: AppColors.gold),
         const SizedBox(width: 4),
-        const Text('런커', style: TextStyle(fontSize: 9, color: AppColors.gold, fontWeight: FontWeight.w800)),
+        Text('런커', style: AppTextStyles.label.copyWith(color: AppColors.gold)),
       ]),
     );
   }
@@ -495,9 +494,9 @@ class _Grid extends ConsumerWidget {
         if (posts.isEmpty) {
           return Center(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(LucideIcons.image, size: 48, color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFA1A1AA)),
+              Icon(LucideIcons.image, size: 48, color: isDark ? AppColors.surface3 : AppColors.lightTextSub),
               const SizedBox(height: 12),
-              Text('아직 게시물이 없어요', style: TextStyle(color: isDark ? const Color(0xFF71717A) : const Color(0xFFA1A1AA), fontSize: 14)),
+              Text('아직 게시물이 없어요', style: AppTextStyles.body.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
             ]),
           );
         }
@@ -509,7 +508,7 @@ class _Grid extends ConsumerWidget {
           itemCount: posts.length,
           itemBuilder: (_, i) {
             final post = posts[i];
-            return GestureDetector(
+            return AppTappable(
               onTap: () => context.push(AppRoutes.postDetail, extra: post),
               child: Stack(
               fit: StackFit.expand,
@@ -518,21 +517,21 @@ class _Grid extends ConsumerWidget {
                   imageUrl: post.imageUrl,
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => Container(
-                    color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
-                    child: Icon(LucideIcons.image, size: 24, color: isDark ? const Color(0xFF3F3F46) : const Color(0xFFA1A1AA)),
+                    color: isDark ? AppColors.surface2 : AppColors.lightDivider,
+                    child: Icon(LucideIcons.image, size: AppIconSize.lg, color: isDark ? AppColors.surface3 : AppColors.lightTextSub),
                   ),
                 ),
                 if (post.videoUrl != null)
                   const Positioned(
                     top: 6, right: 6,
-                    child: Icon(Icons.videocam, color: Colors.white, size: 16, shadows: [
+                    child: Icon(LucideIcons.video, color: Colors.white, size: AppIconSize.sm, shadows: [
                       Shadow(color: Colors.black54, blurRadius: 4),
                     ]),
                   )
                 else if ((post.imageUrls?.length ?? 0) > 1)
                   const Positioned(
                     top: 6, right: 6,
-                    child: Icon(Icons.filter_none, color: Colors.white, size: 16, shadows: [
+                    child: Icon(LucideIcons.copy, color: Colors.white, size: AppIconSize.sm, shadows: [
                       Shadow(color: Colors.black54, blurRadius: 4),
                     ]),
                   ),
@@ -541,10 +540,10 @@ class _Grid extends ConsumerWidget {
                     bottom: 4, right: 4,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                      decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(4)),
+                      decoration: BoxDecoration(color: AppColors.gold, borderRadius: AppRadius.brXs),
                       child: Text(
                         post.length != null ? '${post.length}cm' : '런커',
-                        style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: Colors.black),
+                        style: AppTextStyles.label.copyWith(color: Colors.black),
                       ),
                     ),
                   ),
@@ -555,9 +554,19 @@ class _Grid extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('불러오기 실패: $e')),
+      error: (e, _) => _loadError(context, e, '프로필'),
     );
   }
 }
 
 
+/// 못 불러왔을 때의 두 줄. 서버 예외 문장을 그대로 보여 주지 않는다.
+Widget _loadError(BuildContext context, Object error, String subject) {
+  final t = loadErrorText(error, subject: subject);
+  return EmptyState(
+    message: t.title,
+    subMessage: t.hint,
+    subColor:
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub,
+  );
+}

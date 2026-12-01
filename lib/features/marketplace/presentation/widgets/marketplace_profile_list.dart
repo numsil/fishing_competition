@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -6,6 +7,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 프로필(내/타인)에서 해당 유저가 등록한 중고거래 목록.
 /// [userId]가 null이면 내 목록(myMarketplaceItemsProvider),
@@ -19,8 +23,8 @@ class MarketplaceProfileList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = context.isDark;
-    final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final cardBg = isDark ? AppColors.surface1 : Colors.white;
 
     final async = userId == null
         ? ref.watch(myMarketplaceItemsProvider)
@@ -38,11 +42,11 @@ class MarketplaceProfileList extends ConsumerWidget {
                 Icon(LucideIcons.shoppingBag,
                     size: 48,
                     color: isDark
-                        ? const Color(0xFF3F3F46)
-                        : const Color(0xFFA1A1AA)),
+                        ? AppColors.surface3
+                        : AppColors.lightTextSub),
                 const SizedBox(height: 12),
                 Text('등록한 중고거래 상품이 없어요',
-                    style: TextStyle(color: sub, fontSize: 14)),
+                    style: AppTextStyles.body.copyWith(color: sub)),
               ],
             ),
           );
@@ -59,22 +63,19 @@ class MarketplaceProfileList extends ConsumerWidget {
   Widget _row(BuildContext context, MarketplaceItem item, bool isDark,
       Color sub, Color cardBg) {
     final statusColor = _statusColor(item);
-    return GestureDetector(
+    return AppTappable(
       onTap: () => context.push('/marketplace/${item.id}', extra: item),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
-          ),
+          borderRadius: AppRadius.brMd,
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: AppRadius.brSm,
               child: SizedBox(
                 width: 52,
                 height: 52,
@@ -93,17 +94,13 @@ class MarketplaceProfileList extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(item.title,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 13),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
                   Text(
                     item.price <= 0 ? '가격 미정' : item.formattedPrice,
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: isDark ? AppColors.neonGreen : AppColors.navy),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: isDark ? AppColors.accent : AppColors.navy),
                   ),
                 ],
               ),
@@ -113,13 +110,10 @@ class MarketplaceProfileList extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(
                 color: statusColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: AppRadius.brXs,
               ),
               child: Text(item.statusLabel,
-                  style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: statusColor)),
+                  style: AppTextStyles.label.copyWith(color: statusColor)),
             ),
           ],
         ),
@@ -128,22 +122,22 @@ class MarketplaceProfileList extends ConsumerWidget {
   }
 
   Widget _thumbPh(bool isDark, Color sub) => Container(
-        color: isDark ? AppColors.darkSurface2 : AppColors.lightBg,
-        child: Icon(LucideIcons.image, size: 18, color: sub),
+        color: isDark ? AppColors.surface2 : AppColors.lightBg,
+        child: Icon(LucideIcons.image, size: AppIconSize.md, color: sub),
       );
 
   // 판매중 초록 / 구매중 파랑 / 예약중 주황 / 완료 회색
   Color _statusColor(MarketplaceItem item) {
     if (item.isBuy && item.status == 'selling') {
-      return const Color(0xFF3B82F6);
+      return AppColors.info;
     }
     switch (item.status) {
       case 'reserved':
-        return const Color(0xFFFF9500);
+        return AppColors.warning;
       case 'sold':
-        return const Color(0xFF8E8E93);
+        return AppColors.textSecondary;
       default:
-        return const Color(0xFF34C759);
+        return AppColors.success;
     }
   }
 }

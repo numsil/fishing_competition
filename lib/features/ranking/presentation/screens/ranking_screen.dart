@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/tier_avatar.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../data/ranking_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../verification/data/verification_repository.dart';
 import '../../../verification/presentation/screens/verification_tab.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class RankingScreen extends ConsumerStatefulWidget {
   const RankingScreen({super.key});
@@ -44,8 +50,8 @@ class _RankingScreenState extends ConsumerState<RankingScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('랭킹', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+      appBar: AppAppBar(
+        title: '랭킹',
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: Consumer(
@@ -55,10 +61,6 @@ class _RankingScreenState extends ConsumerState<RankingScreen>
                   .whenOrNull(data: (list) => list.length) ?? 0;
               return TabBar(
                 controller: _tab,
-                labelStyle: const TextStyle(
-                    fontWeight: FontWeight.w700, fontSize: 13),
-                unselectedLabelStyle: const TextStyle(
-                    fontWeight: FontWeight.w400, fontSize: 13),
                 tabs: [
                   const Tab(text: '개인'),
                   const Tab(text: '리그'),
@@ -128,7 +130,7 @@ class _LeagueScoreTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final myId = ref.watch(currentUserProvider.select((u) => u?.id));
 
     return ref.watch(leagueScoreRankingProvider(selectedYear)).when(
@@ -180,7 +182,7 @@ class _LeagueScoreTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('오류: $e', style: TextStyle(color: sub))),
+      error: (e, _) => Center(child: Text(loadErrorText(e, subject: '랭킹').title, style: TextStyle(color: sub))),
     );
   }
 }
@@ -202,7 +204,7 @@ class _PersonalScoreTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final myId = ref.watch(currentUserProvider.select((u) => u?.id));
 
     return ref.watch(personalScoreRankingProvider(selectedYear)).when(
@@ -254,7 +256,7 @@ class _PersonalScoreTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('오류: $e', style: TextStyle(color: sub))),
+      error: (e, _) => Center(child: Text(loadErrorText(e, subject: '랭킹').title, style: TextStyle(color: sub))),
     );
   }
 }
@@ -281,20 +283,19 @@ class _SeasonDropdown extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         decoration: BoxDecoration(
           color: accent.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: accent.withValues(alpha: 0.3)),
+          borderRadius: AppRadius.brLg,
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<int>(
             value: selectedYear,
             isDense: true,
-            icon: Icon(LucideIcons.chevronDown, size: 14, color: accent),
-            dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: accent),
+            icon: Icon(LucideIcons.chevronDown, size: AppIconSize.sm, color: accent),
+            dropdownColor: isDark ? AppColors.surface1 : AppColors.lightSurface,
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
             items: selectableYears.map((y) => DropdownMenuItem(
               value: y,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(LucideIcons.calendar, size: 13, color: accent),
+                Icon(LucideIcons.calendar, size: AppIconSize.xs, color: accent),
                 const SizedBox(width: 6),
                 Text('$y 시즌'),
               ]),
@@ -345,10 +346,10 @@ class _ScorePodium extends StatelessWidget {
               if (isFirst)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Icon(LucideIcons.crown, size: 20, color: AppColors.gold),
+                  child: Icon(LucideIcons.crown, size: AppIconSize.md, color: AppColors.gold),
                 ),
               // 아바타 (티어 스킨)
-              GestureDetector(
+              AppTappable(
                 onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
                 child: TierAvatar(
                   username: entry.username,
@@ -365,10 +366,8 @@ class _ScorePodium extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
                   entry.username,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: isFirst ? 13 : 12,
-                  ),
+                  style: AppTextStyles.bodySm
+                      .copyWith(fontWeight: FontWeight.w700),
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                 ),
@@ -377,34 +376,30 @@ class _ScorePodium extends StatelessWidget {
               // 점수
               Text(
                 '${entry.score}pt',
-                style: TextStyle(
-                  fontSize: isFirst ? 14 : 12,
-                  fontWeight: FontWeight.w900,
-                  color: medal,
-                ),
+                style: (isFirst ? AppTextStyles.body : AppTextStyles.bodySm)
+                    .copyWith(fontWeight: FontWeight.w700, color: medal),
               ),
               const SizedBox(height: 6),
               // 포디움 바
               Container(
                 height: barH,
                 margin: const EdgeInsets.symmetric(horizontal: 4),
+                // 테두리를 지웠다. 위 3px 과 좌우 1px 의 색이 달라
+                // `borderRadius` 와 함께 쓸 수 없고(Flutter 는 균일한 색만
+                // 허용한다), 실제로 paint() 가 어서션으로 터지면서 바 안의
+                // "N위" 글자가 통째로 안 그려지고 있었다 — 실기기에서
+                // 발견(2026-11-27). 메달 틴트 배경과 높이가 이미 순위를
+                // 전달하므로 선은 필요 없다.
                 decoration: BoxDecoration(
-                  color: medal.withValues(alpha: isDark ? 0.15 : 0.1),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(10)),
-                  border: Border(
-                    top: BorderSide(color: medal, width: 3),
-                    left: BorderSide(color: medal.withValues(alpha: 0.3), width: 1),
-                    right: BorderSide(color: medal.withValues(alpha: 0.3), width: 1),
-                  ),
+                  color: medal.withValues(alpha: isDark ? 0.18 : 0.12),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(AppRadius.sm)),
                 ),
                 child: Center(
                   child: Text(
                     '$rank위',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: isFirst ? 18 : 15,
-                      color: medal,
-                    ),
+                    style: (isFirst ? AppTextStyles.h3 : AppTextStyles.body)
+                        .copyWith(fontWeight: FontWeight.w700, color: medal),
                   ),
                 ),
               ),
@@ -439,7 +434,7 @@ class _ScoreRankRow extends StatelessWidget {
       tintAlpha: 0.07,
       borderColor: isMe
           ? accent.withValues(alpha: 0.3)
-          : (isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE)),
+          : (isDark ? AppColors.surface3 : AppColors.lightDivider),
       radius: 12,
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -447,11 +442,11 @@ class _ScoreRankRow extends StatelessWidget {
         SizedBox(
           width: 28,
           child: Text('$rank',
-              style: TextStyle(fontWeight: FontWeight.w800, color: sub, fontSize: 15),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: sub),
               textAlign: TextAlign.center),
         ),
         const SizedBox(width: 10),
-        GestureDetector(
+        AppTappable(
           onTap: () => context.push('${AppRoutes.userProfile}/${entry.userId}'),
           child: TierAvatar(
             username: entry.username,
@@ -466,24 +461,23 @@ class _ScoreRankRow extends StatelessWidget {
         Expanded(
           child: Row(children: [
             Text(entry.username,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
             if (isMe) ...[
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: AppRadius.brXs,
                 ),
                 child: Text('나',
-                    style: TextStyle(
-                        fontSize: 10, fontWeight: FontWeight.w800, color: accent)),
+                    style: AppTextStyles.label.copyWith(color: accent)),
               ),
             ],
           ]),
         ),
         Text('${entry.score}pt',
-            style: TextStyle(fontWeight: FontWeight.w800, color: accent, fontSize: 15)),
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: accent)),
       ]),
     );
   }

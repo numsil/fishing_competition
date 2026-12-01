@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,11 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../../data/post_model.dart';
 import '../providers/video_mute_provider.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class FeedVideoPlayer extends ConsumerStatefulWidget {
   const FeedVideoPlayer({
@@ -236,10 +242,10 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
             CachedNetworkImage(
               imageUrl: _thumbUrl,
               fit: widget.fit,
-              errorWidget: (_, __, ___) => Container(color: const Color(0xFF1A1A1A)),
+              errorWidget: (_, __, ___) => Container(color: AppColors.surface1),
             )
           else
-            Container(color: const Color(0xFF1A1A1A)),
+            Container(color: AppColors.surface1),
 
           // 좌/우 탭 영역
           //  - 단일 탭: 재생/일시정지
@@ -247,6 +253,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
           Row(
             children: [
               Expanded(
+                // 제스처 예외: 화면 좌측 더블탭으로 5초 뒤로 감는다.
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _hasEnded ? null : _togglePlay,
@@ -255,6 +262,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                 ),
               ),
               Expanded(
+                // 제스처 예외: 화면 우측 더블탭으로 5초 앞으로 감는다.
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: _hasEnded ? null : _togglePlay,
@@ -293,7 +301,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
           // 재생 버튼
           if (!isPlaying && !_hasEnded)
             Center(
-              child: GestureDetector(
+              child: AppTappable(
                 onTap: _togglePlay,
                 child: Container(
                   width: 60, height: 60,
@@ -301,7 +309,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                     color: Colors.black.withValues(alpha: 0.45),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 38),
+                  child: const Icon(LucideIcons.play, color: Colors.white, size: 38),
                 ),
               ),
             ),
@@ -309,7 +317,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
           // 재생 완료 버튼
           if (_hasEnded)
             Center(
-              child: GestureDetector(
+              child: AppTappable(
                 onTap: _replay,
                 child: Container(
                   width: 60, height: 60,
@@ -317,7 +325,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                     color: Colors.black.withValues(alpha: 0.45),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.replay_rounded, color: Colors.white, size: 38),
+                  child: const Icon(LucideIcons.rotateCcw, color: Colors.white, size: 38),
                 ),
               ),
             ),
@@ -335,7 +343,7 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
           if (!_initialized)
             const Positioned(
               top: 10, right: 10,
-              child: Icon(Icons.videocam, color: Colors.white, size: 20, shadows: [
+              child: Icon(LucideIcons.video, color: Colors.white, size: AppIconSize.md, shadows: [
                 Shadow(color: Colors.black54, blurRadius: 4),
               ]),
             ),
@@ -351,12 +359,12 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                   Row(
                     children: [
                       _CtrlIconButton(
-                        icon: Icons.replay_5,
+                        icon: LucideIcons.rotateCcw,
                         onTap: () => _seekRelative(-5),
                       ),
                       const SizedBox(width: 6),
                       _CtrlIconButton(
-                        icon: Icons.forward_5,
+                        icon: LucideIcons.rotateCw,
                         onTap: () => _seekRelative(5),
                       ),
                     ],
@@ -365,14 +373,14 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                     children: [
                       _CtrlIconButton(
                         icon: isMuted
-                            ? Icons.volume_off_rounded
-                            : Icons.volume_up_rounded,
+                            ? LucideIcons.volumeX
+                            : LucideIcons.volume2,
                         onTap: _toggleMute,
                       ),
                       if (widget.onTapFullscreen != null) ...[
                         const SizedBox(width: 6),
                         _CtrlIconButton(
-                          icon: Icons.fullscreen,
+                          icon: LucideIcons.maximize,
                           onTap: widget.onTapFullscreen!,
                         ),
                       ],
@@ -408,11 +416,11 @@ class _FeedVideoPlayerState extends ConsumerState<FeedVideoPlayer> {
                           children: [
                             Text(
                               _formatDuration(_controller!.value.position),
-                              style: const TextStyle(color: Colors.white, fontSize: 11),
+                              style: AppTextStyles.bodySm.copyWith(color: Colors.white),
                             ),
                             Text(
                               _formatDuration(_controller!.value.duration),
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 11),
+                              style: AppTextStyles.bodySm.copyWith(color: Colors.white.withValues(alpha: 0.6)),
                             ),
                           ],
                         ),
@@ -435,7 +443,7 @@ class _CtrlIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AppTappable(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(6),
@@ -443,7 +451,7 @@ class _CtrlIconButton extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.5),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 16),
+        child: Icon(icon, color: Colors.white, size: AppIconSize.sm),
       ),
     );
   }
@@ -460,24 +468,20 @@ class _SkipIndicator extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: AppRadius.brPill,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            forward ? Icons.forward_5 : Icons.replay_5,
+            forward ? LucideIcons.rotateCw : LucideIcons.rotateCcw,
             color: Colors.white,
-            size: 22,
+            size: AppIconSize.lg,
           ),
           const SizedBox(width: 6),
           Text(
             '$seconds초',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
           ),
         ],
       ),

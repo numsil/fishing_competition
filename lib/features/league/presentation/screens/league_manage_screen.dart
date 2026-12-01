@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/entry_fee.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +7,6 @@ import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
-import '../../../../core/widgets/info_chip.dart';
 import '../../../../core/widgets/slide_to_confirm.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/league_model.dart';
@@ -20,6 +20,13 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../widgets/catch_review_tab.dart';
 import '../widgets/league_ranking_tab.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../widgets/league_load_error.dart';
 
 // ─────────────────────────────────────────────────────────────────
 //  상태 enum
@@ -30,7 +37,10 @@ enum LeagueManageStatus { upcoming, live, ended }
 LeagueManageStatus _statusFromString(String s) {
   switch (s) {
     case 'in_progress': return LeagueManageStatus.live;
-    case 'completed':   return LeagueManageStatus.ended;
+    // 취소된 리그는 종료와 같은 권한(심사·추방·삭제 불가)으로 다룬다.
+    // 뱃지 문구만 _StatusCard 에서 isCanceled 로 구분한다.
+    case 'completed':
+    case 'canceled':    return LeagueManageStatus.ended;
     default:            return LeagueManageStatus.upcoming;
   }
 }
@@ -116,12 +126,28 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
   // ── DB 액션들 ──────────────────────────────────────────────────
 
   void _startLeague() async {
+    // 혼자서는 대회가 아니다. 서버도 같은 값으로 막지만(트리거), 눌러 놓고
+    // 오류를 보는 것보다 누르기 전에 알려 주는 편이 낫다.
+    final approved = ref
+            .read(leagueDetailProvider(widget.leagueId))
+            .valueOrNull
+            ?.participantsCount ??
+        0;
+    if (approved < kMinLeagueParticipants) {
+      AppSnackBar.warning(
+        context,
+        '참가자가 $kMinLeagueParticipants명 이상이어야 시작할 수 있어요. '
+        '(현재 $approved명)',
+      );
+      return;
+    }
+
     final confirmed = await showConfirmDialog(
       context,
       title: '대회 시작',
       content: '대회를 시작하면 참가자들에게 알림이 전송되고\n순위표가 활성화됩니다.\n\n지금 시작하시겠습니까?',
       confirmText: '대회 시작',
-      confirmColor: AppColors.liveRed,
+      confirmColor: AppColors.live,
     );
     if (!confirmed || !mounted) return;
     await ref.read(leagueRepositoryProvider).updateLeagueStatus(widget.leagueId, 'in_progress');
@@ -189,7 +215,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
             child: const Text('거절'),
           ),
         ],
@@ -206,28 +232,93 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
     }
   }
 
-  void _deleteLeague(BuildContext context, League league) {
+  /// 리그 삭제 / 취소.
+  ///
+  /// 조과나 다른 참가자가 있는 리그는 삭제하지 않고 '취소됨' 으로 돌린다.
+  /// 삭제해버리면 참가자들의 기록이 사라지고, 과거에는 남은 조과의
+  /// league_id 가 비워져 공개 피드로 유출되기도 했다.
+  Future<void> _deleteLeague(BuildContext context, League league) async {
     if (league.status == 'completed') {
       AppSnackBar.error(context, '종료된 리그는 삭제할 수 없습니다.\n참가자 전적 데이터가 보호됩니다.');
       return;
     }
+
+    final repo = ref.read(leagueRepositoryProvider);
+
+    bool canDelete;
+    try {
+      canDelete = await repo.canDeleteLeague(league.id, league.hostId);
+    } catch (e) {
+      if (!context.mounted) return;
+      AppSnackBar.error(context, '확인 실패: $e');
+      return;
+    }
+    if (!context.mounted) return;
+
+    if (canDelete) {
+      _confirmHardDelete(context, league, repo);
+    } else {
+      _confirmCancel(context, league, repo);
+    }
+  }
+
+  /// 기록이 전혀 없는 리그 → 완전 삭제.
+  void _confirmHardDelete(
+    BuildContext context,
+    League league,
+    LeagueRepository repo,
+  ) {
     showDeleteConfirmSheet(
       context,
       title: '리그 삭제',
-      content: '"${league.title}"\n\n리그를 삭제하면 모든 참가자 데이터도 함께 삭제됩니다.',
+      content: '"${league.title}"\n\n등록된 조과와 참가자가 없어 완전히 삭제됩니다.',
       onConfirmed: () async {
         final navigator = Navigator.of(context);
         try {
-          await ref.read(leagueRepositoryProvider).deleteLeague(league.id);
+          await repo.deleteLeague(league.id);
           ref.invalidate(myLeaguesProvider);
           ref.invalidate(leaguesProvider);
           if (context.mounted) {
-                        AppSnackBar.success(context, '리그가 삭제되었습니다.');
+            AppSnackBar.success(context, '리그가 삭제되었습니다.');
             navigator.pop();
           }
         } catch (e) {
           if (context.mounted) {
-                        AppSnackBar.error(context, '삭제 실패: $e');
+            AppSnackBar.error(context, '삭제 실패: $e');
+          }
+        }
+      },
+    );
+  }
+
+  /// 조과·참가자가 있는 리그 → 취소(기록 보존).
+  void _confirmCancel(
+    BuildContext context,
+    League league,
+    LeagueRepository repo,
+  ) {
+    showDeleteConfirmSheet(
+      context,
+      title: '리그 취소',
+      content: '"${league.title}"\n\n'
+          '이미 등록된 조과나 참가자가 있어 삭제할 수 없습니다.\n'
+          '대신 리그를 취소하면 더 이상 진행되지 않고, 참가자들의 기록은 그대로 보존됩니다.',
+      slideLabel: '밀어서 취소',
+      icon: LucideIcons.ban,
+      onConfirmed: () async {
+        final navigator = Navigator.of(context);
+        try {
+          await repo.cancelLeague(league.id);
+          ref.invalidate(myLeaguesProvider);
+          ref.invalidate(leaguesProvider);
+          ref.invalidate(leagueDetailProvider(widget.leagueId));
+          if (context.mounted) {
+            AppSnackBar.success(context, '리그가 취소되었습니다.');
+            navigator.pop();
+          }
+        } catch (e) {
+          if (context.mounted) {
+            AppSnackBar.error(context, '취소 실패: $e');
           }
         }
       },
@@ -236,20 +327,17 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
-    final cardBg = context.isDark ? AppColors.darkSurface : Colors.white;
-    final divColor = context.isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
-    final bg = context.isDark ? AppColors.darkBg : AppColors.lightBg;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final cardBg = context.isDark ? AppColors.surface1 : Colors.white;
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
+    final bg = context.isDark ? AppColors.bg : AppColors.lightBg;
 
     // leagueDetailProvider만 watch — ranking/pending은 각 탭 ConsumerWidget이 담당
     final leagueAsync = ref.watch(leagueDetailProvider(widget.leagueId));
 
     return leagueAsync.when(
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text('불러오기 실패: $e')),
-      ),
+      error: (e, _) => LeagueLoadError(error: e),
       data: (league) {
         final status = _statusFromString(league.status);
         final dateRange =
@@ -257,17 +345,14 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
 
         return Scaffold(
           backgroundColor: bg,
-          appBar: AppBar(
-            backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
-            elevation: 0,
-            title: const Text('대회 관리',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+          appBar: AppAppBar(
+            title: '대회 관리',
             actions: [
-              if (league.status != 'completed')
+              if (league.status != 'completed' && league.status != 'canceled')
                 TextButton(
                   onPressed: () => _deleteLeague(context, league),
-                  child: const Text('리그삭제',
-                      style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700, fontSize: 14)),
+                  child: Text('리그삭제',
+                      style: AppTextStyles.body.copyWith(color: AppColors.danger, fontWeight: FontWeight.w700)),
                 ),
               TextButton(
                 onPressed: () async {
@@ -280,7 +365,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                   ref.invalidate(leagueDetailProvider(widget.leagueId));
                 },
                 child: Text('수정',
-                    style: TextStyle(color: context.accentColor, fontWeight: FontWeight.w700, fontSize: 14)),
+                    style: AppTextStyles.body.copyWith(color: context.accentColor, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -290,10 +375,10 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
               // ── 대회 정보 카드 ──────────────────────────────────
               _StatusCard(
                 status: status,
+                isCanceled: league.status == 'canceled',
                 name: league.title,
                 location: league.location,
                 dateRange: dateRange,
-                fish: league.fishTypes,
                 rule: league.rule,
                 maxParticipants: league.maxParticipants,
                 fee: league.entryFee,
@@ -308,6 +393,19 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                 onEnd: _endLeague,
               ),
 
+              // ── 팀 관리 (팀전 리그만) ──────────────────────────
+              if (league.isTeamMode)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: AppButton(
+                    fullWidth: true,
+                    label: '팀 관리',
+                    variant: AppButtonVariant.outline,
+                    onPressed: () =>
+                        context.push('/league/teams/${widget.leagueId}'),
+                  ),
+                ),
+
               // ── 유저 초대 버튼 (@아이디) ─────────────────────────
               // 공개·비공개 모두 동일하게 @user_key 초대 화면으로.
               if (status != LeagueManageStatus.ended)
@@ -316,7 +414,9 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                   child: AppButton(
                     label: '유저 초대',
                     variant: AppButtonVariant.outline,
-                    icon: LucideIcons.userPlus,
+                    // AppButton 기본값이 fullWidth: false 라, 빼면 글자 폭
+                    // 만큼만 그려져 위아래 전체폭 요소들 사이에서 작아 보인다.
+                    fullWidth: true,
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -334,16 +434,9 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
 
               // ── 탭바 ───────────────────────────────────────────
               Container(
-                color: context.isDark ? AppColors.darkBg : AppColors.lightBg,
+                color: context.isDark ? AppColors.bg : AppColors.lightBg,
                 child: TabBar(
                   controller: _tab,
-                  labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                  unselectedLabelStyle:
-                      const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
-                  indicatorColor: context.accentColor,
-                  labelColor: context.accentColor,
-                  unselectedLabelColor: sub,
-                  indicatorSize: TabBarIndicatorSize.tab,
                   tabs: status == LeagueManageStatus.live
                       ? const [
                           Tab(text: '실시간 순위'),
@@ -481,15 +574,12 @@ class _PendingTabLabel extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
-                color: AppColors.liveRed,
-                borderRadius: BorderRadius.circular(8),
+                color: AppColors.live,
+                borderRadius: AppRadius.brSm,
               ),
               child: Text(
                 '${pending.length}',
-                style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white),
+                style: AppTextStyles.label.copyWith(color: Colors.white),
               ),
             ),
           ],
@@ -592,10 +682,10 @@ class _PendingTabBody extends ConsumerWidget {
 class _StatusCard extends StatelessWidget {
   const _StatusCard({
     required this.status,
+    required this.isCanceled,
     required this.name,
     required this.location,
     required this.dateRange,
-    required this.fish,
     required this.rule,
     required this.maxParticipants,
     required this.fee,
@@ -610,7 +700,8 @@ class _StatusCard extends StatelessWidget {
   });
 
   final LeagueManageStatus status;
-  final String name, location, dateRange, fish, rule;
+  final bool isCanceled;
+  final String name, location, dateRange, rule;
   final int maxParticipants, fee, currentParticipants;
   final bool isDark;
   final Color accent, sub, cardBg, divColor;
@@ -618,24 +709,20 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (statusLabel, statusColor) = switch (status) {
-      LeagueManageStatus.upcoming => ('진행 예정', accent),
-      LeagueManageStatus.live     => ('진행중', AppColors.liveRed),
-      LeagueManageStatus.ended    => ('종료', sub),
-    };
+    final (statusLabel, statusColor) = isCanceled
+        ? ('취소됨', sub)
+        : switch (status) {
+            LeagueManageStatus.upcoming => ('진행 예정', accent),
+            LeagueManageStatus.live     => ('진행중', AppColors.live),
+            LeagueManageStatus.ended    => ('종료', sub),
+          };
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: status == LeagueManageStatus.live
-              ? AppColors.liveRed.withValues(alpha: 0.35)
-              : divColor,
-          width: status == LeagueManageStatus.live ? 1.5 : 1,
-        ),
+        borderRadius: AppRadius.brLg,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
@@ -656,7 +743,7 @@ class _StatusCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(name,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ),
@@ -666,7 +753,7 @@ class _StatusCard extends StatelessWidget {
 
           // 장소 + 날짜
           Text('$location  ·  $dateRange',
-              style: TextStyle(fontSize: 11, color: sub),
+              style: AppTextStyles.bodySm.copyWith(color: sub),
               maxLines: 1,
               overflow: TextOverflow.ellipsis),
           const SizedBox(height: 14),
@@ -674,32 +761,10 @@ class _StatusCard extends StatelessWidget {
           // 정보 칩 3개
           Row(
             children: [
-              InfoChipFilled(
-                icon: Icons.people_outline_rounded,
-                label: '$currentParticipants/$maxParticipants명',
-                color: accent,
-                isDark: isDark,
-                fontWeight: FontWeight.w700,
-                gap: 5,
-              ),
+              _filledChip(LucideIcons.users,
+                  '$currentParticipants/$maxParticipants명', accent),
               const SizedBox(width: 8),
-              InfoChipFilled(
-                icon: Icons.set_meal_rounded,
-                label: fish,
-                color: accent,
-                isDark: isDark,
-                fontWeight: FontWeight.w700,
-                gap: 5,
-              ),
-              const SizedBox(width: 8),
-              InfoChipFilled(
-                icon: Icons.payments_outlined,
-                label: fee == 0 ? '무료' : '${fee ~/ 1000}천원',
-                color: accent,
-                isDark: isDark,
-                fontWeight: FontWeight.w700,
-                gap: 5,
-              ),
+              _filledChip(LucideIcons.banknote, formatEntryFee(fee), accent),
             ],
           ),
           const SizedBox(height: 14),
@@ -714,15 +779,12 @@ class _StatusCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
-                borderRadius: BorderRadius.circular(12),
+                color: isDark ? AppColors.surface1 : AppColors.lightBg,
+                borderRadius: AppRadius.brMd,
               ),
               child: Center(
                 child: Text('대회가 종료되었습니다',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: sub)),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
               ),
             ),
         ],
@@ -747,7 +809,7 @@ class _StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: AppRadius.brXs,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -760,10 +822,7 @@ class _StatusBadge extends StatelessWidget {
             const SizedBox(width: 5),
           ],
           Text(label,
-              style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: color)),
+              style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: color)),
         ],
       ),
     );
@@ -813,14 +872,14 @@ class _ParticipantsTab extends StatelessWidget {
                       color: sub.withValues(alpha: 0.08),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.group_outlined, size: 36, color: sub),
+                    child: Icon(LucideIcons.users, size: 36, color: sub),
                   ),
                   const SizedBox(height: 16),
                   Text('참가자가 없습니다',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sub)),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
                   const SizedBox(height: 6),
                   Text('초대 버튼을 눌러 참가자를 초대해보세요',
-                      style: TextStyle(fontSize: 12, color: sub.withValues(alpha: 0.7))),
+                      style: AppTextStyles.bodySm.copyWith(color: sub.withValues(alpha: 0.7))),
                 ],
               ),
             ),
@@ -835,7 +894,7 @@ class _ParticipantsTab extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       itemCount: participants.length,
-      separatorBuilder: (_, __) => Divider(height: 1, color: divColor),
+      separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (_, i) {
         final p = participants[i];
         return _ParticipantRow(
@@ -891,7 +950,7 @@ class _ParticipantRow extends ConsumerWidget {
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final isMe = currentUserId == participant.id;
 
-    return InkWell(
+    return AppTappable(
       onTap: isMe ? null : () => context.push('/user/${participant.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -916,18 +975,14 @@ class _ParticipantRow extends ConsumerWidget {
                         color: _rankColor,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isDark ? AppColors.darkBg : Colors.white,
+                          color: isDark ? AppColors.bg : Colors.white,
                           width: 1.5,
                         ),
                       ),
                       child: Center(
                         child: Text(
                           '$rank',
-                          style: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                          ),
+                          style: AppTextStyles.label.copyWith(color: Colors.white),
                         ),
                       ),
                     ),
@@ -942,32 +997,28 @@ class _ParticipantRow extends ConsumerWidget {
                   Row(
                     children: [
                       Text(participant.name,
-                          style: const TextStyle(
-                              fontSize: 14, fontWeight: FontWeight.w700)),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                       if (isMe) ...[
                         const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                           decoration: BoxDecoration(
                             color: accent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: AppRadius.brXs,
                           ),
-                          child: Text('나', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: accent)),
+                          child: Text('나', style: AppTextStyles.label.copyWith(color: accent)),
                         ),
                       ],
                     ],
                   ),
                   const SizedBox(height: 2),
                   if (status == LeagueManageStatus.upcoming)
-                    Text('참가 신청', style: TextStyle(fontSize: 11, color: sub))
+                    Text('참가 신청', style: AppTextStyles.bodySm.copyWith(color: sub))
                   else if (participant.record != null)
                     Text(participant.record!,
-                        style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _rankColor))
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: _rankColor))
                   else
-                    Text('조과 없음', style: TextStyle(fontSize: 11, color: sub)),
+                    Text('조과 없음', style: AppTextStyles.bodySm.copyWith(color: sub)),
                 ],
               ),
             ),
@@ -977,14 +1028,11 @@ class _ParticipantRow extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: _rankColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: AppRadius.brXs,
                 ),
                 child: Text(
                   _rankLabel,
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: _rankColor),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: _rankColor),
                 ),
               ),
             if (canKick && !isMe) ...[
@@ -997,7 +1045,7 @@ class _ParticipantRow extends ConsumerWidget {
                   slideLabel: '밀어서 추방',
                   onConfirmed: onKick,
                 ),
-                icon: const Icon(Icons.person_remove_outlined, size: 20),
+                icon: const Icon(LucideIcons.userMinus, size: AppIconSize.md),
                 color: Colors.red.withValues(alpha: 0.6),
                 tooltip: '추방',
                 padding: EdgeInsets.zero,
@@ -1054,11 +1102,11 @@ class _PendingTab extends StatelessWidget {
                       color: sub.withValues(alpha: 0.08),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.inbox_outlined, size: 36, color: sub),
+                    child: Icon(LucideIcons.inbox, size: 36, color: sub),
                   ),
                   const SizedBox(height: 16),
                   Text('대기 중인 참가 신청이 없습니다',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: sub)),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
                 ],
               ),
             ),
@@ -1073,7 +1121,7 @@ class _PendingTab extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
         itemCount: pending.length + 1,
-        separatorBuilder: (_, i) => i == 0 ? const SizedBox.shrink() : Divider(height: 1, color: divColor),
+        separatorBuilder: (_, i) => i == 0 ? const SizedBox.shrink() : const Divider(height: 1),
         itemBuilder: (_, i) {
           if (i == 0) {
             return Padding(
@@ -1081,7 +1129,7 @@ class _PendingTab extends StatelessWidget {
               child: Row(
                 children: [
                   Text('${pending.length}건 대기 중',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sub)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: sub)),
                   const Spacer(),
                   TextButton(
                     onPressed: () {
@@ -1090,7 +1138,7 @@ class _PendingTab extends StatelessWidget {
                       }
                     },
                     child: Text('전체 수락',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: accent)),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent)),
                   ),
                 ],
               ),
@@ -1101,7 +1149,7 @@ class _PendingTab extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                GestureDetector(
+                AppTappable(
                   onTap: () => context.push('/user/${p.id}'),
                   child: UserAvatar(
                     username: p.name,
@@ -1115,8 +1163,8 @@ class _PendingTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(p.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-                      Text('신청 ${p.joinDate}', style: TextStyle(fontSize: 11, color: sub)),
+                      Text(p.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                      Text('신청 ${p.joinDate}', style: AppTextStyles.bodySm.copyWith(color: sub)),
                     ],
                   ),
                 ),
@@ -1152,17 +1200,15 @@ class _StartButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadius.brMd,
       clipBehavior: Clip.antiAlias,
+      // 빨강→주황 그라데이션이었다. 가운데 정렬된 흰 글자가 주황 쪽에서
+      // 1.8:1 로 무너졌고(AA 미달), 대회를 "시작" 하는 것은 파괴적 동작이
+      // 아니라 호스트의 주 동작이다. accent 단색 + onAccent 글자로 바꾼다
+      // — 대비 AAA, 앱의 주 동작 색과 일치한다.
       child: Ink(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFFF3B30), Color(0xFFFF6B35)],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-        ),
-        child: InkWell(
+        decoration: const BoxDecoration(color: AppColors.accent),
+        child: AppTappable(
           onTap: onPressed,
           child: Container(
             width: double.infinity,
@@ -1174,20 +1220,19 @@ class _StartButton extends StatelessWidget {
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
+                    color: AppColors.onAccent.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(LucideIcons.play, size: 14, color: Colors.white),
+                  child: const Icon(LucideIcons.play,
+                      size: AppIconSize.sm, color: AppColors.onAccent),
                 ),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   '대회 시작하기',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.3,
-                  ),
+                  style: AppTextStyles.body.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.onAccent,
+                      letterSpacing: 0.3),
                 ),
               ],
             ),
@@ -1205,31 +1250,39 @@ class _EndButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.error,
-          backgroundColor: AppColors.error.withValues(alpha: 0.14),
-          side: BorderSide(color: AppColors.error.withValues(alpha: 0.6)),
-          padding: const EdgeInsets.symmetric(vertical: 13),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        onPressed: onPressed,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(LucideIcons.x, size: 16, color: AppColors.error),
-            const SizedBox(width: 8),
-            const Text('대회 종료',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.error,
-                )),
-          ],
-        ),
-      ),
+    // 빨강 4겹(테두리 + 틴트 배경 + 아이콘 + 글자)이었다. danger 는
+    // 글자만 빨강 1겹이다 (spec §3.4) — 파괴적 동작은 한 번만 외친다.
+    return AppButton(
+      label: '대회 종료',
+      variant: AppButtonVariant.danger,
+      fullWidth: true,
+      onPressed: onPressed,
     );
   }
+}
+
+/// 틴트 배경 + 아이콘 + 글자 칩. 폐기된 `InfoChipFilled` 을 대체한다.
+///
+/// 테두리는 두지 않는다 — 틴트 배경 한 겹으로 경계를 만든다.
+Widget _filledChip(IconData icon, String label, Color color) {
+  return Container(
+    padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: AppIconSize.sm, color: color),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          label,
+          style: AppTextStyles.bodySm
+              .copyWith(fontWeight: FontWeight.w700, color: color),
+        ),
+      ],
+    ),
+  );
 }

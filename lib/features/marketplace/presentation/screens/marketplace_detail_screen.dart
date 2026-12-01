@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -17,6 +18,11 @@ import '../../../report/presentation/widgets/report_reason_sheet.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
 import 'marketplace_upload_screen.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class MarketplaceDetailScreen extends ConsumerWidget {
   const MarketplaceDetailScreen({super.key, required this.item});
@@ -80,12 +86,13 @@ class MarketplaceDetailScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('중고거래'),
+      appBar: AppAppBar(
+        title: '중고거래',
         actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.moreHorizontal),
-            onPressed: () {
+          AppIconButton(
+            icon: LucideIcons.moreHorizontal,
+            semanticLabel: '더보기',
+            onTap: () {
               if (isOwner) {
                 showAppActionSheet(context, items: [
                   if (item.status != 'selling')
@@ -192,24 +199,19 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                           children: [
                             Text(
                               item.title,
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : Colors.black,
-                              ),
+                              style: AppTextStyles.h2.copyWith(color: isDark ? Colors.white : Colors.black),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               formatTimeAgo(item.createdAt),
-                              style: const TextStyle(fontSize: 12, color: Colors.grey),
+                              style: AppTextStyles.bodySm.copyWith(color: Colors.grey),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 12),
                       // 등록자 (탭 → 프로필 보기)
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
+                      AppTappable(
                         onTap: () => context.push('/user/${item.userId}'),
                         child: SizedBox(
                           width: 64,
@@ -226,11 +228,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: isDark ? Colors.white : Colors.black87,
-                                ),
+                                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87),
                               ),
                             ],
                           ),
@@ -245,20 +243,16 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                     item.price <= 0
                         ? '가격 미정'
                         : (item.isBuy ? '희망가 ${item.formattedPrice}' : item.formattedPrice),
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? AppColors.neonGreen : AppColors.navy,
-                    ),
+                    style: AppTextStyles.h1.copyWith(color: isDark ? AppColors.accent : AppColors.navy),
                   ),
 
                   if (item.location != null) ...[
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(LucideIcons.mapPin, size: 14, color: Colors.grey),
+                        const Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: Colors.grey),
                         const SizedBox(width: 4),
-                        Text(item.location!, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+                        Text(item.location!, style: AppTextStyles.bodySm.copyWith(color: Colors.grey)),
                       ],
                     ),
                   ],
@@ -269,11 +263,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
                   if (item.description != null && item.description!.isNotEmpty)
                     Text(
                       item.description!,
-                      style: TextStyle(
-                        fontSize: 15,
-                        height: 1.6,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
+                      style: AppTextStyles.body.copyWith(height: 1.6, color: isDark ? Colors.white70 : Colors.black87),
                     ),
 
                   // 개인 간 거래 면책 안내 (판매글·구매글 공통)
@@ -290,6 +280,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
           ? SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: AppButton(
+                fullWidth: true,
                 label: canBump
                     ? '끌어올리기'
                     : '${_bumpRemainLabel(bumpRemain)} 후 끌어올리기',
@@ -300,6 +291,7 @@ class MarketplaceDetailScreen extends ConsumerWidget {
           : SafeArea(
               minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: AppButton(
+                fullWidth: true,
                 label: '문의하기',
                 onPressed: () async {
                   try {
@@ -358,24 +350,24 @@ class _TradeDisclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5);
-    final fg = isDark ? const Color(0xFF9A9A9A) : const Color(0xFF777777);
+    final bg = isDark ? AppColors.surface1 : AppColors.lightBg;
+    final fg = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.brSm,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.shieldAlert, size: 15, color: fg),
+          Icon(LucideIcons.shieldAlert, size: AppIconSize.sm, color: fg),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               '개인 간 거래로 발생한 분쟁·사기·피해에 대해 낚스타는 책임지지 않습니다. 거래 시 주의하세요.',
-              style: TextStyle(fontSize: 12, height: 1.5, color: fg),
+              style: AppTextStyles.bodySm.copyWith(height: 1.5, color: fg),
             ),
           ),
         ],
@@ -421,7 +413,7 @@ class _ImageCarouselState extends State<_ImageCarousel> {
             controller: _controller,
             onPageChanged: (i) => setState(() => _current = i),
             itemCount: images.length,
-            itemBuilder: (_, i) => GestureDetector(
+            itemBuilder: (_, i) => AppTappable(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   fullscreenDialog: true,
@@ -448,15 +440,11 @@ class _ImageCarouselState extends State<_ImageCarousel> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.brMd,
                 ),
                 child: Text(
                   '${_current + 1} / ${images.length}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -500,7 +488,7 @@ class _ArrowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AppTappable(
       onTap: onTap,
       child: Container(
         width: 32,
@@ -509,7 +497,7 @@ class _ArrowButton extends StatelessWidget {
           color: Colors.black.withValues(alpha: 0.4),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: Icon(icon, color: Colors.white, size: AppIconSize.md),
       ),
     );
   }
@@ -537,14 +525,12 @@ class _FullScreenGalleryState extends State<_FullScreenGallery> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        elevation: 0,
+      backgroundColor: AppColors.bg,
+      appBar: AppAppBar(
+        leadingIcon: LucideIcons.x,
+        leadingSemanticLabel: '닫기',
         title: widget.images.length > 1
-            ? Text('${_current + 1} / ${widget.images.length}',
-                style: const TextStyle(fontSize: 14, color: Colors.white))
+            ? '${_current + 1} / ${widget.images.length}'
             : null,
       ),
       body: PageView.builder(
@@ -574,12 +560,11 @@ class _Badge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.4)),
+        borderRadius: AppRadius.brXs,
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600),
+        style: AppTextStyles.bodySm.copyWith(color: color, fontWeight: FontWeight.w600),
       ),
     );
   }

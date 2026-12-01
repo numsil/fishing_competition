@@ -7,7 +7,7 @@ part of 'league_invite_repository.dart';
 // **************************************************************************
 
 String _$leagueInviteRepositoryHash() =>
-    r'a234634f04e53ca4ccdd8a9c07f803a9ce8e81c5';
+    r'0b47b27e52a08ba3d6e5a49a2348e23f061ccb06';
 
 /// See also [leagueInviteRepository].
 @ProviderFor(leagueInviteRepository)

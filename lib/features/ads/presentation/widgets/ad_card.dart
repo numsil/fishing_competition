@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_radius.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../data/ad_model.dart';
 import '../../data/ad_repository.dart';
 import 'ad_video_player.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 피드 광고 카드.
 /// - 카드 가시 영역이 50%+ 들어왔을 때 view 이벤트 기록 (세션 내 1회만)
@@ -58,27 +62,20 @@ class _AdCardState extends ConsumerState<AdCard> {
     final ad = widget.ad;
     final isDark = context.isDark;
     final sub =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return VisibilityDetector(
       key: Key('ad_card_${widget.slotKey}'),
       onVisibilityChanged: _onVisibilityChanged,
-      child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : Colors.white,
-          border: Border(
-            top: BorderSide(
-              color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
-            ),
-            bottom: BorderSide(
-              color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
-            ),
+      child: AppTappable(
+        onTap: _onTap,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          // 위아래 hairline 을 지웠다 — surface1 면이 이미 피드 배경(bg)
+          // 에서 카드를 띄운다 (spec §3.2, 테두리 대신 밝기 차이).
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surface1 : Colors.white,
           ),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -97,16 +94,11 @@ class _AdCardState extends ConsumerState<AdCard> {
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                       ),
-                      child: const Text(
+                      child: Text(
                         '광고',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          letterSpacing: 0.2,
-                        ),
+                        style: AppTextStyles.label.copyWith(color: Colors.white, letterSpacing: 0.2),
                       ),
                     ),
                   ),
@@ -126,10 +118,7 @@ class _AdCardState extends ConsumerState<AdCard> {
                       children: [
                         Text(
                           ad.title,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -137,10 +126,7 @@ class _AdCardState extends ConsumerState<AdCard> {
                           const SizedBox(height: 2),
                           Text(
                             ad.body!,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: sub,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(color: sub),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -149,7 +135,7 @@ class _AdCardState extends ConsumerState<AdCard> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Icon(LucideIcons.externalLink, size: 16, color: sub),
+                  Icon(LucideIcons.externalLink, size: AppIconSize.sm, color: sub),
                 ],
               ),
             ),
@@ -192,10 +178,10 @@ class _Media extends StatelessWidget {
         imageUrl: ad.imageUrl!,
         fit: BoxFit.cover,
         errorWidget: (_, __, ___) =>
-            Container(color: const Color(0xFF1A1A1A)),
+            Container(color: AppColors.surface1),
       );
     }
-    return Container(color: const Color(0xFF1A1A1A));
+    return Container(color: AppColors.surface1);
   }
 }
 
@@ -289,7 +275,7 @@ class _AdCarouselState extends State<_AdCarousel> {
             imageUrl: widget.urls[i % widget.urls.length],
             fit: BoxFit.cover,
             errorWidget: (_, __, ___) =>
-                Container(color: const Color(0xFF1A1A1A)),
+                Container(color: AppColors.surface1),
           ),
         ),
         ),

@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/auth_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 1단계: 이메일 입력 → OTP 발송.
 /// 로그인 상태면 이메일 자동 채움 + 잠금 (다른 사람 계정 비번 변경 방지).
@@ -61,20 +64,11 @@ class _PasswordChangeEmailScreenState
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: Text(_isLoggedIn ? '비밀번호 변경' : '비밀번호 찾기',
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
+      appBar: AppAppBar(
+        title: _isLoggedIn ? '비밀번호 변경' : '비밀번호 찾기',
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -88,7 +82,7 @@ class _PasswordChangeEmailScreenState
                   _isLoggedIn
                       ? '아래 이메일로 인증 코드를 발송합니다.'
                       : '가입 시 사용한 이메일을 입력하세요.\n가입된 이메일이 아닐 경우 코드가 발송되지 않습니다.',
-                  style: TextStyle(fontSize: 13, color: sub, height: 1.5),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
@@ -98,7 +92,7 @@ class _PasswordChangeEmailScreenState
                   enabled: !_isLoggedIn,
                   decoration: InputDecoration(
                     hintText: '이메일',
-                    prefixIcon: const Icon(Icons.email_outlined, size: 20),
+                    prefixIcon: const Icon(LucideIcons.mail, size: AppIconSize.md),
                     helperText: _isLoggedIn ? '가입 이메일 (변경 불가)' : null,
                   ),
                   validator: (v) {
@@ -113,6 +107,7 @@ class _PasswordChangeEmailScreenState
                 const SizedBox(height: 28),
                 AppButton(
                   label: '인증 코드 받기',
+                  fullWidth: true,
                   onPressed: _loading ? null : _sendOtp,
                   loading: _loading,
                 ),
@@ -120,7 +115,7 @@ class _PasswordChangeEmailScreenState
                 Text(
                   '· 인증 코드는 1시간 동안 유효합니다.\n'
                   '· 메일이 도착하지 않으면 스팸함 또는 가입 여부를 확인해주세요.',
-                  style: TextStyle(fontSize: 11, color: sub, height: 1.6),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.6),
                 ),
               ],
             ),

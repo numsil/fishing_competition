@@ -1,10 +1,13 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/utils/entry_fee.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,16 +16,46 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_list_row.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
 import '../../data/league_invite_repository.dart';
 import 'league_catch_screen.dart';
+import '../../data/league_detail_tabs.dart';
 import '../widgets/catch_review_tab.dart';
 import '../widgets/league_ranking_tab.dart';
+import '../widgets/league_team_ranking_tab.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/slide_to_confirm.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../widgets/join_password_dialog.dart';
+import '../widgets/league_load_error.dart';
+
+/// 이 리그를 열 때 서버에서 다시 받아야 하는가.
+///
+/// 캐시를 믿어도 되는 때까지 매번 다시 받으면 리그를 열 때마다 중복
+/// 조회가 된다. 그래서 **상태가 바뀌었을 법한 때만** 다시 받는다:
+///
+/// - 모집중인데 시작 1시간 전을 지났다 → 호스트가 시작했을 수 있다
+/// - 진행중인데 종료 시각을 지났다 → 호스트가 끝냈거나 서버 cron 이
+///   끝냈을 수 있다 (cron 은 알림을 보내지 않는다)
+///
+/// 종료·취소된 리그는 더 바뀌지 않으므로 캐시를 그대로 쓴다.
+@visibleForTesting
+bool shouldRefetchLeague(League l, DateTime now) {
+  if (l.status == 'recruiting') {
+    return !now.isBefore(l.startTime.subtract(const Duration(hours: 1)));
+  }
+  if (l.status == 'in_progress') return !now.isBefore(l.endTime);
+  return false;
+}
 
 class LeagueDetailScreen extends ConsumerWidget {
   const LeagueDetailScreen({super.key, required this.leagueId});
@@ -38,10 +71,7 @@ class LeagueDetailScreen extends ConsumerWidget {
         accent: context.accentColor,
       ),
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text('불러오기 실패: $e')),
-      ),
+      error: (e, _) => LeagueLoadError(error: e),
     );
   }
 }
@@ -70,15 +100,64 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
   RealtimeChannel? _partChannel;
   RealtimeChannel? _inviteChannel;
 
-  bool get _hasTabs =>
-      widget.league.status == 'in_progress' ||
-      widget.league.status == 'completed';
+  /// 지금 화면에 그릴 탭. build 에서 leagueDetailTabs 로 계산해 채운다.
+  /// 탭바·TabBarView·컨트롤러 길이가 **모두 이 리스트 하나**를 쓴다.
+  List<LeagueDetailTab> _tabs = const [];
 
   bool get _isHost =>
       ref.read(currentUserProvider)?.id == widget.league.hostId;
 
-  int get _tabLength =>
-      _isHost && widget.league.status == 'in_progress' ? 3 : 2;
+  /// 탭 컨트롤러를 만들고 인덱스 리스너를 붙인다.
+  /// 재생성 시 리스너를 다시 붙이지 않으면 _currentTabIndex 가 얼어붙어
+  /// 하단 조과 버튼 표시가 마지막 값에 멈춘다.
+  TabController _newTabController(int length) {
+    final c = TabController(length: length, vsync: this);
+    c.addListener(() {
+      if (c.indexIsChanging || !mounted) return;
+      setState(() => _currentTabIndex = c.index);
+    });
+    return c;
+  }
+
+  /// 탭 개수가 바뀌면 컨트롤러를 갈아끼운다.
+  ///
+  /// 모집중 탭은 내 참가 상태(비동기)에 따라 생겼다 없어지므로 initState
+  /// 시점에는 길이를 알 수 없다. build 에서 맞추되, 쓰던 컨트롤러를 build
+  /// 도중에 dispose 하면 진행 중인 애니메이션이 터지므로 프레임 뒤로 넘긴다.
+  void _syncTabController(int length) {
+    if (_tab?.length == length) return;
+    final old = _tab;
+    _tab = length == 0 ? null : _newTabController(length);
+    _currentTabIndex = 0;
+    if (old != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+  }
+
+  /// 탭 하나의 본문. _tabs 와 **같은 순서**로 쓰이므로 여기서만 매핑한다.
+  Widget _tabBody(LeagueDetailTab t, League league, bool isDark, Color accent,
+      bool preStart) {
+    switch (t) {
+      case LeagueDetailTab.team:
+        return LeagueTeamRankingTab(
+            league: league,
+            isDark: isDark,
+            accent: accent,
+            preStart: preStart);
+      case LeagueDetailTab.participants:
+        return LeagueRankingTab(
+          league: league,
+          isDark: isDark,
+          accent: accent,
+          showRegisterHint: !preStart,
+          preStart: preStart,
+        );
+      case LeagueDetailTab.review:
+        return CatchReviewTab(leagueId: league.id);
+      case LeagueDetailTab.info:
+        return _InfoTab(league: league, isDark: isDark, accent: accent);
+    }
+  }
 
   void _refreshAll() {
     // leagueRanking은 무거운 RPC + 5분 keepAlive로 자동 갱신 + 사용자 액션 시
@@ -94,15 +173,23 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
   @override
   void initState() {
     super.initState();
-    if (_hasTabs) {
-      _tab = TabController(length: _tabLength, vsync: this)
-        ..addListener(() {
-          if (_tab!.indexIsChanging) return;
-          setState(() => _currentTabIndex = _tab!.index);
-        });
-    }
     WidgetsBinding.instance.addObserver(this);
     _subscribeRealtime();
+    _refreshIfMaybeStarted();
+  }
+
+  /// 보조 장치: 상태가 바뀌었을 법한 리그는 들어올 때 한 번 다시 받는다.
+  ///
+  /// 실시간 신호를 놓쳤을 수 있다(앱이 꺼져 있었거나 연결이 끊겼거나).
+  /// 그때 목록은 새로고침으로 맞출 수 있지만 상세는 5분 캐시가 남아
+  /// '시작했는데 들어가면 시작 전' 이 된다. 자세한 조건은
+  /// [shouldRefetchLeague] 에 있다.
+  void _refreshIfMaybeStarted() {
+    final l = widget.league;
+    if (!shouldRefetchLeague(l, DateTime.now())) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(leagueDetailProvider(l.id));
+    });
   }
 
   // 호스트가 참가 승인/거절/초대 취소 등을 했을 때 즉시 반영.
@@ -164,16 +251,6 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
   }
 
   @override
-  void didUpdateWidget(_LeagueDetailBody old) {
-    super.didUpdateWidget(old);
-    // 상태가 바뀌면 탭 컨트롤러 재생성
-    if (old.league.status != widget.league.status) {
-      _tab?.dispose();
-      _tab = _hasTabs ? TabController(length: _tabLength, vsync: this) : null;
-    }
-  }
-
-  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _refreshAll();
   }
@@ -202,11 +279,40 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
 
   Color get _statusColor {
     switch (widget.league.status) {
-      case 'in_progress': return AppColors.liveRed;
+      case 'in_progress': return AppColors.live;
       case 'recruiting':  return AppColors.success;
       case 'completed':   return Colors.grey;
-      case 'canceled':    return AppColors.error;
+      case 'canceled':    return AppColors.danger;
       default:            return Colors.grey;
+    }
+  }
+
+  /// 비밀번호를 받아 참가한다. 맞으면 승인 대기 없이 바로 들어간다.
+  Future<void> _joinWithPassword() async {
+    final pw = await showJoinPasswordDialog(context);
+    if (pw == null || !mounted) return;
+
+    setState(() => _joining = true);
+    try {
+      final code = await ref
+          .read(leagueRepositoryProvider)
+          .joinWithPassword(widget.league.id, pw);
+      if (!mounted) return;
+      if (code == 'joined' || code == 'already') {
+        ref.invalidate(leagueDetailProvider(widget.league.id));
+        ref.invalidate(isJoinedProvider(widget.league.id));
+        ref.invalidate(myParticipantStatusProvider(widget.league.id));
+        ref.invalidate(leagueRankingProvider(widget.league.id));
+        ref.invalidate(myJoinedLeaguesProvider);
+        AppSnackBar.success(
+            context, code == 'already' ? '이미 참가 중이에요.' : '참가했습니다!');
+      } else {
+        AppSnackBar.warning(context, joinPasswordMessage(code));
+      }
+    } catch (e) {
+      if (mounted) AppSnackBar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _joining = false);
     }
   }
 
@@ -235,7 +341,29 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
     }
   }
 
+  static const _leaveBlockedMsg = '대회가 시작되어 참가를 취소할 수 없습니다';
+
   Future<void> _cancelJoin() async {
+    // 화면은 캐시된 상태일 수 있다. 시트를 열기 전에 서버 상태를 확인한다.
+    setState(() => _cancelling = true);
+    String? status;
+    try {
+      status = await ref
+          .read(leagueRepositoryProvider)
+          .getLeagueStatus(widget.league.id);
+    } catch (e) {
+      if (mounted) AppSnackBar.error(context, '상태 확인 실패: $e');
+      return;
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+    if (!mounted) return;
+    if (status != 'recruiting') {
+      AppSnackBar.warning(context, _leaveBlockedMsg);
+      _refreshAll();
+      return;
+    }
+
     await showDeleteConfirmSheet(
       context,
       title: '참가 취소',
@@ -245,12 +373,20 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
       onConfirmed: () async {
         setState(() => _cancelling = true);
         try {
-          await ref.read(leagueRepositoryProvider).leaveLeague(widget.league.id);
+          final left = await ref
+              .read(leagueRepositoryProvider)
+              .leaveLeague(widget.league.id);
           ref.invalidate(isJoinedProvider(widget.league.id));
           ref.invalidate(myParticipantStatusProvider(widget.league.id));
           ref.invalidate(leagueDetailProvider(widget.league.id));
           ref.invalidate(leagueRankingProvider(widget.league.id));
-          if (mounted) AppSnackBar.info(context, '참가가 취소되었습니다.');
+          if (!mounted) return;
+          // 시트를 연 사이에 시작됐으면 서버가 0건 처리한다.
+          if (left) {
+            AppSnackBar.info(context, '참가가 취소되었습니다.');
+          } else {
+            AppSnackBar.warning(context, _leaveBlockedMsg);
+          }
         } catch (e) {
           if (mounted) AppSnackBar.error(context, '취소 실패: $e');
         } finally {
@@ -272,6 +408,17 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
     final isDark = widget.isDark;
     final accent = widget.accent;
 
+    // 모집중에는 조과가 없으므로 순위가 아니라 명단으로 그린다.
+    final preStart = league.status == 'recruiting';
+    _tabs = leagueDetailTabs(
+      status: league.status,
+      isTeamMode: league.isTeamMode,
+      isHost: _isHost,
+      myStatus: ref.watch(myParticipantStatusProvider(league.id)).valueOrNull,
+    );
+    _syncTabController(_tabs.length);
+    final hasTabs = _tabs.isNotEmpty;
+
     return Scaffold(
       body: NestedScrollView(
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
@@ -281,7 +428,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
             forceElevated: innerBoxIsScrolled,
             actions: [
               IconButton(
-                icon: const Icon(Icons.share_outlined),
+                icon: const Icon(LucideIcons.share2),
                 onPressed: () => _shareLeague(context),
               ),
             ],
@@ -298,11 +445,10 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: _statusColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: AppRadius.brLg,
                     ),
                     child: Text(_statusText,
-                        style: TextStyle(color: _statusColor, fontSize: 12,
-                            fontWeight: FontWeight.w700)),
+                        style: AppTextStyles.bodySm.copyWith(color: _statusColor, fontWeight: FontWeight.w700)),
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -310,21 +456,18 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                     children: [
                       Expanded(
                         child: Text(league.title,
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                            style: AppTextStyles.h2),
                       ),
                       if (league.hostUsername.isNotEmpty) ...[
                         const SizedBox(width: 12),
-                        GestureDetector(
+                        AppTappable(
                           onTap: () => context.push('${AppRoutes.userProfile}/${league.hostId}'),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
                                 '리그 개설자',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub,
-                                ),
+                                style: AppTextStyles.label.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                               ),
                               const SizedBox(height: 4),
                               Row(
@@ -339,11 +482,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                                   const SizedBox(width: 5),
                                   Text(
                                     league.hostUsername,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark ? Colors.white70 : Colors.black87,
-                                    ),
+                                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87),
                                   ),
                                 ],
                               ),
@@ -355,32 +494,29 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                   ),
                   const SizedBox(height: 8),
                   Row(children: [
-                    Icon(LucideIcons.mapPin, size: 14, color: accent),
+                    Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: accent),
                     const SizedBox(width: 4),
                     Text(league.location,
-                        style: TextStyle(fontSize: 13,
-                            color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub)),
+                        style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub)),
                   ]),
                   const SizedBox(height: 4),
                   Row(children: [
-                    Icon(LucideIcons.calendar, size: 14, color: accent),
+                    Icon(LucideIcons.calendar, size: AppIconSize.sm, color: accent),
                     const SizedBox(width: 4),
                     Text(
                       '${DateFormat('yyyy.MM.dd').format(league.startTime)}  ~  ${DateFormat('yyyy.MM.dd').format(league.endTime)}',
-                      style: TextStyle(fontSize: 13,
-                          color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub),
+                      style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                     ),
                   ]),
                   if (league.startTime.hour != 0 || league.startTime.minute != 0 ||
                       league.endTime.hour != 0 || league.endTime.minute != 0) ...[
                     const SizedBox(height: 4),
                     Row(children: [
-                      Icon(LucideIcons.clock, size: 14, color: accent),
+                      Icon(LucideIcons.clock, size: AppIconSize.sm, color: accent),
                       const SizedBox(width: 4),
                       Text(
                         '${DateFormat('HH:mm').format(league.startTime)}  ~  ${DateFormat('HH:mm').format(league.endTime)}',
-                        style: TextStyle(fontSize: 13,
-                            color: isDark ? AppColors.darkTextSub : AppColors.lightTextSub),
+                        style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                       ),
                     ]),
                   ],
@@ -391,17 +527,15 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
           ),
 
           // ── 탭바 (고정) ─────────────────────────────
-          if (_hasTabs)
+          if (hasTabs)
             SliverPersistentHeader(
               pinned: true,
               delegate: _StickyTabBarDelegate(
                 tabBar: TabBar(
                   controller: _tab,
                   tabs: [
-                    Tab(text: league.status == 'completed' ? '최종 순위' : '실시간 순위'),
-                    if (_isHost && league.status == 'in_progress')
-                      const Tab(text: '심사'),
-                    const Tab(text: '대회 정보'),
+                    for (final t in _tabs)
+                      Tab(text: leagueDetailTabLabel(t, league.status)),
                   ],
                 ),
                 isDark: isDark,
@@ -410,14 +544,12 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
         ],
 
         // ── 탭 바디 ─────────────────────────────────
-        body: _hasTabs
+        body: hasTabs
             ? TabBarView(
                 controller: _tab,
                 children: [
-                  LeagueRankingTab(league: league, isDark: isDark, accent: accent, showRegisterHint: true),
-                  if (_isHost && league.status == 'in_progress')
-                    CatchReviewTab(leagueId: league.id),
-                  _InfoTab(league: league, isDark: isDark, accent: accent),
+                  for (final t in _tabs)
+                    _tabBody(t, league, isDark, accent, preStart),
                 ],
               )
             : _InfoTab(league: league, isDark: isDark, accent: accent),
@@ -431,14 +563,27 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
         joining: _joining,
         cancelling: _cancelling,
         onJoin: _join,
+        onJoinWithPassword: _joinWithPassword,
         onCancelJoin: _cancelJoin,
-        showCatchButton: _currentTabIndex == 0,
+        isHost: _isHost,
+        showCatchButton: isRankingTabIndex(_currentTabIndex,
+            isTeamMode: widget.league.isTeamMode),
       ),
     );
   }
 }
 
 // ── 탭바 고정 헤더 delegate ──────────────────────────────
+/// 하단 "조과 사진 등록" 버튼을 보여줄 탭인지.
+///
+/// 순위 탭은 팀전이면 두 개다 (0: 팀 순위, 1: 개인 순위). 팀 탭을 맨 앞에
+/// 끼워 넣으면서 이 조건을 `index == 0` 으로 두면 개인 순위 탭에서 버튼이
+/// 사라지고, 그 탭의 "아래 버튼으로 첫 조과를 등록해보세요!" 안내가 없는
+/// 버튼을 가리키게 된다.
+@visibleForTesting
+bool isRankingTabIndex(int index, {required bool isTeamMode}) =>
+    index <= (isTeamMode ? 1 : 0);
+
 class _StickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   const _StickyTabBarDelegate({required this.tabBar, required this.isDark});
   final TabBar tabBar;
@@ -452,7 +597,7 @@ class _StickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: isDark ? AppColors.darkBg : Colors.white,
+      color: isDark ? AppColors.bg : Colors.white,
       child: tabBar,
     );
   }
@@ -471,85 +616,54 @@ class _InfoTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final feeStr = league.entryFee > 0
-        ? '${NumberFormat('#,###').format(league.entryFee)}원'
-        : '무료';
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final feeStr = formatEntryFee(league.entryFee);
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
       children: [
-        // ── 핵심 스탯 4칸 ─────────────────────────────
-        Row(children: [
-          _StatBox(
-            label: '참가자',
-            value: '${league.participantsCount}/${league.maxParticipants}명',
-            accent: accent,
-          ),
-          const SizedBox(width: 10),
-          _StatBox(label: '참가비', value: feeStr, accent: accent),
-        ]),
-        const SizedBox(height: 10),
-        Row(children: [
-          _StatBox(label: '순위 방식', value: _ruleLabel(league), accent: accent),
-          const SizedBox(width: 10),
-          _StatBox(
+        // ── 핵심 정보 ─────────────────────────────────
+        // 초록 틴트 블록 4개를 2x2 로 깔았었다 — spec 이 "AI 대시보드
+        // 패턴"으로 금지한 균등분할이다(stat_block.dart 주석).
+        // 나란한 사실들이므로 카드 하나에 라벨/값 행으로 쌓는다.
+        //
+        // "참가자 N/M명" 칸은 뺐다. 바로 아래 참가 현황 바가 같은 수를
+        // 다시 보여줘 중복이었다.
+        AppListGroup(children: [
+          AppListRow(label: '참가비', value: feeStr),
+          AppListRow(label: '순위 방식', value: _ruleLabel(league)),
+          AppListRow(
             label: '공개',
             value: league.isPublic ? '공개 리그' : '비공개',
-            accent: accent,
           ),
         ]),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.xxl),
 
         // ── 참가 현황 바 ─────────────────────────────
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text('참가 현황',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            Text('참가 현황',
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
             Text(
               '${league.participantsCount} / ${league.maxParticipants}명',
-              style: TextStyle(fontSize: 13, color: accent, fontWeight: FontWeight.w700),
+              style: AppTextStyles.bodySm.copyWith(color: accent, fontWeight: FontWeight.w700),
             ),
           ],
         ),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: AppRadius.brXs,
           child: LinearProgressIndicator(
             value: league.maxParticipants > 0
                 ? league.participantsCount / league.maxParticipants
                 : 0,
-            backgroundColor: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
+            backgroundColor: isDark ? AppColors.surface3 : AppColors.lightDivider,
             valueColor: AlwaysStoppedAnimation(accent),
             minHeight: 8,
           ),
         ),
         const SizedBox(height: 24),
-
-        // ── 대상 어종 ─────────────────────────────────
-        _InfoSection(
-          title: '대상 어종',
-          icon: LucideIcons.fish,
-          accent: accent,
-          isDark: isDark,
-          child: Wrap(
-            spacing: 8, runSpacing: 8,
-            children: league.fishTypes.split(',').map((f) => f.trim()).where((f) => f.isNotEmpty).map((fish) =>
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: accent.withValues(alpha: 0.3)),
-                ),
-                child: Text(fish,
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: accent)),
-              ),
-            ).toList(),
-          ),
-        ),
-        const SizedBox(height: 16),
 
         // ── 순위 결정 방식 ────────────────────────────
         _InfoSection(
@@ -562,10 +676,10 @@ class _InfoTab extends StatelessWidget {
             radius: 10,
             borderColor: divColor,
             child: Row(children: [
-              Icon(LucideIcons.barChart2, size: 16, color: accent),
+              Icon(LucideIcons.barChart2, size: AppIconSize.sm, color: accent),
               const SizedBox(width: 8),
               Text(_ruleLabel(league),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
             ]),
           ),
         ),
@@ -582,8 +696,7 @@ class _InfoTab extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.gold.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.gold.withValues(alpha: 0.2)),
+                borderRadius: AppRadius.brSm,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -591,10 +704,10 @@ class _InfoTab extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Row(children: [
-                      Icon(LucideIcons.medal, size: 14, color: AppColors.gold),
+                      Icon(LucideIcons.medal, size: AppIconSize.sm, color: AppColors.gold),
                       const SizedBox(width: 8),
                       Text(line,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)),
                     ]),
                   ),
                 ).toList(),
@@ -616,11 +729,7 @@ class _InfoTab extends StatelessWidget {
               borderColor: divColor,
               child: Text(
                 league.description!,
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 1.7,
-                  color: isDark ? AppColors.darkText : AppColors.lightText,
-                ),
+                style: AppTextStyles.body.copyWith(height: 1.7, color: isDark ? AppColors.textPrimary : AppColors.lightText),
               ),
             ),
           ),
@@ -684,14 +793,14 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
     return Column(
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.brMd,
           child: AspectRatio(
             aspectRatio: 3 / 4,
             child: PageView.builder(
               controller: _pageController,
               itemCount: urls.length,
               onPageChanged: (i) => setState(() => _currentIndex = i),
-              itemBuilder: (_, i) => GestureDetector(
+              itemBuilder: (_, i) => AppTappable(
                 onTap: () => _openFullscreen(i),
                 child: CachedNetworkImage(
                   imageUrl: urls[i],
@@ -700,7 +809,7 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
                   errorWidget: (_, __, ___) => Container(
                     color: widget.divColor,
                     child: const Center(
-                      child: Icon(Icons.broken_image_outlined, size: 36, color: Colors.grey),
+                      child: Icon(LucideIcons.imageOff, size: 36, color: Colors.grey),
                     ),
                   ),
                 ),
@@ -719,7 +828,7 @@ class _IntroImageGalleryState extends State<_IntroImageGallery> {
               height: 6,
               decoration: BoxDecoration(
                 color: _currentIndex == i ? Colors.grey[600] : Colors.grey[400],
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: AppRadius.brXs,
               ),
             )),
           ),
@@ -759,13 +868,11 @@ class _FullscreenImageViewerState extends State<_FullscreenImageViewer> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text('${_current + 1} / ${widget.imageUrls.length}',
-            style: const TextStyle(color: Colors.white)),
-      ),
+      backgroundColor: AppColors.bg,
+      appBar: AppAppBar(
+          leadingIcon: LucideIcons.x,
+          leadingSemanticLabel: '닫기',
+          title: '${_current + 1} / ${widget.imageUrls.length}'),
       body: PageView.builder(
         controller: _ctrl,
         itemCount: widget.imageUrls.length,
@@ -776,7 +883,7 @@ class _FullscreenImageViewerState extends State<_FullscreenImageViewer> {
               imageUrl: widget.imageUrls[i],
               fit: BoxFit.contain,
               errorWidget: (_, __, ___) => const Icon(
-                Icons.broken_image_outlined, size: 64, color: Colors.white54),
+                LucideIcons.imageOff, size: 64, color: Colors.white54),
             ),
           ),
         ),
@@ -804,10 +911,10 @@ class _InfoSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Icon(icon, size: 15, color: accent),
+        Icon(icon, size: AppIconSize.sm, color: accent),
         const SizedBox(width: 6),
         Text(title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
       ]),
       const SizedBox(height: 10),
       child,
@@ -824,7 +931,9 @@ class _BottomBar extends ConsumerWidget {
     required this.joining,
     required this.cancelling,
     required this.onJoin,
+    required this.onJoinWithPassword,
     required this.onCancelJoin,
+    required this.isHost,
     this.showCatchButton = true,
   });
   final League league;
@@ -833,7 +942,9 @@ class _BottomBar extends ConsumerWidget {
   final bool joining;
   final bool cancelling;
   final VoidCallback onJoin;
+  final VoidCallback onJoinWithPassword;
   final VoidCallback onCancelJoin;
+  final bool isHost;
   final bool showCatchButton;
 
   @override
@@ -875,53 +986,49 @@ class _BottomBar extends ConsumerWidget {
                 children: [
                   // 앨범 버튼 (리그 설정에서 허용한 경우만)
                   if (league.allowGallery) ...[
-                    SizedBox(
-                      width: 54, height: 54,
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          File? picked;
-                          try {
-                            final img = await ImagePicker().pickImage(
-                              source: ImageSource.gallery,
-                            );
-                            if (img != null) picked = File(img.path);
-                          } catch (e) {
-                            if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
-                            return;
-                          }
-                          if (picked == null || !context.mounted) return;
-                          final result = await Navigator.push<bool>(
-                            context,
-                            MaterialPageRoute(
-                              fullscreenDialog: true,
-                              builder: (_) => LeagueCatchScreen(league: league, initialImage: picked),
-                            ),
+                    // 테두리 대신 면으로 구분한다 (spec §3.2). 높이 48 은
+                    // 옆 AppButton 과 같다 — 어긋나면 조잡해 보인다.
+                    AppIconButton(
+                      icon: LucideIcons.folderOpen,
+                      size: AppIconButtonSize.lg,
+                      filled: true,
+                      semanticLabel: '갤러리에서 조과 사진 선택',
+                      onTap: () async {
+                        File? picked;
+                        try {
+                          final img = await ImagePicker().pickImage(
+                            source: ImageSource.gallery,
                           );
-                          if (result == true) ref.invalidate(leagueRankingProvider(league.id));
-                        },
-                        style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          side: BorderSide(color: accent.withValues(alpha: 0.6)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
-                        ),
-                        child: Icon(Icons.photo_library_rounded, size: 22, color: accent),
-                      ),
+                          if (img != null) picked = File(img.path);
+                        } catch (e) {
+                          if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
+                          return;
+                        }
+                        if (picked == null || !context.mounted) return;
+                        final result = await Navigator.push<bool>(
+                          context,
+                          MaterialPageRoute(
+                            fullscreenDialog: true,
+                            builder: (_) => LeagueCatchScreen(league: league, initialImage: picked),
+                          ),
+                        );
+                        if (result == true) ref.invalidate(leagueRankingProvider(league.id));
+                      },
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.md),
                   ],
                   // 카메라 버튼
                   Expanded(
                     child: AppButton(
+                      fullWidth: true,
                       label: '조과 사진 등록',
-                      icon: Icons.camera_alt_rounded,
                       onPressed: () async {
                         File? captured;
                         try {
-                          final picked = await ImagePicker().pickImage(
-                            source: ImageSource.camera,
+                          captured = await CatchCamera.takePhoto(
+                            kind: CatchKind.league,
+                            leagueId: league.id,
                           );
-                          if (picked != null) captured = File(picked.path);
                         } catch (e) {
                           if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
                           return;
@@ -965,22 +1072,16 @@ class _BottomBar extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: AppColors.warning.withValues(alpha: 0.4),
-                      ),
+                      borderRadius: AppRadius.brMd,
                     ),
                     child: Row(
                       children: [
-                        Icon(LucideIcons.clock, size: 18, color: AppColors.warning),
+                        Icon(LucideIcons.clock, size: AppIconSize.md, color: AppColors.warning),
                         const SizedBox(width: 10),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             '호스트 승인을 기다리는 중입니다',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
@@ -988,11 +1089,11 @@ class _BottomBar extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   AppButton(
+                    fullWidth: true,
                     label: '신청 취소',
                     onPressed: cancelling ? null : onCancelJoin,
                     variant: AppButtonVariant.outline,
                     tone: AppButtonTone.error,
-                    icon: LucideIcons.userMinus,
                     loading: cancelling,
                   ),
                 ],
@@ -1005,61 +1106,46 @@ class _BottomBar extends ConsumerWidget {
                 height: 54,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                  color: AppColors.danger.withValues(alpha: 0.08),
+                  borderRadius: AppRadius.brMd,
                 ),
-                child: const Text(
+                child: Text(
                   '참가가 거절되었습니다',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.error,
-                  ),
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: AppColors.danger),
                 ),
               );
             }
             if (status == 'approved') {
               // 참가 완료 상태 → 취소 버튼
               return AppButton(
+                fullWidth: true,
                 label: '참가 취소',
                 onPressed: cancelling ? null : onCancelJoin,
                 variant: AppButtonVariant.outline,
                 tone: AppButtonTone.error,
-                icon: LucideIcons.userMinus,
                 loading: cancelling,
               );
             }
-            // 미참가 → 비공개 리그는 초대 전용 안내 (위에서 invite는 이미 처리됨)
+            // 미참가 → 비공개 리그.
             if (!league.isPublic) {
-              return Container(
-                width: double.infinity,
-                height: 54,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(LucideIcons.lock,
-                        size: 16,
-                        color: isDark ? const Color(0xFF888888) : const Color(0xFF888888)),
-                    const SizedBox(width: 8),
-                    Text(
-                      '초대받은 사람만 참여할 수 있어요',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? const Color(0xFF999999) : const Color(0xFF666666),
-                      ),
-                    ),
-                  ],
-                ),
+              // 개설자는 자기 리그에 그냥 들어간다. 예전에는 호스트에게도
+              // '초대받은 사람만' 이 떠서 자기 리그에 못 들어갔다.
+              if (isHost) {
+                return AppButton(
+                  fullWidth: true,
+                  label: '참가하기',
+                  onPressed: joining ? null : onJoin,
+                  loading: joining,
+                );
+              }
+              // 비공개 리그는 비번방이다. 초대 전용 모드는 없앴다 —
+              // 두 갈래를 두면 설명할 것도, 빈 화면도 하나씩 늘어난다.
+              // 초대는 그대로 쓸 수 있다(초대받은 사람은 비번 없이 들어온다).
+              return AppButton(
+                fullWidth: true,
+                label: '비밀번호 입력하고 참가',
+                onPressed: joining ? null : onJoinWithPassword,
+                loading: joining,
               );
             }
             // 미참가 → 정원 초과 여부 확인
@@ -1067,61 +1153,34 @@ class _BottomBar extends ConsumerWidget {
                 league.participantsCount >= league.maxParticipants;
             if (isFull) {
               return AppButton(
+                fullWidth: true,
                 label: '모집 마감',
                 onPressed: null,
-                icon: Icons.block_rounded,
                 disabledColor:
-                    isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
+                    isDark ? AppColors.surface3 : AppColors.lightDivider,
                 disabledLabelColor:
-                    isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA),
+                    isDark ? AppColors.textSecondary : AppColors.lightTextSub,
               );
             }
             return AppButton(
+              fullWidth: true,
               label: '참가 신청하기',
               onPressed: joining ? null : onJoin,
-              icon: Icons.how_to_reg_rounded,
               loading: joining,
             );
           },
           loading: () => const AppButton(
+            fullWidth: true,
             label: '참가 신청하기',
             onPressed: null,
             loading: true,
           ),
           error: (_, __) => AppButton(
+            fullWidth: true,
             label: '참가 신청하기',
             onPressed: onJoin,
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ── 통계 박스 ────────────────────────────────────────────
-class _StatBox extends StatelessWidget {
-  const _StatBox({required this.label, required this.value, required this.accent});
-  final String label, value;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: context.accentColor.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: context.accentColor.withValues(alpha: 0.2)),
-        ),
-        child: Column(children: [
-          Text(value,
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: context.accentColor)),
-          const SizedBox(height: 2),
-          Text(label,
-              style: TextStyle(fontSize: 11,
-                  color: context.isDark ? AppColors.darkTextSub : AppColors.lightTextSub)),
-        ]),
       ),
     );
   }
@@ -1187,18 +1246,17 @@ class _InviteResponseSectionState
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           decoration: BoxDecoration(
             color: accent.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: accent.withValues(alpha: 0.35)),
+            borderRadius: AppRadius.brMd,
           ),
           child: Row(
             children: [
-              Icon(LucideIcons.mail, size: 18, color: accent),
+              Icon(LucideIcons.mail, size: AppIconSize.md, color: accent),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   '이 리그에 초대받았어요',
                   style:
-                      TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                      AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -1213,7 +1271,6 @@ class _InviteResponseSectionState
                 onPressed: _busy ? null : () => _respond(false),
                 variant: AppButtonVariant.outline,
                 tone: AppButtonTone.error,
-                icon: LucideIcons.x,
                 loading: _busy,
               ),
             ),
@@ -1223,7 +1280,6 @@ class _InviteResponseSectionState
               child: AppButton(
                 label: '수락하고 참가',
                 onPressed: _busy ? null : () => _respond(true),
-                icon: Icons.how_to_reg_rounded,
                 loading: _busy,
               ),
             ),

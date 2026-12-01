@@ -26,8 +26,13 @@ typedef FollowRepositoryRef = AutoDisposeProviderRef<FollowRepository>;
 String _$myFollowingsForFeedHash() =>
     r'a59f9bccd6c3c6704e8c471807cebfa642da5144';
 
-/// 피드 상단 팔로우 바 용 — 내가 팔로우한 유저 최대 100명을 캐시.
-/// keepAlive 10분: 위젯이 자체 Timer로 셔플하니 잦은 재페치 불필요.
+/// 내가 팔로우한 유저 최대 100명을 캐시.
+///
+/// 이름은 피드 상단 팔로우 바에서 왔지만 그 바는 없앴다. 지금 쓰는 곳은
+/// 검색 보조 두 군데다 — 피드 검색칸을 탭했을 때, 리그 초대에서 빈 칸으로
+/// 검색했을 때. 두 화면이 이 캐시를 함께 쓴다.
+///
+/// keepAlive 10분: 팔로잉 명단은 자주 바뀌지 않는다.
 ///
 /// Copied from [myFollowingsForFeed].
 @ProviderFor(myFollowingsForFeed)

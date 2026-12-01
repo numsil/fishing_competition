@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 리그 조과 수치 수정 다이얼로그.
 ///
@@ -73,16 +77,16 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final bg = isDark ? AppColors.darkSurface : Colors.white;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divider = isDark ? AppColors.darkDivider : AppColors.lightDivider;
-    final fieldBg = isDark ? AppColors.darkSurface2 : const Color(0xFFF4F4F5);
+    final bg = isDark ? AppColors.surface1 : Colors.white;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divider = isDark ? AppColors.surface3 : AppColors.lightDivider;
+    final fieldBg = isDark ? AppColors.surface2 : AppColors.lightBg;
 
     final step = widget.isWeight ? 50.0 : 0.5;
 
     return Dialog(
       backgroundColor: bg,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
         child: Column(
@@ -98,20 +102,20 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
               child: Icon(
                 widget.isWeight ? LucideIcons.scale : LucideIcons.ruler,
                 color: accent,
-                size: 26,
+                size: AppIconSize.lg,
               ),
             ),
             const SizedBox(height: 16),
             Text(
               widget.isWeight ? '무게 수정' : '길이 수정',
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
               widget.currentValue == null
                   ? '참가자가 값을 입력하지 않았습니다'
                   : '참가자가 올린 값 ${_format(widget.currentValue!)}$_unit',
-              style: TextStyle(fontSize: 13, color: sub),
+              style: AppTextStyles.bodySm.copyWith(color: sub),
             ),
             const SizedBox(height: 20),
 
@@ -119,7 +123,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
             Container(
               decoration: BoxDecoration(
                 color: fieldBg,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.brMd,
                 border: Border.all(
                   color: _changed
                       ? accent.withValues(alpha: 0.5)
@@ -145,11 +149,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
                         FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                       ],
                       onChanged: (_) => setState(() {}),
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        height: 1.1,
-                      ),
+                      style: AppTextStyles.h1.copyWith(height: 1.1),
                       decoration: const InputDecoration(
                         isDense: true,
                         border: InputBorder.none,
@@ -161,11 +161,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
                   const SizedBox(width: 6),
                   Text(
                     _unit,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: sub,
-                    ),
+                    style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: sub),
                   ),
                 ],
               ),
@@ -195,34 +191,26 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
                 children: [
                   Text(
                     '${_format(widget.currentValue!)}$_unit',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: sub,
-                      decoration: TextDecoration.lineThrough,
-                    ),
+                    style: AppTextStyles.body.copyWith(color: sub, decoration: TextDecoration.lineThrough),
                   ),
                   const SizedBox(width: 8),
-                  Icon(LucideIcons.arrowRight, size: 14, color: sub),
+                  Icon(LucideIcons.arrowRight, size: AppIconSize.sm, color: sub),
                   const SizedBox(width: 8),
                   Text(
                     '${_format(_parsed!)}$_unit',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: accent,
-                    ),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: accent),
                   ),
                 ],
               )
             else
               Text(
                 '수정하면 작성자에게 알림이 전송됩니다',
-                style: TextStyle(fontSize: 12, color: sub),
+                style: AppTextStyles.bodySm.copyWith(color: sub),
                 textAlign: TextAlign.center,
               ),
             const SizedBox(height: 20),
 
-            Divider(color: divider, height: 1),
+            const Divider(height: 1),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -234,11 +222,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
                     ),
                     child: Text(
                       '취소',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: sub,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: sub),
                     ),
                   ),
                 ),
@@ -252,11 +236,7 @@ class _MeasureEditDialogState extends State<MeasureEditDialog> {
                     ),
                     child: Text(
                       '수정하기',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: _changed ? accent : sub.withValues(alpha: 0.5),
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: _changed ? accent : sub.withValues(alpha: 0.5)),
                     ),
                   ),
                 ),
@@ -278,27 +258,22 @@ class _StepButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final border = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Expanded(
-      child: InkWell(
+      child: AppTappable(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        radius: AppRadius.brSm,
         child: Container(
           height: 36,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: border),
+            borderRadius: AppRadius.brSm,
+            color: isDark ? AppColors.surface2 : AppColors.lightBg,
           ),
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: sub,
-            ),
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub),
           ),
         ),
       ),

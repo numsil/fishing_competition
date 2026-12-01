@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,11 @@ import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../utils/feed_search_utils.dart';
 import '../../../report/presentation/widgets/report_reason_sheet.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class PostDetailScreen extends ConsumerStatefulWidget {
   const PostDetailScreen({super.key, required this.post});
@@ -134,25 +140,19 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   Widget build(BuildContext context) {
     final p = widget.post;
     final iconColor = context.isDark ? Colors.white : Colors.black;
-    final subColor = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final bgColor = context.isDark ? AppColors.darkBg : Colors.white;
+    final subColor = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final bgColor = context.isDark ? AppColors.bg : Colors.white;
     final hashTags = extractHashtags(p.caption);
 
     return Scaffold(
       backgroundColor: bgColor,
-      appBar: AppBar(
-        backgroundColor: bgColor,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text('게시물', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft, color: iconColor),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: AppAppBar(
+        title: '게시물',
         actions: [
-          IconButton(
-            icon: Icon(LucideIcons.moreHorizontal, color: iconColor),
-            onPressed: () {
+          AppIconButton(
+            icon: LucideIcons.moreHorizontal,
+            semanticLabel: '더보기',
+            onTap: () {
               final currentUserId = ref.read(currentUserProvider)?.id;
               final isOwner =
                   currentUserId != null && currentUserId == p.userId;
@@ -230,7 +230,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               color: bgColor,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(children: [
-                GestureDetector(
+                AppTappable(
                   onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
                   child: UserAvatar(
                     username: p.username,
@@ -241,17 +241,17 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GestureDetector(
+                  child: AppTappable(
                     onTap: () => context.push('${AppRoutes.userProfile}/${p.userId}'),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Text(p.username,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                       ]),
                       if (p.userKey.isNotEmpty)
-                        Text('@${p.userKey}', style: TextStyle(fontSize: 11, color: subColor)),
+                        Text('@${p.userKey}', style: AppTextStyles.bodySm.copyWith(color: subColor)),
                       if (p.location != null)
-                        Text(p.location!, style: TextStyle(fontSize: 11, color: subColor)),
+                        Text(p.location!, style: AppTextStyles.bodySm.copyWith(color: subColor)),
                     ]),
                   ),
                 ),
@@ -265,75 +265,69 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               accent: context.accentColor,
             ),
 
-            // 액션 버튼
+            // 액션 버튼 — 간격 0 은 의도다 (피드와 같은 이유).
+            // AppTappable 의 44px 최소 터치 영역이 아이콘 좌우에 10px 씩
+            // 여백을 만든다. SizedBox(16) 을 더하면 아이콘 중심 간격이
+            // 40dp → 68dp 로 벌어져 액션들이 흩어져 보인다.
             Container(
               color: bgColor,
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
               child: Row(children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                AppTappable(
                   onTap: _toggleLike,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Icon(
+                      // 아이콘 예외: lucide 에는 채워진 하트가 없다.
+                      // 좋아요 on/off 를 채움으로 구분해야 해서 Material 을 쓴다.
                       _isLiked ? Icons.favorite : Icons.favorite_border,
-                      color: _isLiked ? AppColors.error : iconColor,
+                      color: _isLiked ? AppColors.danger : iconColor,
                       size: 22,
                     ),
                   ),
                 ),
                 if (_likeCount > 0) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 0),
                   Text('$_likeCount',
-                      style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600, color: iconColor)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor)),
                 ],
-                const SizedBox(width: 16),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                const SizedBox(width: 0),
+                AppTappable(
                   onTap: _openComments,
-                  child: Icon(LucideIcons.messageCircle, color: iconColor, size: 22),
+                  child: Icon(LucideIcons.messageCircle, color: iconColor, size: AppIconSize.lg),
                 ),
                 if (p.commentsCount > 0) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 0),
                   Text('${p.commentsCount}',
-                      style: TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600, color: iconColor)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: iconColor)),
                 ],
-                const SizedBox(width: 16),
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                const SizedBox(width: 0),
+                AppTappable(
                   onTap: () {
                     final link = 'https://nakstar.app/post/${p.id}';
                     Clipboard.setData(ClipboardData(text: link));
                     AppSnackBar.info(context, '링크가 복사되었습니다');
                   },
-                  child: Icon(LucideIcons.send, color: iconColor, size: 22),
+                  child: Icon(LucideIcons.send, color: iconColor, size: AppIconSize.lg),
                 ),
               ]),
             ),
 
-            // 조과 정보 (길이, 어종)
-            if (p.length != null || p.fishType.isNotEmpty)
+            // 조과 정보 (길이)
+            if (p.length != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     color: context.accentColor.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: context.accentColor.withValues(alpha: 0.2)),
+                    borderRadius: AppRadius.brSm,
                   ),
                   child: Row(children: [
-                    Icon(LucideIcons.fish, size: 16, color: context.accentColor),
+                    Icon(LucideIcons.fish, size: AppIconSize.sm, color: context.accentColor),
                     const SizedBox(width: 8),
-                    Text(p.fishType,
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: context.accentColor)),
-                    if (p.length != null) ...[
-                      const SizedBox(width: 10),
-                      Text('${p.length}cm',
-                          style: TextStyle(fontSize: 13, color: context.accentColor, fontWeight: FontWeight.w600)),
-                    ],
+                    Text('${p.length}cm',
+                        style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700)),
                   ]),
                 ),
               ),
@@ -345,10 +339,10 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 child: Text.rich(
                   TextSpan(children: [
                     TextSpan(text: p.username,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700)),
                     const TextSpan(text: '  '),
                     TextSpan(text: _stripHashtags(p.caption!),
-                        style: const TextStyle(fontSize: 13)),
+                        style: AppTextStyles.bodySm),
                   ]),
                 ),
               ),
@@ -359,13 +353,12 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: Text(
                   hashTags.join('  '),
-                  style: TextStyle(fontSize: 13,
-                      color: context.isDark ? const Color(0xFF4A9ECC) : const Color(0xFF00376B)),
+                  style: AppTextStyles.bodySm.copyWith(color: context.isDark ? AppColors.info : AppColors.info),
                 ),
               ),
 
             // 댓글 보기
-            GestureDetector(
+            AppTappable(
               onTap: _openComments,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -373,7 +366,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                   _comments.isEmpty
                       ? '댓글 달기...'
                       : '댓글 ${_comments.length}개 모두 보기',
-                  style: TextStyle(fontSize: 13, color: subColor),
+                  style: AppTextStyles.bodySm.copyWith(color: subColor),
                 ),
               ),
             ),
@@ -385,9 +378,9 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                 child: Text.rich(
                   TextSpan(children: [
                     TextSpan(text: _comments.last.user,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700)),
                     const TextSpan(text: '  '),
-                    TextSpan(text: _comments.last.text, style: const TextStyle(fontSize: 13)),
+                    TextSpan(text: _comments.last.text, style: AppTextStyles.bodySm),
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -399,7 +392,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
               child: Text(
                 _timeAgo(p.createdAt),
-                style: TextStyle(fontSize: 11, color: subColor),
+                style: AppTextStyles.bodySm.copyWith(color: subColor),
               ),
             ),
           ],
@@ -513,9 +506,9 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final accent = widget.accent;
-    final bg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
+    final subColor = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -525,25 +518,25 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
         return Container(
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
           ),
           child: Column(children: [
             const SizedBox(height: 10),
             Container(width: 36, height: 4,
                 decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF444444) : const Color(0xFFCCCCCC),
-                    borderRadius: BorderRadius.circular(2))),
-            const Padding(
+                    color: isDark ? AppColors.surface3 : AppColors.lightDivider,
+                    borderRadius: AppRadius.brXs)),
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 14),
-              child: Text('댓글', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              child: Text('댓글', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
             ),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             Expanded(
               child: _isLoading
                   ? Center(child: CircularProgressIndicator(color: accent, strokeWidth: 2))
                   : _localComments.isEmpty
                       ? Center(child: Text('첫 번째 댓글을 달아보세요',
-                          style: TextStyle(color: subColor, fontSize: 14)))
+                          style: AppTextStyles.body.copyWith(color: subColor)))
                       : ListView.builder(
                           controller: _scrollCtrl,
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -558,7 +551,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                             return Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                GestureDetector(
+                                AppTappable(
                                   onTap: goToProfile,
                                   child: UserAvatar(
                                     username: c.user,
@@ -572,15 +565,15 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                                   WidgetSpan(
                                     alignment: PlaceholderAlignment.baseline,
                                     baseline: TextBaseline.alphabetic,
-                                    child: GestureDetector(
+                                    child: AppTappable(
                                       onTap: goToProfile,
                                       child: Text(c.user,
-                                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                                          style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700)),
                                     ),
                                   ),
                                   const TextSpan(text: '  '),
                                   TextSpan(
-                                    style: const TextStyle(fontSize: 13),
+                                    style: AppTextStyles.bodySm,
                                     children: _buildContentSpans(c.text, context.accentColor),
                                   ),
                                 ]))),
@@ -589,7 +582,7 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                           },
                         ),
             ),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             SafeArea(
               top: false,
               child: Padding(
@@ -601,35 +594,37 @@ class _CommentSheetState extends ConsumerState<_CommentSheet> {
                   Expanded(
                     child: TextField(
                       controller: _ctrl,
-                      style: const TextStyle(fontSize: 14),
+                      style: AppTextStyles.body,
                       decoration: InputDecoration(
                         hintText: '댓글 달기...',
-                        hintStyle: TextStyle(color: subColor, fontSize: 14),
+                        hintStyle: AppTextStyles.body.copyWith(color: subColor),
                         border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: AppRadius.brLg,
                             borderSide: BorderSide(color: divColor)),
                         enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: AppRadius.brLg,
                             borderSide: BorderSide(color: divColor)),
                         focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: AppRadius.brLg,
                             borderSide: BorderSide(color: accent)),
                         contentPadding:
                             const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         isDense: true,
                       ),
-                      onSubmitted: (_) => _submit(),
-                      textInputAction: TextInputAction.send,
+                      // 피드 시트와 같은 규칙: 엔터는 줄바꿈, 전송은 옆 버튼.
+                      minLines: 1,
+                      maxLines: 5,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.newline,
                     ),
                   ),
                   const SizedBox(width: 8),
                   ValueListenableBuilder(
                     valueListenable: _ctrl,
-                    builder: (_, val, __) => GestureDetector(
+                    builder: (_, val, __) => AppTappable(
                       onTap: val.text.trim().isNotEmpty ? _submit : null,
                       child: Text('게시',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700,
-                              color: val.text.trim().isNotEmpty ? context.accentColor : subColor)),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: val.text.trim().isNotEmpty ? context.accentColor : subColor)),
                     ),
                   ),
                 ]),

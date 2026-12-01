@@ -18,10 +18,9 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# .vscode 는 개인 에디터 설정이라 공유하지 않는다 (Supabase CLI 가 Deno 설정을
+# 자동 생성해 넣는 자리이기도 하다).
+.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -52,3 +51,9 @@ upload-keystore.jks
 supabase/.temp/
 supabase/.branches/
 supabase_old/
+
+# superpowers 실행 스크래치 (원장/브리프/리뷰 패키지)
+.superpowers/
+
+# Playwright MCP 스크린샷 (디자인 검증용 일회성 산출물)
+.playwright-mcp/

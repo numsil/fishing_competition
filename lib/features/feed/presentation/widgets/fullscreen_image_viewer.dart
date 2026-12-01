@@ -1,7 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_icon_size.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_radius.dart';
 
 /// 피드 이미지를 풀스크린으로 띄우는 뷰어.
 /// - 핀치 줌 / 더블탭 줌 / 드래그 이동
@@ -162,15 +167,11 @@ class _FullscreenImageViewerState extends State<FullscreenImageViewer> {
                             horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: AppRadius.brLg,
                         ),
                         child: Text(
                           '${_page + 1} / ${widget.urls.length}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                       ),
                   ],
@@ -194,12 +195,13 @@ class _CircleIconBtn extends StatelessWidget {
     return Material(
       color: Colors.black.withValues(alpha: 0.55),
       shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
+      child: AppTappable(
         onTap: onTap,
+        // 원형 버튼이다 — 오버레이도 원으로 깎는다 (기본값은 각지게 번진다)
+        radius: BorderRadius.circular(AppRadius.pill),
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Icon(icon, size: 20, color: Colors.white),
+          child: Icon(icon, size: AppIconSize.md, color: Colors.white),
         ),
       ),
     );
@@ -324,6 +326,7 @@ class _ZoomableImageState extends State<_ZoomableImage>
 
   @override
   Widget build(BuildContext context) {
+    // 제스처 예외: 더블탭한 지점을 기준으로 확대/축소한다.
     return GestureDetector(
       onDoubleTapDown: (d) => _doubleTapDetails = d,
       onDoubleTap: _onDoubleTap,
@@ -351,7 +354,7 @@ class _ZoomableImageState extends State<_ZoomableImage>
             ),
             errorWidget: (_, __, ___) => const Center(
               child: Icon(LucideIcons.image,
-                  size: 60, color: Color(0xFF3F3F46)),
+                  size: 60, color: AppColors.surface3),
             ),
           ),
         ),

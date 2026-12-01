@@ -1,5 +1,7 @@
 import 'dart:async';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -9,6 +11,8 @@ import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 const _categories = ['전체', '낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -96,27 +100,20 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
             itemBuilder: (_, i) {
               final cat = _categories[i];
               final selected = cat == _selectedCategory;
-              return GestureDetector(
+              return AppTappable(
                 onTap: () => _selectCategory(cat),
                 child: Container(
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: selected ? accent : Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: selected ? accent : (isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD)),
-                    ),
+                    color: selected ? accent : (isDark ? AppColors.surface2 : AppColors.lightBg),
+                    borderRadius: AppRadius.brLg,
                   ),
                   child: Text(
                     cat,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                      color: selected
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400, color: selected
                           ? (isDark ? Colors.black : Colors.white)
-                          : (isDark ? Colors.white70 : Colors.black87),
-                    ),
+                          : (isDark ? Colors.white70 : Colors.black87)),
                   ),
                 ),
               );
@@ -127,7 +124,7 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
         Expanded(
           child: items.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('불러오기 실패: $e')),
+            error: (e, _) => _loadError(context, e, '상품'),
             data: (list) {
               if (list.isEmpty) {
                 // 빈 상태에서도 당겨서 새로고침 가능하게 스크롤 가능 영역으로 감쌈
@@ -140,7 +137,6 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
                       child: SizedBox(
                         height: c.maxHeight,
                         child: EmptyState(
-                          icon: LucideIcons.shoppingBag,
                           message: widget.searchQuery.trim().isNotEmpty
                               ? '검색 결과가 없습니다.'
                               : '등록된 중고거래 상품이 없습니다.',
@@ -201,15 +197,15 @@ class _MarketplaceCard extends StatelessWidget {
   Color get _statusColor {
     // 삽니다(구매중)는 파랑으로 판매중(초록)과 구분
     if (item.isBuy && item.status == 'selling') {
-      return const Color(0xFF3B82F6); // 구매중 - 파랑
+      return AppColors.info; // 구매중 - 파랑
     }
     switch (item.status) {
       case 'reserved':
-        return const Color(0xFFFF9500); // 예약중 - 주황
+        return AppColors.warning; // 예약중 - 주황
       case 'sold':
-        return const Color(0xFF8E8E93); // 판매완료/구매완료 - 회색
+        return AppColors.textSecondary; // 판매완료/구매완료 - 회색
       default:
-        return const Color(0xFF34C759); // 판매중 - 초록
+        return AppColors.success; // 판매중 - 초록
     }
   }
 
@@ -217,7 +213,7 @@ class _MarketplaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final sold = item.status == 'sold';
     final placeholder = Container(
-      color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0),
+      color: isDark ? AppColors.surface2 : AppColors.lightBg,
       child: const Icon(LucideIcons.image, color: Colors.grey),
     );
     Widget image = item.imageUrls.isNotEmpty
@@ -240,15 +236,12 @@ class _MarketplaceCard extends StatelessWidget {
         child: image,
       );
     }
-    return GestureDetector(
+    return AppTappable(
       onTap: () => context.push('/marketplace/${item.id}', extra: item),
       child: Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
-          ),
+          color: isDark ? AppColors.surface1 : AppColors.lightSurface,
+          borderRadius: AppRadius.brMd,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,7 +249,7 @@ class _MarketplaceCard extends StatelessWidget {
             // 이미지 (남는 세로 공간을 채워 비율과 무관하게 오버플로우 방지)
             Expanded(
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -270,15 +263,11 @@ class _MarketplaceCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
                           color: _statusColor.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: AppRadius.brXs,
                         ),
                         child: Text(
                           item.statusLabel,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
+                          style: AppTextStyles.label.copyWith(color: Colors.white),
                         ),
                       ),
                     ),
@@ -295,20 +284,12 @@ class _MarketplaceCard extends StatelessWidget {
                     item.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : Colors.black87,
-                    ),
+                    style: AppTextStyles.bodySm.copyWith(color: isDark ? Colors.white : Colors.black87),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     item.price <= 0 ? '가격 미정' : item.formattedPrice,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: isDark ? AppColors.neonGreen : AppColors.navy,
-                    ),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: isDark ? AppColors.accent : AppColors.navy),
                   ),
                   const SizedBox(height: 4),
                   Row(
@@ -320,7 +301,7 @@ class _MarketplaceCard extends StatelessWidget {
                           item.username,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11, color: Colors.grey),
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.grey),
                         ),
                       ),
                     ],
@@ -338,15 +319,15 @@ class _MarketplaceCard extends StatelessWidget {
 /// 카드/리스트 공통 상태 색 (판매중 초록 / 구매중 파랑 / 예약중 주황 / 완료 회색)
 Color _marketplaceStatusColor(MarketplaceItem item) {
   if (item.isBuy && item.status == 'selling') {
-    return const Color(0xFF3B82F6); // 구매중 - 파랑
+    return AppColors.info; // 구매중 - 파랑
   }
   switch (item.status) {
     case 'reserved':
-      return const Color(0xFFFF9500);
+      return AppColors.warning;
     case 'sold':
-      return const Color(0xFF8E8E93);
+      return AppColors.textSecondary;
     default:
-      return const Color(0xFF34C759);
+      return AppColors.success;
   }
 }
 
@@ -360,7 +341,7 @@ class _MarketplaceListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusColor = _marketplaceStatusColor(item);
     final placeholder = Container(
-      color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0),
+      color: isDark ? AppColors.surface2 : AppColors.lightBg,
       child: const Icon(LucideIcons.image, color: Colors.grey),
     );
     Widget image = item.imageUrls.isNotEmpty
@@ -384,21 +365,18 @@ class _MarketplaceListCard extends StatelessWidget {
       );
     }
 
-    return GestureDetector(
+    return AppTappable(
       onTap: () => context.push('/marketplace/${item.id}', extra: item),
       child: Container(
         height: 76,
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
-          ),
+          color: isDark ? AppColors.surface1 : AppColors.lightSurface,
+          borderRadius: AppRadius.brMd,
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: const BorderRadius.horizontal(left: Radius.circular(12)),
+              borderRadius: const BorderRadius.horizontal(left: Radius.circular(AppRadius.md)),
               child: SizedBox(width: 76, height: 76, child: image),
             ),
             // 가운데: 제목 + 가격
@@ -413,20 +391,12 @@ class _MarketplaceListCard extends StatelessWidget {
                       item.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: isDark ? Colors.white : Colors.black87),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       item.price <= 0 ? '가격 미정' : item.formattedPrice,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: isDark ? AppColors.neonGreen : AppColors.navy,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: isDark ? AppColors.accent : AppColors.navy),
                     ),
                   ],
                 ),
@@ -443,15 +413,11 @@ class _MarketplaceListCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: AppRadius.brXs,
                     ),
                     child: Text(
                       item.statusLabel,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.label.copyWith(color: Colors.white),
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -462,7 +428,7 @@ class _MarketplaceListCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
+                      style: AppTextStyles.bodySm.copyWith(color: Colors.grey),
                     ),
                   ),
                 ],
@@ -473,4 +439,16 @@ class _MarketplaceListCard extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// 못 불러왔을 때의 두 줄. 서버 예외 문장을 그대로 보여 주지 않는다.
+Widget _loadError(BuildContext context, Object error, String subject) {
+  final t = loadErrorText(error, subject: subject);
+  return EmptyState(
+    message: t.title,
+    subMessage: t.hint,
+    subColor:
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub,
+  );
 }

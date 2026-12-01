@@ -43,7 +43,7 @@ class _PostDetailLoaderScreenState
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
           return const Scaffold(
-            backgroundColor: AppColors.darkBg,
+            backgroundColor: AppColors.bg,
             body: Center(child: CircularProgressIndicator()),
           );
         }
@@ -54,7 +54,7 @@ class _PostDetailLoaderScreenState
             _goHome();
           });
           return const Scaffold(
-            backgroundColor: AppColors.darkBg,
+            backgroundColor: AppColors.bg,
             body: SizedBox.shrink(),
           );
         }

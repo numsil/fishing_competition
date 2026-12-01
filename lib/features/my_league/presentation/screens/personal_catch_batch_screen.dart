@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,11 +16,15 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/section_label.dart';
+import '../../../../core/widgets/app_section_header.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 /// 앨범에서 고른 여러 장을 개인 기록으로 한 번에 등록한다.
 ///
@@ -219,13 +224,10 @@ class _PersonalCatchBatchScreenState
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('조과 ${_entries.length}건 기록',
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-      ),
+      appBar: AppAppBar(title: '조과 ${_entries.length}건 기록'),
       body: AbsorbPointer(
         absorbing: _submitting,
         child: ListView(
@@ -233,7 +235,7 @@ class _PersonalCatchBatchScreenState
           children: [
             Text(
               '사진을 탭하면 크게 볼 수 있습니다. 길이를 입력하지 않은 사진은 등록되지 않습니다.',
-              style: TextStyle(fontSize: 13, color: sub),
+              style: AppTextStyles.bodySm.copyWith(color: sub),
             ),
             const SizedBox(height: 16),
             ..._entries.map((entry) => _EntryCard(
@@ -244,7 +246,7 @@ class _PersonalCatchBatchScreenState
                   onRemove: _submitting ? null : () => _remove(entry),
                 )),
             const SizedBox(height: 8),
-            SectionLabel(text: '공통 정보', color: accent),
+            AppSectionHeader(title: '공통 정보'),
             const SizedBox(height: 8),
             AppTextField(
               controller: _locationCtrl,
@@ -260,7 +262,7 @@ class _PersonalCatchBatchScreenState
                       ),
                     )
                   : IconButton(
-                      icon: Icon(LucideIcons.mapPin, size: 18, color: accent),
+                      icon: Icon(LucideIcons.mapPin, size: AppIconSize.md, color: accent),
                       onPressed: _captureCurrentLocation,
                     ),
             ),
@@ -273,6 +275,7 @@ class _PersonalCatchBatchScreenState
             ),
             const SizedBox(height: 24),
             AppButton(
+              fullWidth: true,
               label: _submitting
                   ? '등록 중 $_doneCount/${_entries.where((e) => e.isReady).length}'
                   : '$_readyCount건 등록하기',
@@ -315,7 +318,7 @@ class _EntryCard extends StatelessWidget {
         child: Row(
           children: [
             // 길이를 적기 전에 사진을 확인해야 하므로 탭하면 크게 본다.
-            GestureDetector(
+            AppTappable(
               onTap: () => showDialog<void>(
                 context: context,
                 barrierColor: Colors.black,
@@ -324,7 +327,7 @@ class _EntryCard extends StatelessWidget {
               child: Stack(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.brSm,
                     child: Image.file(
                       entry.file,
                       width: 64,
@@ -339,10 +342,10 @@ class _EntryCard extends StatelessWidget {
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
                         color: Colors.black54,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: const Icon(LucideIcons.maximize2,
-                          size: 10, color: Colors.white),
+                          size: AppIconSize.xs, color: Colors.white),
                     ),
                   ),
                 ],
@@ -364,15 +367,11 @@ class _EntryCard extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               'cm',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: ready ? accent : sub,
-              ),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: ready ? accent : sub),
             ),
             IconButton(
               onPressed: onRemove,
-              icon: Icon(LucideIcons.x, size: 18, color: sub),
+              icon: Icon(LucideIcons.x, size: AppIconSize.md, color: sub),
               tooltip: '목록에서 제외',
             ),
           ],
@@ -395,7 +394,7 @@ class _PhotoViewer extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: GestureDetector(
+            child: AppTappable(
               onTap: () => Navigator.pop(context),
               child: InteractiveViewer(
                 minScale: 0.8,
@@ -410,7 +409,7 @@ class _PhotoViewer extends StatelessWidget {
             child: SafeArea(
               child: IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(LucideIcons.x, color: Colors.white, size: 26),
+                icon: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.lg),
               ),
             ),
           ),

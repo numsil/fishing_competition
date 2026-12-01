@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/widgets/empty_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
@@ -33,7 +35,7 @@ class CatchReviewTab extends ConsumerWidget {
                       '등록된 조과가 없습니다',
                       style: TextStyle(
                         color: isDark
-                            ? AppColors.darkTextSub
+                            ? AppColors.textSecondary
                             : AppColors.lightTextSub,
                       ),
                     ),
@@ -101,7 +103,19 @@ class CatchReviewTab extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text('불러오기 실패: $e')),
+      error: (e, _) => _loadError(context, e, '조과'),
     );
   }
+}
+
+
+/// 못 불러왔을 때의 두 줄. 서버 예외 문장을 그대로 보여 주지 않는다.
+Widget _loadError(BuildContext context, Object error, String subject) {
+  final t = loadErrorText(error, subject: subject);
+  return EmptyState(
+    message: t.title,
+    subMessage: t.hint,
+    subColor:
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub,
+  );
 }

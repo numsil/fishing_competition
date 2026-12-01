@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -6,7 +7,10 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class UnitsScreen extends StatelessWidget {
   const UnitsScreen({super.key});
@@ -14,30 +18,16 @@ class UnitsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final bg = isDark ? AppColors.darkBg : Colors.white;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final bg = isDark ? AppColors.bg : Colors.white;
 
     return DefaultTabController(
       length: 4,
       child: Scaffold(
         backgroundColor: bg,
-        appBar: AppBar(
-          backgroundColor: bg,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          iconTheme: IconThemeData(color: textColor),
-          title: Text(
-            '단위 변환',
-            style: AppTextStyles.heading3.copyWith(color: textColor),
-          ),
+        appBar: AppAppBar(
+          title: '단위 변환',
           bottom: TabBar(
             isScrollable: true,
-            labelColor: context.accentColor,
-            unselectedLabelColor:
-                isDark ? AppColors.darkTextSub : AppColors.lightTextSub,
-            indicatorColor: context.accentColor,
-            labelStyle: AppTextStyles.bodyBold,
-            unselectedLabelStyle: AppTextStyles.body,
             tabs: const [
               Tab(text: '낚시줄 호수↔lb'),
               Tab(text: '싱커 호수↔g'),
@@ -70,13 +60,13 @@ class _ConverterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor =
-        context.isDark ? AppColors.darkText : AppColors.lightText;
+        context.isDark ? AppColors.textPrimary : AppColors.lightText;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: AppTextStyles.heading4.copyWith(color: textColor)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor)),
           AppSpacing.gapH12,
           child,
         ],
@@ -101,14 +91,14 @@ class _NumberField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final textColor = isDark ? AppColors.textPrimary : AppColors.lightText;
     final subColor =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: AppTextStyles.captionBold.copyWith(color: subColor)),
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: subColor)),
         const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: controller,
@@ -118,11 +108,11 @@ class _NumberField extends StatelessWidget {
           inputFormatters: [
             FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
           ],
-          style: AppTextStyles.bodyBold.copyWith(color: textColor),
+          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor),
           decoration: InputDecoration(
             suffixText: suffix,
             suffixStyle:
-                AppTextStyles.bodyBold.copyWith(color: subColor),
+                AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: subColor),
             isDense: true,
           ),
         ),
@@ -149,30 +139,30 @@ class _ReferenceTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final textColor = isDark ? AppColors.textPrimary : AppColors.lightText;
     final subColor =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final dividerColor =
-        isDark ? AppColors.darkDivider : AppColors.lightDivider;
+        isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: AppTextStyles.heading4.copyWith(color: textColor)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor)),
           if (note != null) ...[
             const SizedBox(height: AppSpacing.xs),
             Text(note!,
                 style:
-                    AppTextStyles.caption.copyWith(color: subColor)),
+                    AppTextStyles.bodySm.copyWith(color: subColor)),
           ],
           AppSpacing.gapH12,
           Row(
             children: [
               Expanded(
                 child: Text(leftHeader,
-                    style: AppTextStyles.captionBold
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)
                         .copyWith(color: subColor)),
               ),
               Expanded(
@@ -180,7 +170,7 @@ class _ReferenceTable extends StatelessWidget {
                   rightHeader,
                   textAlign: TextAlign.right,
                   style:
-                      AppTextStyles.captionBold.copyWith(color: subColor),
+                      AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: subColor),
                 ),
               ),
             ],
@@ -200,7 +190,7 @@ class _ReferenceTable extends StatelessWidget {
                       child: Text(
                         r.$2,
                         textAlign: TextAlign.right,
-                        style: AppTextStyles.bodyBold
+                        style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)
                             .copyWith(color: textColor),
                       ),
                     ),
@@ -353,7 +343,7 @@ class _LineTabState extends State<_LineTab> {
           ),
         ),
         AppSpacing.gapW12,
-        const Icon(LucideIcons.arrowLeftRight, size: 18),
+        const Icon(LucideIcons.arrowLeftRight, size: AppIconSize.md),
         AppSpacing.gapW12,
         Expanded(
           child: _NumberField(
@@ -445,37 +435,33 @@ class _SegmentSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final bg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final border =
-        isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
     final inactive =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Container(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: border),
+        borderRadius: AppRadius.brSm,
       ),
       padding: const EdgeInsets.all(4),
       child: Row(
         children: List.generate(labels.length, (i) {
           final selected = i == value;
           return Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            child: AppTappable(
               onTap: () => onChanged(i),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
                   color: selected ? accent : Colors.transparent,
-                  borderRadius: BorderRadius.circular(7),
+                  borderRadius: AppRadius.brXs,
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   labels[i],
-                  style: AppTextStyles.bodyBold.copyWith(
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700,
                     color: selected
                         ? (isDark ? Colors.black : Colors.white)
                         : inactive,
@@ -557,7 +543,7 @@ class _SinkerTabState extends State<_SinkerTab> {
                   ),
                 ),
                 AppSpacing.gapW12,
-                const Icon(LucideIcons.arrowLeftRight, size: 18),
+                const Icon(LucideIcons.arrowLeftRight, size: AppIconSize.md),
                 AppSpacing.gapW12,
                 Expanded(
                   child: _NumberField(
@@ -663,8 +649,8 @@ class _OzGramTabState extends State<_OzGramTab> {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final subColor =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final textColor = isDark ? AppColors.textPrimary : AppColors.lightText;
 
     const List<double> rows = [
       1 / 32, 1 / 16, 1 / 8, 1 / 4, 3 / 8, 1 / 2, 5 / 8, 3 / 4, 1.0, 1.5, 2.0, 3.0
@@ -680,7 +666,7 @@ class _OzGramTabState extends State<_OzGramTab> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('온스',
-                    style: AppTextStyles.captionBold
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)
                         .copyWith(color: subColor)),
                 const SizedBox(height: AppSpacing.sm),
                 _NumberField(
@@ -705,7 +691,7 @@ class _OzGramTabState extends State<_OzGramTab> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 12),
                       child: Text('/',
-                          style: AppTextStyles.heading3
+                          style: AppTextStyles.h3
                               .copyWith(color: textColor)),
                     ),
                     Expanded(
@@ -720,7 +706,7 @@ class _OzGramTabState extends State<_OzGramTab> {
                 ),
                 AppSpacing.gapH16,
                 const Center(
-                    child: Icon(LucideIcons.arrowDownUp, size: 18)),
+                    child: Icon(LucideIcons.arrowDownUp, size: AppIconSize.md)),
                 AppSpacing.gapH16,
                 _NumberField(
                   label: '그램',
@@ -732,12 +718,12 @@ class _OzGramTabState extends State<_OzGramTab> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(LucideIcons.info, size: 12, color: subColor),
+                    Icon(LucideIcons.info, size: AppIconSize.xs, color: subColor),
                     AppSpacing.gapW4,
                     Expanded(
                       child: Text(
                         'g → oz는 가장 가까운 분수(1/32 단위)로 자동 환산됩니다. 근사값일 수 있어요.',
-                        style: AppTextStyles.captionSmall
+                        style: AppTextStyles.label
                             .copyWith(color: subColor),
                       ),
                     ),
@@ -1000,42 +986,42 @@ class _TappableRefTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final textColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final textColor = isDark ? AppColors.textPrimary : AppColors.lightText;
     final subColor =
-        isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+        isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final dividerColor =
-        isDark ? AppColors.darkDivider : AppColors.lightDivider;
+        isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: AppTextStyles.heading4.copyWith(color: textColor)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor)),
           const SizedBox(height: AppSpacing.xs),
           Text(note,
-              style: AppTextStyles.caption.copyWith(color: subColor)),
+              style: AppTextStyles.bodySm.copyWith(color: subColor)),
           AppSpacing.gapH12,
           Row(
             children: [
               Expanded(
                 child: Text(leftHeader,
-                    style: AppTextStyles.captionBold
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)
                         .copyWith(color: subColor)),
               ),
               Expanded(
                 child: Text(rightHeader,
                     textAlign: TextAlign.right,
-                    style: AppTextStyles.captionBold
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)
                         .copyWith(color: subColor)),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
           Container(height: 1, color: dividerColor),
-          ...rows.map((r) => InkWell(
-                onTap: () => onTap(r.$1),
-                child: Padding(
+          ...rows.map((r) => AppTappable(
+            onTap: () => onTap(r.$1),
+            child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
@@ -1047,13 +1033,13 @@ class _TappableRefTable extends StatelessWidget {
                       Expanded(
                         child: Text(r.$3,
                             textAlign: TextAlign.right,
-                            style: AppTextStyles.bodyBold
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)
                                 .copyWith(color: textColor)),
                       ),
                     ],
                   ),
                 ),
-              )),
+          )),
         ],
       ),
     );

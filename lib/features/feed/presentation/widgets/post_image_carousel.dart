@@ -1,4 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,6 +10,7 @@ import 'feed_video_player.dart';
 import 'fullscreen_image_viewer.dart';
 import 'fullscreen_video_viewer.dart';
 import 'youtube_feed_player.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 게시물의 미디어를 PageView로 보여주는 공용 위젯.
 /// - 사진/동영상 혼합 (post.effectiveMedia 기반)
@@ -175,6 +178,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         // ── 미디어 영역 ──────────────────────────
+        // 제스처 예외: 사진 더블탭으로 좋아요를 누른다.
         GestureDetector(
           onTap: (p.youtubeUrl != null || currentIsVideo)
               ? null
@@ -185,8 +189,8 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
           child: Container(
             width: double.infinity,
             color: widget.isDark
-                ? const Color(0xFF0A0A0A)
-                : const Color(0xFFF2F2F2),
+                ? AppColors.bg
+                : AppColors.lightBg,
             child: AspectRatio(
               aspectRatio: _computeAspect(context),
               child: Stack(
@@ -203,8 +207,8 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                       child: Icon(LucideIcons.image,
                           size: 60,
                           color: widget.isDark
-                              ? const Color(0xFF3F3F46)
-                              : const Color(0xFFA1A1AA)),
+                              ? AppColors.surface3
+                              : AppColors.lightTextSub),
                     )
                   else if (!_isMulti)
                     _buildPage(media.first, 0, useContain: false)
@@ -229,17 +233,14 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                             horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: AppRadius.brLg,
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(LucideIcons.trophy,
-                              size: 10, color: AppColors.gold),
+                              size: AppIconSize.xs, color: AppColors.gold),
                           const SizedBox(width: 5),
                           Text('리그 게시물',
-                              style: TextStyle(
-                                  color: widget.accent,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600)),
+                              style: AppTextStyles.bodySm.copyWith(color: widget.accent, fontWeight: FontWeight.w600)),
                         ]),
                       ),
                     ),
@@ -253,14 +254,11 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                             horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: AppRadius.brMd,
                         ),
                         child: Text(
                           '${_page + 1} / ${media.length}',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600),
+                          style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -296,9 +294,9 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                         : (isVideoDot
                             ? widget.accent.withValues(alpha: 0.5)
                             : (widget.isDark
-                                ? const Color(0xFF555555)
-                                : const Color(0xFFCCCCCC))),
-                    borderRadius: BorderRadius.circular(3),
+                                ? AppColors.surface3
+                                : AppColors.lightDivider)),
+                    borderRadius: AppRadius.brXs,
                   ),
                 );
               }),
@@ -333,8 +331,8 @@ class _NetImage extends StatelessWidget {
         child: Icon(LucideIcons.image,
             size: 60,
             color: isDark
-                ? const Color(0xFF3F3F46)
-                : const Color(0xFFA1A1AA)),
+                ? AppColors.surface3
+                : AppColors.lightTextSub),
       ),
     );
   }

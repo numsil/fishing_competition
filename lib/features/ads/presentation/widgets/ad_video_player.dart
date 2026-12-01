@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// 광고 영상 플레이어.
 /// - 화면 50%+ 보일 때 자동재생, 보이지 않으면 일시정지
@@ -94,9 +95,9 @@ class _AdVideoPlayerState extends State<AdVideoPlayer> {
                   imageUrl: widget.thumbnailUrl!,
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) =>
-                      Container(color: const Color(0xFF1A1A1A)),
+                      Container(color: AppColors.surface1),
                 )
-              : Container(color: const Color(0xFF1A1A1A))),
+              : Container(color: AppColors.surface1)),
     );
   }
 }

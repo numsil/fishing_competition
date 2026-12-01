@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
 import '../extensions/theme_extensions.dart';
 
 /// 디자인 시스템 표준 텍스트 입력 필드.
@@ -29,6 +30,8 @@ class AppTextField extends StatelessWidget {
     this.textInputAction,
     this.onSubmitted,
     this.inputFormatters,
+    this.focusNode,
+    this.textAlign = TextAlign.start,
   });
 
   final String? label;
@@ -51,10 +54,18 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final List<TextInputFormatter>? inputFormatters;
 
+  /// 숫자처럼 짧은 값은 가운데로 둔다. 칸이 좁을 때 왼쪽 정렬이면
+  /// 값이 한쪽에 붙어 버튼 사이에서 비뚤어 보인다.
+  final TextAlign textAlign;
+
+  /// 칸이 포커스를 얻었는지 바깥에서 알아야 할 때 넘긴다.
+  /// 탭하는 순간 추천 목록을 띄우는 화면(리그 초대 등)이 쓴다.
+  final FocusNode? focusNode;
+
   @override
   Widget build(BuildContext context) {
     final labelColor =
-        context.isDark ? AppColors.darkText : AppColors.lightText;
+        context.isDark ? AppColors.textPrimary : AppColors.lightText;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,8 +73,7 @@ class AppTextField extends StatelessWidget {
         if (label != null) ...[
           Text(
             label!,
-            style: TextStyle(
-              fontSize: 13,
+            style: AppTextStyles.bodySm.copyWith(
               fontWeight: FontWeight.w600,
               color: labelColor,
             ),
@@ -72,6 +82,8 @@ class AppTextField extends StatelessWidget {
         ],
         TextFormField(
           controller: controller,
+          focusNode: focusNode,
+          textAlign: textAlign,
           initialValue: initialValue,
           onChanged: onChanged,
           validator: validator,

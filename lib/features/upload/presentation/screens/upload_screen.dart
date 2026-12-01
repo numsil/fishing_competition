@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -18,6 +19,10 @@ import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/utils/youtube_url_parser.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 const int _kMaxMedia = 5;
 
@@ -94,7 +99,7 @@ class _UploadScreenState extends State<UploadScreen> {
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: context.isDark ? AppColors.darkBg : Colors.black,
+          backgroundColor: context.isDark ? AppColors.bg : Colors.black,
           body: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -266,14 +271,14 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
+        Text(
           '미디어를 선택해주세요',
-          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+          style: AppTextStyles.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         Text(
           '사진/동영상 합쳐서 최대 $_kMaxMedia개까지 선택할 수 있습니다',
-          style: TextStyle(color: sub, fontSize: 13),
+          style: AppTextStyles.bodySm.copyWith(color: sub),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 40),
@@ -283,19 +288,19 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
           runSpacing: 12,
           children: [
             _PickButton(
-              icon: Icons.collections_outlined,
+              icon: LucideIcons.folderOpen,
               label: '보관함',
               accent: accent,
               onTap: _pickFromGallery,
             ),
             _PickButton(
-              icon: Icons.camera_alt_outlined,
+              icon: LucideIcons.camera,
               label: '사진 촬영',
               accent: accent,
               onTap: _pickPhotoFromCamera,
             ),
             _PickButton(
-              icon: Icons.videocam_outlined,
+              icon: LucideIcons.video,
               label: '동영상 촬영',
               accent: accent,
               onTap: _pickVideoFromCamera,
@@ -324,14 +329,14 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
             ),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             '유튜브 링크를 붙여넣으세요',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+            style: AppTextStyles.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(
             'youtube.com/watch?v=... / youtu.be/... / shorts 모두 지원',
-            style: TextStyle(color: sub, fontSize: 12),
+            style: AppTextStyles.bodySm.copyWith(color: sub),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 28),
@@ -341,22 +346,23 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
             keyboardType: TextInputType.url,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _submitYoutubeUrl(),
-            style: const TextStyle(color: Colors.white, fontSize: 14),
+            style: AppTextStyles.body.copyWith(color: Colors.white),
             decoration: InputDecoration(
               hintText: 'https://youtu.be/…',
-              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 14),
+              hintStyle: AppTextStyles.body.copyWith(color: Colors.white.withValues(alpha: 0.3)),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.06),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.brMd,
                 borderSide: BorderSide.none,
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              prefixIcon: Icon(LucideIcons.link, color: Colors.white.withValues(alpha: 0.4), size: 18),
+              prefixIcon: Icon(LucideIcons.link, color: Colors.white.withValues(alpha: 0.4), size: AppIconSize.md),
             ),
           ),
           const SizedBox(height: 20),
           AppButton(
+            fullWidth: true,
             label: '다음',
             onPressed: _submitYoutubeUrl,
           ),
@@ -368,8 +374,8 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    final bg = isDark ? AppColors.darkBg : Colors.black;
-    final accent = isDark ? AppColors.neonGreen : AppColors.navy;
+    final bg = isDark ? AppColors.bg : Colors.black;
+    final accent = isDark ? AppColors.accent : AppColors.navy;
     final sub = Colors.white.withValues(alpha: 0.5);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -388,14 +394,14 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
                       children: [
                         IconButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                          icon: const Icon(LucideIcons.x, color: Colors.white, size: 28),
                           padding: EdgeInsets.zero,
                         ),
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             '새 게시물',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                            style: AppTextStyles.h3.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                           ),
                         ),
                         const SizedBox(width: 48),
@@ -410,7 +416,7 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
                       height: 40,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: AppRadius.brLg,
                       ),
                       child: Row(
                         children: [
@@ -450,9 +456,9 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
                     children: [
                       CircularProgressIndicator(color: accent),
                       const SizedBox(height: 16),
-                      const Text(
+                      Text(
                         '미디어 불러오는 중...',
-                        style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                        style: AppTextStyles.body.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -475,23 +481,19 @@ class _ModeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: GestureDetector(
+      child: AppTappable(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           height: 40,
           decoration: BoxDecoration(
             color: selected ? accent : Colors.transparent,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: AppRadius.brLg,
           ),
           child: Center(
             child: Text(
               label,
-              style: TextStyle(
-                color: selected ? Colors.black : Colors.white.withValues(alpha: 0.6),
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.bodySm.copyWith(color: selected ? Colors.black : Colors.white.withValues(alpha: 0.6), fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -509,22 +511,21 @@ class _PickButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AppTappable(
       onTap: onTap,
       child: Container(
         width: 110,
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+          borderRadius: AppRadius.brLg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: accent, size: 32),
             const SizedBox(height: 8),
-            Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(label, style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -844,7 +845,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
           children: [
             Image.memory(item.thumbnailBytes!, fit: BoxFit.cover),
             const Center(
-              child: Icon(Icons.play_circle_outline_rounded, color: Colors.white, size: 28),
+              child: Icon(LucideIcons.playCircle, color: Colors.white, size: 28),
             ),
           ],
         );
@@ -900,10 +901,10 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    final accent = isDark ? AppColors.neonGreen : AppColors.navy;
-    final bg = isDark ? AppColors.darkBg : Colors.white;
-    final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE);
+    final accent = isDark ? AppColors.accent : AppColors.navy;
+    final bg = isDark ? AppColors.bg : Colors.white;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
     final textColor = isDark ? Colors.white : Colors.black;
     final isMulti = _items.length > 1;
     final hasAnyVideo = _items.any((m) => m.isVideo);
@@ -915,38 +916,21 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: _sharing ? null : widget.onBack,
-          icon: Icon(LucideIcons.chevronLeft, color: textColor, size: 24),
-        ),
-        title: Text(
-          widget.editPost != null ? '게시물 수정' : '새 게시물',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: textColor),
-        ),
-        centerTitle: true,
+      appBar: AppAppBar(
+        title: widget.editPost != null ? '게시물 수정' : '새 게시물',
+        onBack: widget.onBack,
+        leadingEnabled: !_sharing,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton(
-              onPressed: _sharing ? null : _share,
-              child: _sharing
-                  ? SizedBox(
-                      width: 18, height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: accent),
-                    )
-                  : Text(
-                      widget.editPost != null ? '저장' : '공유',
-                      style: TextStyle(color: accent, fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-            ),
+          AppButton(
+            label: widget.editPost != null ? '저장' : '공유',
+            size: AppButtonSize.sm,
+            variant: AppButtonVariant.quiet,
+            loading: _sharing,
+            onPressed: _sharing ? null : _share,
           ),
         ],
       ),
-      body: GestureDetector(
+      body: AppTappable(
         onTap: () => FocusScope.of(context).unfocus(),
         child: ListView(
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom + 40),
@@ -962,11 +946,11 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                       _compressProgress < 1.0 && _compressIndex > 0
                           ? '동영상 $_compressIndex/$_videoCount 압축 중... ${(_compressProgress * 100).toInt()}%'
                           : '업로드 중...',
-                      style: TextStyle(fontSize: 12, color: accent),
+                      style: AppTextStyles.bodySm.copyWith(color: accent),
                     ),
                     const SizedBox(height: 6),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: AppRadius.brXs,
                       child: LinearProgressIndicator(
                         value: _compressProgress < 1.0 ? _compressProgress : null,
                         backgroundColor: divColor,
@@ -984,10 +968,10 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('사진 업로드 중...', style: TextStyle(fontSize: 12, color: accent)),
+                    Text('사진 업로드 중...', style: AppTextStyles.bodySm.copyWith(color: accent)),
                     const SizedBox(height: 6),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: AppRadius.brXs,
                       child: LinearProgressIndicator(
                         backgroundColor: divColor,
                         color: accent,
@@ -1006,10 +990,10 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                 child: Row(children: [
                   Text(
                     '선택된 미디어 ${_items.length}/$_kMaxMedia',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: textColor),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor),
                   ),
                   const SizedBox(width: 6),
-                  Text('(드래그로 순서 변경 · X로 삭제 · 탭하면 크게)', style: TextStyle(fontSize: 11, color: sub)),
+                  Text('(드래그로 순서 변경 · X로 삭제 · 탭하면 크게)', style: AppTextStyles.bodySm.copyWith(color: sub)),
                 ]),
               ),
               SizedBox(
@@ -1031,7 +1015,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                   itemBuilder: (_, i) {
                     // 마지막: "+ 추가" 타일
                     if (i == _items.length) {
-                      return GestureDetector(
+                      return AppTappable(
                         key: const ValueKey('__add_tile__'),
                         onTap: _addingMedia ? null : _addMedia,
                         child: Container(
@@ -1039,9 +1023,8 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                           height: 130,
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: divColor),
+                            color: isDark ? AppColors.surface1 : AppColors.lightBg,
+                            borderRadius: AppRadius.brSm,
                           ),
                           child: _addingMedia
                               ? Center(
@@ -1053,20 +1036,20 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                               : Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.add_rounded, color: sub, size: 22),
+                                    Icon(LucideIcons.plus, color: sub, size: AppIconSize.lg),
                                     const SizedBox(height: 4),
-                                    Text('추가', style: TextStyle(fontSize: 10, color: sub)),
+                                    Text('추가', style: AppTextStyles.label.copyWith(color: sub)),
                                   ],
                                 ),
                         ),
                       );
                     }
                     final item = _items[i];
-                    return GestureDetector(
+                    return AppTappable(
                       key: ValueKey(item.file.path),
                       onTap: item.isImage
-                          ? () => _openLocalFullscreen(context, item, accent)
-                          : null,
+                      ? () => _openLocalFullscreen(context, item, accent)
+                      : null,
                       child: Stack(
                         children: [
                           Container(
@@ -1074,14 +1057,14 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                             height: 130,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.brSm,
                               border: Border.all(
                                 color: i == 0 ? accent : divColor,
                                 width: i == 0 ? 2 : 1,
                               ),
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: AppRadius.brXs,
                               child: _thumbFor(item),
                             ),
                           ),
@@ -1092,9 +1075,9 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: accent,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: AppRadius.brXs,
                                 ),
-                                child: const Text('대표', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.black)),
+                                child: Text('대표', style: AppTextStyles.label.copyWith(color: Colors.black)),
                               ),
                             ),
                           if (item.isVideo)
@@ -1104,14 +1087,14 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                 padding: const EdgeInsets.all(2),
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.6),
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: AppRadius.brXs,
                                 ),
-                                child: const Icon(Icons.videocam, color: Colors.white, size: 12),
+                                child: const Icon(LucideIcons.video, color: Colors.white, size: AppIconSize.xs),
                               ),
                             ),
                           Positioned(
                             top: 4, right: 12,
-                            child: GestureDetector(
+                            child: AppTappable(
                               onTap: () => _removeItem(i),
                               child: Container(
                                 width: 28, height: 28,
@@ -1119,7 +1102,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                                   color: Colors.black.withValues(alpha: 0.6),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                                child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
                               ),
                             ),
                           ),
@@ -1129,7 +1112,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                   },
                 ),
               ),
-              Divider(height: 1, color: divColor),
+              const Divider(height: 1),
             ],
 
             // ── 첫 번째 썸네일 + 캡션 ──
@@ -1141,7 +1124,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                   Stack(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                         child: SizedBox(
                           width: 72, height: 72,
                           child: _buildFirstThumb(),
@@ -1154,25 +1137,25 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.65),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Text(
                               '+${_items.length - 1}',
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                              style: AppTextStyles.label.copyWith(color: Colors.white),
                             ),
                           ),
                         ),
                       // edit 모드: 사진 교체 오버레이 (유튜브/영상 게시물은 제외)
                       if (hasOnlyImagesEditable)
                         Positioned.fill(
-                          child: GestureDetector(
+                          child: AppTappable(
                             onTap: _replaceImages,
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.35),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: AppRadius.brXs,
                               ),
-                              child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 20),
+                              child: const Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.md),
                             ),
                           ),
                         ),
@@ -1188,10 +1171,10 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
                 maxLines: null,
                 minLines: 6,
                 autofocus: true,
-                style: TextStyle(fontSize: 15, color: textColor),
+                style: AppTextStyles.body.copyWith(color: textColor),
                 decoration: InputDecoration(
                   hintText: '문구를 작성하세요...',
-                  hintStyle: TextStyle(color: sub, fontSize: 15),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   isDense: false,
@@ -1199,40 +1182,40 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
 
             // ── 위치 추가 ──
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
                 controller: _locationCtrl,
-                style: TextStyle(fontSize: 14, color: textColor),
+                style: AppTextStyles.body.copyWith(color: textColor),
                 decoration: InputDecoration(
                   hintText: '위치 추가',
-                  hintStyle: TextStyle(color: sub, fontSize: 14),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   border: InputBorder.none,
-                  suffixIcon: Icon(Icons.location_on_outlined, color: sub, size: 20),
+                  suffixIcon: Icon(LucideIcons.mapPin, color: sub, size: AppIconSize.md),
                   contentPadding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
                   isDense: true,
                 ),
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
 
             // ── 태그 ──
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
                 controller: _tagCtrl,
-                style: TextStyle(fontSize: 14, color: textColor),
+                style: AppTextStyles.body.copyWith(color: textColor),
                 decoration: InputDecoration(
                   hintText: '#배스 #낚시 #충주호',
-                  hintStyle: TextStyle(color: sub, fontSize: 14),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   border: InputBorder.none,
                   prefixIcon: Padding(
                     padding: const EdgeInsets.only(left: 0, right: 8),
-                    child: Text('#', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: sub)),
+                    child: Text('#', style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: sub)),
                   ),
                   prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
                   contentPadding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
@@ -1241,7 +1224,7 @@ class _CaptionStepState extends ConsumerState<_CaptionStep> {
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             _SettingRow(label: '공개 범위', value: '전체 공개', sub: sub, textColor: textColor, divColor: divColor),
           ],
         ),
@@ -1272,7 +1255,7 @@ class _LocalImageFullscreen extends StatelessWidget {
           Positioned(
             top: MediaQuery.of(context).padding.top + 8,
             right: 12,
-            child: GestureDetector(
+            child: AppTappable(
               onTap: () => Navigator.of(context).pop(),
               child: Container(
                 width: 36,
@@ -1281,7 +1264,7 @@ class _LocalImageFullscreen extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.6),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+                child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
               ),
             ),
           ),
@@ -1311,15 +1294,15 @@ class _SettingRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Text(label, style: TextStyle(fontSize: 14, color: textColor)),
+              Text(label, style: AppTextStyles.body.copyWith(color: textColor)),
               const Spacer(),
-              if (value != null) Text(value!, style: TextStyle(fontSize: 14, color: sub)),
+              if (value != null) Text(value!, style: AppTextStyles.body.copyWith(color: sub)),
               const SizedBox(width: 4),
-              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: sub),
+              Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
             ],
           ),
         ),
-        Divider(height: 1, color: divColor),
+        const Divider(height: 1),
       ],
     );
   }

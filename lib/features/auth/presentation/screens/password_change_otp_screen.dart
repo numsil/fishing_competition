@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/auth_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 
 /// 2단계: OTP + 새 비밀번호 입력.
 /// 성공 시 자동 로그인 상태가 되어 피드로 이동.
@@ -97,21 +100,10 @@ class _PasswordChangeOtpScreenState
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDark;
-    final sub = isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: const Text('비밀번호 변경',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        backgroundColor: isDark ? AppColors.darkBg : Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
+      appBar: const AppAppBar(title: '비밀번호 변경'),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
@@ -122,17 +114,13 @@ class _PasswordChangeOtpScreenState
               children: [
                 Text(
                   '${widget.email} 으로 인증 코드를 발송했습니다.\n메일에 적힌 코드를 입력해주세요.\n(가입된 이메일이 아니면 메일이 발송되지 않습니다)',
-                  style: TextStyle(fontSize: 13, color: sub, height: 1.5),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, height: 1.5),
                 ),
                 const SizedBox(height: 24),
                 // OTP (Supabase 설정에 따라 6~8자리)
                 Text(
                   '인증 코드',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: sub,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -141,11 +129,7 @@ class _PasswordChangeOtpScreenState
                   autofillHints: const [AutofillHints.oneTimeCode],
                   maxLength: 8,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    letterSpacing: 8,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTextStyles.h2.copyWith(letterSpacing: 8),
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                   ],
@@ -169,13 +153,13 @@ class _PasswordChangeOtpScreenState
                   autofillHints: const [AutofillHints.newPassword],
                   decoration: InputDecoration(
                     hintText: '새 비밀번호 (6자 이상)',
-                    prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                    prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePw
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        size: 20,
+                            ? LucideIcons.eye
+                            : LucideIcons.eyeOff,
+                        size: AppIconSize.md,
                       ),
                       onPressed: () =>
                           setState(() => _obscurePw = !_obscurePw),
@@ -195,13 +179,13 @@ class _PasswordChangeOtpScreenState
                   autofillHints: const [AutofillHints.newPassword],
                   decoration: InputDecoration(
                     hintText: '새 비밀번호 확인',
-                    prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                    prefixIcon: const Icon(LucideIcons.lock, size: AppIconSize.md),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscureConfirm
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        size: 20,
+                            ? LucideIcons.eye
+                            : LucideIcons.eyeOff,
+                        size: AppIconSize.md,
                       ),
                       onPressed: () =>
                           setState(() => _obscureConfirm = !_obscureConfirm),
@@ -216,6 +200,7 @@ class _PasswordChangeOtpScreenState
                 const SizedBox(height: 28),
                 AppButton(
                   label: '비밀번호 변경',
+                  fullWidth: true,
                   onPressed: _loading ? null : _submit,
                   loading: _loading,
                 ),

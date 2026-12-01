@@ -5,8 +5,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../feed/data/post_model.dart';
 import '../../../core/utils/storage_cleanup.dart';
 import 'league_model.dart';
+import 'league_team_model.dart';
 
 part 'league_repository.g.dart';
+
+/// 리그가 성립하는 최소 인원.
+///
+/// 혼자 하는 리그는 없다 — 겨룰 상대가 있어야 순위도 기록도 뜻이 생긴다.
+/// 개설할 때의 정원 하한이자, 대회를 시작할 수 있는 참가자 수 하한이다.
+/// 서버도 같은 값으로 막는다 (마이그레이션 20261201_min_participants_to_start).
+const int kMinLeagueParticipants = 2;
+
+/// 참가 비밀번호 최소 길이. 1234 같은 짧은 숫자를 허용하되 빈 값·한 자는
+/// 막는다 — 비번방의 비번은 외워서 단톡방에 적는 용도다.
+const int kMinJoinPasswordLength = 2;
 
 const int kLeagueListPageSize = 20;
 
@@ -14,6 +26,9 @@ const int kLeagueListPageSize = 20;
 class LeagueRankEntry {
   final String userId;
   final String username;
+  /// 프로필에 `@` 와 함께 보이는 고유 이름. 팀원 추가·이동 시트의
+  /// 검색이 닉네임과 함께 이 값도 본다.
+  final String userKey;
   final String? avatarUrl;
   final double? bestLength;   // 최대어 (cm)
   final double totalLength;   // 합산 길이 (cm)
@@ -26,6 +41,7 @@ class LeagueRankEntry {
   const LeagueRankEntry({
     required this.userId,
     required this.username,
+    this.userKey = '',
     this.avatarUrl,
     this.bestLength,
     required this.totalLength,
@@ -76,6 +92,15 @@ String catchMeasureErrorMessage(Object error) {
   return '수정 실패: $error';
 }
 
+/// 리그가 없다 — 지워졌거나 내 권한으로는 안 보인다.
+class LeagueNotFoundException implements Exception {
+  const LeagueNotFoundException(this.leagueId);
+  final String leagueId;
+
+  @override
+  String toString() => 'LeagueNotFoundException($leagueId)';
+}
+
 class LeagueRepository {
   final SupabaseClient _supabase;
 
@@ -102,7 +127,8 @@ class LeagueRepository {
     return Future.wait(futures);
   }
 
-  Future<void> createLeague({
+  /// 만든 리그의 ID 를 돌려준다 — 개설 직후 참가 비밀번호를 거는 데 쓴다.
+  Future<String> createLeague({
     required String hostId,
     required String title,
     String? description,
@@ -120,12 +146,15 @@ class LeagueRepository {
     String? prizeInfo,
     bool isPublic = true,
     bool allowGallery = true,
+    bool isTeamMode = false,
+    String teamAssignMode = 'host',
+    int teamCapacity = 0,
     List<XFile> introImageFiles = const [],
   }) async {
     final imageUrls = introImageFiles.isNotEmpty
         ? await _uploadIntroImages(hostId, introImageFiles)
         : <String>[];
-    await _supabase.from('leagues').insert({
+    final row = await _supabase.from('leagues').insert({
       'host_id': hostId,
       'title': title,
       'description': description,
@@ -144,10 +173,20 @@ class LeagueRepository {
       'prize_info': prizeInfo,
       'is_public': isPublic,
       'allow_gallery': allowGallery,
+      'is_team_mode': isTeamMode,
+      'team_assign_mode': teamAssignMode,
+      'team_capacity': teamCapacity,
       'intro_image_urls': imageUrls,
-    });
+    }).select('id').single();
+    return row['id'] as String;
   }
 
+  /// 그 리그가 없을 때 던진다.
+  ///
+  /// 삭제됐거나, 비공개로 바뀌어 내 권한으로는 안 보이는 경우다. 예전에는
+  /// `.single()` 이 PostgrestException(PGRST116) 을 던졌고 화면이 그 문장을
+  /// 그대로 보여 줬다 — 사용자에게 'Cannot coerce the result to a single
+  /// JSON object' 라고 말하는 셈이었다.
   Future<League> getLeague(String id) async {
     final data = await _supabase
         .from('leagues')
@@ -155,12 +194,14 @@ class LeagueRepository {
           'id, host_id, title, description, short_description, location, '
           'lat, lng, start_time, end_time, entry_fee, max_participants, '
           'status, fish_types, rule, catch_limit, prize_info, is_public, '
-          'allow_gallery, intro_image_urls, created_at, '
+          'allow_gallery, is_team_mode, team_assign_mode, team_capacity, '
+          'intro_image_urls, created_at, has_join_password, '
           'league_participants(count), users!host_id(username, avatar_url)',
         )
         .eq('id', id)
         .eq('league_participants.status', 'approved')
-        .single();
+        .maybeSingle();
+    if (data == null) throw LeagueNotFoundException(id);
     final lpData = data['league_participants'];
     final pCount = (lpData is List && lpData.isNotEmpty)
         ? ((lpData[0] as Map)['count'] as int? ?? 0)
@@ -180,8 +221,9 @@ class LeagueRepository {
   }) async {
     var query = _supabase
         .from('leagues')
-        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, created_at, league_participants(count), users!host_id(username)')
-        .eq('league_participants.status', 'approved');
+        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username)')
+        .eq('league_participants.status', 'approved')
+        .neq('status', 'canceled');
 
     if (before != null) {
       query = query.lt('created_at', before.toUtc().toIso8601String());
@@ -225,6 +267,30 @@ class LeagueRepository {
     });
   }
 
+  // ── 비번방 ──────────────────────────────────────────
+  /// 참가 비밀번호를 정하거나(빈 값이면) 없앤다. 호스트만 가능하다.
+  ///
+  /// 평문은 서버에서 바로 해시로 바뀌고 저장되지 않는다. 앱이 직접
+  /// `leagues.join_password` 를 쓰지 못하도록 컬럼 권한이 막혀 있다.
+  Future<void> setJoinPassword(String leagueId, String? password) async {
+    await _supabase.rpc('set_league_join_password', params: {
+      'p_league_id': leagueId,
+      'p_password': password,
+    });
+  }
+
+  /// 비밀번호를 넣어 참가한다. 맞으면 승인 대기 없이 바로 들어간다.
+  ///
+  /// 반환값은 서버가 주는 코드다 — joined / already / wrong / no_password /
+  /// full / not_recruiting / not_found. 화면이 이 코드로 문구를 고른다.
+  Future<String> joinWithPassword(String leagueId, String password) async {
+    final res = await _supabase.rpc('join_league_with_password', params: {
+      'p_league_id': leagueId,
+      'p_password': password,
+    });
+    return res is String ? res : 'not_found';
+  }
+
   // ── 내가 참가한 리그 목록 ──────────────────────────────
   Future<List<League>> getMyJoinedLeagues() async {
     final userId = _supabase.auth.currentUser?.id;
@@ -232,7 +298,7 @@ class LeagueRepository {
 
     final response = await _supabase
         .from('league_participants')
-        .select('leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, created_at)')
+        .select('leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at)')
         .eq('user_id', userId)
         .eq('status', 'approved');
 
@@ -282,6 +348,7 @@ class LeagueRepository {
       return LeagueRankEntry(
         userId: m['user_id'] as String,
         username: m['username'] as String? ?? '알 수 없음',
+        userKey: m['user_key'] as String? ?? '',
         avatarUrl: m['avatar_url'] as String?,
         bestLength: (m['best_length'] as num?)?.toDouble(),
         totalLength: (m['total_length'] as num?)?.toDouble() ?? 0.0,
@@ -411,14 +478,28 @@ class LeagueRepository {
   }
 
   // ── 참가 취소 ──────────────────────────────────────────────
-  Future<void> leaveLeague(String leagueId) async {
+  /// 실제로 빠졌으면 true. 서버 RLS 는 모집중일 때만 본인 이탈을 허용하므로
+  /// 대회가 이미 시작됐으면 0건 삭제 → false (에러가 아님에 주의).
+  Future<bool> leaveLeague(String leagueId) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) throw Exception('Not logged in');
-    await _supabase
+    final rows = await _supabase
         .from('league_participants')
         .delete()
         .eq('league_id', leagueId)
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .select('id');
+    return (rows as List).isNotEmpty;
+  }
+
+  /// 캐시를 거치지 않은 리그 상태 (status 한 컬럼).
+  Future<String?> getLeagueStatus(String leagueId) async {
+    final res = await _supabase
+        .from('leagues')
+        .select('status')
+        .eq('id', leagueId)
+        .maybeSingle();
+    return res?['status'] as String?;
   }
 
   // ── 리그 삭제 ──────────────────────────────────────────────
@@ -435,9 +516,12 @@ class LeagueRepository {
         .eq('id', leagueId)
         .maybeSingle();
 
-    // 2. DB 삭제 (리그 소속 posts 먼저 — league_id FK 제약)
-    await _supabase.from('posts').delete().eq('league_id', leagueId);
-    await _supabase.from('leagues').delete().eq('id', leagueId);
+    // 2. DB 삭제는 RPC 로 처리한다.
+    //    클라이언트에서 posts 를 직접 지우면 posts DELETE RLS
+    //    (auth.uid() = user_id) 때문에 호스트 자기 글만 지워지고 다른 참가자의
+    //    조과는 조용히 남는다. delete_league 는 SECURITY DEFINER 로
+    //    "기록이 전혀 없는 리그"만 삭제하며, 기록이 있으면 예외를 던진다.
+    await _supabase.rpc('delete_league', params: {'p_league_id': leagueId});
 
     // 3. Storage 파일 best-effort 정리
     //    DB 삭제는 이미 끝났으므로, 스토리지 정리 실패가 삭제 작업 전체를
@@ -462,6 +546,35 @@ class LeagueRepository {
     } catch (_) {
       // 스토리지 잔여 파일은 무시(베스트 에포트). DB 행은 이미 삭제됨.
     }
+  }
+
+  // ── 리그 취소 ──────────────────────────────────────────────
+  /// 조과·참가자가 있는 리그는 삭제할 수 없다(기록이 사라지고, 과거에는
+  /// 남은 조과가 공개 피드로 유출되기도 했다). 대신 '취소됨' 으로 돌려
+  /// 기록을 보존한다.
+  Future<void> cancelLeague(String leagueId) async {
+    await _supabase.rpc('cancel_league', params: {'p_league_id': leagueId});
+  }
+
+  /// 리그를 완전히 삭제할 수 있는지 여부.
+  /// 살아있는 조과가 없고, 호스트 외 승인 참가자가 없을 때만 true.
+  Future<bool> canDeleteLeague(String leagueId, String hostId) async {
+    final posts = await _supabase
+        .from('posts')
+        .select('id')
+        .eq('league_id', leagueId)
+        .eq('is_deleted', false)
+        .limit(1);
+    if (posts.isNotEmpty) return false;
+
+    final others = await _supabase
+        .from('league_participants')
+        .select('user_id')
+        .eq('league_id', leagueId)
+        .eq('status', 'approved')
+        .neq('user_id', hostId)
+        .limit(1);
+    return others.isEmpty;
   }
 
   // ── 리그 상태 변경 ──────────────────────────────────────────
@@ -502,6 +615,9 @@ class LeagueRepository {
     int? entryFee,
     bool? isPublic,
     bool? allowGallery,
+    bool? isTeamMode,
+    String? teamAssignMode,
+    int? teamCapacity,
     List<XFile>? newImageFiles,
     List<String>? existingImageUrls,
     String? hostId,
@@ -523,6 +639,9 @@ class LeagueRepository {
     if (entryFee != null) update['entry_fee'] = entryFee;
     if (isPublic != null) update['is_public'] = isPublic;
     if (allowGallery != null) update['allow_gallery'] = allowGallery;
+    if (isTeamMode != null) update['is_team_mode'] = isTeamMode;
+    if (teamAssignMode != null) update['team_assign_mode'] = teamAssignMode;
+    if (teamCapacity != null) update['team_capacity'] = teamCapacity;
     if (newImageFiles != null || existingImageUrls != null) {
       final uploaded = (newImageFiles?.isNotEmpty == true && hostId != null)
           ? await _uploadIntroImages(hostId, newImageFiles!)
@@ -531,6 +650,128 @@ class LeagueRepository {
     }
     if (update.isEmpty) return;
     await _supabase.from('leagues').update(update).eq('id', id);
+  }
+
+  // ── 팀전 (Team Mode) ───────────────────────────────────────
+  //
+  // 팀 집계용 RPC 는 만들지 않는다. 팀 점수는 이미 받아온 개인 순위
+  // (get_league_ranking) 를 team_id 로 묶어 더한 값이므로, 여기서는
+  // "누가 어느 팀인지"만 가져온다. 빈 팀도 나와야 하므로 league_teams
+  // 를 기준으로 조회하고 참가자를 embed 한다 (쿼리 1회).
+
+  Future<List<LeagueTeam>> getLeagueTeams(String leagueId) async {
+    final rows = await _supabase
+        .from('league_teams')
+        .select('id, league_id, name, color, sort_order, league_participants(user_id)')
+        .eq('league_id', leagueId)
+        .order('sort_order')
+        .order('created_at');
+    return (rows as List)
+        .map((r) => LeagueTeam.fromRow(r as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+
+  Future<void> createLeagueTeam({
+    required String leagueId,
+    required String name,
+    String? color,
+    int sortOrder = 0,
+  }) async {
+    await _supabase.from('league_teams').insert({
+      'league_id': leagueId,
+      'name': name,
+      'color': color,
+      'sort_order': sortOrder,
+    });
+  }
+
+  Future<void> updateLeagueTeam({
+    required String teamId,
+    String? name,
+    String? color,
+  }) async {
+    final update = <String, dynamic>{};
+    if (name != null) update['name'] = name;
+    if (color != null) update['color'] = color;
+    if (update.isEmpty) return;
+    await _supabase.from('league_teams').update(update).eq('id', teamId);
+  }
+
+  /// 팀을 지우면 FK ON DELETE SET NULL 로 멤버가 미배정으로 돌아간다.
+  /// 조과(posts)는 영향을 받지 않는다.
+  Future<void> deleteLeagueTeam(String teamId) async {
+    await _supabase.from('league_teams').delete().eq('id', teamId);
+  }
+
+  /// 호스트 일괄 배정. 다중 추가 / 셔플 되돌리기 / 단건 이동이 모두 이 경로다.
+  ///
+  /// 정원 검증이 한 곳(RPC)에만 있어야 하므로 league_participants 직접
+  /// UPDATE 를 쓰지 않는다.
+  Future<void> assignLeagueTeams({
+    required String leagueId,
+    required List<TeamAssignment> assignments,
+  }) async {
+    if (assignments.isEmpty) return;
+    await _supabase.rpc('assign_league_teams', params: {
+      'p_league_id': leagueId,
+      'p_assignments': assignments.map((a) => a.toJson()).toList(),
+    });
+  }
+
+  /// teamId == null 이면 미배정으로 되돌린다. 단건 = 1개 원소 일괄 배정.
+  Future<void> assignParticipantTeam({
+    required String leagueId,
+    required String userId,
+    String? teamId,
+  }) {
+    return assignLeagueTeams(
+      leagueId: leagueId,
+      assignments: [TeamAssignment(userId: userId, teamId: teamId)],
+    );
+  }
+
+  /// 참가자 본인의 팀 선택. 자율 선택 리그에서만 통한다.
+  /// teamId == null 이면 팀에서 나간다(미배정).
+  Future<void> setMyLeagueTeam({
+    required String leagueId,
+    String? teamId,
+  }) async {
+    await _supabase.rpc('set_my_league_team', params: {
+      'p_league_id': leagueId,
+      'p_team_id': teamId,
+    });
+  }
+
+  /// 참가자가 직접 팀을 만든다. 만든 팀의 id 를 돌려주고, 호출자(본인)는
+  /// RPC 안에서 그 팀에 합류된다.
+  ///
+  /// 팀 개수 상한과 권한 판정이 모두 RPC 안에 있다 — 직접 insert 를 쓰면
+  /// 상한을 동시 생성에서 지킬 수 없다 (RLS 정책은 테이블 전체 개수를 셀 수
+  /// 없다). 규칙: lib/features/league/data/team_create_options.dart
+  Future<String> createMyLeagueTeam({
+    required String leagueId,
+    required String name,
+    String? color,
+  }) async {
+    final id = await _supabase.rpc('create_my_league_team', params: {
+      'p_league_id': leagueId,
+      'p_name': name,
+      'p_color': color,
+    });
+    return id as String;
+  }
+
+  /// 셔플하고 **직전** 배정 스냅샷을 돌려준다. 호출자가 이 값을 들고 있다가
+  /// `되돌리기` 에서 assignLeagueTeams 로 그대로 되돌린다.
+  Future<List<TeamAssignment>> shuffleLeagueTeams(String leagueId) async {
+    final rows = await _supabase.rpc(
+      'shuffle_league_teams',
+      params: {'p_league_id': leagueId},
+    );
+    if (rows is! List) return const [];
+    return rows
+        .map((r) => TeamAssignment.fromJson(r as Map<String, dynamic>))
+        .toList(growable: false);
   }
 }
 
@@ -604,6 +845,14 @@ Future<List<LeagueRankEntry>> leagueRanking(LeagueRankingRef ref, String leagueI
   final link = ref.keepAlive();
   Timer(const Duration(minutes: 5), link.close);
   return ref.watch(leagueRepositoryProvider).getLeagueRanking(leagueId);
+}
+
+// 팀전: 팀 목록 + 각 팀의 멤버 user_id (집계는 team_ranking.dart 에서)
+@riverpod
+Future<List<LeagueTeam>> leagueTeams(LeagueTeamsRef ref, String leagueId) {
+  final link = ref.keepAlive();
+  Timer(const Duration(minutes: 5), link.close);
+  return ref.watch(leagueRepositoryProvider).getLeagueTeams(leagueId);
 }
 
 // 특정 참가자의 조과 목록

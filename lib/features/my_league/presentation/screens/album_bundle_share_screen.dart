@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,11 @@ import '../../../feed/data/feed_repository.dart';
 import '../../../feed/data/post_model.dart';
 import '../../../league/data/league_repository.dart';
 import '../../../profile/data/profile_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class AlbumBundleShareScreen extends ConsumerStatefulWidget {
   const AlbumBundleShareScreen({super.key, required this.posts});
@@ -89,52 +95,28 @@ class _AlbumBundleShareScreenState
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final bg = isDark ? AppColors.darkBg : Colors.white;
-    final sub = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = isDark ? const Color(0xFF262626) : const Color(0xFFEEEEEE);
+    final bg = isDark ? AppColors.bg : Colors.white;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
     final textColor = isDark ? Colors.white : Colors.black;
     final isMulti = widget.posts.length > 1;
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          onPressed: _sharing ? null : () => Navigator.of(context).pop(),
-          icon: Icon(LucideIcons.chevronLeft, color: textColor, size: 24),
-        ),
-        title: Text(
-          '피드에 공유',
-          style: TextStyle(
-              fontSize: 16, fontWeight: FontWeight.w700, color: textColor),
-        ),
-        centerTitle: true,
+      appBar: AppAppBar(
+        title: '피드에 공유',
+        leadingEnabled: !_sharing,
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: TextButton(
-              onPressed: _sharing ? null : _share,
-              child: _sharing
-                  ? SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: accent),
-                    )
-                  : Text(
-                      '공유',
-                      style: TextStyle(
-                          color: accent,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700),
-                    ),
-            ),
+          AppButton(
+            label: '공유',
+            size: AppButtonSize.sm,
+            variant: AppButtonVariant.quiet,
+            loading: _sharing,
+            onPressed: _sharing ? null : _share,
           ),
         ],
       ),
-      body: GestureDetector(
+      body: AppTappable(
         onTap: () => FocusScope.of(context).unfocus(),
         child: ListView(
           padding: EdgeInsets.only(
@@ -147,10 +129,7 @@ class _AlbumBundleShareScreenState
                 child: Row(children: [
                   Text(
                     '선택된 사진 ${widget.posts.length}/5',
-                    style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: textColor),
+                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor),
                   ),
                 ]),
               ),
@@ -169,23 +148,23 @@ class _AlbumBundleShareScreenState
                           height: 75,
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: AppRadius.brSm,
                             border: Border.all(
                               color: i == 0 ? accent : divColor,
                               width: i == 0 ? 2 : 1,
                             ),
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(7),
+                            borderRadius: AppRadius.brXs,
                             child: CachedNetworkImage(
                               imageUrl: post.imageUrl,
                               fit: BoxFit.cover,
                               errorWidget: (_, __, ___) => Container(
                                 color: isDark
-                                    ? AppColors.darkSurface2
+                                    ? AppColors.surface2
                                     : AppColors.lightDivider,
                                 child: Icon(LucideIcons.image,
-                                    size: 20, color: sub),
+                                    size: AppIconSize.md, color: sub),
                               ),
                             ),
                           ),
@@ -199,13 +178,10 @@ class _AlbumBundleShareScreenState
                                   horizontal: 5, vertical: 2),
                               decoration: BoxDecoration(
                                 color: accent,
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: AppRadius.brXs,
                               ),
-                              child: const Text('대표',
-                                  style: TextStyle(
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.black)),
+                              child: Text('대표',
+                                  style: AppTextStyles.label.copyWith(color: Colors.black)),
                             ),
                           ),
                       ],
@@ -213,7 +189,7 @@ class _AlbumBundleShareScreenState
                   },
                 ),
               ),
-              Divider(height: 1, color: divColor),
+              const Divider(height: 1),
             ],
 
             // ── 첫 번째 썸네일 + 캡션 ──
@@ -225,7 +201,7 @@ class _AlbumBundleShareScreenState
                   Stack(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                         child: SizedBox(
                           width: 72,
                           height: 72,
@@ -234,7 +210,7 @@ class _AlbumBundleShareScreenState
                             fit: BoxFit.cover,
                             errorWidget: (_, __, ___) => Container(
                               color: isDark
-                                  ? AppColors.darkSurface2
+                                  ? AppColors.surface2
                                   : AppColors.lightDivider,
                               child: Icon(LucideIcons.image,
                                   size: 28, color: sub),
@@ -251,14 +227,11 @@ class _AlbumBundleShareScreenState
                                 horizontal: 5, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.65),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: AppRadius.brXs,
                             ),
                             child: Text(
                               '+${widget.posts.length - 1}',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700),
+                              style: AppTextStyles.label.copyWith(color: Colors.white),
                             ),
                           ),
                         ),
@@ -272,10 +245,10 @@ class _AlbumBundleShareScreenState
                         maxLines: 5,
                         minLines: 3,
                         autofocus: true,
-                        style: TextStyle(fontSize: 14, color: textColor),
+                        style: AppTextStyles.body.copyWith(color: textColor),
                         decoration: InputDecoration(
                           hintText: '문구를 작성하세요...',
-                          hintStyle: TextStyle(color: sub, fontSize: 14),
+                          hintStyle: AppTextStyles.body.copyWith(color: sub),
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.only(top: 2),
                           isDense: true,
@@ -287,27 +260,27 @@ class _AlbumBundleShareScreenState
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
 
             // ── 위치 추가 ──
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: TextField(
                 controller: _locationCtrl,
-                style: TextStyle(fontSize: 14, color: textColor),
+                style: AppTextStyles.body.copyWith(color: textColor),
                 decoration: InputDecoration(
                   hintText: '위치 추가',
-                  hintStyle: TextStyle(color: sub, fontSize: 14),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   border: InputBorder.none,
                   suffixIcon:
-                      Icon(Icons.location_on_outlined, color: sub, size: 20),
+                      Icon(LucideIcons.mapPin, color: sub, size: AppIconSize.md),
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                   isDense: true,
                 ),
               ),
             ),
 
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             const SizedBox(height: 20),
 
             // ── 길이 / 무게 ──
@@ -320,10 +293,7 @@ class _AlbumBundleShareScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('길이 (cm)',
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: textColor)),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor)),
                         const SizedBox(height: 8),
                         TextField(
                           controller: _lengthCtrl,
@@ -334,21 +304,21 @@ class _AlbumBundleShareScreenState
                             FilteringTextInputFormatter.allow(
                                 RegExp(r'^\d*\.?\d*')),
                           ],
-                          style: TextStyle(fontSize: 14, color: textColor),
+                          style: AppTextStyles.body.copyWith(color: textColor),
                           decoration: InputDecoration(
                             hintText: '예) 42.5',
-                            hintStyle: TextStyle(color: sub, fontSize: 14),
+                            hintStyle: AppTextStyles.body.copyWith(color: sub),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
                             isDense: true,
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: divColor)),
                             enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: divColor)),
                             focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: accent)),
                           ),
                         ),
@@ -361,10 +331,7 @@ class _AlbumBundleShareScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('무게 (g)',
-                            style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: textColor)),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor)),
                         const SizedBox(height: 8),
                         TextField(
                           controller: _weightCtrl,
@@ -375,21 +342,21 @@ class _AlbumBundleShareScreenState
                             FilteringTextInputFormatter.allow(
                                 RegExp(r'^\d*\.?\d*')),
                           ],
-                          style: TextStyle(fontSize: 14, color: textColor),
+                          style: AppTextStyles.body.copyWith(color: textColor),
                           decoration: InputDecoration(
                             hintText: '예) 980',
-                            hintStyle: TextStyle(color: sub, fontSize: 14),
+                            hintStyle: AppTextStyles.body.copyWith(color: sub),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
                             isDense: true,
                             border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: divColor)),
                             enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: divColor)),
                             focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: AppRadius.brSm,
                                 borderSide: BorderSide(color: accent)),
                           ),
                         ),
@@ -401,7 +368,7 @@ class _AlbumBundleShareScreenState
             ),
 
             const SizedBox(height: 20),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
 
             // ── 리그 태그 ──
             Padding(
@@ -410,35 +377,28 @@ class _AlbumBundleShareScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('리그 태그',
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: textColor)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor)),
                   const SizedBox(height: 10),
-                  InkWell(
+                  AppTappable(
                     onTap: () =>
-                        setState(() => _selectedLeagueId = null),
+                    setState(() => _selectedLeagueId = null),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Row(children: [
-                        Icon(Icons.block_rounded,
-                            size: 14,
+                        Icon(LucideIcons.ban,
+                            size: AppIconSize.sm,
                             color: _selectedLeagueId == null ? accent : sub),
                         const SizedBox(width: 10),
                         Text('없음',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: _selectedLeagueId == null
+                            style: AppTextStyles.body.copyWith(color: _selectedLeagueId == null
                                   ? accent
-                                  : textColor,
-                              fontWeight: _selectedLeagueId == null
+                                  : textColor, fontWeight: _selectedLeagueId == null
                                   ? FontWeight.w600
-                                  : FontWeight.w400,
-                            )),
+                                  : FontWeight.w400)),
                         const Spacer(),
                         if (_selectedLeagueId == null)
-                          Icon(Icons.check_rounded,
-                              size: 18, color: accent),
+                          Icon(LucideIcons.check,
+                              size: AppIconSize.md, color: accent),
                       ]),
                     ),
                   ),
@@ -450,13 +410,12 @@ class _AlbumBundleShareScreenState
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 10),
                                 child: Text('참가 중인 리그가 없습니다.',
-                                    style: TextStyle(
-                                        fontSize: 13, color: sub)),
+                                    style: AppTextStyles.bodySm.copyWith(color: sub)),
                               )
                             ]
                           : leagues.map((l) {
                               final selected = _selectedLeagueId == l.id;
-                              return InkWell(
+                              return AppTappable(
                                 onTap: () => setState(
                                     () => _selectedLeagueId = l.id),
                                 child: Padding(
@@ -464,24 +423,20 @@ class _AlbumBundleShareScreenState
                                       vertical: 10),
                                   child: Row(children: [
                                     Icon(LucideIcons.trophy,
-                                        size: 14,
+                                        size: AppIconSize.sm,
                                         color: selected ? accent : sub),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(l.title,
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: selected
+                                          style: AppTextStyles.body.copyWith(color: selected
                                                 ? accent
-                                                : textColor,
-                                            fontWeight: selected
+                                                : textColor, fontWeight: selected
                                                 ? FontWeight.w600
-                                                : FontWeight.w400,
-                                          )),
+                                                : FontWeight.w400)),
                                     ),
                                     if (selected)
-                                      Icon(Icons.check_rounded,
-                                          size: 18, color: accent),
+                                      Icon(LucideIcons.check,
+                                          size: AppIconSize.md, color: accent),
                                   ]),
                                 ),
                               );
@@ -499,21 +454,21 @@ class _AlbumBundleShareScreenState
             ),
 
             const SizedBox(height: 8),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(children: [
                 Text('공개 범위',
-                    style: TextStyle(fontSize: 14, color: textColor)),
+                    style: AppTextStyles.body.copyWith(color: textColor)),
                 const Spacer(),
                 Text('전체 공개',
-                    style: TextStyle(fontSize: 14, color: sub)),
+                    style: AppTextStyles.body.copyWith(color: sub)),
                 const SizedBox(width: 4),
-                Icon(Icons.arrow_forward_ios_rounded,
-                    size: 14, color: sub),
+                Icon(LucideIcons.chevronRight,
+                    size: AppIconSize.sm, color: sub),
               ]),
             ),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
           ],
         ),
       ),

@@ -1,23 +1,33 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/widgets/empty_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../league/presentation/widgets/league_mode_badge.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/info_chip.dart';
 import '../../data/my_league_repository.dart';
 import '../../../league/data/league_invite_repository.dart';
 import '../../../league/data/league_model.dart';
 import '../../../feed/data/post_model.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/theme/app_spacing.dart';
 
 /// 개인 기록 일괄 등록 시 한 번에 고를 수 있는 최대 사진 수.
 /// 순차 업로드라 장수가 늘수록 대기 시간이 길어져 상한을 둔다.
@@ -48,21 +58,16 @@ class _MyLeagueScreenState extends ConsumerState<MyLeagueScreen>
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
-    final cardBg = context.isDark ? AppColors.darkSurface : Colors.white;
-    final divColor = context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final cardBg = context.isDark ? AppColors.surface1 : Colors.white;
+    final divColor = context.isDark ? AppColors.surface2 : AppColors.lightDivider;
 
     // Scaffold는 myLeaguesProvider 밖에 위치 — AppBar/TabBar는 rebuild되지 않음
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('나의 리그', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20)),
+      appBar: AppAppBar(
+        title: '나의 리그',
         bottom: TabBar(
           controller: _tab,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400, fontSize: 13),
-          indicatorColor: context.accentColor,
-          labelColor: context.accentColor,
-          unselectedLabelColor: sub,
           tabs: const [
             Tab(text: '개인 기록'),
             Tab(text: '참여 리그'),
@@ -137,7 +142,7 @@ class _ActiveTabConsumer extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(child: Text('오류: $e')),
+      error: (e, st) => Center(child: Text(loadErrorText(e, subject: '기록').title)),
     );
   }
 }
@@ -174,7 +179,7 @@ class _MyLeaguesConsumer extends ConsumerWidget {
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(child: Text('오류: $e')),
+      error: (e, st) => Center(child: Text(loadErrorText(e, subject: '기록').title)),
     );
   }
 }
@@ -240,15 +245,15 @@ class _ActiveTab extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.liveRed,
-                  borderRadius: BorderRadius.circular(6),
+                  color: AppColors.live,
+                  borderRadius: AppRadius.brXs,
                 ),
-                child: const Text('LIVE',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+                child: Text('LIVE',
+                    style: AppTextStyles.label.copyWith(color: Colors.white)),
               ),
               const SizedBox(width: 8),
               Text('진행중 리그 ${liveLeagues.length}개',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
             ]),
             const SizedBox(height: 10),
             ...liveLeagues.map((e) => _ActiveLeagueCard(
@@ -265,7 +270,7 @@ class _ActiveTab extends StatelessWidget {
           if (recruitingLeagues.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text('참여중인 리그 ${recruitingLeagues.length}개',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
             const SizedBox(height: 10),
             ...recruitingLeagues.map((e) => _ActiveLeagueCard(
                   league: e,
@@ -281,7 +286,7 @@ class _ActiveTab extends StatelessWidget {
           if (completedLeagues.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text('종료된 리그 ${completedLeagues.length}개',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
             const SizedBox(height: 10),
             ...completedLeagues.map((e) => _ActiveLeagueCard(
                   league: e,
@@ -337,15 +342,15 @@ class _MySummaryCard extends ConsumerWidget {
     return AppCard(
       padding: const EdgeInsets.all(16),
       radius: 16,
-      borderColor: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+      borderColor: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(LucideIcons.trophy, size: 16, color: AppColors.gold),
+              Icon(LucideIcons.trophy, size: AppIconSize.sm, color: AppColors.gold),
               const SizedBox(width: 8),
-              Text('내 시즌 현황', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+              Text('내 시즌 현황', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
             ],
           ),
           const SizedBox(height: 14),
@@ -376,9 +381,9 @@ class _SummaryItem extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: accent)),
+          Text(value, style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: accent)),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFF888888))),
+          Text(label, style: AppTextStyles.label.copyWith(color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -417,7 +422,7 @@ class _ActiveLeagueCard extends StatelessWidget {
     final startStr = DateFormat('yyyy.MM.dd').format(league.startTime);
     final endStr = DateFormat('yyyy.MM.dd').format(league.endTime);
 
-    return GestureDetector(
+    return AppTappable(
       onTap: () => context.push(
         '${AppRoutes.myLeagueDetail}/${league.id}?type=$type',
       ),
@@ -425,7 +430,7 @@ class _ActiveLeagueCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.zero,
         radius: 16,
-        borderColor: isLive ? accent.withValues(alpha: 0.4) : (isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
+        borderColor: isLive ? accent.withValues(alpha: 0.4) : (isDark ? AppColors.surface2 : AppColors.lightDivider),
         borderWidth: isLive ? 1.5 : 1,
         child: Column(
         children: [
@@ -439,11 +444,11 @@ class _ActiveLeagueCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: isLive
-                        ? AppColors.liveRed.withValues(alpha: 0.12)
+                        ? AppColors.live.withValues(alpha: 0.12)
                         : isUpcoming
                             ? accent.withValues(alpha: 0.1)
                             : sub.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: AppRadius.brXs,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -452,39 +457,34 @@ class _ActiveLeagueCard extends StatelessWidget {
                         Container(
                           width: 6, height: 6,
                           decoration: const BoxDecoration(
-                            color: AppColors.liveRed,
+                            color: AppColors.live,
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Text('진행중',
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.liveRed)),
+                        Text('진행중',
+                            style: AppTextStyles.label.copyWith(color: AppColors.live)),
                       ] else if (isUpcoming) ...[
                         Text('모집중',
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: accent)),
+                            style: AppTextStyles.label.copyWith(color: accent)),
                       ] else ...[
                         Text('종료',
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: sub)),
+                            style: AppTextStyles.label.copyWith(color: sub)),
                       ],
                     ],
                   ),
                 ),
                 const SizedBox(width: 6),
                 _VisibilityBadge(isPublic: league.isPublic, sub: sub),
+                if (league.isTeamMode) ...[
+                  const SizedBox(width: 6),
+                  const LeagueModeBadge(isTeamMode: true),
+                ],
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     league.title,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -498,23 +498,23 @@ class _ActiveLeagueCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
             child: Row(
               children: [
-                Icon(LucideIcons.mapPin, size: 13, color: sub),
+                Icon(LucideIcons.mapPin, size: AppIconSize.xs, color: sub),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
                     league.location,
-                    style: TextStyle(fontSize: 12, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 const SizedBox(width: 12),
-                Icon(LucideIcons.calendar, size: 12, color: sub),
+                Icon(LucideIcons.calendar, size: AppIconSize.xs, color: sub),
                 const SizedBox(width: 4),
                 Flexible(
                   child: Text(
                     '$startStr ~ $endStr',
-                    style: TextStyle(fontSize: 12, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -522,11 +522,11 @@ class _ActiveLeagueCard extends StatelessWidget {
                 if (league.startTime.hour != 0 || league.startTime.minute != 0 ||
                     league.endTime.hour != 0 || league.endTime.minute != 0) ...[
                   const SizedBox(width: 12),
-                  Icon(LucideIcons.clock, size: 12, color: sub),
+                  Icon(LucideIcons.clock, size: AppIconSize.xs, color: sub),
                   const SizedBox(width: 4),
                   Text(
                     '${DateFormat('HH:mm').format(league.startTime)} ~ ${DateFormat('HH:mm').format(league.endTime)}',
-                    style: TextStyle(fontSize: 12, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                   ),
                 ],
               ],
@@ -534,7 +534,7 @@ class _ActiveLeagueCard extends StatelessWidget {
           ),
 
           const SizedBox(height: 12),
-          Divider(height: 1, color: divColor),
+          const Divider(height: 1),
 
           // 내 기록
           Padding(
@@ -568,7 +568,7 @@ class _ActiveLeagueCard extends StatelessWidget {
                   divColor: divColor,
                 ),
                 const Spacer(),
-                Icon(LucideIcons.chevronRight, size: 14, color: sub),
+                Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
               ],
             ),
           ),
@@ -597,16 +597,15 @@ class _RecordChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: divColor),
+        color: isDark ? AppColors.surface1 : AppColors.lightBg,
+        borderRadius: AppRadius.brSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 9, color: sub)),
+          Text(label, style: AppTextStyles.label.copyWith(color: sub)),
           const SizedBox(height: 2),
-          Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: color)),
+          Text(value, style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: color)),
         ],
       ),
     );
@@ -682,7 +681,6 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
             data: (posts) {
               final verifiedCount = posts.where((p) => p.reviewStatus == 'approved').length;
               final lunkerCount = posts.where((p) => p.isLunker).length;
-              final speciesCount = posts.map((p) => p.fishType).toSet().length;
               double? maxLen;
               Post? maxPost;
               for (final p in posts) {
@@ -707,7 +705,6 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                         postsCount: posts.length,
                         verifiedCount: verifiedCount,
                         lunkerCount: lunkerCount,
-                        speciesCount: speciesCount,
                         maxLength: maxLen,
                         maxPost: maxPost,
                         anglerScore: profileAsync.valueOrNull?.anglerScore ?? 0,
@@ -719,13 +716,13 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                       child: Row(
                         children: [
-                          Icon(LucideIcons.image, size: 14, color: sub),
+                          Icon(LucideIcons.image, size: AppIconSize.sm, color: sub),
                           const SizedBox(width: 6),
                           Text('내 조과 앨범 ${posts.length}장',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                              style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
                           const Spacer(),
                           if (posts.isNotEmpty)
-                            GestureDetector(
+                            AppTappable(
                               onTap: () {
                                 if (_selectMode) {
                                   _exitSelectMode();
@@ -735,10 +732,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                               },
                               child: Text(
                                 _selectMode ? '취소' : '선택',
-                                style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: accent),
+                                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: accent),
                               ),
                             ),
                         ],
@@ -766,7 +760,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                             final maxReached = _orderedSelected.length >= 5;
                             final dimmed = _selectMode && !isSelected && maxReached;
 
-                            return GestureDetector(
+                            return AppTappable(
                               onTap: () {
                                 if (_selectMode) {
                                   if (!isSelected && maxReached) return;
@@ -784,8 +778,8 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                       imageUrl: post.imageUrl,
                                       fit: BoxFit.cover,
                                       errorWidget: (_, __, ___) => Container(
-                                        color: isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
-                                        child: Icon(LucideIcons.image, size: 24, color: sub),
+                                        color: isDark ? AppColors.surface2 : AppColors.lightDivider,
+                                        child: Icon(LucideIcons.image, size: AppIconSize.lg, color: sub),
                                       ),
                                     ),
                                     // 선택 오버레이
@@ -806,10 +800,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                                 child: Center(
                                                   child: Text(
                                                     '${selectedIndex + 1}',
-                                                    style: const TextStyle(
-                                                        color: Colors.white,
-                                                        fontSize: 11,
-                                                        fontWeight: FontWeight.w800),
+                                                    style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                                                   ),
                                                 ),
                                               )
@@ -830,12 +821,11 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: AppColors.gold,
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius: AppRadius.brXs,
                                           ),
                                           child: Text(
                                             post.length != null ? '${post.length}cm' : '런커',
-                                            style: const TextStyle(
-                                                fontSize: 8, fontWeight: FontWeight.w800, color: Colors.black),
+                                            style: AppTextStyles.label.copyWith(color: Colors.black),
                                           ),
                                         ),
                                       ),
@@ -847,9 +837,9 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: Colors.green.withValues(alpha: 0.85),
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius: AppRadius.brXs,
                                           ),
-                                          child: Icon(LucideIcons.badgeCheck, size: 12, color: Colors.white),
+                                          child: Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.white),
                                         ),
                                       )
                                     else if (post.reviewStatus == 'rejected')
@@ -858,11 +848,11 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: AppColors.error.withValues(alpha: 0.9),
-                                            borderRadius: BorderRadius.circular(4),
+                                            color: AppColors.dangerSolid.withValues(alpha: 0.9),
+                                            borderRadius: AppRadius.brXs,
                                           ),
-                                          child: const Text('거부',
-                                              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
+                                          child: Text('거부',
+                                              style: AppTextStyles.label.copyWith(color: Colors.white)),
                                         ),
                                       )
                                     else if (post.reviewStatus == 'pending')
@@ -872,10 +862,10 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: Colors.orange.withValues(alpha: 0.9),
-                                            borderRadius: BorderRadius.circular(4),
+                                            borderRadius: AppRadius.brXs,
                                           ),
-                                          child: const Text('인증중',
-                                              style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
+                                          child: Text('인증중',
+                                              style: AppTextStyles.label.copyWith(color: Colors.white)),
                                         ),
                                       ),
                                   ],
@@ -893,7 +883,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('불러오기 실패: $e', style: TextStyle(color: sub))),
+            error: (e, _) => _loadError(context, e, '기록'),
           ),
         ),
         // ── 하단 고정 버튼 (카메라 + 앨범 / 선택 모드) ──
@@ -901,6 +891,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
           left: 16, right: 16, bottom: 16,
           child: _selectMode
               ? AppButton(
+                  fullWidth: true,
                   label: _orderedSelected.isEmpty
                       ? '사진을 선택하세요'
                       : '${_orderedSelected.length}장 선택됨 · 피드에 공유하기',
@@ -920,81 +911,64 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                 )
               : Row(
                   children: [
-                    // 앨범 버튼
-                    SizedBox(
-                      width: 54, height: 54,
-                      child: OutlinedButton(
+                    // 테두리 대신 면으로 구분한다 (spec §3.2). 높이 48 은
+                    // 옆 AppButton 과 같다.
+                    AppIconButton(
+                      icon: LucideIcons.folderOpen,
+                      size: AppIconButtonSize.lg,
+                      filled: true,
+                      semanticLabel: '갤러리에서 사진 선택',
+                      onTap: () async {
+                        // 여러 장 선택 가능. 1장이면 기존 단일 화면,
+                        // 2장 이상이면 사진별로 길이를 받는 일괄 등록 화면으로.
+                        List<File> picked = const [];
+                        try {
+                          final imgs = await ImagePicker().pickMultiImage(
+                            imageQuality: 85,
+                            maxWidth: 1280,
+                            limit: _kMaxBatchPhotos,
+                          );
+                          picked = imgs.map((x) => File(x.path)).toList();
+                        } catch (e) {
+                          if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
+                          return;
+                        }
+                        if (picked.isEmpty || !context.mounted) return;
+                        if (picked.length > _kMaxBatchPhotos) {
+                          picked = picked.sublist(0, _kMaxBatchPhotos);
+                          AppSnackBar.warning(
+                              context, '한 번에 최대 $_kMaxBatchPhotos장까지 등록할 수 있습니다');
+                        }
+                        if (picked.length == 1) {
+                          await context.push(AppRoutes.personalCatch, extra: picked.first);
+                        } else {
+                          await context.push(AppRoutes.personalCatchBatch, extra: picked);
+                        }
+                      },
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    // 그림자(elevation 6 + 초록 shadowColor)를 지웠다 —
+                    // 버튼은 그림자를 쓰지 않는다 (spec §3.2). 라벨이
+                    // "사진 촬영"을 이미 말하므로 카메라 아이콘도 뺀다.
+                    Expanded(
+                      child: AppButton(
+                        label: '사진 촬영하기',
+                        fullWidth: true,
                         onPressed: () async {
-                          // 여러 장 선택 가능. 1장이면 기존 단일 화면,
-                          // 2장 이상이면 사진별로 길이를 받는 일괄 등록 화면으로.
-                          List<File> picked = const [];
+                          File? captured;
                           try {
-                            final imgs = await ImagePicker().pickMultiImage(
-                              imageQuality: 85,
-                              maxWidth: 1280,
-                              limit: _kMaxBatchPhotos,
+                            // 안드로이드에서 카메라 중 앱이 종료돼도 사진을
+                            // 되찾는다 (catch_camera_service.dart).
+                            captured = await CatchCamera.takePhoto(
+                              kind: CatchKind.personal,
                             );
-                            picked = imgs.map((x) => File(x.path)).toList();
                           } catch (e) {
-                            if (context.mounted) AppSnackBar.error(context, '갤러리 실행 실패: $e');
+                            if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
                             return;
                           }
-                          if (picked.isEmpty || !context.mounted) return;
-                          if (picked.length > _kMaxBatchPhotos) {
-                            picked = picked.sublist(0, _kMaxBatchPhotos);
-                            AppSnackBar.warning(
-                                context, '한 번에 최대 $_kMaxBatchPhotos장까지 등록할 수 있습니다');
-                          }
-                          if (picked.length == 1) {
-                            await context.push(AppRoutes.personalCatch, extra: picked.first);
-                          } else {
-                            await context.push(AppRoutes.personalCatchBatch, extra: picked);
-                          }
+                          if (captured == null || !context.mounted) return;
+                          await context.push(AppRoutes.personalCatch, extra: captured);
                         },
-                        style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          side: BorderSide(color: accent.withValues(alpha: 0.6)),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
-                          backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
-                        ),
-                        child: Icon(Icons.photo_library_rounded, size: 22, color: accent),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    // 카메라 버튼
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: ElevatedButton.icon(
-                          onPressed: () async {
-                            File? captured;
-                            try {
-                              final picked = await ImagePicker().pickImage(
-                                source: ImageSource.camera,
-                                imageQuality: 85,
-                                maxWidth: 1280,
-                              );
-                              if (picked != null) captured = File(picked.path);
-                            } catch (e) {
-                              if (context.mounted) AppSnackBar.error(context, '카메라 실행 실패: $e');
-                              return;
-                            }
-                            if (captured == null || !context.mounted) return;
-                            await context.push(AppRoutes.personalCatch, extra: captured);
-                          },
-                          icon: const Icon(Icons.camera_alt_rounded, size: 22),
-                          label: const Text('사진 촬영하기',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: accent,
-                            foregroundColor: isDark ? Colors.black : Colors.white,
-                            elevation: 6,
-                            shadowColor: accent.withValues(alpha: 0.4),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14)),
-                          ),
-                        ),
                       ),
                     ),
                   ],
@@ -1015,7 +989,6 @@ class _CatchDashboard extends StatelessWidget {
     required this.postsCount,
     required this.verifiedCount,
     required this.lunkerCount,
-    required this.speciesCount,
     required this.maxLength,
     required this.maxPost,
     required this.anglerScore,
@@ -1023,7 +996,7 @@ class _CatchDashboard extends StatelessWidget {
 
   final bool isDark;
   final Color accent, sub, cardBg, divColor;
-  final int postsCount, verifiedCount, lunkerCount, speciesCount;
+  final int postsCount, verifiedCount, lunkerCount;
   final double? maxLength;
   final Post? maxPost;
   final int anglerScore;
@@ -1043,10 +1016,10 @@ class _CatchDashboard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(LucideIcons.fish, size: 16, color: accent),
+                  Icon(LucideIcons.fish, size: AppIconSize.sm, color: accent),
                   const SizedBox(width: 8),
                   Text('조과 대시보드',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
                 ],
               ),
               const SizedBox(height: 14),
@@ -1081,13 +1054,13 @@ class _EmptyCatchAlbum extends StatelessWidget {
       child: Column(
         children: [
           Icon(LucideIcons.camera,
-              size: 52, color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD)),
+              size: 52, color: isDark ? AppColors.surface3 : AppColors.lightDivider),
           const SizedBox(height: 16),
           Text('아직 조과 기록이 없어요',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: sub)),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
           const SizedBox(height: 6),
           Text('아래 "사진 촬영하기"로 첫 조과를 남겨보세요',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: sub)),
+              textAlign: TextAlign.center, style: AppTextStyles.bodySm.copyWith(color: sub)),
         ],
       ),
     );
@@ -1116,11 +1089,11 @@ class _EmptyStateWithCta extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(LucideIcons.search, size: 56, color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD)),
+          Icon(LucideIcons.search, size: 56, color: isDark ? AppColors.surface3 : AppColors.lightDivider),
           const SizedBox(height: 16),
-          Text(message, style: TextStyle(fontSize: 15, color: sub)),
+          Text(message, style: AppTextStyles.body.copyWith(color: sub)),
           const SizedBox(height: 20),
-          AppButton(label: buttonLabel, onPressed: onTap),
+          AppButton(fullWidth: true, label: buttonLabel, onPressed: onTap),
         ],
       ),
     );
@@ -1191,7 +1164,7 @@ class _MyLeaguesTab extends StatelessWidget {
                 child: _SummaryItem(
                   value: '${leagues.where((l) => l.status == 'in_progress').length}개',
                   label: '진행중',
-                  accent: AppColors.liveRed,
+                  accent: AppColors.live,
                 ),
               ),
               Container(width: 1, height: 36, color: divColor),
@@ -1207,7 +1180,7 @@ class _MyLeaguesTab extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Text('개설한 리그 ${leagues.length}개',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sub)),
+            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sub)),
         const SizedBox(height: 10),
         ...leagues.map((league) => _MyLeagueCard(
               league: league,
@@ -1245,15 +1218,15 @@ class _MyLeagueCard extends ConsumerWidget {
     final endStr = DateFormat('yyyy.MM.dd').format(league.endTime);
 
     final statusLabel = isLive ? '진행중' : isUpcoming ? '진행 예정' : '종료';
-    final statusColor = isLive ? AppColors.liveRed : isUpcoming ? accent : sub;
+    final statusColor = isLive ? AppColors.live : isUpcoming ? accent : sub;
 
-    return GestureDetector(
+    return AppTappable(
       onTap: () => context.push('${AppRoutes.leagueManage}/${league.id}'),
       child: AppCard(
         margin: const EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.zero,
         radius: 16,
-        borderColor: isLive ? AppColors.liveRed.withValues(alpha: 0.4) : (isDark ? AppColors.darkSurface2 : AppColors.lightDivider),
+        borderColor: isLive ? AppColors.live.withValues(alpha: 0.4) : (isDark ? AppColors.surface2 : AppColors.lightDivider),
         borderWidth: isLive ? 1.5 : 1,
         child: Column(
           children: [
@@ -1266,7 +1239,7 @@ class _MyLeagueCard extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: AppRadius.brXs,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1275,27 +1248,28 @@ class _MyLeagueCard extends ConsumerWidget {
                           Container(
                             width: 6, height: 6,
                             decoration: const BoxDecoration(
-                              color: AppColors.liveRed,
+                              color: AppColors.live,
                               shape: BoxShape.circle,
                             ),
                           ),
                           const SizedBox(width: 4),
                         ],
                         Text(statusLabel,
-                            style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                color: statusColor)),
+                            style: AppTextStyles.label.copyWith(color: statusColor)),
                       ],
                     ),
                   ),
                   const SizedBox(width: 6),
                   _VisibilityBadge(isPublic: league.isPublic, sub: sub),
+                  if (league.isTeamMode) ...[
+                    const SizedBox(width: 6),
+                    const LeagueModeBadge(isTeamMode: true),
+                  ],
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       league.title,
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1305,14 +1279,14 @@ class _MyLeagueCard extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: AppRadius.brSm,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(LucideIcons.settings, size: 12, color: accent),
+                        Icon(LucideIcons.settings, size: AppIconSize.xs, color: accent),
                         const SizedBox(width: 4),
-                        Text('관리', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: accent)),
+                        Text('관리', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent)),
                       ],
                     ),
                   ),
@@ -1323,23 +1297,23 @@ class _MyLeagueCard extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
               child: Row(
                 children: [
-                  Icon(Icons.location_on_outlined, size: 13, color: sub),
+                  Icon(LucideIcons.mapPin, size: AppIconSize.xs, color: sub),
                   const SizedBox(width: 3),
                   Flexible(
                     child: Text(
                       league.location,
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Icon(Icons.calendar_today_outlined, size: 12, color: sub),
+                  Icon(LucideIcons.calendar, size: AppIconSize.xs, color: sub),
                   const SizedBox(width: 3),
                   Flexible(
                     child: Text(
                       '$startStr ~ $endStr',
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1347,40 +1321,35 @@ class _MyLeagueCard extends ConsumerWidget {
                   if (league.startTime.hour != 0 || league.startTime.minute != 0 ||
                       league.endTime.hour != 0 || league.endTime.minute != 0) ...[
                     const SizedBox(width: 10),
-                    Icon(LucideIcons.clock, size: 12, color: sub),
+                    Icon(LucideIcons.clock, size: AppIconSize.xs, color: sub),
                     const SizedBox(width: 3),
                     Text(
                       '${DateFormat('HH:mm').format(league.startTime)} ~ ${DateFormat('HH:mm').format(league.endTime)}',
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                   ],
                 ],
               ),
             ),
             const SizedBox(height: 10),
-            Divider(height: 1, color: divColor),
+            const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
               child: Row(
                 children: [
-                  InfoChip(
-                    icon: Icons.group_outlined,
-                    label: '${league.participantsCount}/${league.maxParticipants}명',
-                    color: isLive && league.participantsCount >= league.maxParticipants
-                        ? AppColors.liveRed
+                  _inlineChip(
+                    LucideIcons.users,
+                    '${league.participantsCount}/${league.maxParticipants}명',
+                    isLive && league.participantsCount >= league.maxParticipants
+                        ? AppColors.live
                         : accent,
                   ),
-                  const SizedBox(width: 8),
-                  InfoChip(icon: Icons.set_meal_outlined, label: '모든 어종', color: accent),
                   if (isUpcoming) ...[
                     const SizedBox(width: 8),
-                    InfoChip(
-                        icon: Icons.timer_outlined,
-                        label: '모집중',
-                        color: accent),
+                    _inlineChip(LucideIcons.timer, '모집중', accent),
                   ],
                   const Spacer(),
-                  Icon(Icons.arrow_forward_ios_rounded, size: 14, color: sub),
+                  Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
                 ],
               ),
             ),
@@ -1405,20 +1374,16 @@ class _VisibilityBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: AppRadius.brXs,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 10, color: color),
+          Icon(icon, size: AppIconSize.xs, color: color),
           const SizedBox(width: 3),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
+            style: AppTextStyles.label.copyWith(color: color),
           ),
         ],
       ),
@@ -1440,32 +1405,27 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
 
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
-    final border = isDark ? AppColors.darkSurface2 : AppColors.lightDivider;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final cardBg = isDark ? AppColors.surface1 : Colors.white;
+    final border = isDark ? AppColors.surface2 : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
+        borderRadius: AppRadius.brMd,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(LucideIcons.mail, size: 16, color: accent),
+              Icon(LucideIcons.mail, size: AppIconSize.sm, color: accent),
               const SizedBox(width: 6),
               Text(
                 '받은 초대 ${invites.length}건',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: accent,
-                ),
+                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
               ),
             ],
           ),
@@ -1473,10 +1433,10 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
           for (final inv in invites)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: InkWell(
+              child: AppTappable(
                 onTap: () =>
-                    context.push('/league/detail/${inv.leagueId}'),
-                borderRadius: BorderRadius.circular(8),
+                context.push('/league/detail/${inv.leagueId}'),
+                radius: AppRadius.brSm,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
@@ -1487,17 +1447,14 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
                           children: [
                             Text(
                               inv.leagueTitle ?? '리그',
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               '${inv.inviterUsername ?? "호스트"}님이 초대했어요',
-                              style: TextStyle(fontSize: 12, color: sub),
+                              style: AppTextStyles.bodySm.copyWith(color: sub),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -1510,21 +1467,17 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
                             horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color: accent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: AppRadius.brSm,
                         ),
                         child: Row(
                           children: [
                             Text(
                               '보기',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: accent,
-                              ),
+                              style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
                             ),
                             const SizedBox(width: 2),
                             Icon(LucideIcons.chevronRight,
-                                size: 14, color: accent),
+                                size: AppIconSize.sm, color: accent),
                           ],
                         ),
                       ),
@@ -1541,7 +1494,7 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             '리그 상세에서 수락하거나 거절할 수 있어요',
-            style: TextStyle(fontSize: 11, color: sub),
+            style: AppTextStyles.bodySm.copyWith(color: sub),
           ),
         ],
       ),
@@ -1549,3 +1502,32 @@ class _ReceivedInvitesBanner extends ConsumerWidget {
   }
 }
 
+/// 아이콘 + 글자 인라인 칩. 폐기된 `InfoChip` 을 대체한다.
+///
+/// 배경도 테두리도 없다 — 색은 아이콘과 글자 한 겹으로만 전달한다.
+Widget _inlineChip(IconData icon, String label, Color color) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: AppIconSize.sm, color: color),
+      const SizedBox(width: AppSpacing.xs),
+      Text(
+        label,
+        style: AppTextStyles.bodySm
+            .copyWith(fontWeight: FontWeight.w600, color: color),
+      ),
+    ],
+  );
+}
+
+
+/// 못 불러왔을 때의 두 줄. 서버 예외 문장을 그대로 보여 주지 않는다.
+Widget _loadError(BuildContext context, Object error, String subject) {
+  final t = loadErrorText(error, subject: subject);
+  return EmptyState(
+    message: t.title,
+    subMessage: t.hint,
+    subColor:
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub,
+  );
+}

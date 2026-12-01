@@ -10,6 +10,10 @@ import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/notification_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -33,27 +37,12 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bg = context.isDark ? AppColors.darkBg : Colors.white;
-    final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final bg = context.isDark ? AppColors.bg : Colors.white;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft,
-              color: context.isDark ? Colors.white : Colors.black),
-          onPressed: () => context.pop(),
-        ),
-        title: Text('알림',
-            style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: context.isDark ? Colors.white : Colors.black)),
-        centerTitle: true,
-      ),
+      appBar: const AppAppBar(title: '알림'),
       body: ref.watch(notificationListProvider).when(
             skipLoadingOnReload: true,
             data: (items) {
@@ -65,14 +54,11 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                       Icon(LucideIcons.bell,
                           size: 56,
                           color: context.isDark
-                              ? const Color(0xFF333333)
-                              : const Color(0xFFCCCCCC)),
+                              ? AppColors.surface3
+                              : AppColors.lightDivider),
                       const SizedBox(height: 16),
                       Text('아직 알림이 없습니다',
-                          style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: context.isDark ? Colors.white : Colors.black)),
+                          style: AppTextStyles.h3.copyWith(color: context.isDark ? Colors.white : Colors.black)),
                     ],
                   ),
                 );
@@ -95,27 +81,25 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                 .deleteNotification(n.id),
                             backgroundColor: Colors.red,
                             foregroundColor: Colors.white,
-                            child: const Column(
+                            child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.delete_outline, size: 22),
+                                Icon(LucideIcons.trash2, size: AppIconSize.lg),
                                 SizedBox(height: 4),
                                 Text('삭제',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600)),
+                                    style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600)),
                               ],
                             ),
                           ),
                         ],
                       ),
-                      child: InkWell(
-                      onTap: () {
+                      child: AppTappable(
+                        onTap: () {
                         final route = routeFromNotification(n.type, n.targetId,
                             actorId: n.actorId);
                         if (route != null) context.push(route);
                       },
-                      child: Padding(
+                        child: Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
                         child: Row(
@@ -132,20 +116,18 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(_label(n.type, n.actorUsername),
-                                      style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700)),
+                                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                                   const SizedBox(height: 3),
                                   Text(n.body,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 13, color: sub)),
+                                      style: AppTextStyles.bodySm.copyWith(color: sub)),
                                 ],
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(_formatTime(n.createdAt),
-                                style: TextStyle(fontSize: 11, color: sub)),
+                                style: AppTextStyles.bodySm.copyWith(color: sub)),
                           ],
                         ),
                       ),
@@ -172,6 +154,12 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         return '$actor님이 팔로우했습니다';
       case 'league_catch_edit':
         return '$actor님이 조과 기록을 수정했습니다';
+      case 'league_invite':
+        return '$actor님이 리그에 초대했습니다';
+      case 'league_start':
+        return '$actor님이 리그를 시작했습니다';
+      case 'league_approved':
+        return '$actor님이 참가를 승인했습니다';
       default:
         return '알림';
     }

@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -11,6 +12,9 @@ import '../../../feed/data/post_model.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../data/league_repository.dart';
 import '../widgets/measure_edit_dialog.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_icon_size.dart';
 
 class CatchReviewDetailScreen extends ConsumerStatefulWidget {
   const CatchReviewDetailScreen({
@@ -120,34 +124,24 @@ class _CatchReviewDetailScreenState
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(
-          _post.username,
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
-        ),
+      backgroundColor: AppColors.bg,
+      appBar: AppAppBar(
+        title: _post.username,
         actions: [
           if (_isHeld)
             Container(
-              margin: const EdgeInsets.only(right: 16),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: AppColors.error.withValues(alpha: 0.5)),
+                color: AppColors.danger.withValues(alpha: 0.2),
+                borderRadius: AppRadius.brXs,
               ),
-              child: const Text(
+              child: Text(
                 '보류 중',
-                style: TextStyle(
-                  color: AppColors.error,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTextStyles.label
+                    .copyWith(color: AppColors.danger),
               ),
             ),
         ],
@@ -166,7 +160,7 @@ class _CatchReviewDetailScreenState
                   placeholder: (_, __) =>
                       const Center(child: CircularProgressIndicator()),
                   errorWidget: (_, __, ___) => const Icon(
-                    Icons.broken_image_outlined,
+                    LucideIcons.imageOff,
                     size: 64,
                     color: Colors.white38,
                   ),
@@ -177,7 +171,7 @@ class _CatchReviewDetailScreenState
 
           // ── 하단 정보 + 버튼 ──────────────────────────
           Container(
-            color: isDark ? AppColors.darkSurface : Colors.white,
+            color: isDark ? AppColors.surface1 : Colors.white,
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,20 +179,9 @@ class _CatchReviewDetailScreenState
                 // 조과 정보
                 Row(
                   children: [
-                    Icon(LucideIcons.fish, size: 14, color: accent),
-                    const SizedBox(width: 6),
-                    Text(
-                      _post.fishType,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: accent,
-                      ),
-                    ),
-                    const Spacer(),
                     Text(
                       DateFormat('yyyy.MM.dd HH:mm').format(_post.createdAt.toLocal()),
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                   ],
                 ),
@@ -206,35 +189,30 @@ class _CatchReviewDetailScreenState
                 Row(
                   children: [
                     if (_post.length != null) ...[
-                      Icon(LucideIcons.ruler, size: 13, color: sub),
+                      Icon(LucideIcons.ruler, size: AppIconSize.xs, color: sub),
                       const SizedBox(width: 4),
                       Text(
                         '${_post.length!.toStringAsFixed(1)}cm',
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w800),
+                        style: AppTextStyles.h2,
                       ),
                       const SizedBox(width: 16),
                     ],
                     if (_post.weight != null) ...[
-                      Icon(LucideIcons.scale, size: 13, color: sub),
+                      Icon(LucideIcons.scale, size: AppIconSize.xs, color: sub),
                       const SizedBox(width: 4),
                       Text(
                         '${_post.weight!.toStringAsFixed(0)}g',
-                        style: const TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.w800),
+                        style: AppTextStyles.h2,
                       ),
                     ],
                     const Spacer(),
                     // 수치 수정 (호스트/어드민만 이 화면에 진입한다)
                     TextButton.icon(
                       onPressed: _loading ? null : _editMeasure,
-                      icon: Icon(LucideIcons.pencil, size: 14, color: accent),
+                      icon: Icon(LucideIcons.pencil, size: AppIconSize.sm, color: accent),
                       label: Text(
                         '수정',
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: accent),
+                        style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: accent),
                       ),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -249,11 +227,11 @@ class _CatchReviewDetailScreenState
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(LucideIcons.history, size: 12, color: sub),
+                      Icon(LucideIcons.history, size: AppIconSize.xs, color: sub),
                       const SizedBox(width: 4),
                       Text(
                         '원래 ${_formatValue(_originalValue!)}$_unit (수정됨)',
-                        style: TextStyle(fontSize: 12, color: sub),
+                        style: AppTextStyles.bodySm.copyWith(color: sub),
                       ),
                     ],
                   ),
@@ -262,7 +240,7 @@ class _CatchReviewDetailScreenState
                   const SizedBox(height: 8),
                   Text(
                     _post.caption!,
-                    style: TextStyle(fontSize: 13, color: sub),
+                    style: AppTextStyles.bodySm.copyWith(color: sub),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -278,17 +256,16 @@ class _CatchReviewDetailScreenState
                           onPressed: _toggleHold,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _isHeld
-                                ? AppColors.darkSurface2
-                                : AppColors.error,
+                                ? AppColors.surface2
+                                : AppColors.dangerSolid,
                             foregroundColor: _isHeld ? sub : Colors.white,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: AppRadius.brMd,
                             ),
                           ),
                           child: Text(
                             _isHeld ? '보류 해지' : '보류 처리',
-                            style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w800),
+                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                 ),

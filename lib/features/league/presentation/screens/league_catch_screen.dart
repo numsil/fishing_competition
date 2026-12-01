@@ -1,13 +1,15 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/section_label.dart';
+import '../../../../core/widgets/app_section_header.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../profile/data/profile_repository.dart';
@@ -18,6 +20,10 @@ import '../../../../core/utils/image_compress.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LeagueCatchScreen extends ConsumerStatefulWidget {
   const LeagueCatchScreen({super.key, required this.league, this.initialImage});
@@ -59,12 +65,11 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
   }
 
   Future<void> _takePhoto() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: ImageSource.camera,
+    final file = await CatchCamera.takePhoto(
+      kind: CatchKind.league,
+      leagueId: widget.league.id,
     );
-    if (picked != null) {
-      final file = File(picked.path);
+    if (file != null) {
       final ratio = await getAspectRatioForUpload(file);
       if (mounted) setState(() { _image = file; _previewRatio = ratio; });
     }
@@ -137,41 +142,37 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divColor = context.isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     final measureLabel = _isWeightRule ? '무게 (g)' : '길이 (cm)';
     final measureHint = _isWeightRule ? '예) 1250' : '예) 42.5';
     final measureSuffix = _isWeightRule ? 'g' : 'cm';
 
     return Scaffold(
-      backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
-      appBar: AppBar(
-        backgroundColor: context.isDark ? AppColors.darkBg : AppColors.lightBg,
-        elevation: 0,
-        title: Column(
+      backgroundColor: context.isDark ? AppColors.bg : AppColors.lightBg,
+      appBar: AppAppBar(
+        leadingIcon: LucideIcons.x,
+        leadingSemanticLabel: '닫기',
+        titleWidget: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('조과 등록', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            Text('조과 등록',
+                style: AppTextStyles.h3
+                    .copyWith(color: AppColors.textPrimary)),
             Text(widget.league.title,
-                style: TextStyle(fontSize: 11, color: sub, fontWeight: FontWeight.w400)),
+                style: AppTextStyles.label
+                    .copyWith(color: AppColors.textSecondary)),
           ],
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => Navigator.pop(context),
-        ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: TextButton(
-              onPressed: _submitting ? null : _submit,
-              child: _submitting
-                  ? SizedBox(width: 18, height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: context.accentColor))
-                  : Text('등록', style: TextStyle(
-                      color: context.accentColor, fontWeight: FontWeight.w800, fontSize: 15)),
-            ),
+          AppButton(
+            label: '등록',
+            size: AppButtonSize.sm,
+            variant: AppButtonVariant.quiet,
+            loading: _submitting,
+            onPressed: _submitting ? null : _submit,
           ),
         ],
       ),
@@ -180,37 +181,36 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
         children: [
 
           // ── 사진 촬영 영역 ──────────────────────────
-          GestureDetector(
+          AppTappable(
             onTap: _takePhoto,
             child: _image != null
-                ? Container(
+            ? Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.brLg,
                       border: Border.all(color: context.accentColor, width: 2),
                     ),
                     child: AspectRatio(
                       aspectRatio: (_previewRatio ?? (4 / 3)).clamp(0.8, 1.91),
                       child: Stack(fit: StackFit.expand, children: [
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(15),
+                          borderRadius: AppRadius.brMd,
                           child: Image.file(_image!, fit: BoxFit.cover),
                         ),
                         Positioned(
                           bottom: 12, right: 12,
-                          child: GestureDetector(
+                          child: AppTappable(
                             onTap: _takePhoto,
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: AppRadius.brLg,
                               ),
-                              child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                                Icon(Icons.camera_alt_rounded, color: Colors.white, size: 16),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.sm),
                                 SizedBox(width: 6),
-                                Text('다시 촬영', style: TextStyle(color: Colors.white,
-                                    fontSize: 13, fontWeight: FontWeight.w600)),
+                                Text('다시 촬영', style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
                               ]),
                             ),
                           ),
@@ -218,13 +218,12 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                       ]),
                     ),
                   )
-                : Container(
+            : Container(
                     height: 260,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: divColor),
+                      color: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
+                      borderRadius: AppRadius.brLg,
                     ),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Container(
@@ -233,21 +232,21 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                           color: context.accentColor.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.camera_alt_rounded, size: 32, color: context.accentColor),
+                        child: Icon(LucideIcons.camera, size: 32, color: context.accentColor),
                       ),
                       const SizedBox(height: 14),
                       Text('탭하여 촬영하기',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.accentColor)),
+                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: context.accentColor)),
                       const SizedBox(height: 4),
                       Text('잡은 물고기를 카메라로 촬영해주세요',
-                          style: TextStyle(fontSize: 12, color: sub)),
+                          style: AppTextStyles.bodySm.copyWith(color: sub)),
                     ]),
                   ),
           ),
           const SizedBox(height: 24),
 
           // ── 계측값 입력 (룰에 따라 하나만) ─────────
-          SectionLabel(text: measureLabel, color: context.accentColor),
+          AppSectionHeader(title: measureLabel),
           const SizedBox(height: 10),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -264,24 +263,24 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                     ],
-                    style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                    style: AppTextStyles.h1,
                     decoration: InputDecoration(
                       hintText: measureHint,
-                      hintStyle: TextStyle(fontSize: 28, color: divColor, fontWeight: FontWeight.w800),
+                      hintStyle: AppTextStyles.h1.copyWith(color: divColor),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),
                 Text(measureSuffix,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: sub)),
+                    style: AppTextStyles.h2.copyWith(color: sub)),
               ],
             ),
           ),
           const SizedBox(height: 24),
 
           // ── 메모 ──────────────────────────────────
-          SectionLabel(text: '메모 (선택)', color: context.accentColor),
+          AppSectionHeader(title: '메모 (선택)'),
           const SizedBox(height: 8),
           AppCard(
             padding: EdgeInsets.zero,
@@ -290,10 +289,10 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
             child: TextField(
               controller: _captionCtrl,
               maxLines: 3,
-              style: const TextStyle(fontSize: 14),
+              style: AppTextStyles.body,
               decoration: InputDecoration(
                 hintText: '조과 상황, 사용한 루어 등을 자유롭게 입력하세요',
-                hintStyle: TextStyle(color: sub, fontSize: 13),
+                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(14),
               ),
@@ -307,15 +306,13 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.gold.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.gold.withValues(alpha: 0.25)),
+                borderRadius: AppRadius.brSm,
               ),
               child: Row(children: [
-                Icon(LucideIcons.award, size: 16, color: AppColors.gold),
+                Icon(LucideIcons.award, size: AppIconSize.sm, color: AppColors.gold),
                 const SizedBox(width: 8),
                 Text('50cm 이상이면 자동으로 런커 배지가 부여됩니다',
-                    style: TextStyle(fontSize: 12, color: AppColors.gold,
-                        fontWeight: FontWeight.w600)),
+                    style: AppTextStyles.bodySm.copyWith(color: AppColors.gold, fontWeight: FontWeight.w600)),
               ]),
             ),
         ],
@@ -326,9 +323,9 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: AppButton(
+            fullWidth: true,
             label: '조과 등록하기',
             onPressed: _submitting ? null : _submit,
-            icon: Icons.camera_alt_rounded,
             loading: _submitting,
           ),
         ),

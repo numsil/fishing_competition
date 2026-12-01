@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../dm/data/dm_repository.dart';
 
 part 'league_invite_repository.g.dart';
 
@@ -57,10 +56,9 @@ class LeagueInvite {
 }
 
 class LeagueInviteRepository {
-  LeagueInviteRepository(this._supabase, this._dm);
+  LeagueInviteRepository(this._supabase);
 
   final SupabaseClient _supabase;
-  final DmRepository _dm;
 
   String? get _myId => _supabase.auth.currentUser?.id;
 
@@ -68,6 +66,31 @@ class LeagueInviteRepository {
   /// `@` 접두/공백 무시, 정확 매칭(대소문자 구분). 본인은 결과에서 제외.
   /// 타인의 status/is_deleted 컬럼 노출 차단을 위해 find_invitable_user RPC 사용
   /// (서버에서 active && !is_deleted && id <> auth.uid() 필터링).
+  /// 닉네임·고유 유저명을 함께, 부분 일치로 찾는다.
+  ///
+  /// 닉네임은 중복될 수 있으므로 결과가 여럿이다. 서버가 정확히 맞는 것을
+  /// 맨 위로 올려 주므로 순서를 그대로 쓴다.
+  Future<List<LeagueInviteUserHit>> searchUsers(String input) async {
+    final q = input.trim();
+    if (q.isEmpty) return const [];
+
+    final res = await _supabase.rpc(
+      'search_invitable_users',
+      params: {'p_query': q},
+    );
+    if (res is! List) return const [];
+
+    return res.map((e) {
+      final row = e as Map<String, dynamic>;
+      return LeagueInviteUserHit(
+        id: row['id'] as String,
+        username: row['username'] as String? ?? '',
+        userKey: row['user_key'] as String? ?? '',
+        avatarUrl: row['avatar_url'] as String?,
+      );
+    }).toList(growable: false);
+  }
+
   Future<LeagueInviteUserHit?> findUserByKey(String input) async {
     var key = input.trim();
     if (key.startsWith('@')) key = key.substring(1).trim();
@@ -88,28 +111,21 @@ class LeagueInviteRepository {
     );
   }
 
-  // ── 초대 생성 (RPC + DM 자동 발송) ───────────────────
+  // ── 초대 생성 ────────────────────────────────────────
+  /// 초대 알림(`league_invite`)은 RPC 안에서 발송된다.
+  /// 마이그레이션: 20261124140000_league_notifications.sql
+  ///
+  /// 예전에는 여기서 초대 DM 을 자동 발송했다. 제거한 이유: 초대 1건에
+  /// 푸시가 2번(DM + 초대) 울리고, DM 푸시는 탭하면 리그가 아니라
+  /// 채팅방으로 갔다. 받은 초대는 `getReceivedInvites()` 목록에 남는다.
   Future<String> inviteUser({
     required String leagueId,
-    required String leagueTitle,
     required String inviteeId,
-    required String inviterUsername,
   }) async {
     final inviteId = await _supabase.rpc(
       'create_league_invite',
       params: {'p_league_id': leagueId, 'p_invitee_id': inviteeId},
     ) as String;
-
-    // DM 발송은 best-effort — 실패해도 초대 자체는 성공으로 간주
-    try {
-      final convId = await _dm.getOrCreateConversation(inviteeId);
-      final msg =
-          '$inviterUsername님이 \'$leagueTitle\' 리그에 초대했어요.\nhttps://nakstar.app/league/$leagueId';
-      await _dm.sendMessage(convId, msg);
-    } catch (_) {
-      // 무시
-    }
-
     return inviteId;
   }
 
@@ -232,10 +248,7 @@ class LeagueInviteRepository {
 
 @riverpod
 LeagueInviteRepository leagueInviteRepository(LeagueInviteRepositoryRef ref) {
-  return LeagueInviteRepository(
-    Supabase.instance.client,
-    ref.watch(dmRepositoryProvider),
-  );
+  return LeagueInviteRepository(Supabase.instance.client);
 }
 
 @riverpod

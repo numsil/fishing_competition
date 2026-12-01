@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -21,6 +22,11 @@ import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/utils/image_downloader.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_icon_button.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class PersonalRecordDetailScreen extends ConsumerStatefulWidget {
   const PersonalRecordDetailScreen({super.key, required this.post});
@@ -107,9 +113,9 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: context.isDark ? const Color(0xFF1C1C1E) : Colors.white,
+      backgroundColor: context.isDark ? AppColors.surface1 : AppColors.lightSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
       ),
       builder: (_) => _PersonalRecordEditSheet(
         post: _post,
@@ -156,48 +162,38 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
 
   @override
   Widget build(BuildContext context) {
-    final bg = context.isDark ? AppColors.darkBg : Colors.white;
-    final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final iconColor = context.isDark ? Colors.white : Colors.black;
+    final bg = context.isDark ? AppColors.bg : Colors.white;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final hasGps = post.lat != null && post.lng != null;
     final isOwner = ref.watch(currentUserProvider)?.id == post.userId;
 
     return Scaffold(
       backgroundColor: bg,
-      appBar: AppBar(
-        backgroundColor: bg,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text('내 기록', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        leading: IconButton(
-          icon: Icon(LucideIcons.chevronLeft, color: iconColor),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: AppAppBar(
+        title: '내 기록',
         actions: [
           if (isOwner)
             (_sharing || _downloading)
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Center(
-                      child: SizedBox(
-                        width: 18, height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: context.accentColor),
-                      ),
+                ? Center(
+                    child: SizedBox(
+                      width: 18, height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: context.accentColor),
                     ),
                   )
-                : IconButton(
-                    icon: Icon(LucideIcons.moreHorizontal, color: iconColor),
-                    onPressed: () => _openMoreMenu(context.isDark, context.accentColor),
+                : AppIconButton(
+                    icon: LucideIcons.moreHorizontal,
+                    semanticLabel: '더보기',
+                    onTap: () => _openMoreMenu(context.isDark, context.accentColor),
                   ),
         ],
       ),
       body: ListView(
         children: [
           // ── 사진 ───────────────────────────────
-          GestureDetector(
+          AppTappable(
             onTap: post.imageUrl.isEmpty
-                ? null
-                : () => FullscreenImageViewer.open(
+            ? null
+            : () => FullscreenImageViewer.open(
                       context,
                       urls: [post.imageUrl],
                       initialIndex: 0,
@@ -205,7 +201,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
             child: AspectRatio(
               aspectRatio: (post.aspectRatio ?? (4 / 3)).clamp(0.8, 1.91),
               child: Container(
-                color: context.isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF2F2F2),
+                color: context.isDark ? AppColors.bg : AppColors.lightBg,
                 child: CachedNetworkImage(
                   imageUrl: post.imageUrl,
                   fit: BoxFit.cover,
@@ -230,22 +226,18 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 decoration: BoxDecoration(
                   color: context.accentColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: context.accentColor.withValues(alpha: 0.25)),
+                  borderRadius: AppRadius.brMd,
                 ),
                 child: Row(children: [
-                  Icon(LucideIcons.fish, size: 22, color: context.accentColor),
-                  const SizedBox(width: 12),
-                  Text(post.fishType,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.accentColor)),
+                  Icon(LucideIcons.fish, size: AppIconSize.lg, color: context.accentColor),
                   const Spacer(),
                   Text('${post.length}',
-                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: context.accentColor)),
+                      style: AppTextStyles.h1.copyWith(color: context.accentColor)),
                   const SizedBox(width: 4),
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Text('cm',
-                        style: TextStyle(fontSize: 13, color: context.accentColor, fontWeight: FontWeight.w700)),
+                        style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700)),
                   ),
                   if (post.isLunker) ...[
                     const SizedBox(width: 10),
@@ -253,13 +245,13 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.gold,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: AppRadius.brXs,
                       ),
-                      child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.award, size: 11, color: Colors.black),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(LucideIcons.award, size: AppIconSize.xs, color: Colors.black),
                         SizedBox(width: 3),
                         Text('런커',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.black)),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.black)),
                       ]),
                     ),
                   ],
@@ -269,14 +261,13 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.green.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.green.withValues(alpha: 0.4)),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.badgeCheck, size: 11, color: Colors.green[700]),
+                        Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
                         const SizedBox(width: 3),
                         Text('인증',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.green[700])),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.green[700])),
                       ]),
                     ),
                   ] else if (post.reviewStatus == 'rejected') ...[
@@ -284,15 +275,14 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+                        color: AppColors.danger.withValues(alpha: 0.12),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.shieldOff, size: 11, color: AppColors.error),
+                        Icon(LucideIcons.shieldOff, size: AppIconSize.xs, color: AppColors.danger),
                         const SizedBox(width: 3),
                         Text('거부',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.error)),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: AppColors.danger)),
                       ]),
                     ),
                   ] else if (post.reviewStatus == 'pending') ...[
@@ -301,14 +291,13 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.orange.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
+                        borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.clock, size: 11, color: Colors.orange[700]),
+                        Icon(LucideIcons.clock, size: AppIconSize.xs, color: Colors.orange[700]),
                         const SizedBox(width: 3),
                         Text('인증 중',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.orange[700])),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.orange[700])),
                       ]),
                     ),
                   ],
@@ -323,23 +312,22 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.error.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
+                  color: AppColors.danger.withValues(alpha: 0.08),
+                  borderRadius: AppRadius.brMd,
                 ),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(LucideIcons.alertTriangle, size: 18, color: AppColors.error),
+                  Icon(LucideIcons.alertTriangle, size: AppIconSize.md, color: AppColors.danger),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('인증이 거부되었습니다',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.error)),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: AppColors.danger)),
                         const SizedBox(height: 4),
                         Text(
                           '점수에 반영되지 않습니다. 사진이 명확하지 않거나 측정값이 부정확할 수 있습니다. 삭제 후 다시 등록해주세요.',
-                          style: TextStyle(fontSize: 12, color: AppColors.error.withValues(alpha: 0.85), height: 1.4),
+                          style: AppTextStyles.bodySm.copyWith(color: AppColors.danger.withValues(alpha: 0.85), height: 1.4),
                         ),
                       ],
                     ),
@@ -356,14 +344,14 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
             child: AppCard(
               padding: EdgeInsets.zero,
               radius: 14,
-              borderColor: context.isDark ? AppColors.darkSurface2 : AppColors.lightDivider,
+              borderColor: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
                     padding: EdgeInsets.fromLTRB(16, 14, 16, hasGps ? 12 : 14),
                     child: Row(children: [
-                      Icon(LucideIcons.mapPin, size: 18, color: context.accentColor),
+                      Icon(LucideIcons.mapPin, size: AppIconSize.md, color: context.accentColor),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
@@ -373,13 +361,13 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                               post.location?.isNotEmpty == true
                                   ? dedupeAddress(post.location!)
                                   : (hasGps ? '촬영 위치' : '위치 정보 없음'),
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                             ),
                             if (hasGps) ...[
                               const SizedBox(height: 2),
                               Text(
                                 '${post.lat!.toStringAsFixed(6)}, ${post.lng!.toStringAsFixed(6)}',
-                                style: TextStyle(fontSize: 11, color: sub),
+                                style: AppTextStyles.bodySm.copyWith(color: sub),
                               ),
                             ],
                           ],
@@ -387,7 +375,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                       ),
                       if (hasGps)
                         IconButton(
-                          icon: Icon(LucideIcons.copy, size: 16, color: sub),
+                          icon: Icon(LucideIcons.copy, size: AppIconSize.sm, color: sub),
                           onPressed: () {
                             Clipboard.setData(ClipboardData(
                               text: '${post.lat},${post.lng}',
@@ -399,7 +387,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                   ),
                   if (hasGps)
                     ClipRRect(
-                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(13)),
+                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.md)),
                       child: SizedBox(
                         height: 200,
                         child: FlutterMap(
@@ -437,9 +425,9 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(children: [
-              Icon(LucideIcons.clock, size: 13, color: sub),
+              Icon(LucideIcons.clock, size: AppIconSize.xs, color: sub),
               const SizedBox(width: 6),
-              Text(_formatDate(post.createdAt), style: TextStyle(fontSize: 12, color: sub)),
+              Text(_formatDate(post.createdAt), style: AppTextStyles.bodySm.copyWith(color: sub)),
             ]),
           ),
 
@@ -520,21 +508,20 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final accent = widget.accent;
-    final sub = isDark ? AppColors.darkTextSub : AppColors.lightTextSub;
-    final divColor = isDark ? AppColors.darkDivider : AppColors.lightDivider;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: isDark ? AppColors.surface1 : AppColors.lightSurface,
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Text('수정하기', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : Colors.black)),
+              Text('수정하기', style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: isDark ? Colors.white : Colors.black)),
               const Spacer(),
               _saving
                   ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: accent))
@@ -543,36 +530,36 @@ class _PersonalRecordEditSheetState extends ConsumerState<_PersonalRecordEditShe
                       child: Text('저장', style: TextStyle(color: accent, fontWeight: FontWeight.w700)),
                     ),
             ]),
-            Divider(height: 24, color: divColor),
-            Text('장소', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sub)),
+            const Divider(height: 24),
+            Text('장소', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: sub)),
             const SizedBox(height: 8),
             TextField(
               controller: _locationCtrl,
               autofocus: true,
-              style: TextStyle(fontSize: 14, color: isDark ? Colors.white : Colors.black),
+              style: AppTextStyles.body.copyWith(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
                 hintText: '예) 충주호, 소양강 등',
-                hintStyle: TextStyle(color: sub, fontSize: 13),
-                prefixIcon: Icon(LucideIcons.mapPin, size: 16, color: sub),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: accent)),
+                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
+                prefixIcon: Icon(LucideIcons.mapPin, size: AppIconSize.sm, color: sub),
+                border: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                enabledBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                focusedBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: accent)),
                 contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
               ),
             ),
             const SizedBox(height: 16),
-            Text('메모', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: sub)),
+            Text('메모', style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: sub)),
             const SizedBox(height: 8),
             TextField(
               controller: _captionCtrl,
               maxLines: 4,
-              style: TextStyle(fontSize: 14, color: isDark ? Colors.white : Colors.black),
+              style: AppTextStyles.body.copyWith(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
                 hintText: '조과 상황, 사용한 루어 등을 자유롭게 입력하세요',
-                hintStyle: TextStyle(color: sub, fontSize: 13),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: divColor)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: accent)),
+                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
+                border: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                enabledBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: divColor)),
+                focusedBorder: OutlineInputBorder(borderRadius: AppRadius.brSm, borderSide: BorderSide(color: accent)),
                 contentPadding: const EdgeInsets.all(12),
               ),
             ),

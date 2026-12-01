@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../extensions/theme_extensions.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icon_size.dart';
+import '../theme/app_text_styles.dart';
+import 'app_tappable.dart';
 
 /// 옵션 시트(showAppActionSheet)에서 사용하는 메뉴 항목.
 ///
@@ -39,26 +42,28 @@ class AppMenuItem extends StatelessWidget {
     final isDark = context.isDark;
     final Color fg = color ??
         (destructive
-            ? AppColors.error
-            : (isDark ? AppColors.darkText : AppColors.lightText));
+            ? AppColors.danger
+            : (isDark ? AppColors.textPrimary : AppColors.lightText));
 
     if (showIcon) {
-      final Color iconColor = destructive ? AppColors.error : context.accentColor;
-      return InkWell(
+      // 빨강은 한 겹 — 파괴적 항목은 라벨만 빨갛고 아이콘은 중성색이다 (§9.7).
+      final Color iconColor = destructive
+          ? (isDark ? AppColors.textSecondary : AppColors.lightTextSub)
+          : context.accentColor;
+      return AppTappable(
         onTap: onTap,
+        minHitSize: 0,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
           child: Row(
             children: [
-              Icon(icon, size: 22, color: iconColor),
+              Icon(icon, size: AppIconSize.md, color: iconColor),
               const SizedBox(width: 14),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 16,
+                style: AppTextStyles.body.copyWith(
                   color: fg,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: -0.3,
                 ),
               ),
             ],
@@ -67,18 +72,17 @@ class AppMenuItem extends StatelessWidget {
       );
     }
 
-    return InkWell(
+    return AppTappable(
       onTap: onTap,
+      minHitSize: 0,
       child: Container(
         height: 56,
         alignment: Alignment.center,
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 16.5,
+          style: AppTextStyles.body.copyWith(
             color: fg,
             fontWeight: destructive ? FontWeight.w600 : FontWeight.w500,
-            letterSpacing: -0.3,
           ),
         ),
       ),

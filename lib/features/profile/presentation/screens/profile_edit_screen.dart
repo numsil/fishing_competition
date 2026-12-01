@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_radius.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -17,6 +18,10 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/presentation/utils/withdraw_flow.dart';
 import '../../data/profile_repository.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key, required this.profile});
@@ -169,13 +174,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   @override
   Widget build(BuildContext context) {
     final sub =
-        context.isDark ? const Color(0xFF666666) : const Color(0xFFAAAAAA);
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final profile = ref.watch(myProfileProvider).valueOrNull ?? widget.profile;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('프로필 수정',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+      appBar: AppAppBar(
+        title: '프로필 수정',
         actions: [
           TextButton(
             onPressed: _loading ? null : _save,
@@ -187,11 +191,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                   )
                 : Text(
                     '저장',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                      color: context.accentColor,
-                    ),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: context.accentColor),
                   ),
           ),
         ],
@@ -203,7 +203,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
           children: [
             // 프로필 사진
             Center(
-              child: GestureDetector(
+              child: AppTappable(
                 onTap: _uploadingAvatar ? null : _pickAndUploadAvatar,
                 child: Stack(
                   children: [
@@ -211,7 +211,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       width: 96,
                       height: 96,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: AppRadius.brLg,
                         border: Border.all(
                           color:
                               context.accentColor.withValues(alpha: 0.35),
@@ -219,7 +219,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                         ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.brLg,
                         child: _uploadingAvatar
                             ? Center(
                                 child: CircularProgressIndicator(
@@ -236,16 +236,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                                   )
                                 : Container(
                                     color: context.isDark
-                                        ? AppColors.darkSurface2
-                                        : const Color(0xFFF0F0F0),
+                                        ? AppColors.surface2
+                                        : AppColors.lightBg,
                                     child: Center(
                                       child: Text(
                                         profile.username.isNotEmpty
                                             ? profile.username[0].toUpperCase()
                                             : '?',
-                                        style: const TextStyle(
-                                            fontSize: 36,
-                                            fontWeight: FontWeight.w700),
+                                        style: AppTextStyles.display,
                                       ),
                                     ),
                                   ),
@@ -262,14 +260,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: context.isDark
-                                ? AppColors.darkBg
+                                ? AppColors.bg
                                 : Colors.white,
                             width: 2,
                           ),
                         ),
                         child: Icon(
-                          Icons.camera_alt_rounded,
-                          size: 14,
+                          LucideIcons.camera,
+                          size: AppIconSize.sm,
                           color: context.isDark ? Colors.black : Colors.white,
                         ),
                       ),
@@ -289,28 +287,20 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
               decoration: BoxDecoration(
                 color: context.isDark
-                    ? AppColors.darkSurface
+                    ? AppColors.surface1
                     : AppColors.lightSurface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: context.isDark
-                      ? AppColors.darkSurface2
-                      : AppColors.lightDivider,
-                ),
+                borderRadius: AppRadius.brMd,
               ),
               child: Row(
                 children: [
-                  Icon(LucideIcons.mail, size: 18, color: sub),
+                  Icon(LucideIcons.mail, size: AppIconSize.md, color: sub),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       widget.profile.email ?? '',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: context.isDark
-                            ? AppColors.darkText
-                            : AppColors.lightText,
-                      ),
+                      style: AppTextStyles.body.copyWith(color: context.isDark
+                            ? AppColors.textPrimary
+                            : AppColors.lightText),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -319,7 +309,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             ),
             const SizedBox(height: 4),
             Text('가입 시 사용한 이메일이며 변경할 수 없습니다.',
-                style: TextStyle(fontSize: 11, color: sub)),
+                style: AppTextStyles.bodySm.copyWith(color: sub)),
             const SizedBox(height: 24),
 
             // 닉네임
@@ -329,11 +319,11 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               controller: _usernameCtrl,
               maxLength: 20,
               hint: '닉네임 입력',
-              prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
+              prefixIcon: const Icon(LucideIcons.user, size: AppIconSize.md),
             ),
             const SizedBox(height: 4),
             Text('피드, 랭킹 등에 표시되는 이름입니다. 중복 가능합니다.',
-                style: TextStyle(fontSize: 11, color: sub)),
+                style: AppTextStyles.bodySm.copyWith(color: sub)),
             const SizedBox(height: 24),
 
             // 고유 이름 (user_key)
@@ -343,7 +333,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               controller: _userKeyCtrl,
               maxLength: 20,
               hint: '고유 이름 입력',
-              prefixIcon: const Icon(LucideIcons.atSign, size: 18),
+              prefixIcon: const Icon(LucideIcons.atSign, size: AppIconSize.md),
               suffixIcon: _buildUserKeySuffix(),
             ),
 
@@ -351,20 +341,15 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             _buildUserKeyStatus(sub),
 
             const SizedBox(height: 40),
-            Divider(
-              height: 1,
-              color: context.isDark
-                  ? AppColors.darkSurface2
-                  : AppColors.lightDivider,
-            ),
+            const Divider(height: 1),
             const SizedBox(height: 8),
             _BottomMenuItem(
-              icon: Icons.description_outlined,
+              icon: LucideIcons.fileText,
               label: '서비스 이용약관',
               onTap: () => context.push(AppRoutes.terms),
             ),
             _BottomMenuItem(
-              icon: Icons.privacy_tip_outlined,
+              icon: LucideIcons.shield,
               label: '개인정보처리방침',
               onTap: () => context.push(AppRoutes.privacy),
             ),
@@ -381,12 +366,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 ),
                 child: Text(
                   '회원 탈퇴',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: sub,
-                    decoration: TextDecoration.underline,
-                    decorationColor: sub,
-                  ),
+                  style: AppTextStyles.bodySm.copyWith(color: sub, decoration: TextDecoration.underline, decorationColor: sub),
                 ),
               ),
             ),
@@ -409,11 +389,11 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       );
     }
     if (_userKeyAvailable == true) {
-      return const Icon(Icons.check_circle_rounded,
-          color: Colors.green, size: 20);
+      return const Icon(LucideIcons.checkCircle,
+          color: Colors.green, size: AppIconSize.md);
     }
     if (_userKeyAvailable == false) {
-      return const Icon(Icons.cancel_rounded, color: AppColors.error, size: 20);
+      return const Icon(LucideIcons.xCircle, color: AppColors.danger, size: AppIconSize.md);
     }
     return const SizedBox.shrink();
   }
@@ -422,14 +402,14 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     if (_userKeyAvailable == true &&
         _userKeyCtrl.text.trim() != widget.profile.userKey) {
       return Text('사용 가능한 고유 이름입니다.',
-          style: const TextStyle(fontSize: 11, color: Colors.green));
+          style: AppTextStyles.bodySm.copyWith(color: Colors.green));
     }
     if (_userKeyAvailable == false) {
       return Text('이미 사용중인 고유 이름입니다.',
-          style: const TextStyle(fontSize: 11, color: AppColors.error));
+          style: AppTextStyles.bodySm.copyWith(color: AppColors.danger));
     }
     return Text('@고유이름은 프로필에 표시되는 고유 식별자입니다.',
-        style: TextStyle(fontSize: 11, color: sub));
+        style: AppTextStyles.bodySm.copyWith(color: sub));
   }
 }
 
@@ -441,7 +421,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
     );
   }
 }
@@ -460,26 +440,22 @@ class _BottomMenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.isDark ? Colors.white70 : Colors.black87;
-    return InkWell(
+    return AppTappable(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: color),
+            Icon(icon, size: AppIconSize.md, color: color),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: color),
               ),
             ),
             Icon(LucideIcons.chevronRight,
-                size: 16,
+                size: AppIconSize.sm,
                 color: context.isDark ? Colors.white38 : Colors.black38),
           ],
         ),

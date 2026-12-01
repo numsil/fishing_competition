@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,11 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../data/marketplace_model.dart';
 import '../../data/marketplace_repository.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 const _categories = ['낚시대', '릴', '루어/채비', '보팅', '기타'];
 
@@ -161,7 +167,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
     final isDark = context.isDark;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? '중고거래 수정' : '중고거래 등록')),
+      appBar: AppAppBar(title: _isEdit ? '중고거래 수정' : '중고거래 등록'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -177,23 +183,19 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
             // 사진 개수 헤더
             Row(
               children: [
-                const Icon(LucideIcons.image, size: 14, color: Colors.grey),
+                const Icon(LucideIcons.image, size: AppIconSize.sm, color: Colors.grey),
                 const SizedBox(width: 6),
                 Text(
                   '사진 ${_images.length}/$_kMaxImages',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: _images.isEmpty
+                  style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w600, color: _images.isEmpty
                         ? Colors.grey
-                        : (isDark ? Colors.white : Colors.black87),
-                  ),
+                        : (isDark ? Colors.white : Colors.black87)),
                 ),
                 if (_images.isNotEmpty) ...[
                   const SizedBox(width: 6),
                   Text(
                     '(드래그로 순서 변경 · X로 삭제 · 탭하면 크게)',
-                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                    style: AppTextStyles.bodySm.copyWith(color: Colors.grey),
                   ),
                 ],
               ],
@@ -203,22 +205,21 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
             // 사진 영역
             if (_images.isEmpty)
               // 빈 상태: 추가 버튼
-              GestureDetector(
+              AppTappable(
                 onTap: _addImages,
                 child: Container(
                   height: 116,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD)),
+                    color: isDark ? AppColors.surface1 : AppColors.lightBg,
+                    borderRadius: AppRadius.brMd,
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(LucideIcons.camera, color: Colors.grey),
                         SizedBox(height: 4),
-                        Text('사진 추가 (최대 $_kMaxImages장)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        Text('사진 추가 (최대 $_kMaxImages장)', style: AppTextStyles.bodySm.copyWith(color: Colors.grey)),
                       ],
                     ),
                   ),
@@ -246,7 +247,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                   itemBuilder: (ctx, i) {
                     // 마지막 아이템: "+ 사진 추가" 타일
                     if (i == _images.length) {
-                      return GestureDetector(
+                      return AppTappable(
                         key: const ValueKey('__add_tile__'),
                         onTap: _addImages,
                         child: Container(
@@ -254,18 +255,15 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                           height: 130,
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD),
-                            ),
+                            color: isDark ? AppColors.surface1 : AppColors.lightBg,
+                            borderRadius: AppRadius.brSm,
                           ),
-                          child: const Column(
+                          child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(LucideIcons.plus, color: Colors.grey, size: 20),
+                              Icon(LucideIcons.plus, color: Colors.grey, size: AppIconSize.md),
                               SizedBox(height: 4),
-                              Text('사진 추가', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                              Text('사진 추가', style: AppTextStyles.label.copyWith(color: Colors.grey)),
                             ],
                           ),
                         ),
@@ -275,8 +273,8 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                     // 실제 이미지 타일
                     final img = _images[i];
                     final accentColor = context.accentColor;
-                    final divColor = isDark ? const Color(0xFF333333) : const Color(0xFFDDDDDD);
-                    return GestureDetector(
+                    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
+                    return AppTappable(
                       key: ValueKey(img is NewImageFile ? img.file.path : (img as ExistingImageUrl).url),
                       onTap: () => _openFullscreen(i),
                       child: Stack(
@@ -286,14 +284,14 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                             height: 130,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.brSm,
                               border: Border.all(
                                 color: i == 0 ? accentColor : divColor,
                                 width: i == 0 ? 2 : 1,
                               ),
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: AppRadius.brXs,
                               child: img is NewImageFile
                                   ? Image.file(img.file, fit: BoxFit.cover)
                                   : CachedNetworkImage(
@@ -311,17 +309,17 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: accentColor,
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: AppRadius.brXs,
                                 ),
-                                child: const Text(
+                                child: Text(
                                   '대표',
-                                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.black),
+                                  style: AppTextStyles.label.copyWith(color: Colors.black),
                                 ),
                               ),
                             ),
                           Positioned(
                             top: 4, right: 12,
-                            child: GestureDetector(
+                            child: AppTappable(
                               onTap: () => _removeImage(i),
                               child: Container(
                                 width: 28, height: 28,
@@ -329,7 +327,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
                                   color: Colors.black.withValues(alpha: 0.6),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                                child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
                               ),
                             ),
                           ),
@@ -359,7 +357,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
               value: _category,
               decoration: InputDecoration(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                border: OutlineInputBorder(borderRadius: AppRadius.brSm),
               ),
               items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
               onChanged: (v) => setState(() => _category = v ?? '기타'),
@@ -379,6 +377,7 @@ class _MarketplaceUploadScreenState extends ConsumerState<MarketplaceUploadScree
             const SizedBox(height: 24),
 
             AppButton(
+              fullWidth: true,
               label: _isEdit ? '수정하기' : '등록하기',
               onPressed: _loading ? null : _submit,
               loading: _loading,
@@ -415,7 +414,7 @@ class _ImageFullscreen extends StatelessWidget {
           Positioned(
             top: MediaQuery.of(context).padding.top + 8,
             right: 12,
-            child: GestureDetector(
+            child: AppTappable(
               onTap: () => Navigator.of(context).pop(),
               child: Container(
                 width: 36,
@@ -424,7 +423,7 @@ class _ImageFullscreen extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.6),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+                child: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.md),
               ),
             ),
           ),
@@ -480,12 +479,12 @@ class _TradeTypeToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDark;
     final accent = context.accentColor;
-    final trackColor = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0);
+    final trackColor = isDark ? AppColors.surface1 : AppColors.lightBg;
 
     Widget seg(String v, String label) {
       final selected = v == value;
       return Expanded(
-        child: GestureDetector(
+        child: AppTappable(
           onTap: () => onChanged(v),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
@@ -493,17 +492,13 @@ class _TradeTypeToggle extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected ? accent : Colors.transparent,
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: AppRadius.brSm,
             ),
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: selected
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: selected
                     ? (isDark ? Colors.black : Colors.white)
-                    : (isDark ? Colors.white70 : Colors.black54),
-              ),
+                    : (isDark ? Colors.white70 : Colors.black54)),
             ),
           ),
         ),
@@ -514,7 +509,7 @@ class _TradeTypeToggle extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: trackColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.brMd,
       ),
       child: Row(
         children: [

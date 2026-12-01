@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -11,16 +12,21 @@ import 'package:image_picker/image_picker.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:latlong2/latlong.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/address_utils.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../auth/data/auth_repository.dart';
+import '../../data/catch_limit_options.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/widgets/app_tappable.dart';
 
 class LeagueCreateScreen extends ConsumerStatefulWidget {
   const LeagueCreateScreen({super.key, this.league});
@@ -37,6 +43,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   final _nameCtrl = TextEditingController();
   final _locationCtrl = TextEditingController();
   final _maxCtrl = TextEditingController();
+  final _teamCapCtrl = TextEditingController();
+  /// 비공개 리그 참가 비밀번호. 비워 두면 예전처럼 초대 전용이다.
+  final _joinPwCtrl = TextEditingController();
+  final _teamCapFocus = FocusNode();
   final _feeCtrl = TextEditingController();
   final _shortDescCtrl = TextEditingController();
   final _introCtrl = TextEditingController();
@@ -45,12 +55,31 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   bool _dateRangeError = false;
   final _startTimeCtrl = TextEditingController();
   final _endTimeCtrl = TextEditingController();
+  // 칸에서 손을 뗄 때 '715' 를 '07:15' 로 정리한다. 치는 동안 끼어들면
+  // 커서가 튀므로 포커스가 빠질 때만 건드린다.
+  final _startTimeFocus = FocusNode();
+  final _endTimeFocus = FocusNode();
   String _rule = '합산 길이';
-  int _catchLimit = 1; // 0=전체, 1,3,5,10, 그 외=직접입력
+  // 기본 룰이 `합산 길이` 이므로 1마리를 기본값으로 둘 수 없다 (= 최대어).
+  int _catchLimit = 3; // 0=전체, 1,3,5,10, 그 외=직접입력
+  /// 수정 모드에서 **저장된** catchLimit. 생성 모드는 null.
+  /// `합산 길이 + 1마리` 로 이미 저장된 리그는 칩을 계속 보여주기 위해 쓴다.
+  int? _storedCatchLimit;
   bool _customLimitMode = false;
   final _customLimitCtrl = TextEditingController();
   bool _isPublic = true;
   bool _allowGallery = true;
+  bool _isTeamMode = false;
+  String _teamAssignMode = 'host';
+  int _teamCapacity = 0;
+
+  /// 정원 초기값을 한 번만 5 로 세팅하기 위한 플래그.
+  ///
+  /// DB DEFAULT 는 0(무제한)이어야 한다 — 기존 리그와 일반 리그가 v1 과
+  /// 동일하게 동작해야 하기 때문이다. 하지만 팀전을 켜는 사람은 정원을
+  /// 원할 가능성이 높으므로 **처음 켜는 순간** 화면 값만 5 로 둔다.
+  /// 껐다 다시 켜면 직전 값을 유지한다.
+  bool _teamCapacityTouched = false;
 
   // 장소 좌표
   LatLng? _selectedLatLng;
@@ -85,6 +114,9 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   @override
   void initState() {
     super.initState();
+    _startTimeFocus.addListener(() => _normalizeOnBlur(_startTimeFocus, _startTimeCtrl));
+    _endTimeFocus.addListener(() => _normalizeOnBlur(_endTimeFocus, _endTimeCtrl));
+    _teamCapFocus.addListener(_normalizeTeamCapOnBlur);
     final l = widget.league;
     if (l != null) {
       _nameCtrl.text = l.title;
@@ -102,8 +134,16 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       }
       _rule = l.rule;
       _catchLimit = l.catchLimit;
+      _storedCatchLimit = l.catchLimit;
       _isPublic = l.isPublic;
       _allowGallery = l.allowGallery;
+      _isTeamMode = l.isTeamMode;
+    _teamAssignMode = l.teamAssignMode;
+    _teamCapacity = l.teamCapacity;
+    _teamCapCtrl.text = l.teamCapacity == 0 ? '' : '${l.teamCapacity}';
+    // 수정 모드는 항상 DB 값을 그대로 보여준다. 자동 5 세팅이 걸리면
+    // 무제한으로 운영 중인 리그가 저장만 눌렀을 때 정원 5 로 바뀐다.
+    _teamCapacityTouched = true;
       if (l.lat != null && l.lng != null) {
         _selectedLatLng = LatLng(l.lat!, l.lng!);
       }
@@ -122,12 +162,17 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
     _nameCtrl.dispose();
     _locationCtrl.dispose();
     _maxCtrl.dispose();
+    _teamCapCtrl.dispose();
+    _joinPwCtrl.dispose();
+    _teamCapFocus.dispose();
     _feeCtrl.dispose();
     _shortDescCtrl.dispose();
     _introCtrl.dispose();
     _etcPrizeCtrl.dispose();
     _startTimeCtrl.dispose();
     _endTimeCtrl.dispose();
+    _startTimeFocus.dispose();
+    _endTimeFocus.dispose();
     _customLimitCtrl.dispose();
     super.dispose();
   }
@@ -167,6 +212,41 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       return;
     }
 
+    // 최대 참가자는 validator 로 끝나지 않는다. Form 이 감싼 ListView 가 화면 밖
+    // 자식을 언마운트하면 그 칸은 validate() 대상에서 빠지므로, 비어 있어도
+    // formValid 가 true 로 나온다. 컨트롤러 값으로 한 번 더 막아야
+    // int.parse('') 가 FormatException 으로 터지지 않는다.
+    // 비공개 리그는 비밀번호로 들어온다. 비번이 없으면 개설자 말고는
+    // 아무도 못 들어가는 리그가 만들어진다.
+    if (!_isPublic &&
+        !_keepsExistingPassword &&
+        _joinPwCtrl.text.trim().length < kMinJoinPasswordLength) {
+      AppSnackBar.warning(context,
+          '비공개 리그는 참가 비밀번호가 필요해요. ($kMinJoinPasswordLength자 이상)');
+      return;
+    }
+
+    final maxN = int.tryParse(_maxCtrl.text.trim());
+    if (maxN == null || maxN < kMinLeagueParticipants) {
+      AppSnackBar.warning(
+          context, '최대 참가자를 $kMinLeagueParticipants명 이상 입력해주세요.');
+      await _scrollToFirstError();
+      return;
+    }
+
+    // 시각도 조용히 넘어가면 안 된다. 예전에는 읽을 수 없는 값이 00:00 으로
+    // 저장돼, 호스트는 7시로 넣은 줄 아는데 자정으로 열리는 리그가 됐다.
+    final startHm = normalizeTime(_startTimeCtrl.text);
+    final endHm = normalizeTime(_endTimeCtrl.text);
+    if (startHm == null || endHm == null) {
+      AppSnackBar.warning(context, '시작·종료 시각을 확인해주세요. (예: 715 → 07:15)');
+      await _scrollToFirstError();
+      return;
+    }
+    // 읽은 대로 칸에 되비쳐 준다 — 저장된 값과 보이는 값이 어긋나지 않게.
+    _startTimeCtrl.text = startHm;
+    _endTimeCtrl.text = endHm;
+
     setState(() => _submitting = true);
     try {
       if (_isEditMode) {
@@ -179,8 +259,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           location: _locationCtrl.text.trim().isEmpty ? '미정' : _locationCtrl.text.trim(),
           lat: _selectedLatLng?.latitude,
           lng: _selectedLatLng?.longitude,
-          startTime: _dateRange != null ? _applyTime(_dateRange!.start, _startTimeCtrl.text) : null,
-          endTime: _dateRange != null ? _applyTime(_dateRange!.end, _endTimeCtrl.text) : null,
+          startTime: _dateRange != null ? _applyTime(_dateRange!.start, startHm) : null,
+          endTime: _dateRange != null ? _applyTime(_dateRange!.end, endHm) : null,
           entryFee: int.tryParse(_feeCtrl.text.replaceAll(',', '')) ?? widget.league!.entryFee,
           maxParticipants: int.tryParse(_maxCtrl.text) ?? widget.league!.maxParticipants,
           rule: _rule,
@@ -188,10 +268,19 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           prizeInfo: _buildPrizeInfo(),
           isPublic: _isPublic,
           allowGallery: _allowGallery,
+          isTeamMode: _isTeamMode,
+          teamAssignMode: _teamAssignMode,
+          teamCapacity: _teamCapacity,
           newImageFiles: _newImageFiles,
           existingImageUrls: _existingImageUrls,
           hostId: widget.league!.hostId,
         );
+        // 비워 두면 건드리지 않는다 — 수정 때마다 비번이 풀리면 곤란하다.
+        // 지우고 싶으면 공개 리그로 바꾸거나 아래 '비밀번호 해제' 를 쓴다.
+        if (_joinPwCtrl.text.trim().isNotEmpty) {
+          await ref.read(leagueRepositoryProvider).setJoinPassword(
+              widget.league!.id, _joinPwCtrl.text.trim());
+        }
         ref.invalidate(leagueDetailProvider(widget.league!.id));
         ref.invalidate(leaguesProvider);
         if (mounted) {
@@ -205,7 +294,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     AppSnackBar.warning(context, '로그인이 필요합니다.');
           return;
         }
-        await ref.read(leagueRepositoryProvider).createLeague(
+        final newId = await ref.read(leagueRepositoryProvider).createLeague(
           hostId: user.id,
           title: _nameCtrl.text.trim(),
           description: _introCtrl.text.trim().isEmpty ? null : _introCtrl.text.trim(),
@@ -213,18 +302,26 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           location: _locationCtrl.text.trim().isEmpty ? '미정' : _locationCtrl.text.trim(),
           lat: _selectedLatLng?.latitude,
           lng: _selectedLatLng?.longitude,
-          startTime: _dateRange != null ? _applyTime(_dateRange!.start, _startTimeCtrl.text) : null,
-          endTime: _dateRange != null ? _applyTime(_dateRange!.end, _endTimeCtrl.text) : null,
+          startTime: _dateRange != null ? _applyTime(_dateRange!.start, startHm) : null,
+          endTime: _dateRange != null ? _applyTime(_dateRange!.end, endHm) : null,
           entryFee: int.tryParse(_feeCtrl.text.replaceAll(',', '')) ?? 0,
-          maxParticipants: int.parse(_maxCtrl.text),
+          maxParticipants: maxN,
           fishTypes: '배스',
           rule: _rule,
           catchLimit: _catchLimit,
           prizeInfo: _buildPrizeInfo(),
           isPublic: _isPublic,
           allowGallery: _allowGallery,
+          isTeamMode: _isTeamMode,
+          teamAssignMode: _teamAssignMode,
+          teamCapacity: _teamCapacity,
           introImageFiles: _newImageFiles,
         );
+        if (!_isPublic && _joinPwCtrl.text.trim().isNotEmpty) {
+          await ref
+              .read(leagueRepositoryProvider)
+              .setJoinPassword(newId, _joinPwCtrl.text.trim());
+        }
         ref.invalidate(leaguesProvider);
         if (mounted) context.pop();
       }
@@ -252,22 +349,17 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   // ── catch_limit 칩 ──
   Widget _buildLimitChip(int limit, String label, Color accent, Color divColor, Color sub, bool isDark) {
     final sel = !_customLimitMode && _catchLimit == limit;
-    return GestureDetector(
+    return AppTappable(
       onTap: _isEnded ? null : () => setState(() { _catchLimit = limit; _customLimitMode = false; }),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: sel ? context.accentColor : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: sel ? context.accentColor : divColor),
+          color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
+          borderRadius: AppRadius.brLg,
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
-            color: sel ? (isDark ? Colors.black : Colors.white) : sub,
-          ),
+          style: AppTextStyles.bodySm.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w400, color: sel ? (isDark ? Colors.black : Colors.white) : sub),
         ),
       ),
     );
@@ -288,14 +380,63 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
     return lines.isEmpty ? null : lines.join('\n');
   }
 
+  /// 칸을 떠날 때 '715' → '07:15' 로 정리하고, 다시 들어오면 '0715' 로
+  /// 되돌린다. 포맷터가 숫자만 남기므로, 콜론이 박힌 채로 고치려 들면
+  /// 타이핑이 한 글자씩 먹힌다.
+  ///
+  /// 이미 걸린 비밀번호를 그대로 두는 상황인가.
+  ///
+  /// 수정 화면에서 리그 이름만 고쳤는데 비번이 풀리면 곤란하다. 비워 두면
+  /// 건드리지 않고, 새로 치면 그때 바꾼다.
+  bool get _keepsExistingPassword =>
+      _isEditMode && (widget.league?.hasJoinPassword ?? false);
+
+  /// 팀당 정원을 한 값으로 맞춘다. +/- 버튼과 입력칸이 같은 숫자를 본다.
+  void _setTeamCapacity(int v) {
+    final n = v < 0 ? 0 : (v > kMaxTeamCapacity ? kMaxTeamCapacity : v);
+    setState(() {
+      _teamCapacity = n;
+      _teamCapacityTouched = true;
+    });
+    final text = n == 0 ? '' : '$n';
+    if (_teamCapCtrl.text != text) _teamCapCtrl.text = text;
+  }
+
+  /// 칸에서 손을 뗄 때 글자를 실제 저장될 값으로 되돌린다.
+  ///
+  /// 두 자리까지 칠 수 있어 99 를 넣을 수 있는데 저장되는 값은 50 이다.
+  /// 화면에 99 가 남아 있으면 무엇이 저장됐는지 알 수 없다. 빈 칸은
+  /// 그대로 둔다 — 힌트가 '무제한' 이라 뜻이 보인다.
+  void _normalizeTeamCapOnBlur() {
+    if (_teamCapFocus.hasFocus) return;
+    final text = _teamCapacity == 0 ? '' : '$_teamCapacity';
+    if (_teamCapCtrl.text != text) _teamCapCtrl.text = text;
+  }
+
+  /// 읽을 수 없는 값은 건드리지 않고 그대로 둔다 — 지우면 뭘 잘못 쳤는지
+  /// 알 수 없다. 막는 것은 제출 시점의 검증이 맡는다.
+  void _normalizeOnBlur(FocusNode node, TextEditingController ctrl) {
+    if (node.hasFocus) {
+      final digits = ctrl.text.replaceAll(RegExp(r'[^0-9]'), '');
+      if (digits != ctrl.text) {
+        ctrl.value = TextEditingValue(
+          text: digits,
+          selection: TextSelection.collapsed(offset: digits.length),
+        );
+      }
+      return;
+    }
+    final hm = normalizeTime(ctrl.text);
+    if (hm != null && hm != ctrl.text) ctrl.text = hm;
+  }
+
   // ── 날짜+시간 조합 ──
+  //
+  // timeText 는 normalizeTime 을 통과한 'HH:mm' 이다.
   DateTime _applyTime(DateTime date, String timeText) {
-    final parts = timeText.trim().split(':');
-    if (parts.length != 2) return date;
-    final hour = int.tryParse(parts[0]);
-    final minute = int.tryParse(parts[1]);
-    if (hour == null || minute == null || hour > 23 || minute > 59) return date;
-    return DateTime(date.year, date.month, date.day, hour, minute);
+    final parts = timeText.split(':');
+    return DateTime(date.year, date.month, date.day,
+        int.parse(parts[0]), int.parse(parts[1]));
   }
 
   // ── 날짜 선택 ──
@@ -332,7 +473,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       builder: (_) => StatefulBuilder(
         builder: (ctx, setS) => Dialog(
           insetPadding: const EdgeInsets.all(16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
           child: SizedBox(
             width: double.infinity,
             height: 480,
@@ -343,11 +484,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
                   child: Row(
                     children: [
-                      const Text('장소 선택', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text('장소 선택', style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700)),
                       const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close_rounded, size: 22),
+                        icon: const Icon(LucideIcons.x, size: AppIconSize.lg),
                         padding: EdgeInsets.zero,
                       ),
                     ],
@@ -357,7 +498,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 // 지도
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(0)),
+                    borderRadius: BorderRadius.zero,
                     child: Stack(
                       children: [
                         FlutterMap(
@@ -378,7 +519,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                   point: pinned,
                                   width: 40,
                                   height: 40,
-                                  child: Icon(Icons.location_pin, color: context.accentColor, size: 40),
+                                  child: Icon(LucideIcons.mapPin, color: context.accentColor, size: 40),
                                 ),
                               ],
                             ),
@@ -392,10 +533,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: AppRadius.brLg,
                               ),
-                              child: const Text('지도를 탭하여 위치를 선택하세요',
-                                  style: TextStyle(color: Colors.white, fontSize: 12)),
+                              child: Text('지도를 탭하여 위치를 선택하세요',
+                                  style: AppTextStyles.bodySm.copyWith(color: Colors.white)),
                             ),
                           ),
                         ),
@@ -407,11 +548,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: AppRadius.brLg,
                               ),
                               child: Text(
                                 '${pinned.latitude.toStringAsFixed(4)}, ${pinned.longitude.toStringAsFixed(4)}',
-                                style: TextStyle(color: context.accentColor, fontSize: 12, fontWeight: FontWeight.w700),
+                                style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w700),
                               ),
                             ),
                           ),
@@ -495,7 +636,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
 
   // ── 소개 이미지 팝업 ──
   Future<void> _openImagePopup() async {
-    final divColor = context.isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     await showDialog(
       context: context,
@@ -504,7 +645,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           final totalCount = _existingImageUrls.length + _newImageFiles.length;
           return Dialog(
             insetPadding: const EdgeInsets.all(20),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -513,11 +654,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 children: [
                   Row(
                     children: [
-                      const Text('이미지 추가', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text('이미지 추가', style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700)),
                       const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
-                        icon: const Icon(Icons.close_rounded, size: 22),
+                        icon: const Icon(LucideIcons.x, size: AppIconSize.lg),
                         padding: EdgeInsets.zero,
                       ),
                     ],
@@ -537,7 +678,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                 width: 80, height: 80,
                                 margin: const EdgeInsets.only(right: 8),
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: AppRadius.brSm,
                                   border: Border.all(color: divColor),
                                   image: DecorationImage(
                                     image: CachedNetworkImageProvider(e.value),
@@ -547,7 +688,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               ),
                               Positioned(
                                 top: 2, right: 10,
-                                child: GestureDetector(
+                                child: AppTappable(
                                   onTap: () => setS(() {
                                     setState(() => _existingImageUrls.removeAt(e.key));
                                   }),
@@ -557,7 +698,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       color: Colors.black54,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(Icons.close, size: 13, color: Colors.white),
+                                    child: const Icon(LucideIcons.x, size: AppIconSize.xs, color: Colors.white),
                                   ),
                                 ),
                               ),
@@ -570,7 +711,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                 width: 80, height: 80,
                                 margin: const EdgeInsets.only(right: 8),
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: AppRadius.brSm,
                                   border: Border.all(color: context.accentColor.withValues(alpha: 0.4)),
                                   image: DecorationImage(
                                     image: FileImage(File(e.value.path)),
@@ -580,7 +721,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               ),
                               Positioned(
                                 top: 2, right: 10,
-                                child: GestureDetector(
+                                child: AppTappable(
                                   onTap: () => setS(() {
                                     setState(() => _newImageFiles.removeAt(e.key));
                                   }),
@@ -590,7 +731,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                       color: Colors.black54,
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(Icons.close, size: 13, color: Colors.white),
+                                    child: const Icon(LucideIcons.x, size: AppIconSize.xs, color: Colors.white),
                                   ),
                                 ),
                               ),
@@ -606,7 +747,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     children: [
                       Expanded(
                         child: _ImgBtn(
-                          icon: Icons.camera_alt_outlined,
+                          icon: LucideIcons.camera,
                           label: '카메라',
                           accent: context.accentColor,
                           isDark: context.isDark,
@@ -616,7 +757,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _ImgBtn(
-                          icon: Icons.photo_library_outlined,
+                          icon: LucideIcons.folderOpen,
                           label: '갤러리 (복수)',
                           accent: context.accentColor,
                           isDark: context.isDark,
@@ -627,6 +768,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   ),
                   const SizedBox(height: 16),
                   AppButton(
+                    fullWidth: true,
                     label: '완료 ($totalCount장)',
                     onPressed: () => Navigator.pop(ctx),
                   ),
@@ -641,43 +783,21 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = context.isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
     final dateText = _dateRange == null
         ? null
         : '${_dateRange!.start.year}.${_dateRange!.start.month.toString().padLeft(2, '0')}.${_dateRange!.start.day.toString().padLeft(2, '0')}  ~  ${_dateRange!.end.year}.${_dateRange!.end.month.toString().padLeft(2, '0')}.${_dateRange!.end.day.toString().padLeft(2, '0')}';
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _isEditMode ? '리그 수정' : '리그 개설',
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
-        ),
-        leading: IconButton(
-          icon: const Icon(LucideIcons.chevronLeft, size: 24),
-          onPressed: () => context.pop(),
-        ),
+      appBar: AppAppBar(
+        title: _isEditMode ? '리그 수정' : '리그 개설',
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: ElevatedButton(
-              onPressed: _submitting ? null : _submit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.accentColor,
-                foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                elevation: 0,
-              ),
-              child: _submitting
-                  ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-                  : Text(
-                      _isEditMode ? '저장' : '개설',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
-                    ),
-            ),
+          AppButton(
+            label: _isEditMode ? '저장' : '개설',
+            size: AppButtonSize.sm,
+            loading: _submitting,
+            onPressed: _submitting ? null : _submit,
           ),
         ],
       ),
@@ -694,16 +814,15 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.orange.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.orange.withValues(alpha: 0.4)),
+                  borderRadius: AppRadius.brSm,
                 ),
                 child: Row(children: [
-                  const Icon(Icons.lock_outline_rounded, size: 16, color: Colors.orange),
+                  const Icon(LucideIcons.lock, size: AppIconSize.sm, color: Colors.orange),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       '종료된 리그입니다. 간단소개와 대회소개만 수정할 수 있습니다.',
-                      style: TextStyle(fontSize: 12, color: Colors.orange),
+                      style: AppTextStyles.bodySm.copyWith(color: Colors.orange),
                     ),
                   ),
                 ]),
@@ -720,30 +839,30 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   labelText: '대회명',
                   labelStyle: TextStyle(color: context.accentColor, fontWeight: FontWeight.w600),
                   hintText: '예) 2026 충주호 배스 오픈',
-                  hintStyle: TextStyle(color: sub, fontSize: 14),
+                  hintStyle: AppTextStyles.body.copyWith(color: sub),
                   floatingLabelBehavior: FloatingLabelBehavior.always,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                     borderSide: BorderSide(color: divColor),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                     borderSide: BorderSide(color: context.accentColor),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.brMd,
                     borderSide: BorderSide(color: context.accentColor, width: 2),
                   ),
                   errorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppColors.error),
+                    borderRadius: AppRadius.brMd,
+                    borderSide: BorderSide(color: AppColors.danger),
                   ),
                   focusedErrorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: AppColors.error, width: 2),
+                    borderRadius: AppRadius.brMd,
+                    borderSide: BorderSide(color: AppColors.danger, width: 2),
                   ),
                   filled: true,
-                  fillColor: context.isDark ? const Color(0xFF111111) : Colors.white,
+                  fillColor: context.isDark ? AppColors.bg : AppColors.lightSurface,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 ),
                 validator: (v) => v?.isEmpty == true ? '대회명을 입력해주세요' : null,
@@ -761,52 +880,46 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                GestureDetector(
-                onTap: _isEnded ? null : _pickDateRange,
-                child: Container(
+                AppTappable(
+                  onTap: _isEnded ? null : _pickDateRange,
+                  child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                   decoration: BoxDecoration(
-                    color: context.isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF8F8F8),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _dateRangeError
-                          ? AppColors.error
-                          : _dateRange != null ? context.accentColor : divColor,
-                    ),
+                    // 오류는 배경 틴트 한 겹으로만 알린다 — 빨간 테두리 금지
+                    color: _dateRangeError
+                        ? AppColors.danger.withValues(alpha: 0.12)
+                        : (context.isDark ? AppColors.surface1 : AppColors.lightBg),
+                    borderRadius: AppRadius.brMd,
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_month_rounded,
-                          color: _dateRange != null ? context.accentColor : sub, size: 20),
+                      Icon(LucideIcons.calendarDays,
+                          color: _dateRange != null ? context.accentColor : sub, size: AppIconSize.md),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           dateText ?? '날짜 범위를 선택하세요',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: _dateRange != null
+                          style: AppTextStyles.body.copyWith(color: _dateRange != null
                                 ? (context.isDark ? Colors.white : Colors.black)
-                                : sub,
-                            fontWeight: _dateRange != null ? FontWeight.w600 : FontWeight.w400,
-                          ),
+                                : sub, fontWeight: _dateRange != null ? FontWeight.w600 : FontWeight.w400),
                         ),
                       ),
                       if (_dateRange != null)
-                        GestureDetector(
+                        AppTappable(
                           onTap: () => setState(() => _dateRange = null),
-                          child: Icon(Icons.close_rounded, size: 16, color: sub),
+                          child: Icon(LucideIcons.x, size: AppIconSize.sm, color: sub),
                         ),
                     ],
                   ),
                 ),
-              ),
+                ),
                 if (_dateRangeError)
                   Padding(
                     padding: const EdgeInsets.only(top: 6, left: 4),
                     child: Text(
                       '일정을 선택해주세요',
-                      style: TextStyle(fontSize: 12, color: AppColors.error),
+                      style: AppTextStyles.bodySm.copyWith(color: AppColors.danger),
                     ),
                   ),
                 const SizedBox(height: 10),
@@ -815,17 +928,18 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     Expanded(
                       child: TextField(
                         controller: _startTimeCtrl,
+                        focusNode: _startTimeFocus,
                         readOnly: _isEnded,
                         keyboardType: TextInputType.number,
                         inputFormatters: [_TimeInputFormatter()],
                         maxLength: 5,
                         decoration: InputDecoration(
                           hintText: '09:00',
-                          hintStyle: TextStyle(color: sub, fontSize: 13),
+                          hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                           counterText: '',
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(left: 12, right: 8),
-                            child: Icon(LucideIcons.clock, size: 14, color: sub),
+                            child: Icon(LucideIcons.clock, size: AppIconSize.sm, color: sub),
                           ),
                           prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -834,22 +948,23 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Text('~', style: TextStyle(color: sub, fontSize: 14)),
+                      child: Text('~', style: AppTextStyles.body.copyWith(color: sub)),
                     ),
                     Expanded(
                       child: TextField(
                         controller: _endTimeCtrl,
+                        focusNode: _endTimeFocus,
                         readOnly: _isEnded,
                         keyboardType: TextInputType.number,
                         inputFormatters: [_TimeInputFormatter()],
                         maxLength: 5,
                         decoration: InputDecoration(
                           hintText: '18:00',
-                          hintStyle: TextStyle(color: sub, fontSize: 13),
+                          hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                           counterText: '',
                           prefixIcon: Padding(
                             padding: const EdgeInsets.only(left: 12, right: 8),
-                            child: Icon(LucideIcons.clock, size: 14, color: sub),
+                            child: Icon(LucideIcons.clock, size: AppIconSize.sm, color: sub),
                           ),
                           prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
                           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -881,7 +996,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       hintText: '지도에서 선택하거나 직접 입력',
                       suffixIcon: _isEnded ? null : IconButton(
                         onPressed: _openMapPicker,
-                        icon: Icon(Icons.map_outlined, color: context.accentColor, size: 22),
+                        icon: Icon(LucideIcons.map, color: context.accentColor, size: AppIconSize.lg),
                         tooltip: '지도에서 선택',
                       ),
                     ),
@@ -889,10 +1004,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   ),
                   if (_selectedLatLng != null) ...[
                     const SizedBox(height: 10),
-                    GestureDetector(
+                    AppTappable(
                       onTap: _openMapPicker,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppRadius.brMd,
                         child: SizedBox(
                           height: 140,
                           child: FlutterMap(
@@ -914,7 +1029,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                     point: _selectedLatLng!,
                                     width: 36,
                                     height: 36,
-                                    child: Icon(Icons.location_pin, color: context.accentColor, size: 36),
+                                    child: Icon(LucideIcons.mapPin, color: context.accentColor, size: 36),
                                   ),
                                 ],
                               ),
@@ -942,28 +1057,24 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     spacing: 8, runSpacing: 8,
                     children: _rules.map((rule) {
                       final sel = _rule == rule;
-                      return GestureDetector(
+                      return AppTappable(
                         onTap: _isEnded ? null : () => setState(() {
                           _rule = rule;
-                          // 마릿수는 catchLimit 의미 없음, 최대어는 항상 1마리
-                          if (rule == '마릿수') { _catchLimit = 0; _customLimitMode = false; }
-                          else if (rule == '최대어') { _catchLimit = 1; _customLimitMode = false; }
-                          else if (_catchLimit == 0) _catchLimit = 1;
+                          _catchLimit = catchLimitAfterRuleChange(
+                              rule: rule, current: _catchLimit);
+                          if (rule == '마릿수' || rule == '최대어') {
+                            _customLimitMode = false;
+                          }
                         }),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: sel ? context.accentColor : Colors.transparent,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: sel ? context.accentColor : divColor),
+                            color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
+                            borderRadius: AppRadius.brLg,
                           ),
                           child: Text(
                             rule,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
-                              color: sel ? (context.isDark ? Colors.black : Colors.white) : sub,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: sel ? FontWeight.w700 : FontWeight.w400, color: sel ? (context.isDark ? Colors.black : Colors.white) : sub),
                           ),
                         ),
                       );
@@ -974,17 +1085,20 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   if (_rule != '마릿수' && _rule != '최대어') ...[
                     const SizedBox(height: 14),
                     Text('몇 마리 기준으로 점수를 계산하나요?',
-                        style: TextStyle(fontSize: 12, color: sub)),
+                        style: AppTextStyles.bodySm.copyWith(color: sub)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8, runSpacing: 8,
                       children: [
-                        _buildLimitChip(1, '1마리', context.accentColor, divColor, sub, context.isDark),
+                        // `합산 길이 + 1마리` 는 `최대어` 와 같은 규칙이라 숨긴다.
+                        if (showSingleCatchChip(
+                            rule: _rule, storedLimit: _storedCatchLimit))
+                          _buildLimitChip(1, '1마리', context.accentColor, divColor, sub, context.isDark),
                         _buildLimitChip(3, '3마리', context.accentColor, divColor, sub, context.isDark),
                         _buildLimitChip(5, '5마리', context.accentColor, divColor, sub, context.isDark),
                         _buildLimitChip(0, '전체', context.accentColor, divColor, sub, context.isDark),
                         // 직접 입력 칩
-                        GestureDetector(
+                        AppTappable(
                           onTap: _isEnded ? null : () => setState(() {
                             _customLimitMode = true;
                             _customLimitCtrl.clear();
@@ -992,17 +1106,12 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                             decoration: BoxDecoration(
-                              color: _customLimitMode ? context.accentColor : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: _customLimitMode ? context.accentColor : divColor),
+                              color: _customLimitMode ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
+                              borderRadius: AppRadius.brLg,
                             ),
                             child: Text(
                               _customLimitMode ? '${_catchLimit}마리' : '직접 입력',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: _customLimitMode ? FontWeight.w700 : FontWeight.w400,
-                                color: _customLimitMode ? (context.isDark ? Colors.black : Colors.white) : sub,
-                              ),
+                              style: AppTextStyles.bodySm.copyWith(fontWeight: _customLimitMode ? FontWeight.w700 : FontWeight.w400, color: _customLimitMode ? (context.isDark ? Colors.black : Colors.white) : sub),
                             ),
                           ),
                         ),
@@ -1018,23 +1127,27 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                               autofocus: true,
                               keyboardType: TextInputType.number,
                               decoration: InputDecoration(
-                                hintText: '마릿수 입력 (예: 7)',
-                                hintStyle: TextStyle(fontSize: 13, color: sub),
+                                hintText:
+                                    '${minCatchLimit(rule: _rule)}마리 이상 입력 (예: 7)',
+                                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: AppRadius.brSm,
                                   borderSide: BorderSide(color: divColor),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: AppRadius.brSm,
                                   borderSide: BorderSide(color: context.accentColor),
                                 ),
                                 suffixText: '마리',
                               ),
-                              style: const TextStyle(fontSize: 13),
+                              style: AppTextStyles.bodySm,
                               onChanged: (v) {
                                 final n = int.tryParse(v);
-                                if (n != null && n > 0) setState(() => _catchLimit = n);
+                                // 합산 길이는 1마리를 받지 않는다 (= 최대어).
+                                if (n != null && n >= minCatchLimit(rule: _rule)) {
+                                  setState(() => _catchLimit = n);
+                                }
                               },
                             ),
                           ),
@@ -1047,20 +1160,184 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: context.accentColor.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: context.accentColor.withValues(alpha: 0.3)),
+                        borderRadius: AppRadius.brSm,
                       ),
                       child: Row(children: [
-                        Icon(Icons.info_outline_rounded, size: 14, color: context.accentColor),
+                        Icon(LucideIcons.info, size: AppIconSize.sm, color: context.accentColor),
                         const SizedBox(width: 6),
                         Text(
                           _rulePreview,
-                          style: TextStyle(fontSize: 12, color: context.accentColor, fontWeight: FontWeight.w600),
+                          style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w600),
                         ),
                       ]),
                     ),
                   ],
                 ],
+              ),
+            ),
+
+            // ── 팀전 ──
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: AppCard(
+                padding: EdgeInsets.zero,
+                radius: 12,
+                borderColor: _isTeamMode
+                    ? context.accentColor.withValues(alpha: 0.4)
+                    : divColor,
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      title: Row(children: [
+                        const Text('팀전으로 진행',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: context.accentColor,
+                            borderRadius: AppRadius.brXs,
+                          ),
+                          child: Text('NEW',
+                              style: AppTextStyles.label.copyWith(color: context.isDark ? Colors.black : Colors.white)),
+                        ),
+                      ]),
+                      subtitle: Text(
+                        _isTeamMode
+                            ? '팀원 각자의 점수를 합산해 팀 순위를 매깁니다'
+                            : '지금처럼 개인전으로 진행합니다',
+                        style: AppTextStyles.bodySm.copyWith(color: sub),
+                      ),
+                      value: _isTeamMode,
+                      // ignore: deprecated_member_use
+                      activeColor: context.accentColor,
+                      onChanged: _isEnded
+                          ? null
+                          : (v) => setState(() {
+                                _isTeamMode = v;
+                                if (v && !_teamCapacityTouched) {
+                                  _teamCapacity = 5;
+                                  _teamCapCtrl.text = '5';
+                                  _teamCapacityTouched = true;
+                                }
+                              }),
+                    ),
+                    if (_isTeamMode) ...[
+                      const Divider(height: 1),
+
+                      // 팀 선택 방식
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('팀 선택 방식', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 10),
+                            Row(children: [
+                              Expanded(
+                                child: _AssignModeChip(
+                                  label: '호스트가\n배정',
+                                  selected: _teamAssignMode == 'host',
+                                  onTap: _isEnded
+                                      ? null
+                                      : () => setState(
+                                          () => _teamAssignMode = 'host'),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: _AssignModeChip(
+                                  label: '참가자가\n선택',
+                                  selected: _teamAssignMode == 'self',
+                                  onTap: _isEnded
+                                      ? null
+                                      : () => setState(
+                                          () => _teamAssignMode = 'self'),
+                                ),
+                              ),
+                            ]),
+                          ],
+                        ),
+                      ),
+
+                      // 팀당 정원
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        child: Row(children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('팀당 정원', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 3),
+                                Text('0이면 무제한',
+                                    style: AppTextStyles.bodySm
+                                        .copyWith(color: sub)),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: (_isEnded || _teamCapacity <= 0)
+                                ? null
+                                : () => _setTeamCapacity(_teamCapacity - 1),
+                            icon: const Icon(LucideIcons.minus, size: AppIconSize.md),
+                            tooltip: '정원 줄이기',
+                          ),
+                          // 버튼만 두면 20명을 맞추는 데 스무 번을 눌러야
+                          // 한다. 직접 쳐 넣을 수 있게 입력칸으로 바꿨다.
+                          SizedBox(
+                            width: 92,
+                            child: AppTextField(
+                              controller: _teamCapCtrl,
+                              focusNode: _teamCapFocus,
+                              enabled: !_isEnded,
+                              hint: '무제한',
+                              textAlign: TextAlign.center,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(2),
+                              ],
+                              onChanged: (v) => setState(() {
+                                _teamCapacity = normalizeTeamCapacity(v);
+                                _teamCapacityTouched = true;
+                              }),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: (_isEnded ||
+                                    _teamCapacity >= kMaxTeamCapacity)
+                                ? null
+                                : () => _setTeamCapacity(_teamCapacity + 1),
+                            icon: const Icon(LucideIcons.plus, size: AppIconSize.md),
+                            tooltip: '정원 늘리기',
+                          ),
+                        ]),
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Icon(LucideIcons.info,
+                              size: AppIconSize.sm, color: context.accentColor),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _teamAssignMode == 'self'
+                                  ? '참가자가 직접 팀을 고릅니다. 호스트도 계속 배정할 수 있습니다.\n'
+                                      '점수 규칙은 위에서 고른 그대로이고, 팀은 개설 후 리그 관리에서 만듭니다.'
+                                  : '호스트만 팀을 바꿀 수 있습니다. 자동 셔플로 한 번에 배정할 수 있습니다.\n'
+                                      '점수 규칙은 위에서 고른 그대로이고, 팀은 개설 후 리그 관리에서 만듭니다.',
+                              style: AppTextStyles.bodySm
+                                  .copyWith(height: 1.6, color: sub),
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
 
@@ -1082,9 +1359,14 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         decoration: const InputDecoration(hintText: '0', suffixText: '명'),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return '참가 인원을 입력해주세요';
+                          if (v == null || v.trim().isEmpty) {
+                            return '참가 인원을 입력해주세요';
+                          }
                           final n = int.tryParse(v);
-                          if (n == null || n < 1) return '1명 이상 입력해주세요';
+                          // 혼자 하는 리그는 없다. 겨룰 상대가 있어야 한다.
+                          if (n == null || n < kMinLeagueParticipants) {
+                            return '$kMinLeagueParticipants명 이상 입력해주세요';
+                          }
                           return null;
                         },
                       ),
@@ -1120,23 +1402,18 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   Row(
                     children: ['상금', '상품', '기타'].map((t) {
                       final sel = _prizeType == t;
-                      return GestureDetector(
+                      return AppTappable(
                         onTap: () => setState(() => _prizeType = t),
                         child: Container(
                           margin: const EdgeInsets.only(right: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                           decoration: BoxDecoration(
-                            color: sel ? context.accentColor : Colors.transparent,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: sel ? context.accentColor : divColor),
+                            color: sel ? context.accentColor : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
+                            borderRadius: AppRadius.brLg,
                           ),
                           child: Text(
                             t,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: sel ? (context.isDark ? Colors.black : Colors.white) : sub,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: sel ? (context.isDark ? Colors.black : Colors.white) : sub),
                           ),
                         ),
                       );
@@ -1154,15 +1431,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             width: 36,
                             child: Text(
                               e.value.rank,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: e.key == 0
+                              style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: e.key == 0
                                     ? AppColors.gold
                                     : e.key == 1
                                         ? AppColors.silver
-                                        : AppColors.bronze,
-                              ),
+                                        : AppColors.bronze),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -1170,7 +1443,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             child: TextField(
                               keyboardType: TextInputType.number,
                               inputFormatters: [_ThousandsFormatter()],
-                              style: const TextStyle(fontSize: 14),
+                              style: AppTextStyles.body,
                               decoration: const InputDecoration(
                                 hintText: '0',
                                 suffixText: '원',
@@ -1182,14 +1455,14 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           ),
                           if (_prizes.length > 1) ...[
                             const SizedBox(width: 4),
-                            GestureDetector(
+                            AppTappable(
                               onTap: _isEnded ? null : () => setState(() {
                                 _prizes.removeAt(e.key);
                                 for (var i = 0; i < _prizes.length; i++) {
                                   _prizes[i].rank = '${i + 1}위';
                                 }
                               }),
-                              child: Icon(Icons.remove_circle_outline, size: 20, color: _isEnded ? Colors.grey : Colors.red),
+                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? Colors.grey : Colors.red),
                             ),
                           ],
                         ],
@@ -1200,8 +1473,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       onPressed: _isEnded ? null : () => setState(() => _prizes.add(
                         _PrizeItem(rank: '${_prizes.length + 1}위', value: ''),
                       )),
-                      icon: Icon(Icons.add_circle_outline, size: 18, color: context.accentColor),
-                      label: Text('순위 추가', style: TextStyle(color: context.accentColor, fontSize: 13)),
+                      icon: Icon(LucideIcons.plusCircle, size: AppIconSize.md, color: context.accentColor),
+                      label: Text('순위 추가', style: AppTextStyles.bodySm.copyWith(color: context.accentColor)),
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     ),
                   ],
@@ -1215,22 +1488,18 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           SizedBox(
                             width: 36,
                             child: Text(e.value.rank,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: e.key == 0
+                                style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: e.key == 0
                                       ? AppColors.gold
                                       : e.key == 1
                                           ? AppColors.silver
                                           : e.key == 2
                                               ? AppColors.bronze
-                                              : sub,
-                                )),
+                                              : sub)),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
-                              style: const TextStyle(fontSize: 14),
+                              style: AppTextStyles.body,
                               decoration: const InputDecoration(
                                 hintText: '예) 낚시 릴 세트, 루어 박스',
                                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1241,14 +1510,14 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           ),
                           if (_prizes.length > 1) ...[
                             const SizedBox(width: 4),
-                            GestureDetector(
+                            AppTappable(
                               onTap: _isEnded ? null : () => setState(() {
                                 _prizes.removeAt(e.key);
                                 for (var i = 0; i < _prizes.length; i++) {
                                   _prizes[i].rank = '${i + 1}위';
                                 }
                               }),
-                              child: Icon(Icons.remove_circle_outline, size: 20, color: _isEnded ? Colors.grey : Colors.red),
+                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? Colors.grey : Colors.red),
                             ),
                           ],
                         ],
@@ -1258,8 +1527,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       onPressed: _isEnded ? null : () => setState(() => _prizes.add(
                         _PrizeItem(rank: '${_prizes.length + 1}위', value: ''),
                       )),
-                      icon: Icon(Icons.add_circle_outline, size: 18, color: context.accentColor),
-                      label: Text('순위 추가', style: TextStyle(color: context.accentColor, fontSize: 13)),
+                      icon: Icon(LucideIcons.plusCircle, size: AppIconSize.md, color: context.accentColor),
+                      label: Text('순위 추가', style: AppTextStyles.bodySm.copyWith(color: context.accentColor)),
                       style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     ),
                   ],
@@ -1269,7 +1538,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     TextField(
                       controller: _etcPrizeCtrl,
                       maxLines: 3,
-                      style: const TextStyle(fontSize: 14),
+                      style: AppTextStyles.body,
                       decoration: const InputDecoration(
                         hintText: '시상 내용을 자유롭게 입력하세요\n예) 참가자 전원 기념품 증정',
                         alignLabelWithHint: true,
@@ -1307,29 +1576,24 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   ),
                   const SizedBox(height: 12),
                   // 이미지 추가 버튼
-                  GestureDetector(
+                  AppTappable(
                     onTap: _openImagePopup,
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
-                        color: context.isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: divColor),
+                        color: context.isDark ? AppColors.surface1 : AppColors.lightBg,
+                        borderRadius: AppRadius.brSm,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.add_photo_alternate_outlined, size: 20, color: context.accentColor),
+                          Icon(LucideIcons.imagePlus, size: AppIconSize.md, color: context.accentColor),
                           const SizedBox(width: 8),
                           Text(
                             _totalImageCount == 0
                                 ? '소개 이미지 추가'
                                 : '이미지 $_totalImageCount장 추가됨',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: _totalImageCount == 0 ? sub : context.accentColor,
-                              fontWeight: _totalImageCount == 0 ? FontWeight.w400 : FontWeight.w700,
-                            ),
+                            style: AppTextStyles.bodySm.copyWith(color: _totalImageCount == 0 ? sub : context.accentColor, fontWeight: _totalImageCount == 0 ? FontWeight.w400 : FontWeight.w700),
                           ),
                         ],
                       ),
@@ -1347,7 +1611,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             width: 80, height: 80,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.brSm,
                               border: Border.all(color: divColor),
                               image: DecorationImage(
                                 image: CachedNetworkImageProvider(url),
@@ -1359,7 +1623,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                             width: 80, height: 80,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.brSm,
                               border: Border.all(color: context.accentColor.withValues(alpha: 0.4)),
                               image: DecorationImage(
                                 image: FileImage(File(f.path)),
@@ -1391,15 +1655,37 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
-                      _isPublic ? '누구나 참가 신청 가능' : '초대 링크로만 참가 가능',
-                      style: TextStyle(fontSize: 12, color: sub),
+                      _isPublic
+                          ? '누구나 참가 신청 가능'
+                          : '비밀번호를 아는 사람만 참가',
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                     value: _isPublic,
                     // ignore: deprecated_member_use
                     activeColor: context.accentColor,
                     onChanged: _isEnded ? null : (v) => setState(() => _isPublic = v),
                   ),
-                  Divider(height: 1, color: divColor),
+                  // 비공개 리그는 비번방이다. 비밀번호가 있어야 개설된다.
+                  if (!_isPublic) ...[
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                      child: AppTextField(
+                        controller: _joinPwCtrl,
+                        enabled: !_isEnded,
+                        label: _keepsExistingPassword
+                            ? '참가 비밀번호'
+                            : '참가 비밀번호 (필수)',
+                        hint: _keepsExistingPassword
+                            ? '설정됨 — 바꾸려면 새 비밀번호 입력'
+                            : '예: 1234',
+                        maxLength: 20,
+                        helperText:
+                            '이 비밀번호를 아는 사람은 승인 없이 바로 참가합니다.',
+                      ),
+                    ),
+                  ],
+                  const Divider(height: 1),
                   SwitchListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     title: Text(
@@ -1408,7 +1694,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                     ),
                     subtitle: Text(
                       _allowGallery ? '참가자가 앨범 사진으로 조과 등록 가능' : '카메라 촬영만 조과 등록 가능',
-                      style: TextStyle(fontSize: 12, color: sub),
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
                     value: _allowGallery,
                     // ignore: deprecated_member_use
@@ -1421,6 +1707,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
             ),
 
             AppButton(
+              fullWidth: true,
               label: _isEditMode ? '수정 완료' : '리그 개설하기',
               onPressed: _submitting ? null : _submit,
               loading: _submitting,
@@ -1453,7 +1740,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          Text(title, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           child,
         ],
@@ -1473,21 +1760,20 @@ class _ImgBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AppTappable(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           color: accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: accent.withValues(alpha: 0.4)),
+          borderRadius: AppRadius.brSm,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: accent),
+            Icon(icon, size: AppIconSize.md, color: accent),
             const SizedBox(width: 6),
-            Text(label, style: TextStyle(fontSize: 13, color: accent, fontWeight: FontWeight.w600)),
+            Text(label, style: AppTextStyles.bodySm.copyWith(color: accent, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -1519,17 +1805,118 @@ class _ThousandsFormatter extends TextInputFormatter {
 }
 
 // ── HH:mm 자동 포맷 입력 ──
+/// 치는 동안에는 숫자만 남긴다 (최대 4자리).
+///
+/// 예전에는 세 자리째에서 곧바로 `71:5` 처럼 콜론을 끼워 넣었다. 7시 15분을
+/// 노리고 `715` 를 치는 사람에게 없는 시각을 보여주고, 그대로 저장하면
+/// 자정이 됐다. 콜론은 칸에서 손을 뗄 때 한 번만 붙인다
+/// (`normalizeTime`).
 class _TimeInputFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
       TextEditingValue oldValue, TextEditingValue newValue) {
-    final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.isEmpty) return newValue.copyWith(text: '');
-    if (digits.length <= 2) return newValue.copyWith(text: digits);
-    final formatted = '${digits.substring(0, 2)}:${digits.substring(2, digits.length.clamp(2, 4))}';
-    return newValue.copyWith(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
+    var digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length > 4) digits = digits.substring(0, 4);
+    return TextEditingValue(
+      text: digits,
+      selection: TextSelection.collapsed(offset: digits.length),
     );
   }
+}
+
+/// 팀 선택 방식 2지 선택 칩. 이 화면에서만 쓰이므로 여기 둔다.
+class _AssignModeChip extends StatelessWidget {
+  const _AssignModeChip({
+    required this.label,
+    required this.selected,
+    this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.accentColor;
+    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: AppTappable(
+        onTap: onTap,
+        radius: AppRadius.brSm,
+        child: Container(
+          height: 54,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected
+                ? accent.withValues(alpha: 0.1)
+                : (context.isDark ? AppColors.surface2 : AppColors.lightBg),
+            borderRadius: AppRadius.brSm,
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(
+              height: 1.35,
+              color: selected ? accent : sub,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 최상위 함수다 — 테스트가 위젯을 띄우지 않고 규칙만 검증한다.
+/// 팀 하나에 넣을 수 있는 최대 인원.
+const kMaxTeamCapacity = 50;
+
+/// 팀당 정원 입력칸의 글자를 숫자로 바꾼다.
+///
+/// 비면 0 = 무제한이다. 칸이 두 자리라 99 까지 칠 수 있으므로 상한을
+/// 넘긴 값은 상한으로 접는다 — 50 까지만 저장되는데 화면엔 99 가 남아
+/// 있으면 무엇이 저장됐는지 알 수 없다.
+@visibleForTesting
+int normalizeTeamCapacity(String raw) {
+  final n = int.tryParse(raw.trim());
+  if (n == null || n < 0) return 0;
+  return n > kMaxTeamCapacity ? kMaxTeamCapacity : n;
+}
+
+@visibleForTesting
+/// 사람이 친 대로 시각을 읽는다. 자릿수가 의도를 말해 준다.
+///
+///   `7`    → 07:00      `19`   → 19:00
+///   `715`  → 07:15      `1830` → 18:30
+///
+/// 앞 두 자리를 무조건 '시'로 자르면 7시 15분을 노리고 `715` 를 친 사람이
+/// `71:5` 를 얻는다. 71시는 없으므로 예전 코드는 이걸 통째로 버리고 자정을
+/// 돌려줬다 — 경고도 없이. 앞에 0 을 붙이는 사람만 제대로 입력되던 셈이다.
+///
+/// 읽을 수 없으면 null 이다. 호출부가 막아야 하고, 조용히 자정으로
+/// 떨어뜨리지 않는다.
+String? normalizeTime(String raw) {
+  final d = raw.replaceAll(RegExp(r'[^0-9]'), '');
+  if (d.isEmpty) return null;
+
+  final int h, m;
+  switch (d.length) {
+    case 1:
+    case 2:
+      h = int.parse(d);
+      m = 0;
+    case 3:
+      h = int.parse(d.substring(0, 1));
+      m = int.parse(d.substring(1));
+    case 4:
+      h = int.parse(d.substring(0, 2));
+      m = int.parse(d.substring(2));
+    default:
+      return null; // 5자리 이상은 시각이 아니다
+  }
+  if (h > 23 || m > 59) return null;
+  return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
 }
