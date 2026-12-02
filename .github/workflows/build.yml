@@ -107,6 +107,12 @@ jobs:
       #    debug 빌드: APK 만 첨부 (AAB 미생성)
       - name: Upload artifacts to GitHub Release
         if: env.APP_ENV != 'development'
+        # 커밋 메시지는 env 로 넘긴다. ${{ }} 는 셸이 보기 전에 문자열로
+        # 치환되므로, 메시지에 따옴표·백틱·$ 가 있으면 --notes "..." 가
+        # 조기에 닫히고 **메시지 내용이 명령으로 실행된다.** 실제로
+        # 1.0.8+62 릴리스가 그렇게 깨졌다 (no matches found for `use`).
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           TAG="${{ env.APP_ENV }}-${{ env.VERSION }}-${{ env.BUILD_NUMBER }}"
 
@@ -119,13 +125,13 @@ jobs:
               "${{ env.APK_PATH }}#${{ env.FILENAME }}" \
               "${{ env.AAB_PATH }}#${{ env.AAB_FILENAME }}" \
               --title "[${{ env.APP_ENV }}] v${{ env.VERSION }}+${{ env.BUILD_NUMBER }}" \
-              --notes "${{ github.event.head_commit.message }}" \
+              --notes "$COMMIT_MESSAGE" \
               --latest=false
           else
             gh release create "$TAG" \
               "${{ env.APK_PATH }}#${{ env.FILENAME }}" \
               --title "[${{ env.APP_ENV }}] v${{ env.VERSION }}+${{ env.BUILD_NUMBER }}" \
-              --notes "${{ github.event.head_commit.message }}" \
+              --notes "$COMMIT_MESSAGE" \
               --latest=false
           fi
 
