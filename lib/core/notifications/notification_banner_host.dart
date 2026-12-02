@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../router/open_notification_route.dart';
+
 import '../theme/app_spacing.dart';
 import 'notification_banner.dart';
 import 'notification_banner_rules.dart';
@@ -115,11 +117,8 @@ class _NotificationBannerHostState
     );
     _hide();
     if (route == null) return;
-    // go() 가 아니라 push(). /dm 과 /notifications 는 ShellRoute **밖**이라
-    // go() 를 쓰면 스택을 통째로 갈아치워 돌아갈 곳이 없어진다 — 실기기에서
-    // 배너를 탭해 들어가면 뒤로가기 자체가 먹지 않았다. 보던 화면 위에
-    // 얹어야 뒤로 나올 수 있다.
-    widget.router.push(route);
+    // 알림 탭·딥링크와 같은 규칙을 쓴다 (보던 화면 위에 얹기).
+    openNotificationRoute(widget.router, route);
   }
 
   @override

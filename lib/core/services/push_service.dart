@@ -6,6 +6,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+
+import '../router/open_notification_route.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../deep_link/deep_link_service.dart';
@@ -165,6 +167,6 @@ class PushService {
 
   void _route(String type, String? targetId, String? actorId) {
     final route = routeFromNotification(type, targetId, actorId: actorId);
-    if (route != null) _router.go(route);
+    if (route != null) openNotificationRoute(_router, route);
   }
 }

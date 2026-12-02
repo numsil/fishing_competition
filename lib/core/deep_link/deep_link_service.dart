@@ -4,6 +4,8 @@ import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
+import '../router/open_notification_route.dart';
+
 /// 푸시 알림 payload(type/target_id)를 앱 내부 라우트로 변환. 실패 시 null.
 String? routeFromNotification(String type, String? targetId, {String? actorId}) {
   switch (type) {
@@ -72,7 +74,7 @@ class DeepLinkService {
     final path = _mapToRoute(uri);
     if (kDebugMode) debugPrint('[DeepLink] $uri → $path');
     if (path == null) return;
-    _router.go(path);
+    openNotificationRoute(_router, path);
   }
 
   /// 외부 URI → 앱 내부 경로 매핑.
