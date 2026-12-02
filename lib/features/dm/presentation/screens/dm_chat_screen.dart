@@ -3,6 +3,8 @@ import '../../../../core/theme/app_radius.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/notifications/notification_banner_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -54,6 +56,11 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(dmRepositoryProvider).markAsRead(widget.conversation.id);
+      // 지금 읽고 있는 대화를 알린다. 이 대화의 쪽지는 앱 안 배너로
+      // 띄우지 않는다 — 읽고 있는 화면 위에 그 알림이 뜨면 거슬린다.
+      // 다른 대화의 쪽지는 그대로 뜬다.
+      ref.read(openDmConversationIdProvider.notifier).state =
+          widget.conversation.id;
     });
 
     _sub = ref
@@ -86,6 +93,12 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
 
   @override
   void dispose() {
+    // 나가면 '읽는 중' 을 거둔다. 안 거두면 이 대화의 쪽지가 다른 화면에서도
+    // 영영 안 뜬다. 그 사이 다른 대화가 열렸으면 그쪽 값을 덮지 않는다.
+    final open = ref.read(openDmConversationIdProvider);
+    if (open == widget.conversation.id) {
+      ref.read(openDmConversationIdProvider.notifier).state = null;
+    }
     // 채팅방 나갈 때 배지 즉시 갱신
     ref.invalidate(hasUnreadDmsProvider);
     ref.invalidate(dmConversationsProvider);

@@ -86,8 +86,16 @@ class _NotificationBannerHostState
   }
 
   /// 지금 보고 있는 경로.
-  String _currentPath() =>
-      widget.router.routerDelegate.currentConfiguration.uri.path;
+  ///
+  /// `currentConfiguration.uri` 를 쓰면 **안 된다.** 그건 베이스 경로라,
+  /// push 로 올린 화면이 반영되지 않는다 (피드에서 글을 push 로 열면
+  /// 여전히 `/feed` 라고 답한다). 앱은 상세 화면을 대부분 push 로 여니
+  /// '보고 있는 화면이면 안 띄움' 이 그 경우 전부 헛돌았다.
+  /// 맨 위에 올라와 있는 match 가 실제로 보이는 화면이다.
+  String _currentPath() {
+    final cfg = widget.router.routerDelegate.currentConfiguration;
+    return cfg.matches.isEmpty ? cfg.uri.path : cfg.matches.last.matchedLocation;
+  }
 
   /// 앱이 화면에 떠 있는가. 상태를 모르면 떠 있는 것으로 본다 —
   /// 앱이 막 떠서 아직 알려지지 않은 순간에 알림을 삼키지 않게.
@@ -102,10 +110,16 @@ class _NotificationBannerHostState
       targetId: p.targetId,
       actorId: p.actorId,
       currentPath: _currentPath(),
+      openConversationId: ref.read(openDmConversationIdProvider),
       isForeground: true,
     );
     _hide();
-    if (route != null) widget.router.go(route);
+    if (route == null) return;
+    // go() 가 아니라 push(). /dm 과 /notifications 는 ShellRoute **밖**이라
+    // go() 를 쓰면 스택을 통째로 갈아치워 돌아갈 곳이 없어진다 — 실기기에서
+    // 배너를 탭해 들어가면 뒤로가기 자체가 먹지 않았다. 보던 화면 위에
+    // 얹어야 뒤로 나올 수 있다.
+    widget.router.push(route);
   }
 
   @override
@@ -121,6 +135,7 @@ class _NotificationBannerHostState
         targetId: next.targetId,
         actorId: next.actorId,
         currentPath: _currentPath(),
+        openConversationId: ref.read(openDmConversationIdProvider),
         isForeground: _isForeground(),
       );
       if (route == null) return;
@@ -139,17 +154,23 @@ class _NotificationBannerHostState
             top: 0,
             child: SafeArea(
               bottom: false,
-              child: SlideTransition(
+              // Navigator **옆**에 얹히는 위젯이라 Material 조상이 없다.
+              // 그 안의 Text 는 Flutter 가 노란 이중선을 쳐서 그린다
+              // (실기기에서 보였다). 색은 배너가 직접 칠하므로 투명으로.
+              child: Material(
+                type: MaterialType.transparency,
+                child: SlideTransition(
                 position: Tween<Offset>(
                   begin: const Offset(0, -1.2),
                   end: Offset.zero,
                 ).animate(
                   CurvedAnimation(parent: _ctrl, curve: Curves.easeOutCubic),
                 ),
-                child: NotificationBanner(
-                  payload: current,
-                  onTap: () => _onTap(current),
-                  onDismiss: _hide,
+                  child: NotificationBanner(
+                    payload: current,
+                    onTap: () => _onTap(current),
+                    onDismiss: _hide,
+                  ),
                 ),
               ),
             ),

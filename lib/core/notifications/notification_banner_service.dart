@@ -13,6 +13,13 @@ import 'notification_banner.dart';
 /// 위젯이라 다시 만들어질 수 있다.
 final bannerPayloadProvider = StateProvider<BannerPayload?>((ref) => null);
 
+/// 지금 열려 있는 쪽지 대화의 id. 없으면 null.
+///
+/// 쪽지는 라우트가 `/dm` 하나뿐이라 **경로만으로는 어느 대화인지 알 수
+/// 없다.** 대화 화면이 자기 id 를 여기 올려 두면, 읽고 있는 바로 그 대화의
+/// 쪽지만 골라서 안 띄울 수 있다.
+final openDmConversationIdProvider = StateProvider<String?>((ref) => null);
+
 /// 실시간 행을 [BannerPayload] 로. 필수 필드가 없으면 null.
 ///
 /// 실시간 payload 에는 **조인이 따라오지 않는다.** 보낸 사람은 여기서 비워

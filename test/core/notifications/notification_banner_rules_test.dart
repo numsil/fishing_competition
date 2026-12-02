@@ -26,8 +26,16 @@ void main() {
     });
 
     test('이미 그 화면을 보고 있으면 안 띄운다', () {
+      // 쪽지로 쓰면 안 된다 — 모든 쪽지가 `/dm` 한 라우트라 '목록에 있음'
+      // 과 '그 대화를 읽는 중' 이 구별되지 않는다. 쪽지 규칙은 아래
+      // '쪽지 — 목록에 있는 것과 대화를 읽는 것은 다르다' 에 있다.
       expect(
-        bannerRouteFor(type: 'dm', currentPath: '/dm', isForeground: true),
+        bannerRouteFor(
+          type: 'league_start',
+          targetId: 'l1',
+          currentPath: '/league/detail/l1',
+          isForeground: true,
+        ),
         isNull,
       );
     });
@@ -97,6 +105,50 @@ void main() {
           isForeground: true,
         ),
         '/post/p1',
+      );
+    });
+  });
+
+  group('쪽지 — 목록에 있는 것과 대화를 읽는 것은 다르다', () {
+    // 실기기에서 드러난 것: 배너를 탭하면 /dm 으로 가고, 그 뒤로는 "보고
+    // 있는 화면" 이라 **이후 쪽지 배너가 전부 삼켜졌다**. 사용자에게는
+    // "한 번만 오고 안 온다" 로 보인다. 목록에 있는 건 그 대화를 읽는 게
+    // 아니다.
+    test('쪽지함 목록에 있어도 새 쪽지는 띄운다', () {
+      expect(
+        bannerRouteFor(
+          type: 'dm',
+          targetId: 'conv1',
+          currentPath: '/dm',
+          isForeground: true,
+        ),
+        '/dm',
+      );
+    });
+
+    test('읽고 있는 그 대화의 쪽지만 삼킨다', () {
+      expect(
+        bannerRouteFor(
+          type: 'dm',
+          targetId: 'conv1',
+          currentPath: '/dm/chat',
+          openConversationId: 'conv1',
+          isForeground: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('다른 대화를 읽는 중이면 띄운다', () {
+      expect(
+        bannerRouteFor(
+          type: 'dm',
+          targetId: 'conv2',
+          currentPath: '/dm/chat',
+          openConversationId: 'conv1',
+          isForeground: true,
+        ),
+        '/dm',
       );
     });
   });
