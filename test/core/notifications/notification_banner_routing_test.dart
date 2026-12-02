@@ -68,10 +68,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/dm');
+    // uri.path 는 베이스라 push 를 반영하지 않는다. 사용자가 실제로 보는
+    // 화면으로 확인한다.
+    expect(find.text('쪽지'), findsOneWidget);
   });
 
-  testWidgets('이미 그 화면을 보고 있으면 안 띄운다 — 라우터를 실제로 읽는다', (tester) async {
+  testWidgets('쪽지함 목록에 있어도 새 쪽지는 띄운다', (tester) async {
+    // 전에는 여기서 안 띄우는 것이 맞다고 보고 테스트까지 그렇게 적었다.
+    // 틀렸다 — 목록에 있는 건 그 대화를 읽는 게 아니다. 실기기에서
+    // 배너를 탭해 /dm 으로 간 뒤부터 쪽지 배너가 전부 삼켜졌다.
     final c = container();
     addTearDown(c.dispose);
     await tester.pumpWidget(app(c, initial: '/dm'));
@@ -81,7 +86,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.byType(NotificationBanner), findsNothing);
+    expect(find.byType(NotificationBanner), findsOneWidget);
   });
 
   testWidgets('보고 있는 글의 댓글 알림은 안 띄운다', (tester) async {
@@ -106,6 +111,83 @@ void main() {
 
     c.read(bannerPayloadProvider.notifier).state = BannerPayload(
         id: 'n3', type: 'comment', targetId: 'p1', body: '좋네요');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(NotificationBanner), findsOneWidget);
+  });
+
+  testWidgets('탭해도 뒤로가기가 살아 있다', (tester) async {
+    // /dm 은 ShellRoute 밖이라 go() 가 스택을 통째로 갈아치운다. 그러면
+    // 돌아갈 곳이 없어져 **뒤로가기 자체가 먹지 않는다** — 실기기에서
+    // 그랬다. 보던 화면 위에 얹어야 한다.
+    final c = container();
+    addTearDown(c.dispose);
+    await tester.pumpWidget(app(c));
+    await tester.pumpAndSettle();
+
+    c.read(bannerPayloadProvider.notifier).state = dm('n1');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('안녕'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('쪽지'), findsOneWidget);
+    expect(router.canPop(), isTrue, reason: '보던 피드가 밑에 남아 있어야 한다');
+  });
+
+  testWidgets('배너에 Material 조상이 있다 — 노란 밑줄 방지', (tester) async {
+    // Navigator 옆에 Stack 으로 얹으면 Material 조상이 없다. 그 안의
+    // Text 는 Flutter 가 노란 이중선을 쳐서 그린다. 실기기에서 보였다.
+    final c = container();
+    addTearDown(c.dispose);
+    await tester.pumpWidget(app(c));
+    await tester.pumpAndSettle();
+
+    c.read(bannerPayloadProvider.notifier).state = dm('n1');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final banner = find.byType(NotificationBanner);
+    expect(banner, findsOneWidget);
+    expect(find.ancestor(of: banner, matching: find.byType(Material)),
+        findsWidgets);
+  });
+
+  testWidgets('읽고 있는 그 대화의 쪽지는 안 띄운다', (tester) async {
+    // 대화 화면이 열려 있으면 그 대화 id 를 provider 에 올린다. 경로만으로는
+    // 어느 대화인지 알 수 없어서(모든 쪽지가 `/dm`) 이 값이 필요하다.
+    final c = container();
+    addTearDown(c.dispose);
+    await tester.pumpWidget(app(c));
+    await tester.pumpAndSettle();
+
+    c.read(openDmConversationIdProvider.notifier).state = 'conv1';
+    c.read(bannerPayloadProvider.notifier).state = BannerPayload(
+      id: 'n1',
+      type: 'dm',
+      body: '안녕',
+      targetId: 'conv1',
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.byType(NotificationBanner), findsNothing);
+  });
+
+  testWidgets('다른 대화를 읽는 중이면 띄운다', (tester) async {
+    final c = container();
+    addTearDown(c.dispose);
+    await tester.pumpWidget(app(c));
+    await tester.pumpAndSettle();
+
+    c.read(openDmConversationIdProvider.notifier).state = 'conv1';
+    c.read(bannerPayloadProvider.notifier).state = BannerPayload(
+      id: 'n1',
+      type: 'dm',
+      body: '안녕',
+      targetId: 'conv2',
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 

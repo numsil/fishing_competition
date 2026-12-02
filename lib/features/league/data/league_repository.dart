@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/utils/local_date_time.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -163,8 +164,10 @@ class LeagueRepository {
       'location': location,
       'lat': lat,
       'lng': lng,
-      if (startTime != null) 'start_time': startTime.toIso8601String(),
-      if (endTime != null) 'end_time': endTime.toIso8601String(),
+      // toIso8601String() 을 그냥 쓰면 시간대 표시가 없어 DB 가 UTC 로
+      // 오해한다 — 리그 시각이 9시간 밀렸던 원인이다.
+      if (startTime != null) 'start_time': toServerTime(startTime),
+      if (endTime != null) 'end_time': toServerTime(endTime),
       'entry_fee': entryFee,
       'max_participants': maxParticipants,
       'status': 'recruiting',
@@ -632,8 +635,8 @@ class LeagueRepository {
     if (location != null) update['location'] = location;
     if (lat != null) update['lat'] = lat;
     if (lng != null) update['lng'] = lng;
-    if (startTime != null) update['start_time'] = startTime.toIso8601String();
-    if (endTime != null) update['end_time'] = endTime.toIso8601String();
+    if (startTime != null) update['start_time'] = toServerTime(startTime);
+    if (endTime != null) update['end_time'] = toServerTime(endTime);
     if (rule != null) update['rule'] = rule;
     if (catchLimit != null) update['catch_limit'] = catchLimit;
     if (prizeInfo != null) update['prize_info'] = prizeInfo;

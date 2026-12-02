@@ -14,17 +14,31 @@ import '../deep_link/deep_link_service.dart';
 /// 2. **라우트로 바꿀 수 없는 종류.** 띄워 봐야 탭할 곳이 없다.
 /// 3. **이미 그 화면을 보고 있을 때.** 읽고 있는 대화 위에 그 대화 배너가
 ///    뜨는 것이 가장 거슬린다.
+///
+/// [openConversationId] 는 지금 열려 있는 쪽지 대화의 id (없으면 null).
+/// 쪽지는 라우트가 `/dm` 하나뿐이라 경로만으로는 어느 대화인지 알 수 없다.
 String? bannerRouteFor({
   required String type,
   String? targetId,
   String? actorId,
   required String currentPath,
+  String? openConversationId,
   required bool isForeground,
 }) {
   if (!isForeground) return null;
 
   final route = routeFromNotification(type, targetId, actorId: actorId);
   if (route == null) return null;
+
+  // 쪽지는 경로로 판단하지 않는다. 모든 쪽지가 `/dm` 한 라우트를 쓰기
+  // 때문에 경로만 보면 **목록에 있는 것과 그 대화를 읽는 것이 같아진다.**
+  // 실제로 그랬다: 배너를 탭해 /dm 으로 간 뒤부터 쪽지 배너가 전부
+  // 삼켜져서, 사용자에게는 "한 번만 오고 안 온다" 로 보였다.
+  // 삼키는 것은 **읽고 있는 바로 그 대화**뿐이다.
+  if (type == 'dm') {
+    if (targetId != null && targetId == openConversationId) return null;
+    return route;
+  }
 
   if (_isViewing(currentPath, route)) return null;
 

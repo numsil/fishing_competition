@@ -129,7 +129,7 @@ class VerificationRepository {
         .from('catch_verifications')
         .update({
           'status': status,
-          'resolved_at': DateTime.now().toIso8601String(),
+          'resolved_at': DateTime.now().toUtc().toIso8601String(),
         })
         .eq('id', verificationId);
     await _supabase
