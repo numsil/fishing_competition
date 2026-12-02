@@ -1,6 +1,8 @@
 // ignore_for_file: invalid_annotation_target
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../core/utils/local_date_time.dart';
+
 part 'league_model.freezed.dart';
 part 'league_model.g.dart';
 
@@ -18,8 +20,14 @@ abstract class League with _$League {
     required String location,
     double? lat,
     double? lng,
-    @JsonKey(name: 'start_time') required DateTime startTime,
-    @JsonKey(name: 'end_time') required DateTime endTime,
+    // DB 는 UTC, 화면은 로컬. 이 변환기가 없으면 DateFormat 이 UTC 벽시계를
+    // 그대로 찍어, 저장 쪽 실수와 상쇄되며 화면만 맞아 보인다.
+    @JsonKey(name: 'start_time')
+    @LocalDateTimeConverter()
+    required DateTime startTime,
+    @JsonKey(name: 'end_time')
+    @LocalDateTimeConverter()
+    required DateTime endTime,
     @JsonKey(name: 'entry_fee') @Default(0) int entryFee,
     @JsonKey(name: 'max_participants') @Default(100) int maxParticipants,
     @Default('recruiting') String status,
