@@ -55,6 +55,14 @@ Future<void> pumpAt(WidgetTester tester, String path,
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+/// MainScreen 이 건 PopScope 의 canPop. 제네릭 인자가 추론으로 정해져서
+/// `find.byType(PopScope)` 로는 잡히지 않으므로 술어로 찾는다.
+bool _canPopOf(WidgetTester tester) {
+  final w = tester.widgetList(find.byWidgetPredicate((w) => w is PopScope)).first
+      as dynamic;
+  return w.canPop as bool;
+}
+
 void main() {
   group('활성 탭 계산', () {
     testWidgets('경로마다 올바른 탭이 활성이다', (tester) async {
@@ -84,14 +92,28 @@ void main() {
       expect(find.text('화면 ${AppRoutes.feed}'), findsOneWidget);
     });
 
-    testWidgets('피드에서 뒤로가기는 종료 다이얼로그를 띄운다', (tester) async {
+    testWidgets('피드에서 뒤로가기는 가로채지 않는다 — 그냥 나간다', (tester) async {
+      // 안드로이드에서 최상단의 뒤로가기는 '앱을 떠난다' 가 기본 계약이다.
+      // 종료 확인 팝업은 지키는 것이 없다 — 안드로이드는 앱을 메모리에
+      // 남겨 두므로 다시 열면 보던 화면 그대로다. 게다가 targetSdk 36 은
+      // 예측형 뒤로가기라, 홈이 미리 보이며 밀려나던 화면이 팝업 때문에
+      // 다시 튕겨 들어와 고장난 것처럼 보인다.
       await pumpAt(tester, AppRoutes.feed);
+
+      // PopScope 는 제네릭이라 byType 으로 타입을 맞추기 번거롭다.
+      expect(_canPopOf(tester), isTrue, reason: '시스템이 처리하게 둔다');
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
-      expect(find.text('앱 종료'), findsOneWidget);
-      expect(find.text('종료'), findsOneWidget);
+      expect(find.text('앱 종료'), findsNothing);
+    });
+
+    testWidgets('피드가 아닌 탭에서는 여전히 가로챈다', (tester) async {
+      // 탭 사이 이동은 가로채야 한다. 안 그러면 랭킹 탭에서 뒤로가기를
+      // 눌렀을 때 피드로 가지 않고 앱이 꺼진다.
+      await pumpAt(tester, AppRoutes.ranking);
+      expect(_canPopOf(tester), isFalse);
     });
   });
 

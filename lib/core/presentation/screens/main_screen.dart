@@ -1,14 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import '../../router/app_router.dart';
 import '../../services/catch_camera_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/app_snack_bar.dart';
-import '../../widgets/confirm_dialog.dart';
 import '../../../features/feed/presentation/providers/feed_tab_provider.dart';
 import '../../../features/league/data/league_live_sync.dart';
 import '../../../features/league/data/league_repository.dart';
@@ -177,22 +174,19 @@ class _MainScreenState extends ConsumerState<MainScreen>
     final navH = AppBottomNav.reservedHeight(context);
 
     return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
+      // 피드(첫 탭)에서는 시스템이 처리하게 둔다 — 안드로이드에서 최상단의
+      // 뒤로가기는 '앱을 떠난다' 가 기본 계약이다. 전에는 여기서 종료 확인
+      // 팝업을 띄웠는데, 지키는 것이 없다: 안드로이드는 앱을 메모리에
+      // 남겨 두므로 다시 열면 보던 화면 그대로고, 저장 안 된 것도 없다.
+      // 게다가 targetSdk 36 은 예측형 뒤로가기라 홈이 미리 보이며 밀려나던
+      // 화면이 팝업 때문에 다시 튕겨 들어와 고장난 것처럼 보인다.
+      //
+      // 다른 탭에서는 가로챈다. 안 그러면 랭킹 탭에서 뒤로가기를 눌렀을 때
+      // 피드로 가지 않고 앱이 꺼진다.
+      canPop: idx == 0,
+      onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        if (idx != 0) {
-          context.go(AppRoutes.feed);
-          return;
-        }
-        final shouldExit = await showConfirmDialog(
-          context,
-          title: '앱 종료',
-          content: '앱을 종료하시겠습니까?',
-          confirmText: '종료',
-          confirmColor: AppColors.danger,
-          icon: LucideIcons.power,
-        );
-        if (shouldExit) SystemNavigator.pop();
+        context.go(AppRoutes.feed);
       },
       child: Scaffold(
         backgroundColor: AppColors.bg,

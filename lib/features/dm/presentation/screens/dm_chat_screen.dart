@@ -92,16 +92,33 @@ class _DmChatScreenState extends ConsumerState<DmChatScreen> {
   }
 
   @override
-  void dispose() {
-    // 나가면 '읽는 중' 을 거둔다. 안 거두면 이 대화의 쪽지가 다른 화면에서도
-    // 영영 안 뜬다. 그 사이 다른 대화가 열렸으면 그쪽 값을 덮지 않는다.
-    final open = ref.read(openDmConversationIdProvider);
-    if (open == widget.conversation.id) {
-      ref.read(openDmConversationIdProvider.notifier).state = null;
-    }
+  /// 화면이 트리에서 빠질 때. **`dispose()` 가 아니다** — 거기서 `ref` 를
+  /// 쓰면 "Cannot use ref after the widget was disposed" 로 터지고, 예외가
+  /// 삼켜지면서 아무것도 처리되지 않는다.
+  ///
+  /// 실제로 그래서 '읽는 중' 표시가 한 번도 안 지워졌고, 그 대화의 쪽지가
+  /// **다른 화면에서도 영영 배너로 안 떴다.** 같은 자리에 있던 배지 갱신도
+  /// 함께 죽어 있었다.
+  @override
+  void deactivate() {
+    // 나가면 '읽는 중' 을 거둔다. 그 사이 다른 대화가 열렸으면 그쪽 값을
+    // 덮지 않는다.
+    // 해체 중에 바로 바꾸면 듣고 있던 쪽이 터진다
+    // (StateNotifierListenerError). 프레임이 끝난 뒤로 미루고, ref 가 아니라
+    // notifier 를 들고 간다 — 그때는 이 위젯이 이미 없다.
+    final notifier = ref.read(openDmConversationIdProvider.notifier);
+    final id = widget.conversation.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (notifier.mounted && notifier.state == id) notifier.state = null;
+    });
     // 채팅방 나갈 때 배지 즉시 갱신
     ref.invalidate(hasUnreadDmsProvider);
     ref.invalidate(dmConversationsProvider);
+    super.deactivate();
+  }
+
+  @override
+  void dispose() {
     _sub?.cancel();
     _ctrl.dispose();
     _scrollCtrl.dispose();

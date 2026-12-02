@@ -583,22 +583,19 @@ class LeagueRepository {
   }
 
   // ── 리그 상태 변경 ──────────────────────────────────────────
+  /// 리그 상태를 바꾼다.
+  ///
+  /// **보너스는 여기서 부르지 않는다.** 서버 트리거
+  /// (trg_award_bonus_on_complete)가 같은 트랜잭션에서 지급한다.
+  ///
+  /// 전에는 여기서 상태를 바꾼 뒤 RPC 를 따로 불렀는데, 두 번에 나뉘어
+  /// 있어서 ②가 실패하면(네트워크 끊김, 앱 종료) 보너스가 영영 안 들어왔다.
+  /// 실제로 리그 2건이 그 상태로 한 달 넘게 있었다.
   Future<void> updateLeagueStatus(String leagueId, String status) async {
     await _supabase
         .from('leagues')
         .update({'status': status})
         .eq('id', leagueId);
-    if (status == 'completed') {
-      await saveRankBonuses(leagueId);
-    }
-  }
-
-  // ── 순위 보너스 계산 및 저장 (RPC) ─────────────────────────
-  Future<void> saveRankBonuses(String leagueId) async {
-    await _supabase.rpc(
-      'save_league_rank_bonuses',
-      params: {'p_league_id': leagueId},
-    );
   }
 
   // ── 리그 정보 수정 ──────────────────────────────────────────
