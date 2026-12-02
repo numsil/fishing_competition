@@ -24,21 +24,25 @@ void main() {
     expect(find.text('안녕하세요'), findsOneWidget);
   });
 
-  testWidgets('보낸 사람이 없으면 이름 줄을 그리지 않는다', (tester) async {
-    // 탈퇴·삭제로 actor 조인이 비면 이름이 없다. 빈칸이 뜨면 안 된다.
+  testWidgets('보낸 사람을 모르면 종류를 제목으로 쓴다', (tester) async {
+    // 탈퇴·삭제로 actor 조인이 비면 이름이 없다. 굵은 줄을 통째로 빼면
+    // 한 줄짜리가 되어 다른 배너와 높이가 달라지고 허전하다.
     await tester.pumpWidget(_wrap(NotificationBanner(
         payload: _payload(actorName: ''), onTap: () {}, onDismiss: () {})));
+    expect(find.text('새 쪽지'), findsOneWidget);
     expect(find.text('안녕하세요'), findsOneWidget);
     expect(find.text(''), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('본문이 길어도 한 줄로만 그린다', (tester) async {
+  testWidgets('본문이 길어도 두 줄까지만 그린다', (tester) async {
+    // 한 줄로 자르면 긴 쪽지가 거의 아무 말도 못 전한다. 세 줄부터는
+    // 배너가 화면을 많이 가린다.
     final long = '가' * 400;
     await tester.pumpWidget(_wrap(NotificationBanner(
         payload: _payload(body: long), onTap: () {}, onDismiss: () {})));
     final text = tester.widget<Text>(find.text(long));
-    expect(text.maxLines, 1);
+    expect(text.maxLines, 2);
     expect(text.overflow, TextOverflow.ellipsis);
     expect(tester.takeException(), isNull);
   });
