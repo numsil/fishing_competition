@@ -13,6 +13,11 @@ String? routeFromNotification(String type, String? targetId, {String? actorId}) 
       return targetId != null ? '/post/$targetId' : null;
     case 'dm':
       return '/dm';
+    // 문의는 운영자(role=admin)에게만 오고, 문의함으로 보낸다.
+    // `/dm` 으로 보내면 안 된다 — 운영자는 그 대화의 참가자가 아니라서
+    // 쪽지 목록에 그 대화가 없다. 탭했더니 빈 목록이 나오는 길이 된다.
+    case 'inquiry':
+      return '/inquiry';
     case 'follow':
       return actorId != null ? '/user/$actorId' : null;
     case 'league_catch_edit':

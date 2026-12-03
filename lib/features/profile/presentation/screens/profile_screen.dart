@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../verification/data/verification_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../dm/data/dm_repository.dart';
 import '../../../../core/widgets/score_card.dart';
@@ -172,6 +173,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             _openAdminDm();
           },
         ),
+        // 문의함은 운영자(role=admin)에게만 보인다. 일반 사용자에게는
+        // 메뉴 자체가 없고, 서버 RPC 도 운영자가 아니면 거부한다 —
+        // 메뉴를 숨기는 것에 기대지 않는다.
+        if (ref.watch(isAdminUserProvider).valueOrNull ?? false)
+          AppMenuItem(
+            icon: LucideIcons.inbox,
+            label: '문의함',
+            onTap: () {
+              Navigator.pop(rootContext);
+              rootContext.push(AppRoutes.inquiry);
+            },
+          ),
         AppMenuItem(
           icon: LucideIcons.ban,
           label: '차단한 사용자',

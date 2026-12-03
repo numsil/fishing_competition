@@ -148,6 +148,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     switch (type) {
       case 'dm':
         return '$actor님의 메시지';
+      // 문의는 운영자에게만 온다. 전에는 이 타입을 몰라서 '알림' 으로만
+      // 떴고, 쓸모없는 알림처럼 보여 그냥 지워졌다.
+      case 'inquiry':
+        return '$actor님의 문의';
       case 'comment':
         return '$actor님이 댓글을 남겼습니다';
       case 'follow':

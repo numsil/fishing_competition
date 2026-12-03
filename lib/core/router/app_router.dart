@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/inquiry/data/inquiry_repository.dart';
+import '../../features/inquiry/presentation/screens/inquiry_chat_screen.dart';
+import '../../features/inquiry/presentation/screens/inquiry_list_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -208,6 +211,16 @@ GoRouter appRouter(Ref ref) {
           return MaterialPage(child: DmChatScreen(conversation: conv));
         },
       ),
+      // 문의함: ShellRoute 밖 → 하단 탭 없음
+      GoRoute(
+        path: AppRoutes.inquiry,
+        builder: (context, state) => const InquiryListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.inquiryChat,
+        builder: (context, state) =>
+            InquiryChatScreen(thread: state.extra as InquiryThread),
+      ),
       // 프로필 수정: ShellRoute 밖 → 하단 탭 없음
       GoRoute(
         path: AppRoutes.profileEdit,
@@ -371,4 +384,8 @@ class AppRoutes {
   static const String passwordChange = '/password-change';
   static const String passwordChangeOtp = '/password-change/otp';
   static const String blockedUsers = '/profile/blocked-users';
+  // 운영자용 문의함. 평소 쪽지함(`/dm`)과 분리한다 — 문의는 시드 관리자
+  // 계정으로 모이고 운영자는 그 대화의 참가자가 아니라서 쪽지함에 없다.
+  static const String inquiry = '/inquiry';
+  static const String inquiryChat = '/inquiry/chat';
 }
