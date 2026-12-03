@@ -67,6 +67,45 @@ class DmMessage {
   }
 }
 
+/// 두 묶음의 메시지를 시간순으로 합친다. 같은 id 는 하나만 남는다.
+///
+/// 구독과 조회가 동시에 돌기 때문에 **realtime 으로 온 새 메시지가 조회
+/// 결과보다 먼저 도착할 수 있다.** 받은 순서대로 뒤에 붙이면 새 메시지가
+/// 옛 메시지보다 위에 박힌다.
+///
+/// 시각이 같을 때는 id 로 순서를 고정한다 — 다시 읽어올 때마다 순서가
+/// 뒤바뀌면 화면이 들썩인다.
+List<DmMessage> mergedByTime(
+  Iterable<DmMessage> a,
+  Iterable<DmMessage> b,
+) {
+  final byId = <String, DmMessage>{};
+  for (final m in a) {
+    byId[m.id] = m;
+  }
+  for (final m in b) {
+    byId[m.id] = m;
+  }
+  final out = byId.values.toList()
+    ..sort((x, y) {
+      final t = x.createdAt.compareTo(y.createdAt);
+      return t != 0 ? t : x.id.compareTo(y.id);
+    });
+  return out;
+}
+
+/// 가진 메시지 중 가장 최근 시각. 하나도 없으면 null.
+///
+/// 재접속해서 다시 읽어올 때 **이 시각 뒤만** 읽는다. 대화 전체를 매번
+/// 다시 내려받으면 egress 가 낭비된다.
+DateTime? newestCreatedAt(Iterable<DmMessage> messages) {
+  DateTime? newest;
+  for (final m in messages) {
+    if (newest == null || m.createdAt.isAfter(newest)) newest = m.createdAt;
+  }
+  return newest;
+}
+
 /// DM 채팅방에 문의 매물 컨텍스트를 실어 보내기 위한 표시용 값 객체.
 /// marketplace 모델에 의존하지 않도록 원시값(문자열)만 담는다.
 class DmPendingItem {
@@ -192,25 +231,54 @@ class DmRepository {
   }
 
   // 초기 fetch + postgres_changes INSERT만 수신 → 전체 재전송 없음
+  /// 대화의 메시지를 시간순으로 흘려보낸다.
+  ///
+  /// **두 번 읽는다: 바로 한 번, 구독이 붙은 뒤 또 한 번.**
+  ///
+  /// 전에는 `.subscribe()` 바로 뒤에 한 번만 읽었다. 그런데
+  /// `.subscribe()` 는 완료를 기다리지 않고, Realtime 은 구독자가 없으면
+  /// 스트림을 아예 끄고 다시 켜는 데 3초쯤 걸린다 (realtime 로그:
+  /// "Stopping Postgres Changes streaming … no active subscriptions").
+  /// 그 사이에 들어온 메시지는 조회에도 안 잡히고 (이미 끝났고) 구독에도
+  /// 안 잡혀서 (아직 안 붙었고) 화면을 다시 열기 전까지 사라졌다.
+  ///
+  /// 그래서 구독이 붙은 뒤에 한 번 더 읽어 그 틈을 덮는다. 첫 조회를
+  /// 구독 뒤로 **미루지는** 않는다 — 그러면 Realtime 이 식었을 때 빈
+  /// 화면을 3초 봐야 한다.
+  ///
+  /// 재접속할 때도 같은 콜백이 다시 오므로, 백그라운드에 있던 동안 온
+  /// 메시지를 자동으로 따라잡는다. 두 번째 이후의 조회는 **가진 것 뒤만**
+  /// 읽는다 — 대화 전체를 매번 다시 내려받으면 egress 가 낭비된다.
   Stream<List<DmMessage>> streamMessages(String conversationId) {
     final controller = StreamController<List<DmMessage>>();
-    final messages = <DmMessage>[];
-    final seenIds = <String>{};
+    var messages = <DmMessage>[];
 
-    Future<void> initialFetch() async {
+    void publish(Iterable<DmMessage> incoming) {
+      messages = mergedByTime(messages, incoming);
+      if (!controller.isClosed) controller.add(List.of(messages));
+    }
+
+    Future<void> fetch() async {
       try {
-        final data = await _supabase
+        final since = newestCreatedAt(messages);
+        var q = _supabase
             .from('messages')
-            .select('id, conversation_id, sender_id, content, is_read, created_at')
-            .eq('conversation_id', conversationId)
-            .order('created_at', ascending: true);
-        for (final item in data as List) {
-          final msg = DmMessage.fromJson(item);
-          if (seenIds.add(msg.id)) messages.add(msg);
+            .select(
+                'id, conversation_id, sender_id, content, is_read, created_at')
+            .eq('conversation_id', conversationId);
+        if (since != null) {
+          // 같은 시각의 메시지를 놓치지 않으려고 경계를 포함한다.
+          // 겹쳐 받아도 mergedByTime 이 중복을 지운다.
+          q = q.gte('created_at', since.toUtc().toIso8601String());
         }
-        if (!controller.isClosed) controller.add(List.of(messages));
+        final data = await q.order('created_at', ascending: true);
+        publish((data as List)
+            .map((e) => DmMessage.fromJson(e as Map<String, dynamic>)));
       } catch (e) {
-        if (!controller.isClosed) controller.addError(e);
+        // 처음 읽기가 실패하면 보여줄 게 없으니 알린다. 따라잡기가 실패한
+        // 것이면 이미 보여준 목록을 지우지 않는다 — 다음 재접속이나 새
+        // 메시지에 다시 맞춰진다.
+        if (messages.isEmpty && !controller.isClosed) controller.addError(e);
       }
     }
 
@@ -227,17 +295,15 @@ class DmRepository {
           ),
           callback: (payload) {
             try {
-              final newMsg = DmMessage.fromJson(payload.newRecord);
-              if (seenIds.add(newMsg.id)) {
-                messages.add(newMsg);
-                if (!controller.isClosed) controller.add(List.of(messages));
-              }
+              publish([DmMessage.fromJson(payload.newRecord)]);
             } catch (_) {}
           },
         )
-        .subscribe();
+        .subscribe((status, _) {
+          if (status == RealtimeSubscribeStatus.subscribed) fetch();
+        });
 
-    initialFetch();
+    fetch();
 
     controller.onCancel = () {
       _supabase.removeChannel(channel);
