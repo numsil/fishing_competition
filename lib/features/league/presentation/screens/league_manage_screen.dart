@@ -35,6 +35,21 @@ import '../../../../core/utils/load_error_text.dart';
 
 enum LeagueManageStatus { upcoming, live, ended }
 
+/// 액션 영역에 띄울 문구. 취소된 대회를 "종료" 라고 말하지 않는다.
+///
+/// 권한은 종료와 같게 다루지만(심사·추방·삭제 불가) 문구는 달라야 한다 —
+/// 중간에 엎어진 대회를 "종료되었습니다" 라고 하면 결과가 확정된 것처럼
+/// 보인다.
+String leagueEndedNotice({required bool isCanceled}) =>
+    isCanceled ? '대회가 취소되었습니다' : '대회가 종료되었습니다';
+
+/// 순위 탭 이름. 취소된 대회에는 **확정된 결과가 없다.**
+///
+/// 취소 전에 올린 조과는 남아 있어서 순위 자체는 보여주지만, '최종' 이라고
+/// 부르면 거짓이다.
+String leagueManageRankingTabLabel({required bool isCanceled}) =>
+    isCanceled ? '순위' : '최종 순위';
+
 LeagueManageStatus _statusFromString(String s) {
   switch (s) {
     case 'in_progress': return LeagueManageStatus.live;
@@ -449,9 +464,10 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                           Tab(text: '심사'),
                         ]
                       : status == LeagueManageStatus.ended
-                          ? const [
-                              Tab(text: '최종 순위'),
-                              Tab(text: '참가자 목록'),
+                          ? [
+                              Tab(text: leagueManageRankingTabLabel(
+                                  isCanceled: league.status == 'canceled')),
+                              const Tab(text: '참가자 목록'),
                             ]
                           : [
                               _RankingTabLabel(leagueId: widget.leagueId),
@@ -789,7 +805,7 @@ class _StatusCard extends StatelessWidget {
                 borderRadius: AppRadius.brMd,
               ),
               child: Center(
-                child: Text('대회가 종료되었습니다',
+                child: Text(leagueEndedNotice(isCanceled: isCanceled),
                     style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
               ),
             ),

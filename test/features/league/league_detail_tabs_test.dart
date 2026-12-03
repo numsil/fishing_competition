@@ -147,6 +147,16 @@ void main() {
           leagueDetailTabLabel(LeagueDetailTab.team, 'in_progress'), '팀 순위');
     });
 
+    test('취소된 대회는 실시간도 최종도 아니다', () {
+      // 취소된 대회에 "실시간 순위" 는 거짓이다 — 돌아가는 게 없다.
+      // "최종 순위" 도 거짓이다 — 끝까지 가지 않았으니 확정된 결과가 없다.
+      // 취소 전에 올린 조과는 남아 있으므로 명단 자체는 보여준다.
+      expect(
+          leagueDetailTabLabel(LeagueDetailTab.participants, 'canceled'),
+          '순위');
+      expect(leagueDetailTabLabel(LeagueDetailTab.team, 'canceled'), '팀 순위');
+    });
+
     test('심사·대회 정보는 상태와 무관하다', () {
       expect(leagueDetailTabLabel(LeagueDetailTab.review, 'in_progress'), '심사');
       expect(leagueDetailTabLabel(LeagueDetailTab.info, 'recruiting'), '대회 정보');

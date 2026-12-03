@@ -47,6 +47,10 @@ String leagueDetailTabLabel(LeagueDetailTab tab, String status) {
       return preStart ? '팀' : '팀 순위';
     case LeagueDetailTab.participants:
       if (preStart) return '참가자';
+      // 취소된 대회는 '실시간' 도 '최종' 도 아니다. 돌아가는 게 없으니
+      // 실시간이 아니고, 끝까지 가지 않았으니 확정된 결과도 없다.
+      // 취소 전에 올린 조과는 남아 있어서 명단 자체는 보여준다.
+      if (status == 'canceled') return '순위';
       return status == 'completed' ? '최종 순위' : '실시간 순위';
     case LeagueDetailTab.review:
       return '심사';
