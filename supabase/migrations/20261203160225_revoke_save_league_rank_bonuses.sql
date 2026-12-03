@@ -1,0 +1,32 @@
+-- save_league_rank_bonuses 를 클라이언트에서 막는다.
+--
+-- 이 함수는 league_participants 의 rank_bonus / rank_bonus_earned_at 을
+-- **쓴다.** 그런데 권한 검사가 하나도 없다:
+--   * 호스트인지 안 본다
+--   * 리그가 끝났는지도 안 본다
+-- 그러면서 `anon` 에게까지 EXECUTE 가 열려 있었다. 즉 **로그인조차 하지
+-- 않은 사람이** 리그 id 하나만 알면
+-- POST /rest/v1/rpc/save_league_rank_bonuses 로
+--   * 아직 진행 중인 리그의 보너스를 현재 순위 기준으로 미리 확정시키고
+--   * 참가 보너스를 임의 시점에 지급하고
+--   * rank_bonus_earned_at 을 다시 찍을
+-- 수 있었다. 리그 id 는 로그인한 사용자에게 그냥 보이므로 추측도 필요 없다.
+-- 종료 트리거가 나중에 덮어쓰기는 하지만, 그 사이 시즌 점수가 틀리고
+-- 취소된 리그는 영원히 안 고쳐진다.
+--
+-- 20261202060000_revoke_trigger_fn.sql 이 같은 이유로 award_bonus_on_complete
+-- 는 막았지만 이 함수는 미뤘다. 이미 배포된 구버전 앱(≤1.0.7)이 리그 종료
+-- 직후 이 RPC 를 직접 불렀기 때문이다. 그 조건이 "1.0.8 이 충분히 퍼진 뒤"
+-- 였고, 1.0.8 은 2026-12-02 14:09 UTC 에 나갔다.
+--
+-- 트리거 경로는 그대로 돈다. award_bonus_on_complete() 와
+-- lock_team_after_end() 는 postgres 소유 SECURITY DEFINER 라서, 그 안에서
+-- 부를 때의 current_user 는 소유자다 — anon/authenticated 의 권한을
+-- 회수해도 영향이 없다. 보너스 지급 자체는 계속 자동으로 된다.
+--
+-- 남는 비용: 아직 1.0.8 로 올리지 않은 호스트가 리그를 종료하면 이 RPC 가
+-- 403 으로 떨어져 **앱에 에러가 뜬다.** 보너스는 트리거가 이미 지급한 뒤라
+-- 데이터는 멀쩡하고, 실패가 아닌데 실패처럼 보이는 것뿐이다. 마지막으로
+-- 이 RPC 를 부른 앱은 2026-12-02 07:48 UTC (Dart/3.11) 였다.
+REVOKE EXECUTE ON FUNCTION public.save_league_rank_bonuses(uuid)
+  FROM anon, authenticated, PUBLIC;
