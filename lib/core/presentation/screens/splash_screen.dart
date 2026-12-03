@@ -98,7 +98,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
         final authRepo = ref.read(authRepositoryProvider);
         if (ref.read(currentUserProvider) != null) {
-          if (await authRepo.isCurrentUserBanned()) {
+          // 이유를 버리면 사용자는 까닥 없이 로그인 화면으로 떨어진다.
+          // 로그인 화면이 띄워 줄 안내문으로 넘긴다.
+          final blockReason = await authRepo.loginBlockReason();
+          if (blockReason != null) {
+            AuthRepository.pendingLoginMessage = blockReason;
             await authRepo.signOut();
             if (mounted) context.go(AppRoutes.login);
             return;

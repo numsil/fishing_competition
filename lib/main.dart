@@ -128,13 +128,12 @@ class _AppRootWidgetState extends State<AppRootWidget>
     if (supabase.auth.currentUser == null) return;
     _checkingBan = true;
     try {
-      final s = await AuthRepository(supabase)
-          .getMyAccountStatus(forceRefresh: true);
-      final inactive = s != null && (s.isBanned || s.isDeleted);
-      if (inactive) {
-        AuthRepository.pendingLoginMessage = s.isBanned
-            ? '이용이 정지된 계정입니다. 문의: support@nakstar.app'
-            : '탈퇴한 계정입니다.';
+      // 판단과 문구는 AuthRepository 한 곳에 있다. 여기서 다시 꺼내 쓰면
+      // 둘이 갈라진다 — 실제로 갈라져 있었고, users 행이 없는 계정을
+      // 양쪽 모두 통과시켰다.
+      final blockReason = await AuthRepository(supabase).loginBlockReason();
+      if (blockReason != null) {
+        AuthRepository.pendingLoginMessage = blockReason;
         AuthRepository.invalidateAccountStatusCache();
         await supabase.auth.signOut();
       }

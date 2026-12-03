@@ -26,6 +26,29 @@ class MyAccountStatus {
   bool get isAdmin => role == 'admin';
 }
 
+/// 로그인을 막아야 하면 사용자에게 보일 문장, 괜찮으면 null.
+///
+/// **판단은 여기 한 곳에만 둔다.** 전에는 auth_repository·splash_screen·
+/// main.dart 세 곳이 각자 판단했고, 세 곳 모두 [s] 가 null 인 경우를
+/// "막을 이유 없음" 으로 통과시켰다. main.dart 는 문구까지 따로 적어 뒀다.
+///
+/// [s] 가 null 이면 `users` 행이 없다는 뜻이다 — 저장소는 통신 실패 때
+/// 예외를 던지므로 null 에 네트워크 오류가 섞이지 않는다. 행이 없는 계정은
+/// 로그인만 되고 프로필·피드·리그가 전부 비어서 **못 쓰는 상태로 갇힌다.**
+/// 그래서 들여보내지 않고 이유를 말해 준다.
+String? blockReasonFor(MyAccountStatus? s) {
+  if (s == null) {
+    return '계정 정보를 찾을 수 없습니다. 고객센터로 문의해주세요. (support@nakstar.app)';
+  }
+  if (s.isBanned) {
+    return '이용이 정지된 계정입니다. 문의: support@nakstar.app';
+  }
+  if (s.isDeleted) {
+    return '탈퇴한 계정입니다.';
+  }
+  return null;
+}
+
 /// 차단한 사용자 (관리 화면용).
 class BlockedUser {
   final String id;
@@ -65,7 +88,7 @@ class AuthRepository {
   Future<AuthResponse> signInWithEmail(String email, String password) async {
     final response = await _supabase.auth.signInWithPassword(email: email, password: password);
     if (response.user != null) {
-      final blockReason = await _checkLoginBlock();
+      final blockReason = await loginBlockReason();
       if (blockReason != null) {
         pendingLoginMessage = blockReason;
         await _supabase.auth.signOut();
@@ -170,22 +193,18 @@ class AuthRepository {
     _cachedBlockedIdsAt = null;
   }
 
-  /// 로그인 후 차단 사유 확인 (정지 / 탈퇴). 차단되어야 한다면 사용자에게 보일 메시지 반환.
-  Future<String?> _checkLoginBlock() async {
-    final s = await getMyAccountStatus(forceRefresh: true);
-    if (s == null) return null;
-    if (s.isBanned) {
-      return '이용이 정지된 계정입니다. 문의: support@nakstar.app';
-    }
-    if (s.isDeleted) {
-      return '탈퇴한 계정입니다.';
-    }
-    return null;
+  /// 들여보내선 안 되는 계정이면 사용자에게 보일 메시지, 괜찮으면 null.
+  ///
+  /// 판단은 [blockReasonFor] 한 곳에 있다 — 정지·탈퇴뿐 아니라 `users` 행이
+  /// 없는 경우도 막는다. 비로그인 상태는 막을 대상이 아니므로 먼저 빠진다.
+  Future<String?> loginBlockReason() async {
+    if (_supabase.auth.currentUser == null) return null;
+    return blockReasonFor(await getMyAccountStatus(forceRefresh: true));
   }
 
   /// (deprecated alias for legacy callers)
   Future<bool> isCurrentUserBanned() async {
-    return (await _checkLoginBlock()) != null;
+    return (await loginBlockReason()) != null;
   }
 
   /// 회원 탈퇴 (soft-delete). RPC가 users + posts 를 한 트랜잭션으로 처리.
@@ -262,7 +281,7 @@ class AuthRepository {
       throw Exception('OTP 검증에 실패했습니다');
     }
     // 정지·탈퇴 계정이면 비번 변경 자체를 막고 강제 로그아웃
-    final blockReason = await _checkLoginBlock();
+    final blockReason = await loginBlockReason();
     if (blockReason != null) {
       pendingLoginMessage = blockReason;
       await _supabase.auth.signOut();

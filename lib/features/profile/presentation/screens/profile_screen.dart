@@ -457,7 +457,53 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         );
       },
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text(loadErrorText(e, subject: '프로필').title))),
+      error: (e, st) => _buildLoadFailed(context, e, sub),
+    );
+  }
+
+  /// 프로필을 못 불러왔을 때의 화면.
+  ///
+  /// **로그아웃 버튼이 반드시 있어야 한다.** 전에는 이 자리에 문장 한 줄만
+  /// 있었고, 로그아웃은 프로필이 떴을 때만 그려지는 상단 메뉴 안에 있었다.
+  /// 그래서 프로필 조회가 실패하면 계정을 바꿀 방법이 없어 앱 데이터를
+  /// 지워야 빠져나올 수 있었다.
+  Widget _buildLoadFailed(BuildContext context, Object error, Color sub) {
+    final t = loadErrorText(error, subject: '프로필');
+    return Scaffold(
+      appBar: const AppAppBar(title: '프로필', showBack: false),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(t.title,
+                  textAlign: TextAlign.center, style: AppTextStyles.h3),
+              const SizedBox(height: 8),
+              Text(t.hint,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body.copyWith(color: sub)),
+              const SizedBox(height: 28),
+              AppButton(
+                label: '다시 시도',
+                fullWidth: true,
+                onPressed: () {
+                  ref.invalidate(myProfileProvider);
+                  ref.invalidate(myPostsProvider);
+                },
+              ),
+              const SizedBox(height: 10),
+              AppButton(
+                label: '로그아웃',
+                variant: AppButtonVariant.quiet,
+                fullWidth: true,
+                onPressed: _logout,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

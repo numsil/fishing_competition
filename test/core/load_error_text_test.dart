@@ -21,6 +21,25 @@ void main() {
     });
   });
 
+  group('계정 정보가 없는 것', () {
+    // `get_user_profile_summary` 는 users 행이 없으면 **HTTP 200 에 본문
+    // null** 을 준다. 저장소는 그것을 `Exception('User not found')` 로
+    // 바꾸고, 그 예외가 분류되지 않아 "프로필을 불러오지 못했어요" 로
+    // 뭉개졌다. 서버 로그는 200 이라 정상처럼 보이고 화면은 이유를 안
+    // 말하니, 2026-12-03 원인을 찾는 데 한참이 걸렸다.
+    final noAccount = Exception('User not found');
+
+    test('다시 시도하라고 하지 않는다 — 시도해도 똑같다', () {
+      expect(loadErrorText(noAccount, subject: '프로필').hint,
+          isNot(contains('다시 시도')));
+    });
+
+    test('계정 정보가 없다고 말한다', () {
+      expect(loadErrorText(noAccount, subject: '프로필').title,
+          contains('계정 정보'));
+    });
+  });
+
   group('그 밖의 실패', () {
     test('네트워크', () {
       expect(loadErrorText(Exception('SocketException: failed')).title,
