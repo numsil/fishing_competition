@@ -36,6 +36,22 @@ class MyAccountStatus {
 /// 예외를 던지므로 null 에 네트워크 오류가 섞이지 않는다. 행이 없는 계정은
 /// 로그인만 되고 프로필·피드·리그가 전부 비어서 **못 쓰는 상태로 갇힌다.**
 /// 그래서 들여보내지 않고 이유를 말해 준다.
+/// 운영자 전용 화면(문의함)을 보일지.
+///
+/// [resolved] 는 `isAdminUserProvider` 의 값. **아직 없을 수 있다** — 그
+/// provider 는 비동기이고, keepAlive 가 10분 뒤 닫히면 다시 로딩부터
+/// 시작한다. 그 null 을 "운영자 아님" 으로 읽으면 메뉴가 숨었다 나타난다.
+///
+/// 그래서 답이 없는 동안에는 [cached] 를 쓴다 — 앱 시작 시
+/// `loginBlockReason()` 이 채워 두는 정적 캐시다.
+///
+/// 둘 다 없으면 **숨긴다.** 늦게 나타나는 편이 일반 사용자에게 잠깐
+/// 보이는 것보다 낫다. 이 판단은 보안 경계가 아니다 — 서버 RPC 가
+/// 호출자가 운영자인지 따로 본다.
+bool isOperatorView(bool? resolved, MyAccountStatus? cached) {
+  return resolved ?? (cached?.isAdmin ?? false);
+}
+
 String? blockReasonFor(MyAccountStatus? s) {
   if (s == null) {
     return '계정 정보를 찾을 수 없습니다. 고객센터로 문의해주세요. (support@nakstar.app)';
@@ -125,6 +141,10 @@ class AuthRepository {
     _cachedStatusAt = DateTime.now();
     return fetched;
   }
+
+  /// 마지막으로 받아 둔 계정 상태. 화면이 **기다리지 않고** 쓸 값이다
+  /// (TTL 을 보지 않는다 — 비동기 답이 오면 그쪽이 이긴다).
+  static MyAccountStatus? get cachedAccountStatus => _cachedStatus;
 
   /// 캐시 무효화 (로그아웃 / 위치 동의 갱신 등에서 호출).
   static void invalidateAccountStatusCache() {

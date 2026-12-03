@@ -176,7 +176,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         // 문의함은 운영자(role=admin)에게만 보인다. 일반 사용자에게는
         // 메뉴 자체가 없고, 서버 RPC 도 운영자가 아니면 거부한다 —
         // 메뉴를 숨기는 것에 기대지 않는다.
-        if (ref.watch(isAdminUserProvider).valueOrNull ?? false)
+        //
+        // 비동기 답이 아직 없을 때는 캐시로 판단한다. `valueOrNull ?? false`
+        // 로 두면 메뉴가 **숨었다 나타난다** — provider 의 keepAlive 가
+        // 10분 뒤 닫혀 다시 로딩부터 시작하므로 계속 반복된다.
+        if (isOperatorView(
+          ref.watch(isAdminUserProvider).valueOrNull,
+          AuthRepository.cachedAccountStatus,
+        ))
           AppMenuItem(
             icon: LucideIcons.inbox,
             label: '문의함',
