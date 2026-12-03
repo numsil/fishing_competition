@@ -29,6 +29,25 @@ import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/utils/load_error_text.dart';
 
+/// 끝난 대회의 설정을 잠그는가.
+///
+/// 규칙(rule)과 마리수 제한(catch_limit)은 **읽는 시점에** 순위를 만든다 —
+/// `league_user_score(리그, 사람, rule, limit)` 가 그때그때 posts 를 집계한다
+/// (posts.score 는 길이로만 정해지고 규칙과 무관하다). 그래서 끝난 대회의
+/// 규칙을 바꾸면 **이미 확정됐던 최종 순위가 뒤집힌다.** 시즌 최고 순위
+/// (get_user_season_stats) 도 같은 함수를 쓰므로 함께 흔들린다.
+///
+/// **취소도 끝난 것이다** — 취소 전에 올린 조과가 남아 있으므로 종료와 같이
+/// 잠근다. (전에는 completed 만 봐서 취소된 대회가 전부 수정 가능했다.)
+bool leagueEditIsLocked(String? status) =>
+    status == 'completed' || status == 'canceled';
+
+/// 잠금 안내 문구. 취소된 대회를 "종료" 라고 말하지 않는다.
+String leagueEditLockNotice(String? status) {
+  final what = status == 'canceled' ? '취소' : '종료';
+  return '$what된 리그입니다. 간단소개와 대회소개만 수정할 수 있습니다.';
+}
+
 class LeagueCreateScreen extends ConsumerStatefulWidget {
   const LeagueCreateScreen({super.key, this.league});
 
@@ -108,7 +127,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   final _maxKey = GlobalKey();
 
   bool get _isEditMode => widget.league != null;
-  bool get _isEnded => widget.league?.status == 'completed';
+  bool get _isEnded => leagueEditIsLocked(widget.league?.status);
 
   static const _rules = ['합산 길이', '마릿수', '최대어', '무게'];
 
@@ -839,7 +858,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '종료된 리그입니다. 간단소개와 대회소개만 수정할 수 있습니다.',
+                      leagueEditLockNotice(widget.league?.status),
                       style: AppTextStyles.bodySm.copyWith(color: Colors.orange),
                     ),
                   ),
