@@ -75,4 +75,28 @@ void main() {
       expect(pinned.map((l) => l.id), ['a', 'b']);
     });
   });
+
+  group('pendingPinnedIds', () {
+    test('고정된 리그 중 승인 대기인 것만', () {
+      final waiting = _l('waiting', status: 'recruiting', start: '2026-12-09T09:00:00Z');
+      final joined = _l('joined', status: 'recruiting', start: '2026-12-10T09:00:00Z');
+      expect(
+        pendingPinnedIds(pinned: [waiting, joined], pending: [waiting]),
+        {'waiting'},
+      );
+    });
+
+    test('승인 대기인데 이미 끝난 리그는 고정에서 빠지므로 배지도 안 붙는다', () {
+      final ended = _l('ended', status: 'completed', start: '2026-11-01T09:00:00Z');
+      final live = _l('live', status: 'in_progress', start: '2026-12-08T09:00:00Z');
+      final pinned = pinnedMyLeagues(hosted: const [], participated: [ended, live]);
+      expect(pinned.map((l) => l.id), ['live']);
+      expect(pendingPinnedIds(pinned: pinned, pending: [ended]), isEmpty);
+    });
+
+    test('승인 대기가 없으면 빈 집합', () {
+      final l = _l('a', status: 'recruiting', start: '2026-12-09T09:00:00Z');
+      expect(pendingPinnedIds(pinned: [l], pending: const []), isEmpty);
+    });
+  });
 }

@@ -41,3 +41,19 @@ int? _pinRank(String status) => switch (status) {
       'recruiting' => 1,
       _ => null,
     };
+
+/// '승인 대기' 배지를 붙일 리그 id.
+///
+/// 고정된 리그에만 붙인다. 승인 대기 상태로 리그가 종료·취소되면 고정에서
+/// 빠져 아래 전체 목록에 남는데, 거기에 '승인 대기' 를 붙이면 이미 끝난
+/// 대회의 승인을 기다리는 것처럼 보인다.
+Set<String> pendingPinnedIds({
+  required List<League> pinned,
+  required List<League> pending,
+}) {
+  final pendingIds = {for (final l in pending) l.id};
+  return {
+    for (final l in pinned)
+      if (pendingIds.contains(l.id)) l.id,
+  };
+}

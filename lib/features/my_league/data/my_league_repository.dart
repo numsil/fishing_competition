@@ -32,23 +32,36 @@ class MyLeagueRepository {
         .order('created_at', ascending: false);
 
     // 2. Participated leagues
+    //
+    // 바깥 `status` 는 내 참가 상태(pending|approved|rejected), 안쪽
+    // `leagues.league_participants.status` 는 참가자 수 집계용 필터다.
+    // 거절된 신청은 내가 지울 수도 없는 행이라, 목록에 남으면 '내 리그'
+    // 상단을 막는 노이즈가 된다 → 쿼리에서 뺀다.
     final participatedRes = await _supabase
         .from('league_participants')
-        .select('leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username))')
+        .select('status, leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username))')
         .eq('user_id', userId)
+        .neq('status', 'rejected')
         .eq('leagues.league_participants.status', 'approved')
         .order('joined_at', ascending: false);
 
     final hosted = hostedRes.map((data) => _mapLeague(data)).toList();
 
-    final participated = participatedRes.map((data) {
-      final leagueData = data['leagues'] as Map<String, dynamic>;
-      return _mapLeague(leagueData);
-    }).toList();
+    // 승인 대기는 목록에 남긴다 — 승인을 기다리는 리그야말로 자주 들여다본다.
+    // 다만 카드에서 승인된 리그와 구분이 안 되므로 id 를 따로 넘겨
+    // '승인 대기' 배지를 붙일 수 있게 한다.
+    final participated = <League>[];
+    final pending = <League>[];
+    for (final row in participatedRes) {
+      final league = _mapLeague(row['leagues'] as Map<String, dynamic>);
+      participated.add(league);
+      if (row['status'] == 'pending') pending.add(league);
+    }
 
     return {
       'hosted': hosted,
       'participated': participated,
+      'pending': pending,
     };
   }
 

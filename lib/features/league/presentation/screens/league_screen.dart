@@ -95,7 +95,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
     await ref.read(leaguesProvider.future);
   }
 
-  Widget _leagueCard(League l) {
+  Widget _leagueCard(League l, {bool isPending = false}) {
     final startStr = DateFormat('M/d').format(l.startTime);
     final endStr = DateFormat('M/d').format(l.endTime);
 
@@ -123,6 +123,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
       endTime: l.endTime,
       isPublic: l.isPublic,
       isTeamMode: l.isTeamMode,
+      isPending: isPending,
     );
   }
 
@@ -212,6 +213,10 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                   participated: my?['participated'] ?? const [],
                 ));
                 final pinnedIds = {for (final l in pinned) l.id};
+                final waiting = pendingPinnedIds(
+                  pinned: pinned,
+                  pending: my?['pending'] ?? const [],
+                );
                 final rest = _applyFilter(leaguesData)
                     .where((l) => !pinnedIds.contains(l.id))
                     .toList();
@@ -274,7 +279,11 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                       if (title != null) {
                         return _SectionHeader(title: title, count: row.count);
                       }
-                      return _leagueCard(row.league!);
+                      final league = row.league!;
+                      return _leagueCard(
+                        league,
+                        isPending: waiting.contains(league.id),
+                      );
                     },
                   ),
                 );
@@ -320,6 +329,7 @@ class _LeagueItem extends StatelessWidget {
     required this.endTime,
     required this.isPublic,
     required this.isTeamMode,
+    this.isPending = false,
   });
 
   final String id, title, location, date, prize, rule, hostUsername;
@@ -328,6 +338,10 @@ class _LeagueItem extends StatelessWidget {
   final DateTime startTime, endTime;
   final bool isPublic;
   final bool isTeamMode;
+
+  /// 내 참가 신청이 호스트 승인을 기다리는 중인가. 모집중 배지만으로는
+  /// 이미 참가한 리그와 구분이 안 된다.
+  final bool isPending;
 
   @override
   Widget build(BuildContext context) {
@@ -368,6 +382,20 @@ class _LeagueItem extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
+                if (isPending) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: 0.12),
+                      borderRadius: AppRadius.brXs,
+                    ),
+                    child: Text(
+                      '승인 대기',
+                      style: AppTextStyles.label.copyWith(color: AppColors.warning),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 _VisibilityBadge(isPublic: isPublic, sub: sub),
                 if (isTeamMode) ...[
                   const SizedBox(width: 6),
