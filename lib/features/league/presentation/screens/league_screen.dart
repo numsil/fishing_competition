@@ -11,6 +11,8 @@ import '../widgets/league_mode_badge.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
 import '../../data/league_live_sync.dart';
+import '../../data/my_league_pins.dart';
+import '../../../my_league/data/my_league_repository.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
@@ -93,6 +95,37 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
     await ref.read(leaguesProvider.future);
   }
 
+  Widget _leagueCard(League l) {
+    final startStr = DateFormat('M/d').format(l.startTime);
+    final endStr = DateFormat('M/d').format(l.endTime);
+
+    _Status stat = _Status.open;
+    if (l.status == 'in_progress') {
+      stat = _Status.live;
+    } else if (l.status == 'completed') {
+      stat = _Status.ended;
+    } else if (l.status == 'canceled') {
+      stat = _Status.canceled;
+    }
+
+    return _LeagueItem(
+      id: l.id,
+      title: l.title,
+      location: l.location,
+      date: startStr == endStr ? startStr : '$startStr ~ $endStr',
+      participants: l.participantsCount,
+      max: l.maxParticipants,
+      prize: formatEntryFee(l.entryFee, freeLabel: '무료 참가'),
+      status: stat,
+      rule: l.shortDescription ?? '',
+      hostUsername: l.hostUsername,
+      startTime: l.startTime,
+      endTime: l.endTime,
+      isPublic: l.isPublic,
+      isTeamMode: l.isTeamMode,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
@@ -167,9 +200,23 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
             child: ref.watch(leaguesProvider).when(
               skipLoadingOnReload: true,
               data: (leaguesData) {
-                final filtered = _applyFilter(leaguesData);
+                // 내 리그는 **따로 받는다.** 전체 목록은 created_at 역순
+                // 페이지네이션이라, 참여중인 리그가 뒤 페이지에 있으면
+                // 스크롤해 불러올 때까지 아예 보이지 않는다.
+                //
+                // 로그아웃 상태면 myLeagues 는 에러다 — valueOrNull 로
+                // 빈 목록이 되어 섹션이 그려지지 않는다.
+                final my = ref.watch(myLeaguesProvider).valueOrNull;
+                final pinned = _applyFilter(pinnedMyLeagues(
+                  hosted: my?['hosted'] ?? const [],
+                  participated: my?['participated'] ?? const [],
+                ));
+                final pinnedIds = {for (final l in pinned) l.id};
+                final rest = _applyFilter(leaguesData)
+                    .where((l) => !pinnedIds.contains(l.id))
+                    .toList();
 
-                if (filtered.isEmpty) {
+                if (pinned.isEmpty && rest.isEmpty) {
                   return RefreshIndicator(
                     onRefresh: _refreshAll,
                     child: ListView(
@@ -193,7 +240,20 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                     _filter == 0 &&
                     ref.read(leaguesProvider.notifier).hasMore &&
                     leaguesData.isNotEmpty;
-                final itemCount = filtered.length + (showLoadMore ? 1 : 0);
+
+                // 머리글·카드·로더를 한 줄 목록으로 펴서 ListView 가 그대로
+                // 게으르게 그리게 한다 (Column 으로 묶으면 전부 한 번에
+                // 만들어진다).
+                final rows = <_Row>[
+                  if (pinned.isNotEmpty) _Row.header('내 리그', pinned.length),
+                  for (final l in pinned) _Row.league(l),
+                  // 내 리그가 없으면 머리글도 없다 — 리그를 아직 안 해 본
+                  // 사용자에게는 지금과 똑같은 화면이다.
+                  if (pinned.isNotEmpty && rest.isNotEmpty)
+                    const _Row.header('전체 리그'),
+                  for (final l in rest) _Row.league(l),
+                  if (showLoadMore) const _Row.loader(),
+                ];
 
                 return RefreshIndicator(
                   onRefresh: _refreshAll,
@@ -201,43 +261,20 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                     controller: _scrollCtrl,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: itemCount,
+                    itemCount: rows.length,
                     itemBuilder: (context, index) {
-                      if (showLoadMore && index == filtered.length) {
+                      final row = rows[index];
+                      if (row.isLoader) {
                         return const Padding(
                           padding: EdgeInsets.symmetric(vertical: 16),
                           child: Center(child: CircularProgressIndicator()),
                         );
                       }
-                      final l = filtered[index];
-                      final startStr = DateFormat('M/d').format(l.startTime);
-                      final endStr = DateFormat('M/d').format(l.endTime);
-
-                      _Status stat = _Status.open;
-                      if (l.status == 'in_progress') {
-                        stat = _Status.live;
-                      } else if (l.status == 'completed') {
-                        stat = _Status.ended;
-                      } else if (l.status == 'canceled') {
-                        stat = _Status.canceled;
+                      final title = row.header;
+                      if (title != null) {
+                        return _SectionHeader(title: title, count: row.count);
                       }
-
-                      return _LeagueItem(
-                        id: l.id,
-                        title: l.title,
-                        location: l.location,
-                        date: startStr == endStr ? startStr : '$startStr ~ $endStr',
-                        participants: l.participantsCount,
-                        max: l.maxParticipants,
-                        prize: formatEntryFee(l.entryFee, freeLabel: '무료 참가'),
-                        status: stat,
-                        rule: l.shortDescription ?? '',
-                        hostUsername: l.hostUsername,
-                        startTime: l.startTime,
-                        endTime: l.endTime,
-                        isPublic: l.isPublic,
-                        isTeamMode: l.isTeamMode,
-                      );
+                      return _leagueCard(row.league!);
                     },
                   ),
                 );
@@ -458,6 +495,59 @@ class _VisibilityBadge extends StatelessWidget {
             label,
             style: AppTextStyles.label.copyWith(color: color),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 리그 목록의 한 줄. 머리글·리그 카드·더 불러오기 로더 중 하나다.
+class _Row {
+  const _Row.header(this.header, [this.count])
+      : league = null,
+        isLoader = false;
+  const _Row.league(this.league)
+      : header = null,
+        count = null,
+        isLoader = false;
+  const _Row.loader()
+      : header = null,
+        count = null,
+        league = null,
+        isLoader = true;
+
+  final String? header;
+
+  /// 머리글 옆에 보일 개수. 전체 리그는 총 개수를 모르므로 null 이다.
+  final int? count;
+  final League? league;
+  final bool isLoader;
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.count});
+
+  final String title;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final sub =
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+          ),
+          if (count != null) ...[
+            const SizedBox(width: 6),
+            Text('$count',
+                style: AppTextStyles.bodySm
+                    .copyWith(color: sub, fontWeight: FontWeight.w700)),
+          ],
         ],
       ),
     );

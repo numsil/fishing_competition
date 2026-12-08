@@ -26,7 +26,7 @@ class MyLeagueRepository {
     // 1. Hosted leagues
     final hostedRes = await _supabase
         .from('leagues')
-        .select('id, host_id, title, location, status, start_time, end_time, max_participants, is_public, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count)')
+        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username)')
         .eq('host_id', userId)
         .eq('league_participants.status', 'approved')
         .order('created_at', ascending: false);
@@ -34,7 +34,7 @@ class MyLeagueRepository {
     // 2. Participated leagues
     final participatedRes = await _supabase
         .from('league_participants')
-        .select('leagues(id, host_id, title, location, status, start_time, end_time, max_participants, is_public, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count))')
+        .select('leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username))')
         .eq('user_id', userId)
         .eq('leagues.league_participants.status', 'approved')
         .order('joined_at', ascending: false);
@@ -77,7 +77,13 @@ class MyLeagueRepository {
     if (lp is List && lp.isNotEmpty) {
       pCount = (lp[0] as Map)['count'] as int? ?? 0;
     }
-    return League.fromJson(data).copyWith(participantsCount: pCount);
+    // 리그 목록 상단의 '내 리그' 섹션이 전체 목록과 **같은 카드**를 쓴다.
+    // 호스트명·간단소개·참가비가 비면 내 리그만 빈 칸이 생긴다.
+    final hostUsername = (data['users'] as Map?)?['username'] as String? ?? '';
+    return League.fromJson(data).copyWith(
+      participantsCount: pCount,
+      hostUsername: hostUsername,
+    );
   }
 }
 
