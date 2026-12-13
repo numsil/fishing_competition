@@ -250,7 +250,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
                 // 게으르게 그리게 한다 (Column 으로 묶으면 전부 한 번에
                 // 만들어진다).
                 final rows = <_Row>[
-                  if (pinned.isNotEmpty) _Row.header('내 리그', pinned.length),
+                  if (pinned.isNotEmpty) _Row.header('나의 리그', pinned.length),
                   for (final l in pinned) _Row.league(l),
                   // 내 리그가 없으면 머리글도 없다 — 리그를 아직 안 해 본
                   // 사용자에게는 지금과 똑같은 화면이다.

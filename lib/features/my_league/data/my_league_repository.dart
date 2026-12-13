@@ -35,7 +35,7 @@ class MyLeagueRepository {
     //
     // 바깥 `status` 는 내 참가 상태(pending|approved|rejected), 안쪽
     // `leagues.league_participants.status` 는 참가자 수 집계용 필터다.
-    // 거절된 신청은 내가 지울 수도 없는 행이라, 목록에 남으면 '내 리그'
+    // 거절된 신청은 내가 지울 수도 없는 행이라, 목록에 남으면 '나의 리그'
     // 상단을 막는 노이즈가 된다 → 쿼리에서 뺀다.
     final participatedRes = await _supabase
         .from('league_participants')
@@ -90,7 +90,7 @@ class MyLeagueRepository {
     if (lp is List && lp.isNotEmpty) {
       pCount = (lp[0] as Map)['count'] as int? ?? 0;
     }
-    // 리그 목록 상단의 '내 리그' 섹션이 전체 목록과 **같은 카드**를 쓴다.
+    // 리그 목록 상단의 '나의 리그' 섹션이 전체 목록과 **같은 카드**를 쓴다.
     // 호스트명·간단소개·참가비가 비면 내 리그만 빈 칸이 생긴다.
     final hostUsername = (data['users'] as Map?)?['username'] as String? ?? '';
     return League.fromJson(data).copyWith(

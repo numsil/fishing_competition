@@ -107,7 +107,7 @@ void invalidateChangedLeague(
 /// 내가 연 목록. 화면마다 보는 것이 달라서, 새로고침이 자기 화면 것만
 /// 버리면 나머지는 옛 상태로 남는다.
 ///
-/// 실제로 그랬다. '내 리그' 새로고침이 `myLeaguesProvider` 만 버려서,
+/// 실제로 그랬다. '나의 리그' 새로고침이 `myLeaguesProvider` 만 버려서,
 /// **하단 LIVE 바는 아무리 당겨도 안 내려갔다** — 바가 보는 것은
 /// `myJoinedLeaguesProvider` 다.
 void invalidateLeagueLists(
