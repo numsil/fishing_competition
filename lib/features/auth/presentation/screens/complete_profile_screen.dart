@@ -39,7 +39,7 @@ class CompleteProfileScreen extends ConsumerStatefulWidget {
 class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _usernameCtrl = TextEditingController();
-  late final TextEditingController _realNameCtrl;
+  final _realNameCtrl = TextEditingController();
   late final bool _realNameOptional;
   bool _loading = false;
 
@@ -57,14 +57,20 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // 구글·애플이 준 이름을 실명 칸에 미리 채운다. 애플은 첫 로그인 때
-    // 저장해 둔 값이다(AuthRepository.signInWithApple).
+    // 계정이 준 이름을 미리 채운다.
+    //   - 구글: 구글 프로필 이름 → 닉네임 칸 (구글 이름은 사용자가 정한 표시
+    //     이름이라 닉네임으로 쓰는 게 자연스럽다)
+    //   - 애플: 애플 계정 이름(성+이름) → 실명 칸. 첫 로그인 때 저장해 둔
+    //     값이다(AuthRepository.signInWithApple).
+    final isApple = ref.read(authRepositoryProvider).isAppleAccount;
+    _realNameOptional = isApple;
     final meta = Supabase.instance.client.auth.currentUser?.userMetadata;
     final name = ((meta?['full_name'] ?? meta?['name']) as String?)?.trim() ?? '';
-    _realNameCtrl = TextEditingController(
-      text: name.length > 30 ? name.substring(0, 30) : name,
-    );
-    _realNameOptional = ref.read(authRepositoryProvider).isAppleAccount;
+    if (isApple) {
+      _realNameCtrl.text = name.length > 30 ? name.substring(0, 30) : name;
+    } else {
+      _usernameCtrl.text = name.length > 20 ? name.substring(0, 20) : name;
+    }
   }
 
   @override
