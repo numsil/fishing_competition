@@ -36,6 +36,8 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>nakstar</string>
+				<!-- 구글 로그인 복귀용: iOS OAuth 클라이언트 ID 를 뒤집은 값 -->
+				<string>com.googleusercontent.apps.241611104059-41493r6n1fgkpjq8sensr1tbu4av4rte</string>
 			</array>
 		</dict>
 	</array>

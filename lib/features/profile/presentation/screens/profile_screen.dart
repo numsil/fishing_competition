@@ -157,14 +157,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             rootContext.push(AppRoutes.profileEdit, extra: profile);
           },
         ),
-        AppMenuItem(
-          icon: LucideIcons.lock,
-          label: '비밀번호 변경',
-          onTap: () {
-            Navigator.pop(rootContext);
-            rootContext.push(AppRoutes.passwordChange);
-          },
-        ),
+        // 구글·애플로 가입한 계정은 비밀번호가 없다
+        if (!ref.read(authRepositoryProvider).isSocialAccount)
+          AppMenuItem(
+            icon: LucideIcons.lock,
+            label: '비밀번호 변경',
+            onTap: () {
+              Navigator.pop(rootContext);
+              rootContext.push(AppRoutes.passwordChange);
+            },
+          ),
         AppMenuItem(
           icon: LucideIcons.headphones,
           label: '관리자에게 문의',

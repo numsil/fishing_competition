@@ -1,5 +1,14 @@
+import 'dart:convert';
+import 'dart:io' show Platform;
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../../core/constants/social_auth_config.dart';
 
 part 'auth_repository.g.dart';
 
@@ -13,6 +22,10 @@ class MyAccountStatus {
   final DateTime? locationAgreedAt;
   final String? email;
 
+  /// 가입 정보(닉네임·생년월일·성별·약관)를 다 받았는지.
+  /// 구글·애플로 처음 들어온 사람만 false — 추가 정보 화면으로 보낸다.
+  final bool profileCompleted;
+
   MyAccountStatus({
     required this.status,
     required this.isDeleted,
@@ -20,6 +33,7 @@ class MyAccountStatus {
     required this.isVerifier,
     required this.locationAgreedAt,
     required this.email,
+    this.profileCompleted = true,
   });
 
   bool get isBanned => status == 'banned';
@@ -103,16 +117,158 @@ class AuthRepository {
 
   Future<AuthResponse> signInWithEmail(String email, String password) async {
     final response = await _supabase.auth.signInWithPassword(email: email, password: password);
-    if (response.user != null) {
-      final blockReason = await loginBlockReason();
-      if (blockReason != null) {
-        pendingLoginMessage = blockReason;
-        await _supabase.auth.signOut();
-        throw Exception('blocked');
-      }
-    }
+    if (response.user != null) await _rejectIfBlocked();
     return response;
   }
+
+  /// 로그인 직후 정지·탈퇴 계정이면 내보낸다. 이메일·구글·애플 공통.
+  Future<void> _rejectIfBlocked() async {
+    final blockReason = await loginBlockReason();
+    if (blockReason != null) {
+      pendingLoginMessage = blockReason;
+      await signOut();
+      throw Exception('blocked');
+    }
+  }
+
+  // ─── 구글·애플 로그인 ──────────────────────────────────
+  // 기기 자체 로그인 창에서 받은 ID 토큰을 Supabase 에 넘긴다(signInWithIdToken).
+  // 처음 들어온 사람은 handle_new_user 트리거가 users 행을 profile_completed=false
+  // 로 만든다 → 호출부가 [needsProfileCompletion] 을 보고 추가 정보 화면에 보낸다.
+
+  static bool _googleInitialized = false;
+
+  /// 애플로 가입한 계정인지. 애플 가입자는 실명이 선택이다(앱스토어 심사 —
+  /// 애플 로그인 뒤 이름을 다시 요구하면 거절 사유).
+  bool get isAppleAccount =>
+      _supabase.auth.currentUser?.appMetadata['provider'] == 'apple';
+
+  /// 이메일이 아닌 방법(구글·애플)으로 가입한 계정인지. 비밀번호 변경 메뉴를 가린다.
+  bool get isSocialAccount {
+    final provider = _supabase.auth.currentUser?.appMetadata['provider'];
+    return provider != null && provider != 'email';
+  }
+
+  /// 구글 로그인. 사용자가 창을 닫으면 false.
+  Future<bool> signInWithGoogle() async {
+    if (!SocialAuthConfig.isGoogleConfigured) {
+      throw Exception('google_not_configured');
+    }
+    final google = GoogleSignIn.instance;
+    if (!_googleInitialized) {
+      await google.initialize(
+        clientId: Platform.isIOS && SocialAuthConfig.googleIosClientId.isNotEmpty
+            ? SocialAuthConfig.googleIosClientId
+            : null,
+        serverClientId: SocialAuthConfig.googleWebClientId,
+      );
+      _googleInitialized = true;
+    }
+
+    final GoogleSignInAccount account;
+    try {
+      account = await google.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return false;
+      rethrow;
+    }
+
+    final idToken = account.authentication.idToken;
+    if (idToken == null) throw Exception('google_no_id_token');
+
+    await _supabase.auth.signInWithIdToken(
+      provider: OAuthProvider.google,
+      idToken: idToken,
+    );
+    await _rejectIfBlocked();
+    return true;
+  }
+
+  /// 애플 로그인 (iOS 전용). 사용자가 창을 닫으면 false.
+  Future<bool> signInWithApple() async {
+    // 애플에는 해시한 nonce 를, Supabase 에는 원본을 넘겨 토큰 재사용을 막는다.
+    final rawNonce = _randomNonce();
+    final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
+
+    final AuthorizationCredentialAppleID credential;
+    try {
+      credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [AppleIDAuthorizationScopes.email, AppleIDAuthorizationScopes.fullName],
+        nonce: hashedNonce,
+      );
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) return false;
+      rethrow;
+    }
+
+    final idToken = credential.identityToken;
+    if (idToken == null) throw Exception('apple_no_id_token');
+
+    await _supabase.auth.signInWithIdToken(
+      provider: OAuthProvider.apple,
+      idToken: idToken,
+      nonce: rawNonce,
+    );
+    await _rejectIfBlocked();
+
+    // 애플은 이름을 **첫 로그인 때 한 번만** 준다. 추가 정보 화면의 실명 칸을
+    // 미리 채우려면 지금 저장해 둬야 한다(앱을 껐다 켜도 남도록 메타데이터에).
+    final appleName = _appleFullName(credential.givenName, credential.familyName);
+    if (appleName != null) {
+      try {
+        await _supabase.auth.updateUser(UserAttributes(data: {'full_name': appleName}));
+      } catch (_) {/* 미리 채우기용일 뿐 — 실패해도 로그인은 계속 */}
+    }
+    return true;
+  }
+
+  /// 한글 이름은 성+이름을 붙여 쓰고(박상준), 그 밖에는 이름 성 순서(John Smith).
+  static String? _appleFullName(String? given, String? family) {
+    final g = given?.trim() ?? '';
+    final f = family?.trim() ?? '';
+    if (g.isEmpty && f.isEmpty) return null;
+    final hangul = RegExp(r'[가-힣]');
+    if (hangul.hasMatch(g) || hangul.hasMatch(f)) return '$f$g';
+    return [g, f].where((e) => e.isNotEmpty).join(' ');
+  }
+
+  String _randomNonce([int length = 32]) {
+    const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
+    final random = Random.secure();
+    return List.generate(length, (_) => chars[random.nextInt(chars.length)]).join();
+  }
+
+  /// 추가 정보 화면으로 보내야 하는지. 로그인 직후 [_rejectIfBlocked] 가
+  /// 방금 받아 둔 계정 상태를 본다(추가 통신 없음).
+  static bool get needsProfileCompletion =>
+      _cachedStatus != null && !_cachedStatus!.profileCompleted;
+
+  /// 구글·애플 가입자의 추가 정보 저장. 서버가 14세 미만·필수 동의 누락을 다시 검사한다.
+  Future<void> completeSocialProfile({
+    required String username,
+    required String? realName,
+    required DateTime birthDate,
+    required String gender,
+    required bool marketingAgreed,
+    required String termsVersion,
+    required String privacyVersion,
+    required String marketingVersion,
+  }) async {
+    await _supabase.rpc('complete_social_profile', params: {
+      'p_username': username,
+      'p_birth_date': _dateStr(birthDate),
+      'p_gender': gender,
+      'p_marketing_agreed': marketingAgreed,
+      'p_terms_version': termsVersion,
+      'p_privacy_version': privacyVersion,
+      'p_marketing_version': marketingVersion,
+      'p_real_name': realName,
+    });
+    invalidateAccountStatusCache();
+  }
+
+  static String _dateStr(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   /// 본인 계정 상태 조회. 5분 캐시. status/role/is_verifier/location_agreed_at/email
   /// 같이 한 번에 받음. 비로그인 / 행 없음 시 null.
@@ -136,6 +292,7 @@ class AuthRepository {
           ? null
           : DateTime.parse(r['location_agreed_at'] as String).toUtc(),
       email: r['email'] as String?,
+      profileCompleted: (r['profile_completed'] as bool?) ?? true,
     );
     _cachedStatus = fetched;
     _cachedStatusAt = DateTime.now();
@@ -244,6 +401,7 @@ class AuthRepository {
     String email,
     String password,
     String username, {
+    required String realName,
     required DateTime birthDate,
     required String gender, // 'M' or 'F'
     required bool marketingAgreed,
@@ -251,13 +409,13 @@ class AuthRepository {
     required String privacyVersion,
     required String marketingVersion,
   }) async {
-    final birthStr =
-        '${birthDate.year.toString().padLeft(4, '0')}-${birthDate.month.toString().padLeft(2, '0')}-${birthDate.day.toString().padLeft(2, '0')}';
+    final birthStr = _dateStr(birthDate);
     return await _supabase.auth.signUp(
       email: email,
       password: password,
       data: {
         'username': username,
+        'real_name': realName,
         'birth_date': birthStr,
         'gender': gender,
         'marketing_agreed': marketingAgreed,
@@ -271,6 +429,12 @@ class AuthRepository {
   Future<void> signOut() async {
     invalidateAccountStatusCache();
     invalidateBlockedIdsCache();
+    // 구글 계정 선택 상태도 지워야 다음에 다른 계정을 고를 수 있다
+    if (_googleInitialized) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {/* 구글 쪽 정리 실패는 로그아웃을 막지 않는다 */}
+    }
     await _supabase.auth.signOut();
   }
 

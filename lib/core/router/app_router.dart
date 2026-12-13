@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/signup_screen.dart';
+import '../../features/auth/presentation/screens/complete_profile_screen.dart';
 import '../../features/auth/presentation/screens/password_change_email_screen.dart';
 import '../../features/auth/presentation/screens/password_change_otp_screen.dart';
 import '../../features/feed/presentation/screens/feed_screen.dart';
@@ -77,6 +78,11 @@ GoRouter appRouter(Ref ref) {
       GoRoute(
         path: AppRoutes.signup,
         builder: (context, state) => const SignupScreen(),
+      ),
+      // 구글·애플 첫 로그인 후 추가 정보 입력
+      GoRoute(
+        path: AppRoutes.completeProfile,
+        builder: (context, state) => const CompleteProfileScreen(),
       ),
       GoRoute(
         path: AppRoutes.passwordChange,
@@ -357,6 +363,7 @@ class AppRoutes {
   static const String splash = '/';
   static const String login = '/login';
   static const String signup = '/signup';
+  static const String completeProfile = '/complete-profile';
   static const String feed = '/feed';
   static const String league = '/league';
   static const String myLeague = '/my-league';

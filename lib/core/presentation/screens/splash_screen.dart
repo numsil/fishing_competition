@@ -107,7 +107,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             if (mounted) context.go(AppRoutes.login);
             return;
           }
-          if (mounted) context.go(AppRoutes.feed);
+          // 구글·애플로 들어와 추가 정보를 안 끝낸 채 앱을 껐던 사람.
+          // 위 loginBlockReason 이 방금 받아 둔 캐시를 쓴다(추가 통신 없음).
+          final completed =
+              AuthRepository.cachedAccountStatus?.profileCompleted ?? true;
+          if (mounted) {
+            context.go(completed ? AppRoutes.feed : AppRoutes.completeProfile);
+          }
         } else {
           if (mounted) context.go(AppRoutes.login);
         }

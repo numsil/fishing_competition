@@ -6,6 +6,6 @@ class LegalVersions {
   LegalVersions._();
 
   static const String terms = '1.0';
-  static const String privacy = '1.0';
+  static const String privacy = '1.1'; // 1.1: 실명·소셜 로그인 수집 항목 추가
   static const String marketing = '1.0';
 }

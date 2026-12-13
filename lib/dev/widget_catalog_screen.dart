@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/widgets/app_svg.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -206,6 +207,11 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
                     label: '삭제',
                     icon: LucideIcons.trash2,
                     variant: AppButtonVariant.danger,
+                    onPressed: () {}),
+                AppButton(
+                    label: 'Google로 계속하기',
+                    leading: const AppSvg('assets/images/google_g.svg'),
+                    variant: AppButtonVariant.secondary,
                     onPressed: () {}),
               ],
             ),
