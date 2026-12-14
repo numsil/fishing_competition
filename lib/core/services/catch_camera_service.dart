@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'capture_clock.dart';
+
 /// 조과 촬영 + 안드로이드 사진 유실 복구.
 ///
 /// 안드로이드는 카메라 앱이 떠 있는 동안 메모리가 부족하면 낙스타 앱을
@@ -49,9 +51,24 @@ class PendingCapture {
 /// 복구된 사진과 그 촬영 목적.
 @immutable
 class RecoveredCapture {
-  const RecoveredCapture({required this.capture, required this.file});
+  const RecoveredCapture({
+    required this.capture,
+    required this.file,
+    required this.stamp,
+  });
   final PendingCapture capture;
   final File file;
+
+  /// 복구한 순간의 도장. 실제 촬영보다 늦지만, 늦어지는 쪽이 안전하다.
+  final CaptureStamp stamp;
+}
+
+/// 카메라로 찍은 사진과, 카메라가 파일을 돌려준 직후의 도장.
+@immutable
+class CapturedPhoto {
+  const CapturedPhoto({required this.file, required this.stamp});
+  final File file;
+  final CaptureStamp stamp;
 }
 
 /// 촬영 기록을 앱 내부 파일 하나에 저장한다.
@@ -102,12 +119,13 @@ RecoveredCapture? matchLostCapture({
   required PendingCapture? capture,
   required File? lostFile,
   required DateTime now,
+  required CaptureStamp stamp,
   Duration maxAge = CatchCamera.maxAge,
 }) {
   if (capture == null || lostFile == null) return null;
   final age = now.difference(capture.at);
   if (age.isNegative || age > maxAge) return null;
-  return RecoveredCapture(capture: capture, file: lostFile);
+  return RecoveredCapture(capture: capture, file: lostFile, stamp: stamp);
 }
 
 class CatchCamera {
@@ -115,14 +133,21 @@ class CatchCamera {
 
   static const Duration maxAge = Duration(minutes: 30);
 
-  static final PendingCaptureStore _store = PendingCaptureStore();
+  /// 촬영 기록 저장소. 테스트에서 바꿀 수 있다(파일 입출력 없이).
+  @visibleForTesting
+  static PendingCaptureStore store = PendingCaptureStore();
   static bool _recovered = false;
+
+  /// 촬영 도장에 쓰는 스톱워치. 테스트에서 바꿀 수 있다.
+  static MonotonicClock clock = const PlatformMonotonicClock();
 
   /// 조과 사진을 카메라로 찍는다. 취소하면 null.
   ///
   /// 업로드 때 어차피 1280 으로 줄이므로 처음부터 작게 받는다. 카메라에서
   /// 돌아온 뒤 처리할 메모리가 줄어 앱이 종료될 확률도 낮아진다.
-  static Future<File?> takePhoto({
+  ///
+  /// 카메라가 파일을 돌려준 **직후** 도장을 찍는다 (촬영 시각, 스펙 §5-2).
+  static Future<CapturedPhoto?> takePhoto({
     required CatchKind kind,
     String? leagueId,
   }) async {
@@ -135,7 +160,7 @@ class CatchCamera {
     } catch (e) {
       debugPrint('[CatchCamera] 이전 유실 데이터 비우기 실패: $e');
     }
-    await _store.write(
+    await store.write(
       PendingCapture(kind: kind, leagueId: leagueId, at: DateTime.now()),
     );
     try {
@@ -144,12 +169,19 @@ class CatchCamera {
         imageQuality: 85,
         maxWidth: 1280,
       );
-      if (picked != null) return File(picked.path);
+      if (picked != null) {
+        return CapturedPhoto(
+          file: File(picked.path),
+          stamp: await CaptureStamp.take(clock),
+        );
+      }
       // 앱은 살아 있지만 화면이 재생성되며 결과가 유실된 경우.
       // image_picker 가 결과를 보관해 뒀으면 여기서 꺼낸다.
-      return await _takeLostFile(picker);
+      final lost = await _takeLostFile(picker);
+      if (lost == null) return null;
+      return CapturedPhoto(file: lost, stamp: await CaptureStamp.take(clock));
     } finally {
-      await _store.clear();
+      await store.clear();
     }
   }
 
@@ -168,12 +200,14 @@ class CatchCamera {
         debugPrint('[CatchCamera] 유실 사진 복구 실패: $e');
       }
     }
-    final capture = await _store.read();
-    await _store.clear();
+    final capture = await store.read();
+    await store.clear();
     return matchLostCapture(
       capture: capture,
       lostFile: lostFile,
       now: DateTime.now(),
+      // 복구한 순간을 촬영 순간으로 친다.
+      stamp: await CaptureStamp.take(clock),
     );
   }
 

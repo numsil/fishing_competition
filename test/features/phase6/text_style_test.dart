@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// 크기가 명시되면서 ListTile·TextSpan 의 상속이 끊긴다. 테마에 맡기는
 /// 쪽이 옳으므로 남긴다. 늘어나면 테스트가 잡는다.
 const ratchet = <String, int>{
-  'league': 9,
+  'league': 8,
   'ranking': 4,
   'my_league': 1,
   'verification': 1,

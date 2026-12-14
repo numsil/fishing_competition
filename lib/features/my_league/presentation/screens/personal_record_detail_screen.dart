@@ -22,6 +22,7 @@ import '../../../profile/data/profile_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/utils/image_downloader.dart';
+import '../../../../core/watermark/watermark_spec.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_icon_size.dart';
@@ -135,7 +136,17 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
     if (_downloading) return;
     setState(() => _downloading = true);
     try {
-      await downloadImageToGallery(post.imageUrl);
+      await downloadImageToGallery(
+        post.imageUrl,
+        watermark: watermarkSpecFor(
+          length: post.length,
+          weight: post.weight,
+          weightRule: false,
+          captureVerified: post.captureVerified,
+          capturedAt: post.capturedAt,
+          createdAt: post.createdAt,
+        ),
+      );
       if (mounted) AppSnackBar.success(context, '갤러리에 저장되었습니다');
     } catch (e) {
       if (mounted) AppSnackBar.error(context, actionErrorText(e, failed: '저장하지 못했어요.'));

@@ -24,6 +24,7 @@ import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/utils/image_downloader.dart';
+import '../../../../core/watermark/watermark_spec.dart';
 import '../../../my_league/data/my_league_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
@@ -296,7 +297,20 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                               onTap: () async {
                                 Navigator.pop(context);
                                 try {
-                                  await downloadImageToGallery(post.imageUrl);
+                                  final league = await ref.read(
+                                      leagueDetailProvider(leagueId).future);
+                                  await downloadImageToGallery(
+                                    post.imageUrl,
+                                    watermark: watermarkSpecFor(
+                                      length: post.length,
+                                      weight: post.weight,
+                                      weightRule: rule == '무게',
+                                      captureVerified: post.captureVerified,
+                                      capturedAt: post.capturedAt,
+                                      createdAt: post.createdAt,
+                                      leagueTitle: league.title,
+                                    ),
+                                  );
                                   if (context.mounted) AppSnackBar.success(context, '갤러리에 저장되었습니다');
                                 } catch (e) {
                                   if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '저장하지 못했어요.'));

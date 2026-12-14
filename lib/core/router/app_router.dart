@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +23,8 @@ import '../../features/league/presentation/screens/league_create_screen.dart';
 import '../../features/league/presentation/screens/league_manage_screen.dart';
 import '../../features/my_league/presentation/screens/my_league_screen.dart';
 import '../../features/my_league/presentation/screens/my_league_detail_screen.dart';
+import '../../features/catch_box/data/catch_box_item.dart';
+import '../../features/catch_box/presentation/catch_box_screen.dart';
 import '../../features/my_league/presentation/screens/personal_catch_screen.dart';
 import '../../features/my_league/presentation/screens/personal_catch_batch_screen.dart';
 import '../../features/my_league/presentation/screens/personal_record_detail_screen.dart';
@@ -135,27 +136,29 @@ GoRouter appRouter(Ref ref) {
           );
         },
       ),
-      // 개인 기록 조과 촬영: 풀스크린
+      // 개인 기록 한 장 입력: 보관함 항목을 받는다. 풀스크린
       GoRoute(
         path: AppRoutes.personalCatch,
-        pageBuilder: (context, state) {
-          final initialImage = state.extra is File ? state.extra as File : null;
-          return MaterialPage(
-            fullscreenDialog: true,
-            child: PersonalCatchScreen(initialImage: initialImage),
-          );
-        },
+        pageBuilder: (context, state) => MaterialPage(
+          fullscreenDialog: true,
+          child: PersonalCatchScreen(item: state.extra as CatchBoxItem),
+        ),
       ),
-      // 개인 기록 여러 장 일괄 등록 (앨범에서 2장 이상 선택)
+      // 보관함: 찍고 아직 올라가지 않은 조과 사진들. 셸 밖 풀스크린
+      GoRoute(
+        path: AppRoutes.catchBox,
+        builder: (context, state) => const CatchBoxScreen(),
+      ),
+      // 개인 기록 여러 장 입력 (연속 촬영 2장 이상)
       GoRoute(
         path: AppRoutes.personalCatchBatch,
         pageBuilder: (context, state) {
-          final images = state.extra is List<File>
-              ? state.extra as List<File>
-              : <File>[];
+          final items = state.extra is List<CatchBoxItem>
+              ? state.extra as List<CatchBoxItem>
+              : <CatchBoxItem>[];
           return MaterialPage(
             fullscreenDialog: true,
-            child: PersonalCatchBatchScreen(images: images),
+            child: PersonalCatchBatchScreen(items: items),
           );
         },
       ),
@@ -374,6 +377,7 @@ class AppRoutes {
   static const String upload = '/upload';
   static const String personalCatch = '/personal-catch';
   static const String personalCatchBatch = '/personal-catch-batch';
+  static const String catchBox = '/catch-box';
   static const String personalRecordDetail = '/personal-record';
   static const String ranking = '/ranking';
   static const String profile = '/profile';

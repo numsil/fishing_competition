@@ -88,7 +88,6 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   bool _customLimitMode = false;
   final _customLimitCtrl = TextEditingController();
   bool _isPublic = true;
-  bool _allowGallery = true;
   bool _isTeamMode = false;
   String _teamAssignMode = 'host';
   int _teamCapacity = 0;
@@ -156,7 +155,6 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       _catchLimit = l.catchLimit;
       _storedCatchLimit = l.catchLimit;
       _isPublic = l.isPublic;
-      _allowGallery = l.allowGallery;
       _isTeamMode = l.isTeamMode;
     _teamAssignMode = l.teamAssignMode;
     _teamCapacity = l.teamCapacity;
@@ -287,7 +285,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           catchLimit: _catchLimit,
           prizeInfo: _buildPrizeInfo(),
           isPublic: _isPublic,
-          allowGallery: _allowGallery,
+          // 조과는 낚스타 카메라 사진만 받는다(계획 결정 13).
+          allowGallery: false,
           isTeamMode: _isTeamMode,
           teamAssignMode: _teamAssignMode,
           teamCapacity: _teamCapacity,
@@ -331,7 +330,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           catchLimit: _catchLimit,
           prizeInfo: _buildPrizeInfo(),
           isPublic: _isPublic,
-          allowGallery: _allowGallery,
+          // 조과는 낚스타 카메라 사진만 받는다(계획 결정 13).
+          allowGallery: false,
           isTeamMode: _isTeamMode,
           teamAssignMode: _teamAssignMode,
           teamCapacity: _teamCapacity,
@@ -1722,22 +1722,6 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       ),
                     ),
                   ],
-                  const Divider(height: 1),
-                  SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    title: Text(
-                      _allowGallery ? '갤러리 사용 허용' : '갤러리 사용 불가',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      _allowGallery ? '참가자가 앨범 사진으로 조과 등록 가능' : '카메라 촬영만 조과 등록 가능',
-                      style: AppTextStyles.bodySm.copyWith(color: sub),
-                    ),
-                    value: _allowGallery,
-                    // ignore: deprecated_member_use
-                    activeColor: context.accentColor,
-                    onChanged: _isEnded ? null : (v) => setState(() => _allowGallery = v),
-                  ),
                 ],
                 ),
               ),

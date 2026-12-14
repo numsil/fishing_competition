@@ -18,11 +18,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// 테스트뿐이다. **영역별 수가 정확히 같아야 통과한다** — 늘면 실패하고,
 /// 줄면 숫자를 낮추라고 실패한다.
 const ratchet = <String, int>{
-  'league': 81,
+  'league': 78,
   // feed_screen.dart 는 phase6 이전으로 되돌려 검사에서 뺐다 (2026-11-30).
   'feed': 45, // 카드·댓글 시트를 공용 위젯으로 옮기며 줄었다
   'marketplace': 52,
-  'my_league': 45,
+  'my_league': 42,
   'upload': 43,
   'profile': 23,
   'dm': 26,

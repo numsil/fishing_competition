@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../feed/data/post_model.dart';
 import '../../../core/utils/storage_cleanup.dart';
 import 'league_model.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../catch_box/data/my_league_cache.dart';
 import 'league_team_model.dart';
 import '../../../core/utils/load_error_text.dart';
 
@@ -303,7 +305,7 @@ class LeagueRepository {
 
     final response = await _supabase
         .from('league_participants')
-        .select('leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at)')
+        .select('leagues(id, host_id, title, short_description, location, status, rule, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at)')
         .eq('user_id', userId)
         .eq('status', 'approved');
 
@@ -370,7 +372,7 @@ class LeagueRepository {
   Future<List<Post>> getLeagueCatchesForReview(String leagueId) async {
     final data = await _supabase
         .from('posts')
-        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, fish_type, length, weight, score, review_status, original_length, original_weight, measure_edited_at, created_at, users(username, avatar_url)')
+        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, fish_type, length, weight, score, review_status, original_length, original_weight, measure_edited_at, captured_at, capture_verified, created_at, users(username, avatar_url)')
         .eq('league_id', leagueId)
         .eq('is_deleted', false)
         .order('created_at', ascending: false)
@@ -429,6 +431,7 @@ class LeagueRepository {
           'video_url, caption, fish_type, length, weight, lure_type, '
           'catch_count, score, is_lunker, is_personal_record, review_status, '
           'original_length, original_weight, measure_edited_at, '
+          'captured_at, capture_verified, '
           'location, created_at, users(username, avatar_url)',
         )
         .eq('league_id', leagueId)
@@ -821,11 +824,26 @@ class Leagues extends _$Leagues {
   }
 }
 
+/// 서버에서 받으면 폰에 적어 두고, 못 받으면(인터넷 없음) 적어 둔 것을 준다.
+/// 계정은 watch 하지 않는다 — 토큰이 갱신될 때마다 다시 불러오지 않게.
 @riverpod
-Future<List<League>> myJoinedLeagues(MyJoinedLeaguesRef ref) {
+Future<List<League>> myJoinedLeagues(MyJoinedLeaguesRef ref) async {
   final link = ref.keepAlive();
   Timer(const Duration(minutes: 5), link.close);
-  return ref.watch(leagueRepositoryProvider).getMyJoinedLeagues();
+  final repo = ref.watch(leagueRepositoryProvider);
+  final uid = ref.read(currentUserProvider)?.id;
+  const cache = MyLeagueCache();
+  try {
+    final leagues = await repo.getMyJoinedLeagues();
+    if (uid != null) await cache.save(uid, leagues);
+    return leagues;
+  } catch (_) {
+    if (uid != null) {
+      final cached = await cache.load(uid);
+      if (cached.isNotEmpty) return cached;
+    }
+    rethrow;
+  }
 }
 
 @riverpod

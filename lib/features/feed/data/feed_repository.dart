@@ -155,7 +155,7 @@ class FeedRepository {
   Future<Post?> fetchPostById(String postId) async {
     final row = await _supabase
         .from('posts')
-        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, location, created_at, users(username, avatar_url, user_key), post_comments(count), post_likes(count)')
+        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, captured_at, capture_verified, location, created_at, users(username, avatar_url, user_key), post_comments(count), post_likes(count)')
         .eq('id', postId)
         .or('is_deleted.is.null,is_deleted.eq.false')
         .maybeSingle();

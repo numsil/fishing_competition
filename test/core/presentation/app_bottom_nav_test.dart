@@ -10,6 +10,7 @@ Widget wrap({
   int activeIndex = 0,
   void Function(int)? onTabTap,
   VoidCallback? onCenterTap,
+  VoidCallback? onCenterLongPress,
 }) =>
     MaterialApp(
       theme: AppTheme.darkTheme,
@@ -20,6 +21,7 @@ Widget wrap({
             activeIndex: activeIndex,
             onTabTap: onTabTap ?? (_) {},
             onCenterTap: onCenterTap ?? () {},
+            onCenterLongPress: onCenterLongPress,
           ),
         ),
       ),
@@ -60,6 +62,30 @@ void main() {
 
       expect(center, 1);
       expect(taps, isEmpty);
+    });
+
+    testWidgets('중앙 버튼을 길게 누르면 onCenterLongPress, onCenterTap 은 안 불린다',
+        (tester) async {
+      var center = 0;
+      var long = 0;
+      await tester.pumpWidget(wrap(
+          onCenterTap: () => center++, onCenterLongPress: () => long++));
+
+      await tester.longPress(find.byKey(const Key('bottom-nav-center')));
+      await tester.pumpAndSettle();
+
+      expect(long, 1);
+      expect(center, 0);
+    });
+
+    testWidgets('길게 누르기 콜백이 없어도 탭은 그대로 된다', (tester) async {
+      var center = 0;
+      await tester.pumpWidget(wrap(onCenterTap: () => center++));
+
+      await tester.tap(find.byKey(const Key('bottom-nav-center')));
+      await tester.pumpAndSettle();
+
+      expect(center, 1);
     });
   });
 

@@ -1,4 +1,3 @@
-import 'dart:io';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/utils/entry_fee.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -6,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
-import '../../../../core/services/catch_camera_service.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -17,13 +14,13 @@ import '../../../../core/widgets/user_avatar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_list_row.dart';
-import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../data/league_model.dart';
 import '../../data/league_repository.dart';
 import '../../data/league_invite_repository.dart';
-import 'league_catch_screen.dart';
+import '../../../catch_box/data/capture_target.dart';
+import '../../../catch_box/presentation/capture_flow.dart';
 import '../../data/league_detail_tabs.dart';
 import '../widgets/catch_review_tab.dart';
 import '../widgets/league_ranking_tab.dart';
@@ -985,65 +982,16 @@ class _BottomBar extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
               child: Row(
                 children: [
-                  // 앨범 버튼 (리그 설정에서 허용한 경우만)
-                  if (league.allowGallery) ...[
-                    // 테두리 대신 면으로 구분한다 (spec §3.2). 높이 48 은
-                    // 옆 AppButton 과 같다 — 어긋나면 조잡해 보인다.
-                    AppIconButton(
-                      icon: LucideIcons.folderOpen,
-                      size: AppIconButtonSize.lg,
-                      filled: true,
-                      semanticLabel: '갤러리에서 조과 사진 선택',
-                      onTap: () async {
-                        File? picked;
-                        try {
-                          final img = await ImagePicker().pickImage(
-                            source: ImageSource.gallery,
-                          );
-                          if (img != null) picked = File(img.path);
-                        } catch (e) {
-                          if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '갤러리를 열지 못했어요.'));
-                          return;
-                        }
-                        if (picked == null || !context.mounted) return;
-                        final result = await Navigator.push<bool>(
-                          context,
-                          MaterialPageRoute(
-                            fullscreenDialog: true,
-                            builder: (_) => LeagueCatchScreen(league: league, initialImage: picked),
-                          ),
-                        );
-                        if (result == true) ref.invalidate(leagueRankingProvider(league.id));
-                      },
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                  ],
-                  // 카메라 버튼
+                  // 카메라 버튼 — 찍은 사진은 먼저 보관함에 들어간다
+                  // (앨범 업로드는 없다: 낚스타 카메라 사진만).
                   Expanded(
                     child: AppButton(
                       fullWidth: true,
                       label: '조과 사진 등록',
-                      onPressed: () async {
-                        File? captured;
-                        try {
-                          captured = await CatchCamera.takePhoto(
-                            kind: CatchKind.league,
-                            leagueId: league.id,
-                          );
-                        } catch (e) {
-                          if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '카메라를 열지 못했어요.'));
-                          return;
-                        }
-                        if (captured == null || !context.mounted) return;
-                        final result = await Navigator.push<bool>(
-                          context,
-                          MaterialPageRoute(
-                            fullscreenDialog: true,
-                            builder: (_) => LeagueCatchScreen(league: league, initialImage: captured),
-                          ),
-                        );
-                        if (result == true) ref.invalidate(leagueRankingProvider(league.id));
-                      },
+                      // 찍은 사진은 먼저 보관함에 들어가고, 저장됨 시트에서
+                      // 한 장 더·바꾸기·길이 입력을 고른다.
+                      onPressed: () => startCaptureFlow(context, ref,
+                          target: CaptureTarget.league(league)),
                     ),
                   ),
                 ],

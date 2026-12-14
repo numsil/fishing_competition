@@ -100,7 +100,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         if (ref.read(currentUserProvider) != null) {
           // 이유를 버리면 사용자는 까닥 없이 로그인 화면으로 떨어진다.
           // 로그인 화면이 띄워 줄 안내문으로 넘긴다.
-          final blockReason = await authRepo.loginBlockReason();
+          // 인터넷이 없는 낚시터에서도 몇 초 안에 메인으로 들어가야 촬영할 수
+          // 있다(스펙 §5-4). 시간이 넘으면 아래 catch 로 가서 피드로 간다.
+          final blockReason = await authRepo
+              .loginBlockReason()
+              .timeout(const Duration(seconds: 4));
           if (blockReason != null) {
             AuthRepository.pendingLoginMessage = blockReason;
             await authRepo.signOut();

@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fishing_competition/core/services/capture_clock.dart';
 import 'package:fishing_competition/core/services/catch_camera_service.dart';
 
 void main() {
   final now = DateTime.utc(2026, 11, 28, 8, 0);
   final photo = File('/tmp/lost.jpg');
+  const stamp = CaptureStamp(monoMs: 5000, wallMs: 1764316800000);
   PendingCapture league({Duration ago = Duration.zero}) => PendingCapture(
         kind: CatchKind.league,
         leagueId: 'league-1',
@@ -14,7 +16,7 @@ void main() {
 
   group('matchLostCapture', () {
     test('기록과 유실 사진이 모두 있으면 짝짓는다', () {
-      final r = matchLostCapture(capture: league(), lostFile: photo, now: now);
+      final r = matchLostCapture(capture: league(), lostFile: photo, now: now, stamp: stamp);
       expect(r, isNotNull);
       expect(r!.capture.kind, CatchKind.league);
       expect(r.capture.leagueId, 'league-1');
@@ -22,28 +24,37 @@ void main() {
     });
 
     test('유실 사진이 없으면 null (촬영 취소)', () {
-      expect(matchLostCapture(capture: league(), lostFile: null, now: now), isNull);
+      expect(matchLostCapture(capture: league(), lostFile: null, now: now, stamp: stamp), isNull);
     });
 
     test('기록이 없으면 null — 기록 없는 유실 사진(예: 갤러리)은 조과로 쓰지 않는다', () {
-      expect(matchLostCapture(capture: null, lostFile: photo, now: now), isNull);
+      expect(matchLostCapture(capture: null, lostFile: photo, now: now, stamp: stamp), isNull);
     });
 
     test('30분 이내 기록은 유효', () {
       final r = matchLostCapture(
-          capture: league(ago: const Duration(minutes: 30)), lostFile: photo, now: now);
+          capture: league(ago: const Duration(minutes: 30)), lostFile: photo, now: now, stamp: stamp);
       expect(r, isNotNull);
     });
 
     test('30분이 지난 기록은 무효', () {
       final r = matchLostCapture(
-          capture: league(ago: const Duration(minutes: 31)), lostFile: photo, now: now);
+          capture: league(ago: const Duration(minutes: 31)), lostFile: photo, now: now, stamp: stamp);
       expect(r, isNull);
+    });
+
+    test('복구한 사진에는 넘겨준 복구 순간의 도장이 붙는다', () {
+      // 앱이 종료됐다 켜진 경우 촬영 순간은 복구한 순간으로 친다(늦어지는 쪽이 안전).
+      const recoveredAt = CaptureStamp(monoMs: 777000, wallMs: 1764317000000);
+      final r = matchLostCapture(
+          capture: league(), lostFile: photo, now: now, stamp: recoveredAt);
+      expect(r!.stamp.wallMs, 1764317000000);
+      expect(r.stamp.monoMs, 777000);
     });
 
     test('미래 시각 기록(기기 시각 조작)은 무효', () {
       final r = matchLostCapture(
-          capture: league(ago: const Duration(minutes: -5)), lostFile: photo, now: now);
+          capture: league(ago: const Duration(minutes: -5)), lostFile: photo, now: now, stamp: stamp);
       expect(r, isNull);
     });
   });

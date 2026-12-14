@@ -1,17 +1,37 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../router/app_router.dart';
 import '../../services/catch_camera_service.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
 import '../../widgets/app_snack_bar.dart';
+import '../../utils/image_compress.dart';
+import '../../../features/auth/data/auth_repository.dart';
+import '../../../features/catch_box/data/capture_target.dart';
+import '../../../features/catch_box/data/catch_box_item.dart';
+import '../../../features/catch_box/data/catch_box_providers.dart';
+import '../../../features/catch_box/data/catch_box_uploader.dart';
+import '../../../features/catch_box/data/league_end_reminder.dart';
+import '../../../features/catch_box/data/my_league_cache.dart';
+import '../../../features/catch_box/presentation/capture_flow.dart';
+import '../../../features/feed/data/feed_repository.dart';
 import '../../../features/feed/presentation/providers/feed_tab_provider.dart';
 import '../../../features/league/data/league_live_sync.dart';
 import '../../../features/league/data/league_repository.dart';
-import '../../../features/league/presentation/screens/league_catch_screen.dart';
+import '../../../features/profile/data/profile_repository.dart';
+import '../../../features/ranking/data/score_cache_invalidation.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/live_league_bar.dart';
+import '../widgets/long_press_hint.dart';
+
+/// 가운데 버튼 길게 누르기로 바로 찍을 수 있는가 (스펙 §5-5): 로그인했고
+/// 추가 정보 입력을 마쳤을 때만. 상태를 아직 모르면(오프라인 첫 실행 등)
+/// 막지 않는다 — 가입 직후가 아니면 대부분 마친 계정이다.
+bool canQuickCapture({required bool signedIn, required MyAccountStatus? status}) =>
+    signedIn && (status?.profileCompleted ?? true);
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key, required this.child});
@@ -39,20 +59,133 @@ class _MainScreenState extends ConsumerState<MainScreen>
   /// **바가 있을 때만** 돈다.
   Timer? _liveBarTimer;
 
+  /// 실패한 보관함 항목을 다시 보낼 때를 기다리는 타이머. 하나만 건다.
+  Timer? _retryTimer;
+
+  StreamSubscription<UploadRunResult>? _uploadResults;
+
+  /// 처음 한 번 띄우는 "길게 누르면 바로 촬영" 말풍선.
+  bool _showHint = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // 업로드 결과는 누가 돌렸든(이 화면·보관함·입력 화면) 여기서 알린다.
+    _uploadResults =
+        ref.read(catchBoxUploaderProvider).results.listen(_onUploadResult);
+    // 리그 종료 알림은 보관함이 바뀔 때마다 맞춘다.
+    ref.listenManual<AsyncValue<List<CatchBoxItem>>>(
+      catchBoxItemsProvider,
+      (_, next) {
+        final items = next.valueOrNull;
+        if (items == null) return;
+        unawaited(ref
+            .read(leagueEndReminderSchedulerProvider)
+            .sync(remindersFor(items, DateTime.now())));
+      },
+      fireImmediately: true,
+    );
     // 로그인 후 첫 화면. 다른 어떤 이미지 피커보다 먼저 안드로이드 유실
-    // 사진을 꺼낸다 (CatchCamera.recover 주석 참고).
-    WidgetsBinding.instance.addPostFrameCallback((_) => _recoverLostCatch());
+    // 사진을 꺼낸다 (CatchCamera.recover 주석 참고). 되찾은 사진까지 넣은
+    // 뒤 보관함을 올린다.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _recoverLostCatch();
+      if (!mounted) return;
+      unawaited(kickCatchBoxUpload(ref));
+      unawaited(_maybeShowHint());
+    });
   }
 
   @override
   void dispose() {
     _liveBarTimer?.cancel();
+    _retryTimer?.cancel();
+    _uploadResults?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// 업로드가 한 번 끝날 때마다: 알리고, 올라간 화면을 새로 받고, 다음
+  /// 재시도 타이머를 건다.
+  void _onUploadResult(UploadRunResult r) {
+    if (!mounted) return;
+    if (r.uploaded > 0) {
+      final uid = ref.read(currentUserProvider)?.id;
+      for (final id in r.leagueIds) {
+        ref.invalidate(leagueRankingProvider(id));
+        ref.invalidate(leagueDetailProvider(id));
+        if (uid != null) ref.invalidate(leagueUserPostsProvider(id, uid));
+      }
+      ref.invalidate(feedPostsProvider);
+      ref.invalidate(myPostsProvider);
+      ref.invalidate(myPersonalRecordsProvider);
+      invalidateScoreCaches(ref);
+    }
+    // 안내는 한 번에 하나만 보인다(새 안내가 앞의 것을 지운다). 손을 써야
+    // 하는 거절이 먼저, 그다음 보류(호스트 확인 대기), 그다음 성공.
+    if (r.rejected > 0) {
+      AppSnackBar.warning(
+        context,
+        r.uploaded > 0
+            ? '조과 ${r.uploaded}건을 올렸어요. 올리지 못한 조과는 보관함을 확인해 주세요'
+            : '올리지 못한 조과가 있어요. 보관함을 확인해 주세요',
+      );
+    } else if (r.held > 0) {
+      AppSnackBar.warning(
+        context,
+        '조과 ${r.uploaded}건을 올렸어요. 촬영 시각을 확인하지 못한 ${r.held}건은 호스트가 확인한 뒤 순위에 들어가요',
+      );
+    } else if (r.uploaded > 0) {
+      AppSnackBar.success(context, '조과 ${r.uploaded}건을 올렸어요 🎣');
+    }
+    unawaited(_scheduleRetry());
+  }
+
+  Future<void> _scheduleRetry() async {
+    final uid = ref.read(currentUserProvider)?.id;
+    if (uid == null) return;
+    final Duration? wait;
+    try {
+      wait = await ref.read(catchBoxUploaderProvider).nextRetryIn(uid);
+    } catch (e) {
+      debugPrint('[MainScreen] 다음 재시도 시간을 못 읽음: $e');
+      return;
+    }
+    if (!mounted) return;
+    _retryTimer?.cancel();
+    _retryTimer = wait == null
+        ? null
+        : Timer(wait, () {
+            if (mounted) unawaited(kickCatchBoxUpload(ref));
+          });
+  }
+
+  Future<void> _maybeShowHint() async {
+    if (!canQuickCapture(
+        signedIn: ref.read(currentUserProvider) != null,
+        status: AuthRepository.cachedAccountStatus)) {
+      return;
+    }
+    if (await takeLongPressHintTurn() && mounted) {
+      setState(() => _showHint = true);
+    }
+  }
+
+  void _dismissHint() {
+    if (_showHint) setState(() => _showHint = false);
+  }
+
+  /// 가운데 버튼 길게 누르기 → 진동 → 바로 카메라 (스펙 §5-5).
+  void _onCenterLongPress() {
+    _dismissHint();
+    if (!canQuickCapture(
+        signedIn: ref.read(currentUserProvider) != null,
+        status: AuthRepository.cachedAccountStatus)) {
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    unawaited(startCaptureFlow(context, ref));
   }
 
   /// 바가 떠 있으면 재확인 타이머를 켜고, 없으면 끈다.
@@ -81,48 +214,50 @@ class _MainScreenState extends ConsumerState<MainScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(myJoinedLeaguesProvider);
+      // 보관함이 비어 있으면 서버를 부르지 않는다(무거운 호출 아님).
+      unawaited(kickCatchBoxUpload(ref));
     }
   }
 
+  /// 카메라 도중 앱이 꺼져 되찾은 사진도 다른 촬영처럼 보관함에 넣는다.
+  /// 리그가 끝났는지는 올릴 때 서버가 촬영 시각으로 판단한다.
   Future<void> _recoverLostCatch() async {
     final recovered = await CatchCamera.recover();
     if (recovered == null || !mounted) return;
-
-    switch (recovered.capture.kind) {
-      case CatchKind.personal:
-        await context.push(AppRoutes.personalCatch, extra: recovered.file);
-      case CatchKind.league:
-        await _reopenLeagueCatch(recovered);
+    final uid = ref.read(currentUserProvider)?.id;
+    if (uid == null) return;
+    final store = ref.read(catchBoxStoreProvider);
+    try {
+      final target = await _recoveredTarget(uid, recovered.capture);
+      double? ratio;
+      try {
+        ratio = await getAspectRatioForUpload(recovered.file);
+      } catch (_) {}
+      await store.add(
+        userId: uid,
+        target: target,
+        photo: recovered.file,
+        stamp: recovered.stamp,
+        aspectRatio: ratio,
+      );
+      if (mounted) AppSnackBar.info(context, '촬영한 조과 사진을 보관함에 넣었어요');
+    } catch (e) {
+      debugPrint('[MainScreen] 되찾은 조과 사진을 보관함에 넣지 못함: $e');
     }
   }
 
-  /// 리그가 아직 진행중이고 내가 승인된 참가자일 때만 등록 화면을 연다.
-  /// 종료 후 복구된 사진은 등록하지 않는다 (종료 후 등록 시비 방지).
-  Future<void> _reopenLeagueCatch(RecoveredCapture recovered) async {
-    final leagueId = recovered.capture.leagueId!;
-    final repo = ref.read(leagueRepositoryProvider);
-    try {
-      final league = await repo.getLeague(leagueId);
-      final status = await repo.getMyParticipantStatus(leagueId);
-      if (!mounted) return;
-      if (status != 'approved') return;
-      if (league.status != 'in_progress') {
-        AppSnackBar.warning(context, '대회가 종료되어 촬영한 조과를 등록할 수 없습니다');
-        return;
-      }
-      AppSnackBar.info(context, '촬영한 조과 사진을 불러왔습니다');
-      final result = await Navigator.of(context, rootNavigator: true).push<bool>(
-        MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) =>
-              LeagueCatchScreen(league: league, initialImage: recovered.file),
-        ),
-      );
-      if (result == true) ref.invalidate(leagueRankingProvider(leagueId));
-    } catch (e) {
-      debugPrint('[MainScreen] 조과 사진 복구 후 리그 확인 실패: $e');
-      if (mounted) AppSnackBar.error(context, '촬영한 조과를 불러오지 못했습니다');
+  /// 리그는 폰에 적어 둔 내 리그에서 찾는다(오프라인일 수 있다). 없으면
+  /// 리그 ID 만 남긴다.
+  static Future<CaptureTarget> _recoveredTarget(
+      String uid, PendingCapture capture) async {
+    final leagueId = capture.leagueId;
+    if (capture.kind == CatchKind.personal || leagueId == null) {
+      return const CaptureTarget.personal();
     }
+    for (final l in await const MyLeagueCache().load(uid)) {
+      if (l.id == leagueId) return CaptureTarget.league(l);
+    }
+    return CaptureTarget.unknownLeague(leagueId);
   }
 
   int _tabIndex(BuildContext context) {
@@ -215,9 +350,23 @@ class _MainScreenState extends ConsumerState<MainScreen>
               child: AppBottomNav(
                 activeIndex: idx,
                 onTabTap: (target) => _onTabTap(context, ref, idx, target),
-                onCenterTap: () => context.go(AppRoutes.myLeague),
+                onCenterTap: () {
+                  _dismissHint();
+                  context.go(AppRoutes.myLeague);
+                },
+                onCenterLongPress: _onCenterLongPress,
               ),
             ),
+            if (_showHint)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: MediaQuery.of(context).padding.bottom +
+                    AppBottomNav.fabOffsetFromBottom +
+                    AppBottomNav.fabSize +
+                    AppSpacing.xs,
+                child: Center(child: LongPressHint(onDismiss: _dismissHint)),
+              ),
           ],
         ),
       ),

@@ -23,9 +23,12 @@ final leagueRepositoryProvider = AutoDisposeProvider<LeagueRepository>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef LeagueRepositoryRef = AutoDisposeProviderRef<LeagueRepository>;
-String _$myJoinedLeaguesHash() => r'097e7b31b8a668e67476d5cf29d6a65ad9c275ff';
+String _$myJoinedLeaguesHash() => r'812d022ece2eec7a1908fb577086fcfd31a4d373';
 
-/// See also [myJoinedLeagues].
+/// 서버에서 받으면 폰에 적어 두고, 못 받으면(인터넷 없음) 적어 둔 것을 준다.
+/// 계정은 watch 하지 않는다 — 토큰이 갱신될 때마다 다시 불러오지 않게.
+///
+/// Copied from [myJoinedLeagues].
 @ProviderFor(myJoinedLeagues)
 final myJoinedLeaguesProvider =
     AutoDisposeFutureProvider<List<League>>.internal(

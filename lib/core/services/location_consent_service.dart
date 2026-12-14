@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/auth/data/auth_repository.dart';
@@ -17,11 +18,37 @@ class LocationConsentService {
   static Future<bool> hasAgreed() async {
     if (_cached != null) return _cached!;
     final supabase = Supabase.instance.client;
-    if (supabase.auth.currentUser == null) return false;
+    final me = supabase.auth.currentUser;
+    if (me == null) return false;
     final s = await AuthRepository(supabase).getMyAccountStatus();
     final agreed = s?.locationAgreedAt != null;
     _cached = agreed;
+    if (agreed) await rememberOnDevice(me.id);
     return agreed;
+  }
+
+  static String _deviceKey(String userId) => 'location_consent.$userId';
+
+  /// 이 폰에 동의 기록이 있는가. 오프라인에서도 볼 수 있다(계획 결정 14).
+  /// 찍는 순간 좌표를 잡을지 이것으로 정한다.
+  static Future<bool> hasAgreedOnDevice(String userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(_deviceKey(userId)) ?? false;
+    } catch (e) {
+      debugPrint('[LocationConsent] 폰의 동의 기록을 읽지 못함: $e');
+      return false;
+    }
+  }
+
+  /// 서버에서 동의가 확인되거나 새로 동의하면 폰에도 적는다.
+  static Future<void> rememberOnDevice(String userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_deviceKey(userId), true);
+    } catch (e) {
+      debugPrint('[LocationConsent] 폰에 동의 기록을 남기지 못함: $e');
+    }
   }
 
   /// 미동의 시 다이얼로그를 띄우고 동의 받으면 DB에 시점 기록.
@@ -39,6 +66,7 @@ class LocationConsentService {
       'location_agreed_at': DateTime.now().toUtc().toIso8601String(),
     }).eq('id', me);
     _cached = true;
+    await rememberOnDevice(me);
     // 다음번 getMyAccountStatus 호출이 신선한 값을 받도록 캐시 무효화
     AuthRepository.invalidateAccountStatusCache();
     return true;

@@ -1,26 +1,16 @@
-import 'dart:io';
+import 'dart:async';
+
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:image_picker/image_picker.dart';
-import '../../../../core/services/catch_camera_service.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_action_sheet.dart';
-import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/widgets/app_section_header.dart';
-import '../../../auth/data/auth_repository.dart';
-import '../../../feed/data/feed_repository.dart';
-import '../../../profile/data/profile_repository.dart';
-import '../../../ranking/data/score_cache_invalidation.dart';
-import '../../../../core/utils/image_compress.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
-import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/services/location_consent_service.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
@@ -28,20 +18,33 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/utils/placemark_text.dart';
+import '../../../catch_box/data/catch_box_item.dart';
+import '../../../catch_box/data/catch_box_providers.dart';
+import '../../../catch_box/presentation/widgets/catch_box_photo.dart';
 
+/// 개인 기록 한 장 입력. 사진은 이미 보관함에 있고, 여기서 적은 값과 함께
+/// "올릴 준비 됨"으로 바꾸면 업로더가 올린다(스펙 §5-3). 길이 없이도 된다.
+///
+/// 앨범에서 고르는 메뉴와 사진 다시 찍기는 없다(낚스타 카메라 사진만).
 class PersonalCatchScreen extends ConsumerStatefulWidget {
-  const PersonalCatchScreen({super.key, this.initialImage});
+  const PersonalCatchScreen({
+    super.key,
+    required this.item,
+    this.geocode = reverseGeocodeText,
+  });
 
-  final File? initialImage;
+  /// 보관함에 들어간 개인 기록 사진.
+  final CatchBoxItem item;
+
+  /// 좌표 → 주소 글자. 테스트에서 바꿔 끼운다.
+  final Future<String?> Function(double lat, double lng) geocode;
 
   @override
   ConsumerState<PersonalCatchScreen> createState() => _PersonalCatchScreenState();
 }
 
 class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
-  File? _image;
-  double? _previewRatio;
-  final String _fishType = '배스';
   final _lengthCtrl = TextEditingController();
   final _locationCtrl = TextEditingController();
   final _captionCtrl = TextEditingController();
@@ -50,18 +53,50 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
   double? _capturedLng;
   bool _fetchingLocation = false;
 
+  /// 장소 칸에 글자가 한 번이라도 보였거나(채워 줌·입력) 앞서 정한 값이
+  /// 있으면 true. 그 뒤 비어 있으면 '주소 없이'('')로 저장한다. false 로
+  /// 비어 있으면(주소를 못 찾음) null 로 두어 올릴 때 업로더가 채운다.
+  late bool _locationDecided;
+
+  CatchBoxItem get _item => widget.item;
+
   @override
   void initState() {
     super.initState();
-    if (widget.initialImage != null) {
-      _image = widget.initialImage;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        final ratio = await getAspectRatioForUpload(widget.initialImage!);
-        if (mounted) setState(() => _previewRatio = ratio);
+    final length = _item.length;
+    if (length != null) {
+      _lengthCtrl.text =
+          length == length.roundToDouble() ? '${length.toInt()}' : '$length';
+    }
+    _locationDecided = _item.location != null;
+    _locationCtrl.addListener(_onLocationChanged);
+    _locationCtrl.text = _item.location ?? '';
+    _captionCtrl.text = _item.caption ?? '';
+    // 찍을 때 잡은 좌표가 있으면 그대로 쓴다. 지금 위치는 찍은 곳이 아닐 수
+    // 있다. 그 주소를 채워 보여 주고, 못 찾으면 올릴 때 채운다(업로더).
+    _capturedLat = _item.lat;
+    _capturedLng = _item.lng;
+    final lat = _capturedLat;
+    final lng = _capturedLng;
+    if (lat == null || lng == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _captureCurrentLocation();
       });
+    } else if (!_locationDecided) {
+      _fillAddress(lat, lng);
     }
+  }
+
+  void _onLocationChanged() {
+    if (_locationCtrl.text.trim().isNotEmpty) _locationDecided = true;
+  }
+
+  /// 찍은 곳 주소를 장소 칸에 채운다(인터넷이 될 때). 그새 사용자가 칸을
+  /// 건드렸으면 덮어쓰지 않는다.
+  Future<void> _fillAddress(double lat, double lng) async {
+    final text = await widget.geocode(lat, lng);
+    if (!mounted || text == null || text.isEmpty || _locationDecided) return;
+    _locationCtrl.text = text;
   }
 
   Future<void> _captureCurrentLocation() async {
@@ -89,20 +124,8 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
       _capturedLat = pos.latitude;
       _capturedLng = pos.longitude;
       if (_locationCtrl.text.trim().isEmpty) {
-        try {
-          final placemarks = await placemarkFromCoordinates(pos.latitude, pos.longitude);
-          if (placemarks.isNotEmpty) {
-            final p = placemarks.first;
-            final rawParts = [p.administrativeArea, p.locality, p.subLocality, p.thoroughfare]
-                .where((s) => s != null && s.isNotEmpty)
-                .toList();
-            final parts = <String>[];
-            for (final part in rawParts) {
-              if (parts.isEmpty || parts.last != part) parts.add(part!);
-            }
-            if (parts.isNotEmpty) _locationCtrl.text = parts.join(' ');
-          }
-        } catch (_) {}
+        final text = await widget.geocode(pos.latitude, pos.longitude);
+        if (text != null) _locationCtrl.text = text;
       }
       if (mounted) setState(() {});
     } catch (e) {
@@ -120,89 +143,37 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
     super.dispose();
   }
 
-  Future<void> _pickImage(ImageSource source) async {
-    final File? file;
-    if (source == ImageSource.camera) {
-      file = await CatchCamera.takePhoto(kind: CatchKind.personal);
-    } else {
-      final picked = await ImagePicker().pickImage(source: source);
-      file = picked == null ? null : File(picked.path);
-    }
-    if (file != null) {
-      final ratio = await getAspectRatioForUpload(file);
-      if (mounted) setState(() { _image = file; _previewRatio = ratio; });
-      if (_capturedLat == null) {
-        await _captureCurrentLocation();
-      }
-    }
-  }
-
-  Future<void> _showSourceSheet() async {
-    final choice = await showAppActionSheet<ImageSource>(
-      context,
-      items: [
-        AppMenuItem(
-          icon: LucideIcons.camera,
-          label: '카메라로 촬영',
-          showIcon: true,
-          onTap: () => Navigator.pop(context, ImageSource.camera),
-        ),
-        AppMenuItem(
-          icon: LucideIcons.image,
-          label: '갤러리에서 선택',
-          showIcon: true,
-          onTap: () => Navigator.pop(context, ImageSource.gallery),
-        ),
-      ],
-    );
-
-    if (choice != null) await _pickImage(choice);
-  }
-
   Future<void> _submit() async {
-    if (_image == null) {
-            AppSnackBar.warning(context, '사진을 촬영해주세요');
-      return;
-    }
-    final user = ref.read(currentUserProvider);
-    if (user == null) return;
-
     final lengthVal = double.tryParse(_lengthCtrl.text.trim());
+    final location = _locationCtrl.text.trim();
+    final caption = _captionCtrl.text.trim();
 
     setState(() => _submitting = true);
     try {
-      await ref.read(feedRepositoryProvider).createPost(
-        userId: user.id,
-        imageFile: _image!,
-        imageMaxDimension: 1280, // 개인 조과: 1280 단일 인코딩
-        aspectRatio: _previewRatio,
-        fishType: _fishType,
-        length: lengthVal,
-        location: _locationCtrl.text.trim().isEmpty ? null : _locationCtrl.text.trim(),
-        lat: _capturedLat,
-        lng: _capturedLng,
-        caption: _captionCtrl.text.trim().isEmpty ? null : _captionCtrl.text.trim(),
-        catchCount: 1,
-        isPersonalRecord: true,
-      );
-      ref.invalidate(myPersonalRecordsProvider);
-      invalidateScoreCaches(ref);
-      if (mounted) {
-                AppSnackBar.success(context, '조과가 기록되었습니다! 🎣');
-        Navigator.pop(context, true);
-      }
-    } on DuplicateCatchPhotoException {
-      if (mounted) {
-        AppSnackBar.warning(context, DuplicateCatchPhotoException.message);
-      }
+      await ref.read(catchBoxStoreProvider).put(_item.copyWith(
+            length: lengthVal,
+            location: location.isNotEmpty
+                ? location
+                : (_locationDecided ? '' : null),
+            lat: _capturedLat,
+            lng: _capturedLng,
+            caption: caption.isEmpty ? null : caption,
+            status: CatchBoxStatus.queued,
+            attempts: 0,
+            nextAttemptAt: null,
+            rejectReason: null,
+          ));
     } catch (e) {
-      if (await handleIfBanned(e)) return;
-      if (mounted) {
-                AppSnackBar.error(context, actionErrorText(e, failed: '등록하지 못했어요.'));
-      }
-    } finally {
-      if (mounted) setState(() => _submitting = false);
+      debugPrint('[PersonalCatch] 보관함 저장 실패: $e');
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      AppSnackBar.error(context, '보관함에 저장하지 못했어요. 다시 시도해주세요.');
+      return;
     }
+    if (!mounted) return;
+    unawaited(kickCatchBoxUpload(ref, userId: _item.userId));
+    AppSnackBar.success(context, '보관함에 넣었어요. 인터넷이 되면 자동으로 올라가요');
+    Navigator.pop(context, true);
   }
 
   @override
@@ -240,69 +211,21 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
         children: [
-          // ── 사진 촬영 영역 ──────────────────────────
-          AppTappable(
-            onTap: _showSourceSheet,
-            child: _image != null
-            ? Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: AppRadius.brLg,
-                      border: Border.all(color: context.accentColor, width: 2),
-                    ),
-                    child: AspectRatio(
-                      aspectRatio: (_previewRatio ?? (4 / 3)).clamp(0.8, 1.91),
-                      child: Stack(fit: StackFit.expand, children: [
-                        ClipRRect(
-                          borderRadius: AppRadius.brMd,
-                          child: Image.file(_image!, fit: BoxFit.cover),
-                        ),
-                        Positioned(
-                          bottom: 12, right: 12,
-                          child: AppTappable(
-                            onTap: _showSourceSheet,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: AppRadius.brLg,
-                              ),
-                              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.sm),
-                                SizedBox(width: 6),
-                                Text('다시 촬영',
-                                    style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
-                              ]),
-                            ),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  )
-            : Container(
-                    height: 260,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
-                      borderRadius: AppRadius.brLg,
-                    ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Container(
-                        width: 72, height: 72,
-                        decoration: BoxDecoration(
-                          color: context.accentColor.withValues(alpha: 0.12),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(LucideIcons.camera, size: 32, color: context.accentColor),
-                      ),
-                      const SizedBox(height: 14),
-                      Text('탭하여 촬영하기',
-                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: context.accentColor)),
-                      const SizedBox(height: 4),
-                      Text('잡은 물고기를 촬영하거나 갤러리에서 선택하세요',
-                          style: AppTextStyles.bodySm.copyWith(color: sub)),
-                    ]),
-                  ),
+          // ── 사진 (보관함) ──────────────────────────
+          Container(
+            key: const Key('catch-photo'),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: AppRadius.brLg,
+              border: Border.all(color: context.accentColor, width: 2),
+            ),
+            child: AspectRatio(
+              aspectRatio: (_item.aspectRatio ?? (4 / 3)).clamp(0.8, 1.91),
+              child: ClipRRect(
+                borderRadius: AppRadius.brMd,
+                child: CatchBoxPhoto(item: _item),
+              ),
+            ),
           ),
           const SizedBox(height: 24),
 
@@ -363,7 +286,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                     style: AppTextStyles.bodySm.copyWith(color: context.accentColor, fontWeight: FontWeight.w600),
                   ),
                 ])
-              else if (_image != null)
+              else
                 AppTappable(
                   onTap: _captureCurrentLocation,
                   child: Row(children: [

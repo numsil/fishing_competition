@@ -47,6 +47,10 @@ abstract class Post with _$Post {
     @JsonKey(name: 'original_length') double? originalLength,
     @JsonKey(name: 'original_weight') double? originalWeight,
     @JsonKey(name: 'measure_edited_at') DateTime? measureEditedAt,
+    // 낚스타 카메라 촬영 시각 (서버가 정함). 예전 글은 null.
+    @JsonKey(name: 'captured_at') DateTime? capturedAt,
+    // 서버가 촬영 시각을 확인했는가 ("낚스타 인증"). 예전 글은 null.
+    @JsonKey(name: 'capture_verified') bool? captureVerified,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     // Joined user data (can be populated after fetch)
     @JsonKey(includeFromJson: false, includeToJson: false) @Default('Unknown') String username,

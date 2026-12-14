@@ -9,7 +9,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../feed/data/post_model.dart';
-import '../../../league/data/league_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -35,7 +34,6 @@ class _AlbumBundleShareScreenState
   final _locationCtrl = TextEditingController();
   final _lengthCtrl = TextEditingController();
   final _weightCtrl = TextEditingController();
-  String? _selectedLeagueId;
   bool _sharing = false;
 
   @override
@@ -77,7 +75,10 @@ class _AlbumBundleShareScreenState
             : _locationCtrl.text.trim(),
         length: double.tryParse(_lengthCtrl.text.trim()),
         weight: double.tryParse(_weightCtrl.text.trim()),
-        leagueId: _selectedLeagueId,
+        // 리그 태그는 없앴다(계획 결정 15). 손으로 적은 길이로 리그 글을
+        // 만들면 카메라 전용 규칙과 촬영 시각 확인을 비켜 가므로, 묶음
+        // 공유는 항상 일반 피드로 보낸다.
+        leagueId: null,
       );
       ref.invalidate(feedPostsProvider);
       ref.invalidate(myPostsProvider);
@@ -371,91 +372,6 @@ class _AlbumBundleShareScreenState
             const SizedBox(height: 20),
             const Divider(height: 1),
 
-            // ── 리그 태그 ──
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('리그 태그',
-                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor)),
-                  const SizedBox(height: 10),
-                  AppTappable(
-                    onTap: () =>
-                    setState(() => _selectedLeagueId = null),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Row(children: [
-                        Icon(LucideIcons.ban,
-                            size: AppIconSize.sm,
-                            color: _selectedLeagueId == null ? accent : sub),
-                        const SizedBox(width: 10),
-                        Text('없음',
-                            style: AppTextStyles.body.copyWith(color: _selectedLeagueId == null
-                                  ? accent
-                                  : textColor, fontWeight: _selectedLeagueId == null
-                                  ? FontWeight.w600
-                                  : FontWeight.w400)),
-                        const Spacer(),
-                        if (_selectedLeagueId == null)
-                          Icon(LucideIcons.check,
-                              size: AppIconSize.md, color: accent),
-                      ]),
-                    ),
-                  ),
-                  ref.watch(myJoinedLeaguesProvider).when(
-                    data: (leagues) => Column(
-                      children: leagues.isEmpty
-                          ? [
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
-                                child: Text('참가 중인 리그가 없습니다.',
-                                    style: AppTextStyles.bodySm.copyWith(color: sub)),
-                              )
-                            ]
-                          : leagues.map((l) {
-                              final selected = _selectedLeagueId == l.id;
-                              return AppTappable(
-                                onTap: () => setState(
-                                    () => _selectedLeagueId = l.id),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10),
-                                  child: Row(children: [
-                                    Icon(LucideIcons.trophy,
-                                        size: AppIconSize.sm,
-                                        color: selected ? accent : sub),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(l.title,
-                                          style: AppTextStyles.body.copyWith(color: selected
-                                                ? accent
-                                                : textColor, fontWeight: selected
-                                                ? FontWeight.w600
-                                                : FontWeight.w400)),
-                                    ),
-                                    if (selected)
-                                      Icon(LucideIcons.check,
-                                          size: AppIconSize.md, color: accent),
-                                  ]),
-                                ),
-                              );
-                            }).toList(),
-                    ),
-                    loading: () => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: accent),
-                    ),
-                    error: (_, __) => const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 8),
-            const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(children: [
