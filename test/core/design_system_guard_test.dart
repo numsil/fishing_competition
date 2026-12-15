@@ -157,14 +157,6 @@ const ratchet = <String, Map<String, int>>{
     'icon-size-literal': 1,
     'border-radius-literal': 3,
   },
-  'lib/core/widgets/update_dialog.dart': {
-    'border-side': 1,
-    'divider': 1,
-    'font-weight-heavy': 1,
-    'font-size-literal': 5,
-    'material-button': 2,
-    'border-radius-literal': 5,
-  },
   'lib/core/widgets/slide_to_confirm.dart': {
     'border-all': 1,
     'color-literal': 3,

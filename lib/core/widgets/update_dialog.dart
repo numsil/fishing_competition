@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/app_update_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../extensions/theme_extensions.dart';
+import 'app_button.dart';
 import 'app_svg.dart';
 import '../utils/load_error_text.dart';
 
@@ -90,7 +93,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       canPop: !widget.info.forceUpdate && !_downloading,
       child: Dialog(
         backgroundColor: bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.brXl),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
           child: Column(
@@ -101,7 +104,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                 height: 64,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: AppRadius.brLg,
                 ),
                 padding: const EdgeInsets.all(12),
                 child: AppSvg(
@@ -112,17 +115,14 @@ class _UpdateDialogState extends State<_UpdateDialog> {
               const SizedBox(height: 16),
               Text(
                 '새 버전 출시 🎉',
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
+                // w800 은 토큰 상한(w700) 밖이다.
+                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
                 'v${widget.info.version}',
-                style: TextStyle(
-                  fontSize: 13,
+                style: AppTextStyles.bodySm.copyWith(
                   color: accent,
                   fontWeight: FontWeight.w600,
                 ),
@@ -131,12 +131,13 @@ class _UpdateDialogState extends State<_UpdateDialog> {
               // 임시 디버그: 빌드 번호 확인용
               Text(
                 '현재 build: ${widget.info.currentBuildNumber} → 신규 build: ${widget.info.buildNumber}',
-                style: TextStyle(fontSize: 11, color: sub),
+                style: AppTextStyles.bodySm.copyWith(color: sub),
               ),
               if (_downloading) ...[
                 const SizedBox(height: 16),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  // 바 높이가 6 이라 반경은 3 으로 깎여 보인다.
+                  borderRadius: AppRadius.brXs,
                   child: LinearProgressIndicator(
                     value: _progress,
                     backgroundColor: divider,
@@ -150,61 +151,42 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                   _progress != null
                       ? '다운로드 중... ${(_progress! * 100).toStringAsFixed(0)}%'
                       : '준비 중...',
-                  style: TextStyle(fontSize: 12, color: sub),
+                  style: AppTextStyles.bodySm.copyWith(color: sub),
                 ),
               ],
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 13,
-                  ),
+                  style: AppTextStyles.bodySm
+                      .copyWith(color: AppColors.danger),
                   textAlign: TextAlign.center,
                 ),
               ],
               const SizedBox(height: 20),
-              Divider(color: divider, height: 1),
+              SizedBox(height: 1, child: ColoredBox(color: divider)),
               const SizedBox(height: 12),
               Row(
                 children: [
                   if (!widget.info.forceUpdate && !_downloading) ...[
                     Expanded(
-                      child: TextButton(
+                      child: AppButton(
+                        label: '나중에',
+                        variant: AppButtonVariant.secondary,
+                        size: AppButtonSize.md,
+                        fullWidth: true,
                         onPressed: () => Navigator.of(context).pop(),
-                        style: TextButton.styleFrom(
-                          foregroundColor: sub,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(color: divider),
-                          ),
-                        ),
-                        child: const Text(
-                          '나중에',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
                   ],
                   if (!_downloading)
                     Expanded(
-                      child: TextButton(
+                      child: AppButton(
+                        label: '업데이트',
+                        size: AppButtonSize.md,
+                        fullWidth: true,
                         onPressed: _startUpdate,
-                        style: TextButton.styleFrom(
-                          backgroundColor: accent,
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          '업데이트',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
                       ),
                     ),
                 ],
