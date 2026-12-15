@@ -782,7 +782,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                     ),
                                     // 선택 오버레이
                                     if (_selectMode && isSelected)
-                                      Container(color: Colors.blue.withValues(alpha: 0.35)),
+                                      Container(color: AppColors.info.withValues(alpha: 0.35)),
                                     // 선택 순번 뱃지
                                     if (_selectMode)
                                       Positioned(
@@ -791,9 +791,9 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                             ? Container(
                                                 width: 22, height: 22,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.blue,
+                                                  color: AppColors.info,
                                                   shape: BoxShape.circle,
-                                                  border: Border.all(color: Colors.white, width: 1.5),
+                                                  border: Border.all(color: AppColors.textPrimary, width: 1.5),
                                                 ),
                                                 child: Center(
                                                   child: Text(
@@ -834,10 +834,11 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: Colors.green.withValues(alpha: 0.85),
+                                            color: AppColors.success.withValues(alpha: 0.85),
                                             borderRadius: AppRadius.brXs,
                                           ),
-                                          child: Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.white),
+                                          // 네온그린 면 위에는 검정이 읽힌다 (onAccent).
+                                          child: Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: AppColors.onAccent),
                                         ),
                                       )
                                     else if (post.reviewStatus == 'rejected')
@@ -859,11 +860,11 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: Colors.orange.withValues(alpha: 0.9),
+                                            color: AppColors.warning.withValues(alpha: 0.9),
                                             borderRadius: AppRadius.brXs,
                                           ),
                                           child: Text('인증중',
-                                              style: AppTextStyles.label.copyWith(color: Colors.white)),
+                                              style: AppTextStyles.label.copyWith(color: AppColors.onAccent)),
                                         ),
                                       ),
                                   ],
@@ -982,7 +983,7 @@ class _CatchDashboard extends StatelessWidget {
                 children: [
                   _SummaryItem(value: '$postsCount', label: '기록', accent: accent),
                   _Divider(divColor: divColor),
-                  _SummaryItem(value: '$verifiedCount', label: '인증 조과', accent: Colors.green),
+                  _SummaryItem(value: '$verifiedCount', label: '인증 조과', accent: AppColors.success),
                   _Divider(divColor: divColor),
                   _SummaryItem(value: '$lunkerCount', label: '런커', accent: AppColors.gold),
                   _Divider(divColor: divColor),

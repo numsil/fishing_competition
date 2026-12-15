@@ -81,12 +81,12 @@ class _VerificationTabState extends ConsumerState<VerificationTab> {
                   ? Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.red,
+                        color: AppColors.dangerSolid,
                         borderRadius: AppRadius.brSm,
                       ),
                       child: Text(
                         '${list.length}',
-                        style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                        style: AppTextStyles.bodySm.copyWith(color: AppColors.onDanger, fontWeight: FontWeight.w700),
                       ),
                     )
                   : const SizedBox(),

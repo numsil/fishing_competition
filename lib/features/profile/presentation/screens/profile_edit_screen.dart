@@ -391,7 +391,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     }
     if (_userKeyAvailable == true) {
       return const Icon(LucideIcons.checkCircle,
-          color: Colors.green, size: AppIconSize.md);
+          color: AppColors.success, size: AppIconSize.md);
     }
     if (_userKeyAvailable == false) {
       return const Icon(LucideIcons.xCircle, color: AppColors.danger, size: AppIconSize.md);
@@ -403,7 +403,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     if (_userKeyAvailable == true &&
         _userKeyCtrl.text.trim() != widget.profile.userKey) {
       return Text('사용 가능한 고유 이름입니다.',
-          style: AppTextStyles.bodySm.copyWith(color: Colors.green));
+          style: AppTextStyles.bodySm.copyWith(color: AppColors.success));
     }
     if (_userKeyAvailable == false) {
       return Text('이미 사용중인 고유 이름입니다.',

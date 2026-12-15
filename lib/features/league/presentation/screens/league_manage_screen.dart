@@ -1068,7 +1068,7 @@ class _ParticipantRow extends ConsumerWidget {
                   onConfirmed: onKick,
                 ),
                 icon: const Icon(LucideIcons.userMinus, size: AppIconSize.md),
-                color: Colors.red.withValues(alpha: 0.6),
+                color: AppColors.danger,
                 tooltip: '추방',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),

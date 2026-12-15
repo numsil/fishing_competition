@@ -76,7 +76,7 @@ class _RankingScreenState extends ConsumerState<RankingScreen>
                             width: 7,
                             height: 7,
                             decoration: const BoxDecoration(
-                              color: Colors.red,
+                              color: AppColors.danger,
                               shape: BoxShape.circle,
                             ),
                           ),

@@ -272,14 +272,14 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.green.withValues(alpha: 0.12),
+                        color: AppColors.success.withValues(alpha: 0.12),
                         borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
+                        Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: AppColors.success),
                         const SizedBox(width: 3),
                         Text('인증',
-                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.green[700])),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: AppColors.success)),
                       ]),
                     ),
                   ] else if (post.reviewStatus == 'rejected') ...[
@@ -302,14 +302,14 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.12),
+                        color: AppColors.warning.withValues(alpha: 0.12),
                         borderRadius: AppRadius.brXs,
                       ),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(LucideIcons.clock, size: AppIconSize.xs, color: Colors.orange[700]),
+                        Icon(LucideIcons.clock, size: AppIconSize.xs, color: AppColors.warning),
                         const SizedBox(width: 3),
                         Text('인증 중',
-                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.orange[700])),
+                            style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: AppColors.warning)),
                       ]),
                     ),
                   ],

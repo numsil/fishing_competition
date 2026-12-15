@@ -17,23 +17,24 @@ import 'package:flutter_test/flutter_test.dart';
 /// Phase 6 에서 껐으므로, 새로 들어오는 Material 색을 잡을 장치가 이
 /// 테스트뿐이다. **영역별 수가 정확히 같아야 통과한다** — 늘면 실패하고,
 /// 줄면 숫자를 낮추라고 실패한다.
+///
+/// **2026-12-15** — 위 69곳 중 `green`/`red`/`orange`/`blue` 35곳을 토큰으로
+/// 옮겼다 (success / danger / dangerSolid / warning / info). 남은 것은
+/// `white`/`black`/`grey` 로, 사진·영상 위라 분기 판단이 필요한 자리다.
 const ratchet = <String, int>{
-  'league': 78,
+  'league': 64,
   // feed_screen.dart 는 phase6 이전으로 되돌려 검사에서 뺐다 (2026-11-30).
   'feed': 45, // 카드·댓글 시트를 공용 위젯으로 옮기며 줄었다
   'marketplace': 52,
-  'my_league': 42,
+  'my_league': 28,
   'upload': 43,
-  'profile': 23,
-  'dm': 26,
-  'verification': 4,
+  'profile': 21,
+  'dm': 24,
   'ads': 5,
-  'notifications': 5,
+  'notifications': 3,
   'units': 3,
   'report': 2,
   'legal': 2,
-  'ranking': 1,
-  'auth': 1,
 };
 
 void main() {

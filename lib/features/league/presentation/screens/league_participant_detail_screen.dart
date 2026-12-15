@@ -495,14 +495,14 @@ class _CatchCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
-                              color: Colors.green.withValues(alpha: 0.12),
+                              color: AppColors.success.withValues(alpha: 0.12),
                               borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
+                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: AppColors.success),
                               const SizedBox(width: 3),
                               Text('인증',
-                                  style: AppTextStyles.label.copyWith(color: Colors.green[700])),
+                                  style: AppTextStyles.label.copyWith(color: AppColors.success)),
                             ]),
                           ),
                         ] else if (post.reviewStatus == 'rejected') ...[

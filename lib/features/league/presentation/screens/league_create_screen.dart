@@ -850,16 +850,16 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.1),
+                  color: AppColors.warning.withValues(alpha: 0.1),
                   borderRadius: AppRadius.brSm,
                 ),
                 child: Row(children: [
-                  const Icon(LucideIcons.lock, size: AppIconSize.sm, color: Colors.orange),
+                  const Icon(LucideIcons.lock, size: AppIconSize.sm, color: AppColors.warning),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       leagueEditLockNotice(widget.league?.status),
-                      style: AppTextStyles.bodySm.copyWith(color: Colors.orange),
+                      style: AppTextStyles.bodySm.copyWith(color: AppColors.warning),
                     ),
                   ),
                 ]),
@@ -1499,7 +1499,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                   _prizes[i].rank = '${i + 1}위';
                                 }
                               }),
-                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? Colors.grey : Colors.red),
+                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? AppColors.textSecondary : AppColors.danger),
                             ),
                           ],
                         ],
@@ -1554,7 +1554,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                   _prizes[i].rank = '${i + 1}위';
                                 }
                               }),
-                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? Colors.grey : Colors.red),
+                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? AppColors.textSecondary : AppColors.danger),
                             ),
                           ],
                         ],

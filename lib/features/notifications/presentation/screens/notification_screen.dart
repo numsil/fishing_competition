@@ -79,8 +79,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                             onPressed: (_) => ref
                                 .read(notificationRepositoryProvider)
                                 .deleteNotification(n.id),
-                            backgroundColor: Colors.red,
-                            foregroundColor: Colors.white,
+                            backgroundColor: AppColors.dangerSolid,
+                            foregroundColor: AppColors.onDanger,
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [

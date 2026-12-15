@@ -166,8 +166,8 @@ class _VerificationDetailScreenState
                       child: Text(
                         req.myVote == 'approve' ? '✅ 승인 완료' : '❌ 거부 완료',
                         style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700, color: req.myVote == 'approve'
-                              ? Colors.green
-                              : Colors.red),
+                              ? AppColors.success
+                              : AppColors.danger),
                       ),
                     )
                   else

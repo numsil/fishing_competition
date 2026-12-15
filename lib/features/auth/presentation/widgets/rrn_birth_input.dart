@@ -179,7 +179,7 @@ class _RrnBirthInputState extends State<RrnBirthInput> {
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               '올바른 생년월일·성별 코드가 아닙니다',
-              style: AppTextStyles.bodySm.copyWith(color: Colors.red),
+              style: AppTextStyles.bodySm.copyWith(color: AppColors.danger),
             ),
           ),
         ],

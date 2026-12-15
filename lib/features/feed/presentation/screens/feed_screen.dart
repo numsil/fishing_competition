@@ -708,7 +708,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Colors.red,
+                        color: AppColors.danger,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -739,7 +739,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Colors.red,
+                        color: AppColors.danger,
                         shape: BoxShape.circle,
                       ),
                     ),
