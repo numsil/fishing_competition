@@ -35,9 +35,13 @@ final _personal = CatchBoxItem(
   status: CatchBoxStatus.uploading,
 );
 
-SubmitAccepted _accepted({bool verified = true}) => SubmitAccepted(
+SubmitAccepted _accepted({
+  String reviewStatus = 'approved',
+  bool verified = true,
+}) =>
+    SubmitAccepted(
       postId: 'p1',
-      reviewStatus: 'approved',
+      reviewStatus: reviewStatus,
       captureVerified: verified,
       capturedAt: DateTime(2026, 12, 14, 6, 32),
       existed: false,
@@ -140,9 +144,17 @@ void main() {
     expect(File(savedPaths.single).existsSync(), isFalse);
   });
 
-  test('인증된 촬영이면 인증 표시를 넣는다', () async {
+  // 2026-12-15 사용자 결정: 사본은 올리는 순간 한 번 만들어져서 고칠 수
+  // 없다. 리그 조과는 인증 뒤에도 호스트가 보류할 수 있다.
+  test('리그에서 바로 인정된 조과도 사본에는 인증 마크를 넣지 않는다', () async {
     await copier().saveCopy(_league(), photo, _accepted());
-    expect(rendered.single.verified, isTrue);
+    expect(rendered.single.verified, isFalse);
+  });
+
+  test('개인 기록 사본도 인증 마크가 없다 — 올릴 때는 늘 인증 중', () async {
+    await copier()
+        .saveCopy(_personal, photo, _accepted(reviewStatus: 'pending'));
+    expect(rendered.single.verified, isFalse);
   });
 
   test('워터마크 그리기가 끝나지 않으면 기다리지 않고 실패한다 — 업로드를 막지 않게',

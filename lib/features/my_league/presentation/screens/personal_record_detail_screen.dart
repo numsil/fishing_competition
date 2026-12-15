@@ -142,7 +142,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
           length: post.length,
           weight: post.weight,
           weightRule: false,
-          captureVerified: post.captureVerified,
+          verified: personalRecordVerifiedMark(reviewStatus: post.reviewStatus),
           capturedAt: post.capturedAt,
           createdAt: post.createdAt,
         ),

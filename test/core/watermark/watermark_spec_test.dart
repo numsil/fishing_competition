@@ -5,11 +5,11 @@ final _captured = DateTime(2026, 12, 14, 6, 32);
 final _created = DateTime(2026, 12, 14, 9, 5);
 
 void main() {
-  test('확인된 리그 조과', () {
+  test('인증 마크를 넣으라고 하면 넣는다 (리그 조과)', () {
     final s = watermarkSpecFor(
       length: 48.5,
       weightRule: false,
-      captureVerified: true,
+      verified: true,
       capturedAt: _captured,
       createdAt: _created,
       leagueTitle: 'T백곡지',
@@ -20,11 +20,10 @@ void main() {
     expect(s.meta, 'T백곡지 · 2026.12.14 06:32');
   });
 
-  test('확인 안 됨 → 인증 표시 없음, 촬영 시각은 폰 기록', () {
+  test('인증 마크는 기본으로 없다, 일시는 촬영 시각', () {
     final s = watermarkSpecFor(
       length: 30,
       weightRule: false,
-      captureVerified: false,
       capturedAt: _captured,
       createdAt: _created,
       leagueTitle: 'T백곡지',
@@ -49,7 +48,6 @@ void main() {
       length: 40,
       weight: 1250,
       weightRule: true,
-      captureVerified: true,
       capturedAt: _captured,
       createdAt: _created,
       leagueTitle: '무게전',
@@ -61,7 +59,6 @@ void main() {
   test('개인 기록 → "개인 기록 · …", 길이 없으면 숫자 없음', () {
     final s = watermarkSpecFor(
       weightRule: false,
-      captureVerified: true,
       capturedAt: _captured,
       createdAt: _created,
     );
@@ -92,5 +89,36 @@ void main() {
     expect(l.padBottom, closeTo(34, 1e-9));
     expect(l.logoHeight, closeTo(170 * 124.59 / 487.98, 1e-9));
     expect(l.urlGap, closeTo(8, 1e-9));
+  });
+
+  // 2026-12-15 사용자 결정: 앱에 '인증' 이 떠 있고, 결과가 더는 바뀌지
+  // 않을 때만. 이미 앱 밖으로 나간 사진은 고칠 수 없다.
+  group('사진 저장의 인증 마크', () {
+    test('개인 기록: 심사 승인(앱에 "인증")일 때만', () {
+      expect(personalRecordVerifiedMark(reviewStatus: 'approved'), isTrue);
+      expect(personalRecordVerifiedMark(reviewStatus: 'pending'), isFalse);
+      expect(personalRecordVerifiedMark(reviewStatus: 'rejected'), isFalse);
+    });
+
+    test('리그 조과: 승인 + 리그가 끝난 뒤에만', () {
+      expect(
+          leagueCatchVerifiedMark(
+              reviewStatus: 'approved', leagueStatus: 'completed'),
+          isTrue);
+      // 진행 중에는 호스트가 보류할 수 있다.
+      expect(
+          leagueCatchVerifiedMark(
+              reviewStatus: 'approved', leagueStatus: 'in_progress'),
+          isFalse);
+      expect(
+          leagueCatchVerifiedMark(
+              reviewStatus: 'held', leagueStatus: 'completed'),
+          isFalse);
+      // 취소된 리그는 붙이지 않는다.
+      expect(
+          leagueCatchVerifiedMark(
+              reviewStatus: 'approved', leagueStatus: 'canceled'),
+          isFalse);
+    });
   });
 }

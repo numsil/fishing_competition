@@ -43,6 +43,10 @@ Future<void> _galPutImage(String path) => Gal.putImage(path);
 ///
 /// 설정이 꺼져 있으면 아무것도 하지 않는다. 사진 권한이 없으면 한 번 묻고,
 /// 거절하면 설정을 끈다(다음부터 묻지 않는다).
+///
+/// 인증 마크는 넣지 않는다 (스펙 §6-3). 사본은 올리는 순간 한 번 만들어져
+/// 고칠 수 없는데, 개인 기록은 이때 늘 '인증 중'이고 리그 조과는 인증 뒤에도
+/// 호스트가 보류할 수 있다.
 class WatermarkGalleryCopier implements GalleryCopier {
   const WatermarkGalleryCopier({
     GalleryCopySetting setting = const GalleryCopySetting(),
@@ -79,7 +83,6 @@ class WatermarkGalleryCopier implements GalleryCopier {
       length: item.length,
       weight: item.weight,
       weightRule: target.isWeightRule,
-      captureVerified: accepted.captureVerified,
       capturedAt: accepted.capturedAt,
       createdAt: accepted.capturedAt,
       leagueTitle: item.kind == CatchKind.league ? target.label : null,

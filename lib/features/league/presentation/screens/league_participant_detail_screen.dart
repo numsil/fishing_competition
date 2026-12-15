@@ -305,7 +305,10 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                       length: post.length,
                                       weight: post.weight,
                                       weightRule: rule == '무게',
-                                      captureVerified: post.captureVerified,
+                                      verified: leagueCatchVerifiedMark(
+                                        reviewStatus: post.reviewStatus,
+                                        leagueStatus: league.status,
+                                      ),
                                       capturedAt: post.capturedAt,
                                       createdAt: post.createdAt,
                                       leagueTitle: league.title,

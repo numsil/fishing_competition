@@ -17,7 +17,7 @@ class WatermarkSpec {
   /// 'cm' 또는 'g'. 숫자가 없으면 null.
   final String? unit;
 
-  /// '✓ 낚스타 인증' 표시 여부 — 서버가 촬영 시각을 확인한 사진만.
+  /// '✓ 낚스타 인증' 표시 여부 (스펙 §6-3).
   final bool verified;
 
   /// 아래 줄: '리그명 · 일시' 또는 '개인 기록 · 일시'. 장소는 넣지 않는다.
@@ -27,13 +27,14 @@ class WatermarkSpec {
 /// 글 정보로 워터마크 내용을 정한다.
 ///
 /// - 무게 규칙 리그는 무게(g), 그 밖에는 길이(cm). 값이 없으면 숫자 없음.
-/// - 인증 표시는 [captureVerified] 가 true 일 때만.
+/// - 인증 표시는 [verified] 가 true 일 때만. 붙여도 되는지는
+///   [personalRecordVerifiedMark]·[leagueCatchVerifiedMark] 가 정한다.
 /// - 일시는 촬영 시각, 없으면(예전 글) 등록 시각. 폰 시간대로 쓴다.
 WatermarkSpec watermarkSpecFor({
   double? length,
   double? weight,
   required bool weightRule,
-  bool? captureVerified,
+  bool verified = false,
   DateTime? capturedAt,
   required DateTime createdAt,
   String? leagueTitle,
@@ -47,10 +48,26 @@ WatermarkSpec watermarkSpecFor({
   return WatermarkSpec(
     number: number,
     unit: number == null ? null : (weightRule ? 'g' : 'cm'),
-    verified: captureVerified == true,
+    verified: verified,
     meta: '${leagueTitle ?? '개인 기록'} · $when',
   );
 }
+
+// 인증 마크는 앱에 '인증' 이 떠 있고 결과가 더는 바뀌지 않는 조과에만
+// 붙인다 (스펙 §6-3, 2026-12-15 사용자 결정). 이미 앱 밖으로 나간 사진은
+// 고칠 수 없기 때문이다. 업로드 직후 갤러리 사본에는 붙이지 않는다.
+
+/// 개인 기록 "사진 저장": 심사 승인(앱에 '인증')일 때만.
+bool personalRecordVerifiedMark({required String reviewStatus}) =>
+    reviewStatus == 'approved';
+
+/// 리그 조과 "사진 저장": 승인 + 리그가 끝난 뒤에만. 진행 중에는 호스트가
+/// 보류할 수 있다(심사 탭은 진행 중에만 보인다). 취소된 리그는 붙이지 않는다.
+bool leagueCatchVerifiedMark({
+  required String reviewStatus,
+  required String leagueStatus,
+}) =>
+    reviewStatus == 'approved' && leagueStatus == 'completed';
 
 /// 슬림 B 시안의 치수. 모두 사진 폭에 비례한다.
 @immutable
