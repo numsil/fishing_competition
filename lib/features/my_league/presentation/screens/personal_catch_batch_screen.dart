@@ -1,30 +1,28 @@
 import 'dart:async';
 
-import '../../../../core/theme/app_radius.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/services/location_consent_service.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_snack_bar.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/app_section_header.dart';
-import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/utils/measure_input.dart';
-import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/utils/measure_input.dart';
 import '../../../../core/utils/placemark_text.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/app_tappable.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../catch_box/data/catch_box_item.dart';
 import '../../../catch_box/data/catch_box_providers.dart';
 import '../../../catch_box/presentation/widgets/catch_box_photo.dart';
+import '../../../catch_box/presentation/widgets/catch_input_parts.dart';
+import '../../../catch_box/presentation/widgets/catch_photo_zoom.dart';
 
 /// 연속으로 찍은 여러 장을 개인 기록으로 한 번에 입력한다.
 ///
@@ -138,7 +136,7 @@ class _PersonalCatchBatchScreenState
     setState(() => _fetchingLocation = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        if (mounted) AppSnackBar.warning(context, '위치 서비스를 켜주세요');
+        if (mounted) AppSnackBar.warning(context, '위치 서비스를 켜 주세요');
         return;
       }
       var perm = await Geolocator.checkPermission();
@@ -147,7 +145,7 @@ class _PersonalCatchBatchScreenState
       }
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
-        if (mounted) AppSnackBar.warning(context, '위치 권한이 거부되었습니다');
+        if (mounted) AppSnackBar.warning(context, '위치 권한이 꺼져 있어요');
         return;
       }
       final pos = await Geolocator.getCurrentPosition(
@@ -167,15 +165,6 @@ class _PersonalCatchBatchScreenState
     }
   }
 
-  /// 이 화면 목록에서만 뺀다. 사진은 보관함에 입력 전으로 남는다.
-  void _remove(_CatchEntry entry) {
-    setState(() {
-      _entries.remove(entry);
-    });
-    entry.dispose();
-    if (_entries.isEmpty && mounted) Navigator.pop(context);
-  }
-
   Future<void> _submit() async {
     // 값이 이상한 칸이 하나라도 있으면 먼저 알려 준다. 그냥 건너뛰면
     // 사용자는 사진이 올라간 줄 알고 화면을 떠난다.
@@ -189,7 +178,7 @@ class _PersonalCatchBatchScreenState
 
     final targets = _entries.where((e) => e.isReady).toList();
     if (targets.isEmpty) {
-      AppSnackBar.warning(context, '길이를 입력한 사진이 없습니다');
+      AppSnackBar.warning(context, '길이를 입력한 사진이 없어요');
       return;
     }
 
@@ -225,7 +214,7 @@ class _PersonalCatchBatchScreenState
     if (!mounted) return;
     setState(() => _submitting = false);
     if (saved == 0) {
-      AppSnackBar.error(context, '보관함에 저장하지 못했어요. 다시 시도해주세요.');
+      AppSnackBar.error(context, '보관함에 저장하지 못했어요. 다시 시도해 주세요.');
       return;
     }
     unawaited(kickCatchBoxUpload(ref, userId: targets.first.item.userId));
@@ -233,197 +222,158 @@ class _PersonalCatchBatchScreenState
     Navigator.pop(context, true);
   }
 
+  static const _sharedNote = '선택 · 모든 사진에 같이 들어가요';
+
+  /// [index] 사진부터 크게 보며 적는다. 칸은 이 화면 칸을 그대로 쓰므로
+  /// 닫은 뒤 다시 그려 아래 버튼의 장수를 맞춘다.
+  Future<void> _zoom(int index) async {
+    await openCatchPhotoZoom(
+      context,
+      items: [for (final e in _entries) e.item],
+      controllers: [for (final e in _entries) e.lengthCtrl],
+      initialIndex: index,
+    );
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
-    final accent = context.accentColor;
-    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-
+    final ready = _readyCount;
     return Scaffold(
-      appBar: AppAppBar(title: '조과 ${_entries.length}건 기록'),
-      body: AbsorbPointer(
-        absorbing: _submitting,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      appBar: AppAppBar(
+        leadingIcon: LucideIcons.x,
+        leadingSemanticLabel: '닫기',
+        titleWidget: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '사진을 탭하면 크게 볼 수 있습니다. 길이를 입력하지 않은 사진은 보관함에 남습니다.',
-              style: AppTextStyles.bodySm.copyWith(color: sub),
+              '조과 ${_entries.length}장 등록',
+              style: AppTextStyles.h3.copyWith(color: AppColors.textPrimary),
             ),
-            const SizedBox(height: 16),
-            ..._entries.map((entry) => _EntryCard(
-                  entry: entry,
-                  accent: accent,
-                  sub: sub,
-                  onChanged: () => setState(() {}),
-                  onRemove: _submitting ? null : () => _remove(entry),
-                )),
-            const SizedBox(height: 8),
-            AppSectionHeader(title: '공통 정보'),
-            const SizedBox(height: 8),
-            AppTextField(
-              controller: _locationCtrl,
-              label: '위치',
-              hint: '예) 대호만',
-              suffixIcon: _fetchingLocation
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                  : IconButton(
-                      icon: Icon(LucideIcons.mapPin, size: AppIconSize.md, color: accent),
-                      onPressed: _captureCurrentLocation,
-                    ),
+            Text(
+              '개인 기록',
+              style: AppTextStyles.bodySm.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
-            const SizedBox(height: 12),
-            AppTextField(
-              controller: _captionCtrl,
-              label: '메모',
-              hint: '모든 조과에 함께 기록됩니다',
-              maxLines: 2,
-            ),
-            const SizedBox(height: 24),
-            AppButton(
-              fullWidth: true,
-              label: '$_readyCount건 등록하기',
-              loading: _submitting,
-              onPressed: _readyCount == 0 || _submitting ? null : _submit,
-            ),
-            const SizedBox(height: 12),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _EntryCard extends StatelessWidget {
-  const _EntryCard({
-    required this.entry,
-    required this.accent,
-    required this.sub,
-    required this.onChanged,
-    required this.onRemove,
-  });
-
-  final _CatchEntry entry;
-  final Color accent;
-  final Color sub;
-  final VoidCallback onChanged;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final ready = entry.isReady;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: AppCard(
-        padding: const EdgeInsets.all(10),
-        radius: 14,
-        borderColor: ready ? accent.withValues(alpha: 0.4) : null,
-        child: Row(
-          children: [
-            // 길이를 적기 전에 사진을 확인해야 하므로 탭하면 크게 본다.
-            AppTappable(
-              onTap: () => showDialog<void>(
-                context: context,
-                barrierColor: Colors.black,
-                builder: (_) => _PhotoViewer(item: entry.item),
-              ),
-              child: Stack(
+      // 등록 버튼은 아래 하나. 본문 끝에 두어 키보드가 올라오면 바로 위에 붙는다.
+      body: Column(
+        children: [
+          Expanded(
+            child: AbsorbPointer(
+              absorbing: _submitting,
+              child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.xl,
+                  AppSpacing.xxxl,
+                ),
                 children: [
-                  ClipRRect(
-                    borderRadius: AppRadius.brSm,
-                    child: CatchBoxPhoto(
-                      item: entry.item,
-                      width: 64,
-                      height: 64,
+                  for (var i = 0; i < _entries.length; i++) ...[
+                    if (i > 0) const SizedBox(height: AppSpacing.lg),
+                    _EntryRow(
+                      entry: _entries[i],
+                      onPhotoTap: () => _zoom(i),
+                      onChanged: () => setState(() {}),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    '사진을 누르면 크게 보여요. 길이를 안 적은 사진은 보관함에 남아요.',
+                    style: AppTextStyles.bodySm.copyWith(
+                      color: AppColors.textTertiary,
                     ),
                   ),
-                  Positioned(
-                    right: 3,
-                    bottom: 3,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: AppRadius.brXs,
-                      ),
-                      child: const Icon(LucideIcons.maximize2,
-                          size: AppIconSize.xs, color: Colors.white),
+                  const SizedBox(height: AppSpacing.huge),
+                  const CatchInputLabel('장소', note: _sharedNote),
+                  const SizedBox(height: AppSpacing.md),
+                  AppTextField(
+                    controller: _locationCtrl,
+                    hint: '예) 대호만',
+                    prefixIcon: const Icon(
+                      LucideIcons.mapPin,
+                      size: AppIconSize.md,
+                      color: AppColors.textSecondary,
                     ),
+                    // 지금 위치는 찍을 때 좌표를 못 잡은 사진에만 쓰인다(위 _submit).
+                    suffixIcon: CatchLocateButton(
+                      fetching: _fetchingLocation,
+                      onTap: _captureCurrentLocation,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const CatchInputLabel('메모', note: _sharedNote),
+                  const SizedBox(height: AppSpacing.md),
+                  AppTextField(
+                    controller: _captionCtrl,
+                    hint: '쓴 루어, 물때 같은 걸 적어 두세요',
+                    maxLines: 3,
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: AppTextField(
-                controller: entry.lengthCtrl,
-                hint: '길이 입력',
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: measureInputFormatters(),
-                onChanged: (_) => onChanged(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'cm',
-              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: ready ? accent : sub),
-            ),
-            IconButton(
-              onPressed: onRemove,
-              icon: Icon(LucideIcons.x, size: AppIconSize.md, color: sub),
-              tooltip: '목록에서 제외',
-            ),
-          ],
-        ),
+          ),
+          CatchInputSubmitBar(
+            label: ready == 0 ? '길이를 입력해 주세요' : '$ready장 등록하기',
+            loading: _submitting,
+            onPressed: ready == 0 || _submitting ? null : _submit,
+          ),
+        ],
       ),
     );
   }
 }
 
-/// 등록 전 사진 확인용 전체화면 뷰어. 확대·축소와 탭으로 닫기를 지원한다.
-class _PhotoViewer extends StatelessWidget {
-  const _PhotoViewer({required this.item});
+/// 사진 한 장 줄: 사진(누르면 그 사진부터 크게 보며 적기) + 길이 칸.
+/// 목록에서 빼는 버튼은 없다 — 안 적은 사진은 보관함에 그대로 남는다.
+class _EntryRow extends StatelessWidget {
+  const _EntryRow({
+    required this.entry,
+    required this.onPhotoTap,
+    required this.onChanged,
+  });
 
-  final CatchBoxItem item;
+  static const double _thumb = 52;
+
+  final _CatchEntry entry;
+  final VoidCallback onPhotoTap;
+  final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Dialog.fullscreen(
-      backgroundColor: Colors.black,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: AppTappable(
-              onTap: () => Navigator.pop(context),
-              child: InteractiveViewer(
-                minScale: 0.8,
-                maxScale: 4.0,
-                child: Center(
-                    child: CatchBoxPhoto(item: item, fit: BoxFit.contain)),
-              ),
+    return Row(
+      children: [
+        AppTappable(
+          onTap: onPhotoTap,
+          radius: AppRadius.brSm,
+          child: ClipRRect(
+            borderRadius: AppRadius.brSm,
+            child: CatchBoxPhoto(
+              item: entry.item,
+              width: _thumb,
+              height: _thumb,
             ),
           ),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: SafeArea(
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(LucideIcons.x, color: Colors.white, size: AppIconSize.lg),
-              ),
-            ),
+        ),
+        const SizedBox(width: AppSpacing.lg),
+        Expanded(
+          child: AppTextField(
+            controller: entry.lengthCtrl,
+            hint: '길이',
+            unit: 'cm',
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: measureInputFormatters(),
+            onChanged: (_) => onChanged(),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

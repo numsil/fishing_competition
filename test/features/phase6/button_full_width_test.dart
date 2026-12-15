@@ -18,8 +18,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 먼저 본다. 맞다면 그 줄에 이유를 주석으로 남기고 올린다.
 const _byArea = <String, int>{
   'follow': 1, // 팔로우/언팔로우 — 리스트 행 오른쪽
-  'league': 6, // 거절·수락 쌍, 시트 안 작은 버튼, stretch Column 안
-  'my_league': 2, // 앨범 공유 바, 조과 등록 행
+  'league': 5, // 거절·수락 쌍, 시트 안 작은 버튼, stretch Column 안
+  'my_league': 1, // 앨범 공유 바
   'upload': 1, // 상단 액션
 };
 
