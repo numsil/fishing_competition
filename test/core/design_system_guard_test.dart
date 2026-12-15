@@ -170,12 +170,6 @@ const ratchet = <String, Map<String, int>>{
     'font-size-literal': 1,
     'border-radius-literal': 2,
   },
-  'lib/core/widgets/app_snack_bar.dart': {
-    'gesture-detector': 1,
-    'material-icons': 4,
-    'icon-size-literal': 1,
-    'border-radius-literal': 1,
-  },
   'lib/core/widgets/slide_to_confirm.dart': {
     'border-all': 1,
     'color-literal': 3,

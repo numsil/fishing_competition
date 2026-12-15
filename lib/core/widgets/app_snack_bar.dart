@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
 import '../theme/app_colors.dart';
+import '../theme/app_icon_size.dart';
+import '../theme/app_radius.dart';
 import '../theme/app_text_styles.dart';
+import 'app_tappable.dart';
 
 class AppSnackBar {
   AppSnackBar._();
@@ -8,16 +13,16 @@ class AppSnackBar {
   static OverlayEntry? _current;
 
   static void success(BuildContext context, String message) =>
-      _show(context, message, AppColors.success, Icons.check_circle_outline_rounded);
+      _show(context, message, AppColors.success, LucideIcons.checkCircle);
 
   static void error(BuildContext context, String message) =>
-      _show(context, message, AppColors.danger, Icons.error_outline_rounded);
+      _show(context, message, AppColors.danger, LucideIcons.alertCircle);
 
   static void warning(BuildContext context, String message) =>
-      _show(context, message, AppColors.warning, Icons.warning_amber_rounded);
+      _show(context, message, AppColors.warning, LucideIcons.alertTriangle);
 
   static void info(BuildContext context, String message) =>
-      _show(context, message, AppColors.info, Icons.info_outline_rounded);
+      _show(context, message, AppColors.info, LucideIcons.info);
 
   static void _show(BuildContext context, String message, Color color, IconData icon) {
     _current?.remove();
@@ -110,8 +115,11 @@ class _TopBannerState extends State<_TopBanner>
           opacity: _fade,
           child: Material(
             color: Colors.transparent,
-            child: GestureDetector(
+            // 탭하면 닫힌다. 배너는 스스로 크기를 가지므로 44px 확장은 끈다.
+            child: AppTappable(
               onTap: _dismiss,
+              radius: AppRadius.brMd,
+              minHitSize: 0,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
@@ -119,7 +127,7 @@ class _TopBannerState extends State<_TopBanner>
                   // 글자색이라 채움으로 쓰면 흰 글자 대비가 1.3~2.6:1 로 무너진다.
                   // app_theme 의 snackBarTheme 와 같은 처방이다.
                   color: AppColors.surface2,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.brMd,
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.35),
@@ -130,7 +138,7 @@ class _TopBannerState extends State<_TopBanner>
                 ),
                 child: Row(
                   children: [
-                    Icon(widget.icon, color: widget.color, size: 20),
+                    Icon(widget.icon, color: widget.color, size: AppIconSize.md),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
