@@ -148,15 +148,8 @@ const ratchet = <String, Map<String, int>>{
   // 위반이 색·폰트 치환이 아니라 구조(테두리 구분선, 틴트 버튼, 커스텀 제스처)에
   // 걸려 있어 기계적 수정이 안전하지 않다. 공용 다이얼로그/시트라 시각 결과를
   // 보며 Phase 3~6 에서 AppButton/AppListGroup 기반으로 다시 만든다.
-  'lib/core/widgets/confirm_dialog.dart': {
-    'border-side': 1,
-    'divider': 1,
-    'font-weight-heavy': 1,
-    'font-size-literal': 2,
-    'material-button': 2,
-    'icon-size-literal': 1,
-    'border-radius-literal': 3,
-  },
+  // confirm_dialog·update_dialog·app_action_sheet·slide_to_confirm·app_snack_bar
+  // 은 Phase 6 에서 끝냈다 — 버튼은 AppButton, 구분선은 1px hairline 으로.
   // 입력 위젯의 텍스트색 별칭 1건. 래칫 확장(별칭 10종 전부) 으로 새로 잡혔다.
   'lib/core/widgets/app_text_field.dart': {
   },

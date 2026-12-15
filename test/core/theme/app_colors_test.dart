@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fishing_competition/core/theme/app_colors.dart';
+import 'package:fishing_competition/core/widgets/app_button.dart';
 import 'package:fishing_competition/core/widgets/app_snack_bar.dart';
 import 'package:fishing_competition/core/widgets/confirm_dialog.dart';
 import 'package:fishing_competition/core/widgets/slide_to_confirm.dart';
@@ -140,10 +141,21 @@ void main() {
                 title: '삭제', content: '내용', confirmText: '확인', confirmColor: c),
           ),
         ));
-        final btn = tester.widget<TextButton>(
-            find.widgetWithText(TextButton, '확인'));
-        final bg = btn.style!.backgroundColor!.resolve({})!;
-        final fg = btn.style!.foregroundColor!.resolve({})!;
+        // 버튼은 AppButton(dangerSolid) 이다 — 면 색은 토큰에서 온다.
+        final btn =
+            tester.widget<AppButton>(find.widgetWithText(AppButton, '확인'));
+        expect(btn.variant, AppButtonVariant.dangerSolid,
+            reason: 'confirmColor=$c');
+        final box = tester.widget<DecoratedBox>(find
+            .descendant(
+                of: find.byWidget(btn), matching: find.byType(DecoratedBox))
+            .first);
+        final bg = (box.decoration as BoxDecoration).color!;
+        final fg = tester
+            .widget<Text>(find.descendant(
+                of: find.byWidget(btn), matching: find.text('확인')))
+            .style!
+            .color!;
         expect(bg, AppColors.dangerSolid, reason: 'confirmColor=$c');
         expect(contrastRatio(fg, bg), greaterThanOrEqualTo(4.5),
             reason: 'confirmColor=$c');
