@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_radius.dart';
-import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/measure_input.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/theme/app_icon_size.dart';
@@ -105,9 +105,10 @@ class _NumberField extends StatelessWidget {
           onChanged: onChanged,
           keyboardType:
               const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-          ],
+          // 쉼표를 점으로 받고 점은 하나만 — 조과 입력과 같은 규칙.
+          // 줄 호수는 0.8 처럼 소수 둘째 자리까지 쓰므로 2자리 허용.
+          inputFormatters:
+              measureInputFormatters(maxDecimals: 2, maxIntegerDigits: 4),
           style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: textColor),
           decoration: InputDecoration(
             suffixText: suffix,

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -10,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/measure_input.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -58,9 +58,10 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
   }
 
   Future<void> _submit() async {
-    final val = double.tryParse(_measureCtrl.text.trim());
-    if (val == null || val <= 0) {
-      AppSnackBar.warning(context, _isWeightRule ? '무게를 입력해주세요' : '길이를 입력해주세요');
+    final val = parseMeasure(_measureCtrl.text);
+    final err = measureRangeError(val, isWeight: _isWeightRule);
+    if (err != null) {
+      AppSnackBar.warning(context, err);
       return;
     }
     final caption = _captionCtrl.text.trim();
@@ -161,9 +162,7 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
                     controller: _measureCtrl,
                     autofocus: false,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                    ],
+                    inputFormatters: measureInputFormatters(),
                     style: AppTextStyles.h1,
                     decoration: InputDecoration(
                       hintText: measureHint,

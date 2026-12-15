@@ -2,7 +2,6 @@ import 'dart:async';
 
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -15,6 +14,7 @@ import '../../../../core/services/location_consent_service.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/measure_input.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/utils/load_error_text.dart';
@@ -144,7 +144,15 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
   }
 
   Future<void> _submit() async {
-    final lengthVal = double.tryParse(_lengthCtrl.text.trim());
+    // 길이는 나중에 채워도 되는 칸이라 비어 있는 건 통과시키되,
+    // 쉼표 사고(42,5 → 425)나 오타로 들어온 값은 여기서 잡는다.
+    final lengthVal = parseMeasure(_lengthCtrl.text);
+    final lengthErr =
+        measureRangeError(lengthVal, isWeight: false, required: false);
+    if (lengthErr != null) {
+      AppSnackBar.warning(context, lengthErr);
+      return;
+    }
     final location = _locationCtrl.text.trim();
     final caption = _captionCtrl.text.trim();
 
@@ -243,9 +251,7 @@ class _PersonalCatchScreenState extends ConsumerState<PersonalCatchScreen> {
                   child: TextField(
                     controller: _lengthCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                    ],
+                    inputFormatters: measureInputFormatters(),
                     style: AppTextStyles.h1,
                     decoration: InputDecoration(
                       hintText: '예) 42.5',

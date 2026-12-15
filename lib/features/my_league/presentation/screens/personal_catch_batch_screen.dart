@@ -3,7 +3,6 @@ import 'dart:async';
 import '../../../../core/theme/app_radius.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -19,6 +18,7 @@ import '../../../../core/widgets/app_section_header.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/measure_input.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/utils/placemark_text.dart';
@@ -56,8 +56,16 @@ class _CatchEntry {
   final CatchBoxItem item;
   final TextEditingController lengthCtrl = TextEditingController();
 
-  double? get length => double.tryParse(lengthCtrl.text.trim());
-  bool get isReady => (length ?? 0) > 0;
+  double? get length => parseMeasure(lengthCtrl.text);
+
+  /// 아직 길이를 안 적은 사진. 비워 두면 그냥 건너뛴다.
+  bool get isBlank => lengthCtrl.text.trim().isEmpty;
+
+  /// 적긴 적었는데 값이 이상한 사진(쉼표 사고로 10배가 됐거나 오타).
+  /// 이건 조용히 건너뛰면 안 된다 — 사진이 통째로 안 올라가 버린다.
+  String? get error => isBlank ? null : measureRangeError(length, isWeight: false);
+
+  bool get isReady => !isBlank && error == null;
 
   void dispose() => lengthCtrl.dispose();
 }
@@ -169,6 +177,16 @@ class _PersonalCatchBatchScreenState
   }
 
   Future<void> _submit() async {
+    // 값이 이상한 칸이 하나라도 있으면 먼저 알려 준다. 그냥 건너뛰면
+    // 사용자는 사진이 올라간 줄 알고 화면을 떠난다.
+    final badError = _entries
+        .map((e) => e.error)
+        .firstWhere((e) => e != null, orElse: () => null);
+    if (badError != null) {
+      AppSnackBar.warning(context, badError);
+      return;
+    }
+
     final targets = _entries.where((e) => e.isReady).toList();
     if (targets.isEmpty) {
       AppSnackBar.warning(context, '길이를 입력한 사진이 없습니다');
@@ -350,9 +368,7 @@ class _EntryCard extends StatelessWidget {
                 hint: '길이 입력',
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
+                inputFormatters: measureInputFormatters(),
                 onChanged: (_) => onChanged(),
               ),
             ),
