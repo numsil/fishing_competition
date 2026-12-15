@@ -22,7 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// 옮겼다 (success / danger / dangerSolid / warning / info). 남은 것은
 /// `white`/`black`/`grey` 로, 사진·영상 위라 분기 판단이 필요한 자리다.
 const ratchet = <String, int>{
-  'league': 64,
+  'league': 63,
   // feed_screen.dart 는 phase6 이전으로 되돌려 검사에서 뺐다 (2026-11-30).
   'feed': 45, // 카드·댓글 시트를 공용 위젯으로 옮기며 줄었다
   'marketplace': 52,

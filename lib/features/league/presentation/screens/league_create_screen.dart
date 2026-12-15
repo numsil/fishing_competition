@@ -601,11 +601,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 // 확인 버튼
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton(
-                      onPressed: loading ? null : () async {
+                  child: AppButton(
+                    label: '이 위치로 선택',
+                    fullWidth: true,
+                    loading: loading,
+                    onPressed: () async {
                         setS(() => loading = true);
                         String address;
                         try {
@@ -635,11 +635,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           _locationCtrl.text = dedupeAddress(address);
                         });
                         if (ctx.mounted) Navigator.pop(ctx);
-                      },
-                      child: loading
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('이 위치로 선택'),
-                    ),
+                    },
                   ),
                 ),
               ],
