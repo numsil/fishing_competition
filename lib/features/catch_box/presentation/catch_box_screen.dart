@@ -19,6 +19,7 @@ import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/app_list_row.dart';
 import '../../../core/widgets/app_section_header.dart';
 import '../../../core/widgets/app_snack_bar.dart';
+import '../../../core/widgets/app_tappable.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../data/catch_box_actions.dart';
@@ -316,25 +317,39 @@ class _BoxRow extends ConsumerWidget {
       _ => sub,
     };
     final time = DateFormat('M.d HH:mm').format(item.stamp.deviceTime);
+    final draft = item.status == CatchBoxStatus.draft;
+
+    final info = Row(children: [
+      ClipRRect(
+        borderRadius: AppRadius.brSm,
+        child: CatchBoxPhoto(item: item, width: 56, height: 56),
+      ),
+      const SizedBox(width: AppSpacing.lg),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(catchBoxMeasureText(item), style: AppTextStyles.body),
+            const SizedBox(height: AppSpacing.xxs),
+            Text('$time · ${catchBoxStatusText(item)}',
+                style: AppTextStyles.bodySm.copyWith(color: statusColor)),
+          ],
+        ),
+      ),
+      // 누르면 이 한 장의 입력 화면으로 간다 (목록 줄의 이동 표시와 같은 모양).
+      if (draft)
+        const Icon(
+          LucideIcons.chevronRight,
+          size: AppIconSize.sm,
+          color: AppColors.textTertiary,
+        ),
+    ]);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Row(children: [
-        ClipRRect(
-          borderRadius: AppRadius.brSm,
-          child: CatchBoxPhoto(item: item, width: 56, height: 56),
-        ),
-        const SizedBox(width: AppSpacing.lg),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(catchBoxMeasureText(item), style: AppTextStyles.body),
-              const SizedBox(height: AppSpacing.xxs),
-              Text('$time · ${catchBoxStatusText(item)}',
-                  style: AppTextStyles.bodySm.copyWith(color: statusColor)),
-            ],
-          ),
+          child: draft ? _OpenInputTap(item: item, child: info) : info,
         ),
         if (action != null) ...[
           const SizedBox(width: AppSpacing.md),
@@ -354,6 +369,43 @@ class _BoxRow extends ConsumerWidget {
       ]),
     );
   }
+}
+
+/// 입력 필요 사진 줄: 누르면 그 한 장의 입력 화면을 연다 (2026-12-15).
+///
+/// 찍은 뒤 "길이 입력" 으로 여는 것과 같은 화면이다. 묶음의 "입력하기" 는
+/// 그대로 여러 장을 한꺼번에 연다. 빠르게 두 번 눌러 같은 화면이 두 개
+/// 열리지 않게, 열려 있는 동안에는 다시 열지 않는다.
+class _OpenInputTap extends StatefulWidget {
+  const _OpenInputTap({required this.item, required this.child});
+
+  final CatchBoxItem item;
+  final Widget child;
+
+  @override
+  State<_OpenInputTap> createState() => _OpenInputTapState();
+}
+
+class _OpenInputTapState extends State<_OpenInputTap> {
+  bool _opening = false;
+
+  Future<void> _open() async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      await openCatchInput(context, [widget.item]);
+    } finally {
+      _opening = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AppTappable(
+        minHitSize: 0,
+        radius: AppRadius.brSm,
+        onTap: _open,
+        child: widget.child,
+      );
 }
 
 /// 보관함 항목의 측정값 한 줄.

@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fishing_competition/core/router/app_router.dart';
 import 'package:fishing_competition/core/services/capture_clock.dart';
 import 'package:fishing_competition/core/services/catch_camera_service.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
@@ -18,7 +20,9 @@ import 'package:fishing_competition/features/catch_box/data/catch_box_uploader.d
 import 'package:fishing_competition/features/catch_box/data/catch_submit_repository.dart';
 import 'package:fishing_competition/features/catch_box/data/gallery_copy.dart';
 import 'package:fishing_competition/features/catch_box/presentation/catch_box_screen.dart';
+import 'package:fishing_competition/features/catch_box/presentation/widgets/catch_box_photo.dart';
 import 'package:fishing_competition/features/league/data/league_model.dart';
+import 'package:fishing_competition/features/league/presentation/screens/league_catch_screen.dart';
 
 final _png = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
@@ -235,5 +239,108 @@ void main() {
 
     expect(find.byType(EmptyState), findsOneWidget);
     expect(find.text('촬영하기'), findsOneWidget);
+  });
+
+  // 2026-12-15 사용자 요청: 묶음 입력 말고도 목록에서 한 장씩 골라 등록.
+  // 찍은 뒤 "길이 입력" 으로 여는 것과 같은 한 장 입력 화면을 연다.
+  group('사진 줄을 눌러 한 장만 입력', () {
+    /// 입력 화면으로 넘어가는지 보려고 길을 깐다. 개인 입력 화면은
+    /// 이름표로 바꿔 둔다(리그 입력 화면은 진짜를 쓴다).
+    Future<void> openRouted(
+        WidgetTester tester, List<CatchBoxItem> items) async {
+      await tester.binding.setSurfaceSize(const Size(420, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final router = GoRouter(routes: [
+        GoRoute(path: '/', builder: (_, __) => const CatchBoxScreen()),
+        GoRoute(
+          path: AppRoutes.personalCatch,
+          builder: (_, s) => Text('ONE:${(s.extra as CatchBoxItem).id}'),
+        ),
+        GoRoute(
+          path: AppRoutes.personalCatchBatch,
+          builder: (_, s) => Text(
+              'MANY:${(s.extra as List<CatchBoxItem>).map((i) => i.id).join(',')}'),
+        ),
+      ]);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          catchBoxStoreProvider.overrideWithValue(store),
+          catchBoxUploaderProvider.overrideWithValue(uploader),
+          catchSubmitRepositoryProvider.overrideWithValue(_Api()),
+          catchBoxItemsProvider.overrideWith((ref) => Stream.value(items)),
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.darkTheme,
+          routerConfig: router,
+        ),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    Finder photoOf(CatchBoxItem item) => find.byWidgetPredicate(
+        (w) => w is CatchBoxPhoto && w.item.id == item.id);
+
+    Future<void> step(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    testWidgets('개인 기록: 여러 장 중 누른 한 장만 개인 입력 화면으로 연다',
+        (tester) async {
+      final a = await put(tester, status: CatchBoxStatus.draft);
+      final b = await put(tester, status: CatchBoxStatus.draft, wall: 2);
+      await openRouted(tester, [a, b]);
+
+      await tester.tap(photoOf(b));
+      await step(tester);
+
+      expect(find.text('ONE:${b.id}'), findsOneWidget);
+    });
+
+    testWidgets('리그: 앞 사진부터가 아니라 누른 사진을 연다', (tester) async {
+      final t = CaptureTarget.league(_league('l1', 'T백곡지'));
+      final a = await put(tester, target: t, status: CatchBoxStatus.draft);
+      final b =
+          await put(tester, target: t, status: CatchBoxStatus.draft, wall: 2);
+      await openRouted(tester, [a, b]);
+
+      await tester.tap(photoOf(b));
+      await step(tester);
+
+      expect(
+          tester
+              .widget<LeagueCatchScreen>(find.byType(LeagueCatchScreen))
+              .item
+              .id,
+          b.id);
+    });
+
+    testWidgets('빠르게 두 번 눌러도 입력 화면은 하나만 열린다', (tester) async {
+      final a = await put(tester, status: CatchBoxStatus.draft);
+      await openRouted(tester, [a]);
+
+      await tester.tap(photoOf(a));
+      await tester.tap(photoOf(a));
+      await step(tester);
+
+      // 하나를 닫으면 보관함으로 돌아와야 한다(두 개 열렸으면 하나가 남는다).
+      Navigator.of(tester.element(find.text('ONE:${a.id}'))).pop();
+      await step(tester);
+      expect(find.textContaining('ONE:'), findsNothing);
+      expect(find.byType(CatchBoxScreen), findsOneWidget);
+    });
+
+    testWidgets('입력 필요가 아닌 사진 줄은 눌러도 아무것도 열지 않는다',
+        (tester) async {
+      final a = await put(tester, status: CatchBoxStatus.queued);
+      await openRouted(tester, [a]);
+
+      await tester.tap(photoOf(a));
+      await step(tester);
+
+      expect(find.textContaining('ONE:'), findsNothing);
+      expect(find.byType(CatchBoxScreen), findsOneWidget);
+    });
   });
 }
