@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show StorageException;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show StorageException, SupabaseClient;
 import 'package:fishing_competition/features/catch_box/data/catch_box_item.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_submit_repository.dart';
 
@@ -101,6 +102,14 @@ void main() {
     expect(local['p_league_id'], 'l1');
     expect(local['p_mono_elapsed_ms'], isNull);
     expect(local['p_device_captured_at'], '2026-12-13T21:32:00.000Z');
+  });
+
+  // 2026-12-15 여러 장 지우기: 묻을 촬영 ID 가 없으면 서버를 부르지 않는다.
+  // 없는 주소로 만든 저장소라 서버를 부르면 실패한다.
+  test('savedCaptureIds: 빈 목록이면 서버를 부르지 않고 빈 모음', () async {
+    final repo =
+        CatchSubmitRepository(SupabaseClient('https://x.invalid', 'anon'));
+    expect(await repo.savedCaptureIds(const []), isEmpty);
   });
 
   test('isStorageAlreadyExists: 409 는 true, 400 다른 메시지·일반 예외는 false', () {

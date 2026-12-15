@@ -163,12 +163,14 @@ abstract interface class CatchSubmitApi {
 
   Future<SubmitOutcome> submit(CatchSubmitRequest r);
 
-  /// 올렸지만 글이 안 된 사진을 지운다. 실패해도 예외를 내지 않는다.
-  Future<void> discardPhoto(String imageUrl);
+  /// 올렸지만 글이 안 된 사진들을 한 번에 지운다. 실패해도 예외를 내지
+  /// 않는다.
+  Future<void> discardPhotos(List<String> imageUrls);
 
-  /// 이 촬영 ID 로 된 글이 서버에 있는가. 글을 만든 응답만 잃었을 때 그
-  /// 글의 사진을 지우지 않으려고 쓴다. 확인하지 못하면 예외를 낸다.
-  Future<bool> isCaptureSaved(String captureId);
+  /// 이 촬영 ID 들 중 서버에 글이 있는 것. 글을 만든 응답만 잃었을 때 그
+  /// 글의 사진을 지우지 않으려고 쓴다. 여러 장이어도 한 번만 묻는다.
+  /// 확인하지 못하면 예외를 낸다.
+  Future<Set<String>> savedCaptureIds(List<String> captureIds);
 }
 
 class CatchSubmitRepository implements CatchSubmitApi {
@@ -220,21 +222,25 @@ class CatchSubmitRepository implements CatchSubmitApi {
   }
 
   @override
-  Future<void> discardPhoto(String imageUrl) async {
+  Future<void> discardPhotos(List<String> imageUrls) async {
+    if (imageUrls.isEmpty) return;
     try {
-      await removePostStorageFiles(_client, imageUrl: imageUrl);
+      await removePostStorageFiles(_client, imageUrls: imageUrls);
     } catch (e) {
       debugPrint('[CatchSubmit] 사진 지우기 실패(무시): $e');
     }
   }
 
   @override
-  Future<bool> isCaptureSaved(String captureId) async {
+  Future<Set<String>> savedCaptureIds(List<String> captureIds) async {
+    if (captureIds.isEmpty) return {};
+    // capture_id 는 겹칠 수 없어서(posts_capture_id_unique) 한 ID 에 많아야
+    // 한 줄이다.
     final rows = await _client
         .from('posts')
-        .select('id')
-        .eq('capture_id', captureId)
-        .limit(1);
-    return rows.isNotEmpty;
+        .select('capture_id')
+        .inFilter('capture_id', captureIds)
+        .limit(captureIds.length);
+    return {for (final r in rows) r['capture_id'] as String};
   }
 }
