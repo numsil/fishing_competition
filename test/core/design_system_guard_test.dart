@@ -157,17 +157,6 @@ const ratchet = <String, Map<String, int>>{
     'icon-size-literal': 1,
     'border-radius-literal': 3,
   },
-  'lib/core/widgets/slide_to_confirm.dart': {
-    'border-all': 1,
-    'color-literal': 3,
-    'font-weight-heavy': 1,
-    'font-size-literal': 4,
-    'material-button': 1,
-    'material-icons': 5,
-    'icon-size-literal': 5,
-    'border-radius-literal': 1,
-    'radius-literal': 1,
-  },
   // 입력 위젯의 텍스트색 별칭 1건. 래칫 확장(별칭 10종 전부) 으로 새로 잡혔다.
   'lib/core/widgets/app_text_field.dart': {
   },
