@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,22 +11,28 @@ import 'package:fishing_competition/features/catch_box/data/catch_box_store.dart
 import 'package:fishing_competition/features/catch_box/data/catch_submit_repository.dart';
 import 'package:fishing_competition/features/league/data/league_model.dart';
 
+/// 서버 흉내. 부른 목록을 통째로 적는다 — 몇 번 불렀는지가 곧 서버를 몇 번
+/// 불렀는지다. [gate] 를 주면 열 때까지 글 확인이 끝나지 않는다.
 class _Api extends Fake implements CatchSubmitApi {
-  bool saved = false;
+  Set<String> saved = {};
   Object? savedError;
-  final checked = <String>[];
-  final discarded = <String>[];
+  Completer<void>? gate;
+  final checkCalls = <List<String>>[];
+  final discardCalls = <List<String>>[];
 
   @override
-  Future<bool> isCaptureSaved(String captureId) async {
-    checked.add(captureId);
+  Future<Set<String>> savedCaptureIds(List<String> captureIds) async {
+    checkCalls.add(List.of(captureIds));
+    final g = gate;
+    if (g != null) await g.future;
     final e = savedError;
     if (e != null) throw e;
     return saved;
   }
 
   @override
-  Future<void> discardPhoto(String imageUrl) async => discarded.add(imageUrl);
+  Future<void> discardPhotos(List<String> imageUrls) async =>
+      discardCalls.add(List.of(imageUrls));
 }
 
 final _league = League(
@@ -74,52 +81,93 @@ void main() {
     return it;
   }
 
-  group('deleteCatchBoxItem', () {
-    test('보관함에서 지우고, 올려 둔 사진은 서버에 글이 없을 때만 지운다', () async {
+  // 2026-12-15 사용자 요청: 여러 장을 한꺼번에 지운다. 한 장 지우기도 이 길.
+  group('deleteCatchBoxItems', () {
+    test('여러 장을 지우고, 올려 둔 사진은 서버에 한 번만 묻고 글 없는 것만 한 번에 지운다',
+        () async {
       final a = await addOne(url: 'https://x/1.jpg');
+      final b = await addOne(url: 'https://x/2.jpg');
+      final c = await addOne(status: CatchBoxStatus.draft);
+      // b 는 글을 만든 응답만 잃었다 — 서버에 글이 있으니 사진을 지우면 안 된다.
+      api.saved = {b.id};
 
-      expect(await deleteCatchBoxItem(store, api, a), isTrue);
+      final r = await deleteCatchBoxItems(store, api, [a, b, c]);
+      await r.cleanup;
 
+      expect(r.deleted, 3);
+      expect(r.busy, 0);
       expect(await store.list('u1'), isEmpty);
-      expect(api.checked, [a.id]);
-      expect(api.discarded, ['https://x/1.jpg']);
-    });
-
-    test('이미 글이 된 사진(응답만 잃은 경우)은 지우지 않는다', () async {
-      api.saved = true;
-      final a = await addOne(url: 'https://x/1.jpg');
-
-      expect(await deleteCatchBoxItem(store, api, a), isTrue);
-
-      expect(await store.list('u1'), isEmpty);
-      expect(api.discarded, isEmpty);
+      expect(api.checkCalls, [
+        [a.id, b.id]
+      ]);
+      expect(api.discardCalls, [
+        ['https://x/1.jpg']
+      ]);
     });
 
     test('서버에 확인할 수 없으면(인터넷 없음) 사진을 남긴다', () async {
       api.savedError = const SocketException('offline');
       final a = await addOne(url: 'https://x/1.jpg');
 
-      expect(await deleteCatchBoxItem(store, api, a), isTrue);
+      final r = await deleteCatchBoxItems(store, api, [a]);
+      await r.cleanup;
 
+      expect(r.deleted, 1);
       expect(await store.list('u1'), isEmpty);
-      expect(api.discarded, isEmpty);
+      expect(api.discardCalls, isEmpty);
     });
 
     test('올린 사진이 없으면 서버를 부르지 않는다', () async {
       final a = await addOne(status: CatchBoxStatus.draft);
+      final b = await addOne(status: CatchBoxStatus.queued);
 
-      expect(await deleteCatchBoxItem(store, api, a), isTrue);
+      final r = await deleteCatchBoxItems(store, api, [a, b]);
+      await r.cleanup;
 
-      expect(api.checked, isEmpty);
-      expect(api.discarded, isEmpty);
+      expect(r.deleted, 2);
+      expect(api.checkCalls, isEmpty);
+      expect(api.discardCalls, isEmpty);
     });
 
-    test('올리는 중이면 지우지 않고 false', () async {
+    test('올리는 중이면 지우지 않고 busy 로 센다', () async {
       final a = await addOne(status: CatchBoxStatus.uploading);
+      final b = await addOne();
 
-      expect(await deleteCatchBoxItem(store, api, a), isFalse);
+      final r = await deleteCatchBoxItems(store, api, [a, b]);
+      await r.cleanup;
 
+      expect(r.deleted, 1);
+      expect(r.busy, 1);
       expect((await store.list('u1')).single.id, a.id);
+    });
+
+    test('이미 없는 사진(그사이 올라감)은 어느 쪽에도 세지 않는다', () async {
+      final a = await addOne();
+      await store.remove(a);
+
+      final r = await deleteCatchBoxItems(store, api, [a]);
+      await r.cleanup;
+
+      expect(r.deleted, 0);
+      expect(r.busy, 0);
+    });
+
+    test('서버 확인을 기다리지 않고 돌아온다 — 신호가 약해도 화면이 멈추지 않게',
+        () async {
+      api.gate = Completer<void>();
+      final a = await addOne(url: 'https://x/1.jpg');
+
+      final r = await deleteCatchBoxItems(store, api, [a]);
+
+      expect(r.deleted, 1);
+      expect(await store.list('u1'), isEmpty, reason: '폰에서는 이미 지워졌다');
+      expect(api.discardCalls, isEmpty, reason: '서버 확인은 아직 안 끝났다');
+
+      api.gate!.complete();
+      await r.cleanup;
+      expect(api.discardCalls, [
+        ['https://x/1.jpg']
+      ]);
     });
   });
 

@@ -62,10 +62,10 @@ class FakeApi implements CatchSubmitApi {
   }
 
   @override
-  Future<void> discardPhoto(String imageUrl) async {}
+  Future<void> discardPhotos(List<String> imageUrls) async {}
 
   @override
-  Future<bool> isCaptureSaved(String captureId) async => false;
+  Future<Set<String>> savedCaptureIds(List<String> captureIds) async => {};
 }
 
 class FakeClock implements MonotonicClock {

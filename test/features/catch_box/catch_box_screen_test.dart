@@ -12,7 +12,6 @@ import 'package:fishing_competition/core/services/capture_clock.dart';
 import 'package:fishing_competition/core/services/catch_camera_service.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
 import 'package:fishing_competition/core/widgets/app_button.dart';
-import 'package:fishing_competition/core/widgets/app_icon_button.dart';
 import 'package:fishing_competition/core/widgets/empty_state.dart';
 import 'package:fishing_competition/core/widgets/status_dot.dart';
 import 'package:fishing_competition/features/catch_box/data/capture_target.dart';
@@ -42,9 +41,9 @@ class _Uploader extends Fake implements CatchBoxUploader {
 
 class _Api extends Fake implements CatchSubmitApi {
   @override
-  Future<bool> isCaptureSaved(String captureId) async => false;
+  Future<Set<String>> savedCaptureIds(List<String> captureIds) async => {};
   @override
-  Future<void> discardPhoto(String imageUrl) async {}
+  Future<void> discardPhotos(List<String> imageUrls) async {}
 }
 
 League _league(String id, String title, {String rule = '최대어'}) => League(
@@ -250,34 +249,220 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  final trash = find.byWidgetPredicate(
-      (w) => w is AppIconButton && w.semanticLabel == '보관함에서 지우기');
+  // 2026-12-15 사용자 요청: 여러 장을 골라 한꺼번에 지운다. '편집'(줄마다
+  // 휴지통)을 앨범과 같은 '선택'으로 바꿨다. 한 장 지우기도 한 장 골라 지운다.
+  Finder pickOn(CatchBoxItem i) => find.byKey(ValueKey('pick-on-${i.id}'));
+  Finder pickOff(CatchBoxItem i) => find.byKey(ValueKey('pick-off-${i.id}'));
+  Finder rowOf(CatchBoxItem i) =>
+      find.byWidgetPredicate((w) => w is CatchBoxPhoto && w.item.id == i.id);
+  AppButton buttonWith(WidgetTester tester, String label) =>
+      tester.widget<AppButton>(find.ancestor(
+          of: find.text(label), matching: find.byType(AppButton)));
 
-  /// 위 오른쪽 '편집'/'완료'를 누른다(눌림 효과가 풀릴 때까지 기다린다).
+  /// 위 오른쪽 '선택'/'취소', 묶음의 '모두 선택' 등을 누른다(눌림 효과가
+  /// 풀릴 때까지 기다린다).
   Future<void> tapAppBar(WidgetTester tester, String label) async {
     await tester.tap(find.text(label));
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('휴지통은 편집을 눌러야 보이고(올리는 중은 없음), 확인 뒤 지운다',
+  Future<void> tapRow(WidgetTester tester, CatchBoxItem i) async {
+    await tester.tap(rowOf(i), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  /// [finder] 가 보일 때까지(실제 입출력) 기다린다.
+  Future<void> settleUntilShown(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 250; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 50));
+      if (finder.evaluate().isNotEmpty) return;
+    }
+  }
+
+  testWidgets('선택을 누르면 줄마다 동그라미, 아래는 "사진을 선택하세요"(꺼짐)로 바뀐다',
       (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    final b = await put(tester, status: CatchBoxStatus.draft, wall: 2);
+    await open(tester, [a, b]);
+    expect(pickOff(a), findsNothing);
+    expect(find.text('편집'), findsNothing);
+
+    await tapAppBar(tester, '선택');
+
+    expect(find.text('취소'), findsOneWidget);
+    expect(pickOff(a), findsOneWidget);
+    expect(pickOff(b), findsOneWidget);
+    expect(find.text('촬영하기'), findsNothing);
+    expect(find.textContaining('지금 올리기'), findsNothing);
+    expect(buttonWith(tester, '사진을 선택하세요').onPressed, isNull);
+  });
+
+  testWidgets('줄을 누르면 골라지고 다시 누르면 풀린다', (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    final b = await put(tester, status: CatchBoxStatus.queued, wall: 2);
+    await open(tester, [a, b]);
+    await tapAppBar(tester, '선택');
+
+    await tapRow(tester, a);
+    expect(pickOn(a), findsOneWidget);
+    expect(find.text('1장 지우기'), findsOneWidget);
+    await tapRow(tester, b);
+    expect(find.text('2장 지우기'), findsOneWidget);
+    await tapRow(tester, a);
+    expect(pickOff(a), findsOneWidget);
+    expect(find.text('1장 지우기'), findsOneWidget);
+  });
+
+  testWidgets('두 장 골라 지우면 확인 뒤 그 두 장만 지우고 고르기가 끝난다',
+      (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    final b = await put(tester, status: CatchBoxStatus.queued, wall: 2);
+    final c = await put(tester, status: CatchBoxStatus.draft, wall: 3);
+    await open(tester, [a, b, c]);
+    await tapAppBar(tester, '선택');
+    await tapRow(tester, a);
+    await tapRow(tester, c);
+
+    await tapAppBar(tester, '2장 지우기');
+    expect(find.text('2장을 보관함에서 지울까요?'), findsOneWidget);
+    expect(find.text('이 사진들은 올라가지 않고 폰에서도 지워져요. 되돌릴 수 없어요.'),
+        findsOneWidget);
+    await tester.tap(find.text('지우기'));
+    await settleUntil(tester, (items) => items.length == 1);
+    await settleUntilShown(tester, find.text('2장을 지웠어요'));
+
+    final left = (await tester.runAsync(() => store.list('u1')))!;
+    expect(left.map((i) => i.id), [b.id]);
+    expect(find.text('2장을 지웠어요'), findsOneWidget);
+    expect(find.text('선택'), findsOneWidget, reason: '고르기가 끝났다');
+    expect(find.text('촬영하기'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('한 장이면 확인 문구가 예전 그대로', (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    await open(tester, [a]);
+    await tapAppBar(tester, '선택');
+    await tapRow(tester, a);
+
+    await tapAppBar(tester, '1장 지우기');
+
+    expect(find.text('보관함에서 지울까요?'), findsOneWidget);
+    expect(find.text('이 사진은 올라가지 않고 폰에서도 지워져요. 되돌릴 수 없어요.'),
+        findsOneWidget);
+    await tester.tap(find.text('지우기'));
+    await settleUntil(tester, (items) => items.isEmpty);
+    await settleUntilShown(tester, find.text('1장을 지웠어요'));
+    expect(find.text('1장을 지웠어요'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('올라가는 중인 사진은 고를 수 없다', (tester) async {
     final a = await put(tester, status: CatchBoxStatus.uploading);
     final b = await put(tester, status: CatchBoxStatus.failed, wall: 2);
     await open(tester, [a, b]);
+    await tapAppBar(tester, '선택');
 
-    final delete = trash;
-    expect(delete, findsNothing);
-    await tapAppBar(tester, '편집');
-    expect(delete, findsOneWidget);
+    expect(pickOff(a), findsNothing);
+    expect(pickOn(a), findsNothing);
+    expect(pickOff(b), findsOneWidget);
+    await tapRow(tester, a);
+    expect(find.text('사진을 선택하세요'), findsOneWidget);
+  });
 
-    await tester.tap(delete);
-    await tester.pump();
+  testWidgets('고르는 중에 고른 사진이 올라가기 시작하면 장수에서 빠진다',
+      (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    final b = await put(tester, status: CatchBoxStatus.failed, wall: 2);
+    final live = StreamController<List<CatchBoxItem>>();
+    addTearDown(live.close);
+    await open(tester, const [], live: live.stream);
+    Future<void> emit(List<CatchBoxItem> items) async {
+      live.add(items);
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await emit([a, b]);
+    await tapAppBar(tester, '선택');
+    await tapRow(tester, a);
+    await tapRow(tester, b);
+    expect(find.text('2장 지우기'), findsOneWidget);
+
+    await emit([a.copyWith(status: CatchBoxStatus.uploading), b]);
+    expect(find.text('1장 지우기'), findsOneWidget);
+    expect(pickOn(a), findsNothing);
+
+    // 올리기가 실패로 돌아와도 저절로 다시 골라져 있지 않다.
+    await emit([a, b]);
+    expect(find.text('1장 지우기'), findsOneWidget);
+    expect(pickOff(a), findsOneWidget);
+  });
+
+  testWidgets('취소하면 고른 것이 풀린다 — 다시 선택해도 "사진을 선택하세요"',
+      (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    await open(tester, [a]);
+    await tapAppBar(tester, '선택');
+    await tapRow(tester, a);
+    expect(find.text('1장 지우기'), findsOneWidget);
+
+    await tapAppBar(tester, '취소');
+    expect(find.text('선택'), findsOneWidget);
+    expect(pickOff(a), findsNothing);
+    expect(find.text('촬영하기'), findsOneWidget);
+
+    await tapAppBar(tester, '선택');
+    expect(find.text('사진을 선택하세요'), findsOneWidget);
+    expect(pickOff(a), findsOneWidget);
+  });
+
+  testWidgets('모두 선택은 그 묶음의 고를 수 있는 사진만, 다 골라지면 "선택 해제"',
+      (tester) async {
+    final t = CaptureTarget.league(_league('l1', 'T백곡지'));
+    final a = await put(tester, target: t, status: CatchBoxStatus.draft);
+    final b = await put(tester,
+        target: t, status: CatchBoxStatus.uploading, wall: 2);
+    final c =
+        await put(tester, target: t, status: CatchBoxStatus.failed, wall: 3);
+    final d = await put(tester, status: CatchBoxStatus.queued, wall: 4);
+    await open(tester, [a, b, c, d]);
+    await tapAppBar(tester, '선택');
+    expect(find.text('모두 선택'), findsNWidgets(2));
+
+    // 리그 묶음이 먼저다.
+    await tester.tap(find.text('모두 선택').first);
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('지우기'));
-    await settleUntil(tester, (items) => items.length == 1);
 
+    expect(find.text('2장 지우기'), findsOneWidget);
+    expect(pickOn(a), findsOneWidget);
+    expect(pickOn(c), findsOneWidget);
+    expect(pickOff(d), findsOneWidget);
+    expect(find.text('선택 해제'), findsOneWidget);
+
+    await tapAppBar(tester, '선택 해제');
+    expect(find.text('사진을 선택하세요'), findsOneWidget);
+    expect(find.text('모두 선택'), findsNWidgets(2));
+  });
+
+  testWidgets('확인 전에 올라가기 시작한 사진은 지우지 않고 알려 준다', (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    await open(tester, [a]);
+    await tapAppBar(tester, '선택');
+    await tapRow(tester, a);
+    await tapAppBar(tester, '1장 지우기');
+
+    // 확인을 누르기 전에 업로더가 올리기 시작했다(화면 목록은 아직 옛것).
+    await tester.runAsync(
+        () => store.put(a.copyWith(status: CatchBoxStatus.uploading)));
+    await tester.tap(find.text('지우기'));
+    await settleUntilShown(tester, find.text('1장은 올리는 중이라 못 지웠어요'));
+
+    expect(find.text('1장은 올리는 중이라 못 지웠어요'), findsOneWidget);
     final left = (await tester.runAsync(() => store.list('u1')))!;
-    expect(left.map((i) => i.id), [a.id]);
+    expect(left.single.id, a.id);
     await tester.pump(const Duration(seconds: 3));
   });
 
@@ -302,12 +487,12 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
   });
 
-  testWidgets('비어 있으면 빈 상태, 편집 없음, 안내·스위치는 보임', (tester) async {
+  testWidgets('비어 있으면 빈 상태, 선택 없음, 안내·스위치는 보임', (tester) async {
     await open(tester, const []);
 
     expect(find.byType(EmptyState), findsOneWidget);
     expect(find.text('촬영하기'), findsOneWidget);
-    expect(find.text('편집'), findsNothing);
+    expect(find.text('선택'), findsNothing);
     expect(find.byType(Switch), findsOneWidget);
     expect(find.text('앱을 지우면 아직 안 올라간 사진도 함께 지워져요'), findsOneWidget);
   });
@@ -328,7 +513,7 @@ void main() {
     expect(up.onPressed, isNull);
   });
 
-  testWidgets('입력 전 사진이 한 장뿐인 묶음에는 "모두 입력"이 없고, 편집 중엔 숨는다',
+  testWidgets('입력 전 사진이 한 장뿐인 묶음에는 "모두 입력"이 없고, 고르는 중엔 숨는다',
       (tester) async {
     final t = CaptureTarget.league(_league('l1', 'T백곡지'));
     final a = await put(tester, target: t, status: CatchBoxStatus.draft);
@@ -337,26 +522,27 @@ void main() {
     await open(tester, [a, b, c]);
 
     expect(find.text('모두 입력'), findsOneWidget, reason: '개인 기록 묶음(2장)만');
-    await tapAppBar(tester, '편집');
+    await tapAppBar(tester, '선택');
     expect(find.text('모두 입력'), findsNothing);
   });
 
-  testWidgets('편집 중에는 거절 사진의 버튼 대신 휴지통이 보인다', (tester) async {
+  testWidgets('고르는 중에는 거절 사진의 버튼 대신 고르기 표시가 보인다',
+      (tester) async {
     final a = await put(tester,
         target: CaptureTarget.league(_league('l1', 'T백곡지')),
         status: CatchBoxStatus.rejected,
         reason: CatchRejectReason.leagueClosed);
     await open(tester, [a]);
     expect(find.text('개인 기록으로 남기기'), findsOneWidget);
-    expect(trash, findsNothing);
+    expect(pickOff(a), findsNothing);
 
-    await tapAppBar(tester, '편집');
+    await tapAppBar(tester, '선택');
     expect(find.text('개인 기록으로 남기기'), findsNothing);
-    expect(trash, findsOneWidget);
-    expect(find.text('완료'), findsOneWidget);
+    expect(pickOff(a), findsOneWidget);
+    expect(find.text('취소'), findsOneWidget);
   });
 
-  testWidgets('편집 중에 사진이 다 없어지면 편집을 끝낸다', (tester) async {
+  testWidgets('고르는 중에 사진이 다 없어지면 고르기를 끝낸다', (tester) async {
     final a = await put(tester, status: CatchBoxStatus.failed);
     final live = StreamController<List<CatchBoxItem>>();
     addTearDown(live.close);
@@ -368,16 +554,16 @@ void main() {
     }
 
     await emit([a]);
-    await tapAppBar(tester, '편집');
-    expect(trash, findsOneWidget);
+    await tapAppBar(tester, '선택');
+    expect(pickOff(a), findsOneWidget);
 
     await emit(const []);
-    expect(find.text('완료'), findsNothing);
-    expect(find.text('편집'), findsNothing);
+    expect(find.text('취소'), findsNothing);
+    expect(find.text('선택'), findsNothing);
 
     await emit([a]);
-    expect(find.text('편집'), findsOneWidget, reason: '다시 생겨도 편집이 아닌 채로');
-    expect(trash, findsNothing);
+    expect(find.text('선택'), findsOneWidget, reason: '다시 생겨도 고르는 중이 아닌 채로');
+    expect(pickOff(a), findsNothing);
   });
 
   // 2026-12-15 사용자 요청: 묶음 입력 말고도 목록에서 한 장씩 골라 등록.
@@ -470,18 +656,19 @@ void main() {
       expect(find.byType(CatchBoxScreen), findsOneWidget);
     });
 
-    testWidgets('편집 중에는 입력 전 줄을 눌러도 열지 않고 완료를 누르면 돌아온다',
+    testWidgets('고르는 중에는 입력 전 줄을 눌러도 열지 않고(골라진다), 취소하면 다시 열린다',
         (tester) async {
       final a = await put(tester, status: CatchBoxStatus.draft);
       await openRouted(tester, [a]);
 
-      await tester.tap(find.text('편집'));
+      await tester.tap(find.text('선택'));
       await step(tester);
       await tester.tap(photoOf(a));
       await step(tester);
       expect(find.textContaining('ONE:'), findsNothing);
+      expect(find.text('1장 지우기'), findsOneWidget, reason: '열지 않고 골라진다');
 
-      await tester.tap(find.text('완료'));
+      await tester.tap(find.text('취소'));
       await step(tester);
       await tester.tap(photoOf(a));
       await step(tester);

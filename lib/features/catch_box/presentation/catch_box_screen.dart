@@ -12,7 +12,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/app_list_row.dart';
 import '../../../core/widgets/app_section_header.dart';
 import '../../../core/widgets/app_snack_bar.dart';
@@ -32,7 +31,8 @@ import 'widgets/catch_input_parts.dart';
 ///
 /// 인터넷 없이도 열린다. 대상(리그 / 개인 기록)별로 묶어 보여 주고, 입력·
 /// 다시 보내기·개인 기록으로 옮기기·지우기를 여기서 한다. 지우기는 위
-/// 오른쪽 '편집'을 눌러야 나온다 (2026-12-15 정리).
+/// 오른쪽 '선택'으로 여러 장을 골라 한 번에 한다 — 한 장도 한 장 골라서
+/// (2026-12-15 사용자 요청, 앨범의 '선택'과 같은 말).
 class CatchBoxScreen extends ConsumerStatefulWidget {
   const CatchBoxScreen({super.key});
 
@@ -40,11 +40,21 @@ class CatchBoxScreen extends ConsumerStatefulWidget {
   ConsumerState<CatchBoxScreen> createState() => _CatchBoxScreenState();
 }
 
+/// 고를 수 있는 사진인가. 올리는 중인 사진은 지우지 않는다 — 업로드와
+/// 겹치면 글은 생기고 사진만 지워질 수 있다.
+bool _pickable(CatchBoxItem item) => item.status != CatchBoxStatus.uploading;
+
 class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
   bool _uploading = false;
 
-  /// 편집 중이면 줄마다 휴지통이 보이고, 줄을 눌러도 입력 화면을 열지 않는다.
-  bool _editing = false;
+  /// 고르는 중이면 줄을 눌러 고르고(입력 화면을 열지 않는다), 아래 버튼이
+  /// '○장 지우기' 하나가 된다.
+  bool _selecting = false;
+
+  /// 고른 사진의 촬영 ID.
+  final Set<String> _picked = {};
+
+  bool _deleting = false;
 
   Future<void> _uploadNow() async {
     setState(() => _uploading = true);
@@ -55,12 +65,88 @@ class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
     }
   }
 
+  /// 고르기를 켜거나 끈다. 어느 쪽이든 고른 것은 비운다.
+  void _setSelecting(bool on) => setState(() {
+        _selecting = on;
+        _picked.clear();
+      });
+
+  void _toggle(CatchBoxItem item) => setState(() {
+        if (!_picked.remove(item.id)) _picked.add(item.id);
+      });
+
+  void _pickAll(List<String> ids, bool on) => setState(() {
+        if (on) {
+          _picked.addAll(ids);
+        } else {
+          _picked.removeAll(ids);
+        }
+      });
+
+  Future<void> _deletePicked(List<CatchBoxItem> targets) async {
+    if (_deleting || targets.isEmpty) return;
+    final one = targets.length == 1;
+    final ok = await showConfirmDialog(
+      context,
+      title: one ? '보관함에서 지울까요?' : '${targets.length}장을 보관함에서 지울까요?',
+      content: one
+          ? '이 사진은 올라가지 않고 폰에서도 지워져요. 되돌릴 수 없어요.'
+          : '이 사진들은 올라가지 않고 폰에서도 지워져요. 되돌릴 수 없어요.',
+      confirmText: '지우기',
+      confirmColor: AppColors.danger,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      final r = await deleteCatchBoxItems(
+        ref.read(catchBoxStoreProvider),
+        ref.read(catchSubmitRepositoryProvider),
+        targets,
+      );
+      // 서버 사진 정리는 기다리지 않는다 — 신호가 약하면 오래 걸린다.
+      unawaited(r.cleanup);
+      if (!mounted) return;
+      final done = '${r.deleted}장을 지웠어요';
+      final busy = '${r.busy}장은 올리는 중이라 못 지웠어요';
+      if (r.busy > 0) {
+        AppSnackBar.info(context, r.deleted > 0 ? '$done · $busy' : busy);
+      } else if (r.deleted > 0) {
+        AppSnackBar.success(context, done);
+      }
+    } catch (e) {
+      debugPrint('[CatchBox] 지우기 실패: $e');
+      if (mounted) AppSnackBar.error(context, '지우지 못했어요. 다시 해 주세요');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _deleting = false;
+          _selecting = false;
+          _picked.clear();
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // 편집 중에 사진이 다 없어지면 편집을 끝낸다. 다시 생겨도 편집이 아닌 채로.
     ref.listen(catchBoxItemsProvider, (_, next) {
-      final empty = (next.valueOrNull ?? const <CatchBoxItem>[]).isEmpty;
-      if (empty && _editing) setState(() => _editing = false);
+      if (!_selecting) return;
+      final now = next.valueOrNull ?? const <CatchBoxItem>[];
+      // 고르는 중에 사진이 다 없어지면 고르기를 끝낸다. 다시 생겨도 고르는
+      // 중이 아닌 채로.
+      if (now.isEmpty) {
+        _setSelecting(false);
+        return;
+      }
+      // 목록에서 빠졌거나(올라감) 올라가기 시작한 사진은 고른 것에서 뺀다.
+      // 실패로 돌아와도 저절로 다시 골라지지 않는다.
+      final pickable = {
+        for (final i in now)
+          if (_pickable(i)) i.id,
+      };
+      if (_picked.any((id) => !pickable.contains(id))) {
+        setState(() => _picked.retainAll(pickable));
+      }
     });
     final items = ref.watch(catchBoxItemsProvider);
     final list = items.valueOrNull ?? const <CatchBoxItem>[];
@@ -71,7 +157,12 @@ class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
             i.status == CatchBoxStatus.failed ||
             i.status == CatchBoxStatus.uploading)
         .length;
-    final editing = _editing && list.isNotEmpty;
+    final selecting = _selecting && list.isNotEmpty;
+    // 지울 사진: 고른 것 중 지금 목록에 있고 고를 수 있는 것.
+    final targets = [
+      for (final i in list)
+        if (_picked.contains(i.id) && _pickable(i)) i,
+    ];
 
     return Scaffold(
       appBar: AppAppBar(
@@ -79,11 +170,11 @@ class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
         actions: [
           if (list.isNotEmpty)
             AppButton(
-              label: editing ? '완료' : '편집',
+              label: selecting ? '취소' : '선택',
               fullWidth: false,
               size: AppButtonSize.sm,
               variant: AppButtonVariant.quiet,
-              onPressed: () => setState(() => _editing = !editing),
+              onPressed: _deleting ? null : () => _setSelecting(!selecting),
             ),
         ],
       ),
@@ -98,33 +189,54 @@ class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
                 message: '보관함이 비어 있어요',
                 subMessage: '낚스타 카메라로 찍은 조과는 올라가기 전까지 여기 있어요',
               )
-            : _BoxList(items: all, editing: editing),
+            : _BoxList(
+                items: all,
+                selection: selecting
+                    ? _Selection(
+                        picked: _picked,
+                        onToggle: _toggle,
+                        onPickAll: _pickAll,
+                      )
+                    : null,
+              ),
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.only(bottom: AppSpacing.xl),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
               AppSpacing.xl, AppSpacing.md, AppSpacing.xl, 0),
-          child: Row(children: [
-            Expanded(
-              child: AppButton(
-                label: '촬영하기',
-                fullWidth: true,
-                variant: AppButtonVariant.secondary,
-                onPressed: () =>
-                    startCaptureFlow(context, ref, chooseTarget: true),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: AppButton(
-                label: sendable == 0 ? '지금 올리기' : '$sendable장 지금 올리기',
-                fullWidth: true,
-                loading: _uploading,
-                onPressed: sendable > 0 ? _uploadNow : null,
-              ),
-            ),
-          ]),
+          // 고르는 중에는 촬영·올리기 대신 지우기 하나.
+          child: selecting
+              ? AppButton(
+                  label: targets.isEmpty
+                      ? '사진을 선택하세요'
+                      : '${targets.length}장 지우기',
+                  fullWidth: true,
+                  variant: AppButtonVariant.danger,
+                  loading: _deleting,
+                  onPressed:
+                      targets.isEmpty ? null : () => _deletePicked(targets),
+                )
+              : Row(children: [
+                  Expanded(
+                    child: AppButton(
+                      label: '촬영하기',
+                      fullWidth: true,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: () =>
+                          startCaptureFlow(context, ref, chooseTarget: true),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: AppButton(
+                      label: sendable == 0 ? '지금 올리기' : '$sendable장 지금 올리기',
+                      fullWidth: true,
+                      loading: _uploading,
+                      onPressed: sendable > 0 ? _uploadNow : null,
+                    ),
+                  ),
+                ]),
         ),
       ),
     );
@@ -235,6 +347,26 @@ class _Group {
 
   List<CatchBoxItem> get drafts =>
       [for (final i in items) if (i.status == CatchBoxStatus.draft) i];
+
+  /// 고를 수 있는(올리는 중이 아닌) 사진의 촬영 ID.
+  List<String> get pickableIds =>
+      [for (final i in items) if (_pickable(i)) i.id];
+}
+
+/// 고르는 중일 때 목록·줄이 쓰는 것. 고르는 중이 아니면 넘기지 않는다(null).
+class _Selection {
+  const _Selection({
+    required this.picked,
+    required this.onToggle,
+    required this.onPickAll,
+  });
+
+  /// 고른 사진의 촬영 ID.
+  final Set<String> picked;
+  final void Function(CatchBoxItem item) onToggle;
+
+  /// [ids] 를 모두 고르거나(on) 모두 푼다.
+  final void Function(List<String> ids, bool on) onPickAll;
 }
 
 /// 대상별로 묶는다. 묶음 안은 찍은 순서(목록이 이미 그 순서다). 마감이
@@ -256,10 +388,12 @@ List<_Group> _groupByTarget(List<CatchBoxItem> items) {
 }
 
 class _BoxList extends StatelessWidget {
-  const _BoxList({required this.items, required this.editing});
+  const _BoxList({required this.items, required this.selection});
 
   final List<CatchBoxItem> items;
-  final bool editing;
+
+  /// 고르는 중이면 있다.
+  final _Selection? selection;
 
   @override
   Widget build(BuildContext context) {
@@ -270,33 +404,10 @@ class _BoxList extends StatelessWidget {
       children: [
         for (final (n, g) in groups.indexed) ...[
           if (n > 0) const SizedBox(height: AppSpacing.section),
-          // 높이를 작은 버튼(32)에 맞춰 둔다. '모두 입력'이 있는 묶음과 없는
-          // 묶음의 제목 줄 높이가 같아야 목록이 들쭉날쭉하지 않다.
-          SizedBox(
-            height: AppSpacing.huge,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: AppSectionHeader(
-                      title: g.label, value: '${g.items.length}장'),
-                ),
-                if (g.drafts.length >= 2 && !editing) ...[
-                  const SizedBox(width: AppSpacing.md),
-                  AppButton(
-                    label: '모두 입력',
-                    fullWidth: false,
-                    size: AppButtonSize.sm,
-                    variant: AppButtonVariant.quiet,
-                    onPressed: () => openCatchInput(context, g.drafts),
-                  ),
-                ],
-              ],
-            ),
-          ),
+          _GroupHeader(group: g, selection: selection),
           const SizedBox(height: AppSpacing.md),
           AppListGroup(children: [
-            for (final i in g.items) _BoxRow(item: i, editing: editing),
+            for (final i in g.items) _BoxRow(item: i, selection: selection),
           ]),
         ],
         const SizedBox(height: AppSpacing.section),
@@ -306,32 +417,72 @@ class _BoxList extends StatelessWidget {
   }
 }
 
+/// 묶음 제목 줄. 오른쪽 버튼은 평소엔 '모두 입력'(입력 전 사진이 2장 이상),
+/// 고르는 중엔 '모두 선택' / '선택 해제'(고를 수 있는 사진이 있을 때).
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.group, required this.selection});
+
+  final _Group group;
+  final _Selection? selection;
+
+  @override
+  Widget build(BuildContext context) {
+    final sel = selection;
+    final Widget? button;
+    if (sel != null) {
+      final ids = group.pickableIds;
+      final all = ids.isNotEmpty && ids.every(sel.picked.contains);
+      button = ids.isEmpty
+          ? null
+          : AppButton(
+              label: all ? '선택 해제' : '모두 선택',
+              fullWidth: false,
+              size: AppButtonSize.sm,
+              variant: AppButtonVariant.quiet,
+              onPressed: () => sel.onPickAll(ids, !all),
+            );
+    } else if (group.drafts.length >= 2) {
+      button = AppButton(
+        label: '모두 입력',
+        fullWidth: false,
+        size: AppButtonSize.sm,
+        variant: AppButtonVariant.quiet,
+        onPressed: () => openCatchInput(context, group.drafts),
+      );
+    } else {
+      button = null;
+    }
+
+    // 높이를 작은 버튼(32)에 맞춰 둔다. 버튼이 있는 묶음과 없는 묶음의 제목
+    // 줄 높이가 같아야 목록이 들쭉날쭉하지 않다.
+    return SizedBox(
+      height: AppSpacing.huge,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: AppSectionHeader(
+                title: group.label, value: '${group.items.length}장'),
+          ),
+          if (button != null) ...[
+            const SizedBox(width: AppSpacing.md),
+            button,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _BoxRow extends ConsumerWidget {
-  const _BoxRow({required this.item, required this.editing});
+  const _BoxRow({required this.item, required this.selection});
 
   final CatchBoxItem item;
-  final bool editing;
+
+  /// 고르는 중이면 있다. 그때는 줄을 눌러 고르고, 줄의 버튼은 숨긴다.
+  final _Selection? selection;
 
   static const double _thumb = 52;
-
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final ok = await showConfirmDialog(
-      context,
-      title: '보관함에서 지울까요?',
-      content: '이 사진은 올라가지 않고 폰에서도 지워져요. 되돌릴 수 없어요.',
-      confirmText: '지우기',
-      confirmColor: AppColors.danger,
-    );
-    if (!ok) return;
-    final deleted = await deleteCatchBoxItem(
-      ref.read(catchBoxStoreProvider),
-      ref.read(catchSubmitRepositoryProvider),
-      item,
-    );
-    if (!deleted && context.mounted) {
-      AppSnackBar.info(context, '올리는 중이라 지금은 지울 수 없어요');
-    }
-  }
 
   Future<void> _keepAsPersonal(BuildContext context, WidgetRef ref) async {
     final kept = await keepAsPersonal(ref.read(catchBoxStoreProvider), item);
@@ -349,11 +500,12 @@ class _BoxRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final sel = selection;
     final reason = item.rejectReason;
     final rejected = item.status == CatchBoxStatus.rejected;
     final Widget? action;
-    if (editing) {
-      action = null; // 편집 중에는 버튼 대신 휴지통
+    if (sel != null) {
+      action = null; // 고르는 중에는 버튼 대신 고르기 표시
     } else if (rejected &&
         (reason == CatchRejectReason.leagueClosed ||
             reason == CatchRejectReason.outsideWindow ||
@@ -379,9 +531,8 @@ class _BoxRow extends ConsumerWidget {
 
     final draft = item.status == CatchBoxStatus.draft;
     final status = catchBoxStatus(item);
-    // 올리는 중에는 지우지 않는다(업로드와 겹치면 글은 생기고 사진만
-    // 지워질 수 있다).
-    final deletable = editing && item.status != CatchBoxStatus.uploading;
+    final pickable = _pickable(item);
+    final picked = sel != null && sel.picked.contains(item.id);
 
     final row = Padding(
       padding: AppSpacing.listRow,
@@ -422,16 +573,12 @@ class _BoxRow extends ConsumerWidget {
               ],
             ),
           ),
-          if (deletable) ...[
-            const SizedBox(width: AppSpacing.md),
-            AppIconButton(
-              icon: LucideIcons.trash2,
-              size: AppIconButtonSize.sm,
-              color: AppColors.textSecondary,
-              semanticLabel: '보관함에서 지우기',
-              onTap: () => _delete(context, ref),
-            ),
-          ] else if (draft && !editing) ...[
+          if (sel != null) ...[
+            if (pickable) ...[
+              const SizedBox(width: AppSpacing.md),
+              _PickMark(id: item.id, on: picked),
+            ],
+          ] else if (draft) ...[
             // 누르면 이 한 장의 입력 화면으로 간다 (목록 줄의 이동 표시와 같은 모양).
             const SizedBox(width: AppSpacing.md),
             const Icon(
@@ -444,8 +591,68 @@ class _BoxRow extends ConsumerWidget {
       ),
     );
 
-    // 입력 전 줄은 누르면 그 한 장 입력. 편집 중에는 열지 않는다.
-    return draft && !editing ? _OpenInputTap(item: item, child: row) : row;
+    if (sel != null) {
+      // 고르는 중: 줄을 누르면 고르고 다시 누르면 푼다. 올리는 중인 줄은
+      // 흐리게 두고 눌리지 않는다(누르기 위젯의 꺼진 모양).
+      return Semantics(
+        selected: picked,
+        child: AppTappable(
+          minHitSize: 0,
+          onTap: pickable ? () => sel.onToggle(item) : null,
+          child: picked
+              ? ColoredBox(
+                  color: AppColors.info.withValues(alpha: 0.12),
+                  child: row,
+                )
+              : row,
+        ),
+      );
+    }
+    // 입력 전 줄은 누르면 그 한 장 입력.
+    return draft ? _OpenInputTap(item: item, child: row) : row;
+  }
+}
+
+/// 줄 오른쪽 고르기 표시: 고르면 파란 동그라미에 체크, 아니면 빈 동그라미.
+///
+/// 빈 동그라미는 테두리 대신 동그라미 아이콘으로 그린다 — 경계는 테두리가
+/// 아니라 면 색으로 만든다는 디자인 규칙. 파랑은 앨범의 고르기 표시와 같다.
+class _PickMark extends StatelessWidget {
+  const _PickMark({required this.id, required this.on});
+
+  final String id;
+  final bool on;
+
+  /// 동그라미 아이콘의 바깥 지름(24 칸에 22). 고른 동그라미를 같은 크기로.
+  static const double _disc = AppIconSize.lg - 2;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      key: ValueKey('pick-${on ? 'on' : 'off'}-$id'),
+      dimension: AppIconSize.lg,
+      child: Center(
+        child: on
+            ? Container(
+                width: _disc,
+                height: _disc,
+                decoration: const BoxDecoration(
+                  color: AppColors.info,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  LucideIcons.check,
+                  size: AppIconSize.xs,
+                  color: AppColors.bg,
+                ),
+              )
+            : const Icon(
+                LucideIcons.circle,
+                size: AppIconSize.lg,
+                color: AppColors.textTertiary,
+              ),
+      ),
+    );
   }
 }
 
