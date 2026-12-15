@@ -1,13 +1,26 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fishing_competition/core/services/capture_clock.dart';
 import 'package:fishing_competition/core/services/catch_camera_service.dart';
 import 'package:fishing_competition/core/services/location_consent_service.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
 import 'package:fishing_competition/features/catch_box/data/capture_target.dart';
+import 'package:fishing_competition/features/catch_box/data/catch_box_item.dart';
+import 'package:fishing_competition/features/catch_box/data/catch_box_providers.dart';
+import 'package:fishing_competition/features/catch_box/data/catch_box_store.dart';
 import 'package:fishing_competition/features/catch_box/presentation/capture_saved_sheet.dart';
 import 'package:fishing_competition/features/catch_box/presentation/capture_target_sheet.dart';
+import 'package:fishing_competition/features/catch_box/presentation/widgets/catch_box_photo.dart';
 import 'package:fishing_competition/features/league/data/league_model.dart';
+
+/// 1×1 PNG.
+final _png = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
 
 League _league(String id, String title, {String rule = '최대어'}) => League(
       id: id,
@@ -21,46 +34,88 @@ League _league(String id, String title, {String rule = '최대어'}) => League(
       createdAt: DateTime(2026, 12, 1),
     );
 
-/// 시트를 띄울 화면을 만들고, 그 화면의 context 를 돌려준다.
-Future<BuildContext> _host(WidgetTester tester) async {
+/// 시트를 띄울 화면을 만들고, 그 화면의 context 를 돌려준다. 저장됨 시트는
+/// 방금 찍은 사진을 보관함에서 읽으므로 [store] 를 넘긴다.
+Future<BuildContext> _host(WidgetTester tester, {CatchBoxStore? store}) async {
   late BuildContext ctx;
-  await tester.pumpWidget(MaterialApp(
-    theme: AppTheme.darkTheme,
-    home: Builder(builder: (c) {
-      ctx = c;
-      return const Scaffold();
-    }),
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      if (store != null) catchBoxStoreProvider.overrideWithValue(store),
+    ],
+    child: MaterialApp(
+      theme: AppTheme.darkTheme,
+      home: Builder(builder: (c) {
+        ctx = c;
+        return const Scaffold();
+      }),
+    ),
   ));
   return ctx;
 }
 
 void main() {
   group('저장됨 시트', () {
+    late Directory base;
+    late CatchBoxStore store;
+
+    setUp(() async {
+      base = await Directory.systemTemp.createTemp('saved_sheet');
+      store = CatchBoxStore(baseDir: () async => base);
+    });
+
+    tearDown(() async {
+      if (await base.exists()) await base.delete(recursive: true);
+    });
+
+    /// 이번 흐름에서 찍어 보관함에 넣은 [n] 장.
+    Future<List<CatchBoxItem>> shots(
+        WidgetTester tester, CaptureTarget target, int n) async {
+      final list = await tester.runAsync(() async {
+        final dir = await Directory('${base.path}/cam').create(recursive: true);
+        return [
+          for (var i = 1; i <= n; i++)
+            await store.add(
+              userId: 'u1',
+              target: target,
+              photo: File('${dir.path}/p$i.jpg')..writeAsBytesSync(_png),
+              stamp: CaptureStamp(monoMs: 1000 * i, wallMs: i),
+              aspectRatio: 1,
+            ),
+        ];
+      });
+      return list!;
+    }
+
     testWidgets('대상 이름과 버튼을 보여 주고 누른 것을 돌려준다', (tester) async {
-      final ctx = await _host(tester);
-      final result = showCaptureSavedSheet(ctx,
-          target: CaptureTarget.league(_league('l1', 'T백곡지')), count: 1);
+      final target = CaptureTarget.league(_league('l1', 'T백곡지'));
+      final shot = await shots(tester, target, 1);
+      final ctx = await _host(tester, store: store);
+      final result = showCaptureSavedSheet(ctx, target: target, shots: shot);
       await tester.pumpAndSettle();
 
-      expect(find.text('📷 T백곡지 보관함에 저장됨'), findsOneWidget);
-      for (final label in ['바꾸기', '한 장 더', '길이 입력', '완료']) {
+      expect(find.text('보관함에 저장했어요'), findsOneWidget);
+      expect(find.text('T백곡지 · 이번에 1장'), findsOneWidget);
+      for (final label in ['바꾸기', '한 장 더 찍기', '길이 입력', '완료']) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
+      expect(tester.widget<CatchBoxPhoto>(find.byType(CatchBoxPhoto)).item.id,
+          shot.single.id);
 
-      await tester.tap(find.text('한 장 더'));
+      await tester.tap(find.text('한 장 더 찍기'));
       await tester.pumpAndSettle();
       expect(await result, CaptureSheetAction.another);
     });
 
     testWidgets('바꾸기·길이 입력·완료도 누른 것을 돌려준다', (tester) async {
-      final ctx = await _host(tester);
+      final shot = await shots(tester, const CaptureTarget.personal(), 1);
+      final ctx = await _host(tester, store: store);
       for (final (label, action) in [
         ('바꾸기', CaptureSheetAction.changeTarget),
         ('길이 입력', CaptureSheetAction.input),
         ('완료', CaptureSheetAction.done),
       ]) {
         final result = showCaptureSavedSheet(ctx,
-            target: const CaptureTarget.personal(), count: 1);
+            target: const CaptureTarget.personal(), shots: shot);
         await tester.pumpAndSettle();
         await tester.tap(find.text(label));
         await tester.pumpAndSettle();
@@ -69,10 +124,10 @@ void main() {
     });
 
     testWidgets('무게 리그면 "무게 입력", 아니면 "길이 입력"', (tester) async {
-      final ctx = await _host(tester);
-      showCaptureSavedSheet(ctx,
-          target: CaptureTarget.league(_league('l1', '무게전', rule: '무게')),
-          count: 1);
+      final weight = CaptureTarget.league(_league('l1', '무게전', rule: '무게'));
+      final w = await shots(tester, weight, 1);
+      final ctx = await _host(tester, store: store);
+      showCaptureSavedSheet(ctx, target: weight, shots: w);
       await tester.pumpAndSettle();
       expect(find.text('무게 입력'), findsOneWidget);
       expect(find.text('길이 입력'), findsNothing);
@@ -80,29 +135,33 @@ void main() {
       await tester.tap(find.text('완료'));
       await tester.pumpAndSettle();
       showCaptureSavedSheet(ctx,
-          target: const CaptureTarget.personal(), count: 1);
+          target: const CaptureTarget.personal(), shots: w);
       await tester.pumpAndSettle();
-      expect(find.text('📷 개인 기록 보관함에 저장됨'), findsOneWidget);
+      expect(find.text('개인 기록 · 이번에 1장'), findsOneWidget);
       expect(find.text('길이 입력'), findsOneWidget);
       expect(find.text('무게 입력'), findsNothing);
       await tester.tap(find.text('완료'));
       await tester.pumpAndSettle();
     });
 
-    testWidgets('여러 장 찍으면 장수를 보여 준다', (tester) async {
-      final ctx = await _host(tester);
+    testWidgets('여러 장 찍으면 장수를 보여 주고, 사진은 마지막 장', (tester) async {
+      final three = await shots(tester, const CaptureTarget.personal(), 3);
+      final ctx = await _host(tester, store: store);
       showCaptureSavedSheet(ctx,
-          target: const CaptureTarget.personal(), count: 3);
+          target: const CaptureTarget.personal(), shots: three);
       await tester.pumpAndSettle();
-      expect(find.textContaining('3장'), findsOneWidget);
+      expect(find.text('개인 기록 · 이번에 3장'), findsOneWidget);
+      expect(tester.widget<CatchBoxPhoto>(find.byType(CatchBoxPhoto)).item.id,
+          three.last.id);
       await tester.tap(find.text('완료'));
       await tester.pumpAndSettle();
     });
 
     testWidgets('밖을 눌러 닫으면 null(완료와 같이 끝낸다)', (tester) async {
-      final ctx = await _host(tester);
+      final shot = await shots(tester, const CaptureTarget.personal(), 1);
+      final ctx = await _host(tester, store: store);
       final result = showCaptureSavedSheet(ctx,
-          target: const CaptureTarget.personal(), count: 1);
+          target: const CaptureTarget.personal(), shots: shot);
       await tester.pumpAndSettle();
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();

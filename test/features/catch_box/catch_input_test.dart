@@ -6,11 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fishing_competition/core/services/capture_clock.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
+import 'package:fishing_competition/core/widgets/app_button.dart';
+import 'package:fishing_competition/core/widgets/app_icon_button.dart';
 import 'package:fishing_competition/features/catch_box/data/capture_target.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_item.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_providers.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_store.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_uploader.dart';
+import 'package:fishing_competition/features/catch_box/presentation/widgets/catch_box_photo.dart';
+import 'package:fishing_competition/features/catch_box/presentation/widgets/catch_photo_zoom.dart';
 import 'package:fishing_competition/features/feed/data/post_model.dart';
 import 'package:fishing_competition/features/league/data/league_model.dart';
 import 'package:fishing_competition/features/league/data/league_repository.dart';
@@ -138,6 +142,13 @@ void main() {
       (await tester.runAsync(() => store.list('u1')))!
           .firstWhere((i) => i.id == id);
 
+  /// 화면을 띄우거나 닫은 뒤 두 장면을 넘긴다. 새 화면은 띄운 첫 장면에
+  /// 숨겨져 있고(영웅 전환이 크기를 잰다), 닫힐 때도 둘째 장면에야 빠진다.
+  Future<void> step(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   /// 안내 배너의 1.8초 타이머를 흘려 보낸다.
   Future<void> finish(WidgetTester tester) =>
       tester.pump(const Duration(seconds: 3));
@@ -147,7 +158,7 @@ void main() {
     await open(tester, LeagueCatchScreen(item: item));
 
     await tester.enterText(find.byType(TextField).first, '48.5');
-    await tester.tap(find.text('조과 등록하기'));
+    await tester.tap(find.text('등록하기'));
     await settleQueued(tester, [item.id]);
 
     final saved = await reload(tester, item.id);
@@ -159,14 +170,16 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('무게 리그는 "무게 (g)" 로 받아 weight 에 넣는다', (tester) async {
+  testWidgets('무게 리그는 "무게" 칸과 g 단위로 받아 weight 에 넣는다', (tester) async {
     final item =
         await draft(tester, CaptureTarget.league(_league(rule: '무게')));
     await open(tester, LeagueCatchScreen(item: item));
-    expect(find.text('무게 (g)'), findsOneWidget);
+    expect(find.text('무게'), findsOneWidget);
+    expect(find.text('g'), findsOneWidget);
+    expect(find.text('cm'), findsNothing);
 
     await tester.enterText(find.byType(TextField).first, '1250');
-    await tester.tap(find.text('조과 등록하기'));
+    await tester.tap(find.text('등록하기'));
     await settleQueued(tester, [item.id]);
 
     final saved = await reload(tester, item.id);
@@ -180,7 +193,7 @@ void main() {
     final item = await draft(tester, CaptureTarget.league(_league()));
     await open(tester, LeagueCatchScreen(item: item));
 
-    await tester.tap(find.text('조과 등록하기'));
+    await tester.tap(find.text('등록하기'));
     await settle(tester);
 
     expect((await reload(tester, item.id)).status, CatchBoxStatus.draft);
@@ -189,15 +202,37 @@ void main() {
     await finish(tester);
   });
 
+  // 2026-12-15 화면 정리: 같은 등록 버튼이 위·아래 두 개였다. 아래 하나만.
+  testWidgets('리그: 위쪽 등록 버튼과 장소 칸이 없고, 제목 아래 리그 이름', (tester) async {
+    final item = await draft(tester, CaptureTarget.league(_league()));
+    await open(tester, LeagueCatchScreen(item: item));
+
+    expect(find.text('등록'), findsNothing);
+    expect(find.text('등록하기'), findsOneWidget);
+    expect(find.text('장소'), findsNothing);
+    expect(find.text('조과 등록'), findsOneWidget);
+    expect(find.text('백곡지 리그'), findsOneWidget);
+    expect(find.text('cm'), findsOneWidget, reason: '단위는 칸 안에 한 번만');
+    expect(find.text('50cm 이상이면 런커 배지를 받아요'), findsOneWidget);
+  });
+
   testWidgets('개인 기록: 길이 없이도 등록되고, 갤러리 선택 메뉴가 없다', (tester) async {
     final item = await draft(tester, const CaptureTarget.personal());
     await open(tester, PersonalCatchScreen(item: item));
 
-    await tester.tap(find.byKey(const Key('catch-photo')), warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 400));
+    // 사진을 누르면 메뉴가 아니라 크게 보는 화면이 열린다. 닫고 등록한다.
+    await tester.tap(find.byKey(const Key('catch-photo')));
+    await step(tester);
+    expect(find.byType(CatchPhotoZoomScreen), findsOneWidget);
     expect(find.text('갤러리에서 선택'), findsNothing);
+    await tester.tap(find.descendant(
+        of: find.byType(CatchPhotoZoomScreen),
+        matching: find.byWidgetPredicate(
+            (w) => w is AppIconButton && w.semanticLabel == '닫기')));
+    await step(tester);
+    expect(find.byType(CatchPhotoZoomScreen), findsNothing);
 
-    await tester.tap(find.text('조과 기록하기'));
+    await tester.tap(find.text('등록하기'));
     await settleQueued(tester, [item.id]);
 
     final saved = await reload(tester, item.id);
@@ -219,7 +254,7 @@ void main() {
 
     expect(fieldShowing('충북 진천군'), findsOneWidget);
     await tester.enterText(fieldShowing('충북 진천군'), '');
-    await tester.tap(find.text('조과 기록하기'));
+    await tester.tap(find.text('등록하기'));
     await settleQueued(tester, [item.id]);
 
     expect((await reload(tester, item.id)).location, '',
@@ -233,10 +268,56 @@ void main() {
     await open(
         tester, PersonalCatchScreen(item: item, geocode: (lat, lng) async => null));
 
-    await tester.tap(find.text('조과 기록하기'));
+    await tester.tap(find.text('등록하기'));
     await settleQueued(tester, [item.id]);
 
     expect((await reload(tester, item.id)).location, isNull);
+    await finish(tester);
+  });
+
+  // 2026-12-15 화면 정리: 위쪽에 좌표 숫자(36.90000, 127.40000)가 보였다.
+  testWidgets('개인 기록: 좌표 숫자가 보이지 않고 장소·메모에 선택 표시', (tester) async {
+    final item = await draft(tester, const CaptureTarget.personal());
+    await open(tester,
+        PersonalCatchScreen(item: item, geocode: (lat, lng) async => null));
+
+    expect(find.textContaining('36.9'), findsNothing);
+    expect(find.text('장소'), findsOneWidget);
+    expect(find.text('메모'), findsOneWidget);
+    expect(find.text('선택'), findsNWidgets(2));
+    expect(find.text('등록'), findsNothing);
+    expect(find.text('등록하기'), findsOneWidget);
+    expect(find.text('조과 등록'), findsOneWidget);
+    expect(find.text('개인 기록'), findsOneWidget);
+    expect(
+        find.byWidgetPredicate(
+            (w) => w is AppIconButton && w.semanticLabel == '현재 위치'),
+        findsNothing,
+        reason: '찍을 때 잡은 좌표가 있으면 그 자리를 쓴다(지금까지와 같은 조건)');
+  });
+
+  testWidgets('개인 기록: 확대 화면에서 적은 길이로 등록된다', (tester) async {
+    final item = await draft(tester, const CaptureTarget.personal());
+    await open(tester,
+        PersonalCatchScreen(item: item, geocode: (lat, lng) async => null));
+
+    await tester.tap(find.byKey(const Key('catch-photo')));
+    await step(tester);
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(CatchPhotoZoomScreen),
+            matching: find.byType(TextField)),
+        '44.5');
+    await tester.tap(find.text('확인'));
+    await step(tester);
+    expect(find.byType(CatchPhotoZoomScreen), findsNothing);
+    expect(fieldShowing('44.5'), findsOneWidget,
+        reason: '확대 화면 칸과 입력 화면 칸은 같은 값');
+
+    await tester.tap(find.text('등록하기'));
+    await settleQueued(tester, [item.id]);
+
+    expect((await reload(tester, item.id)).length, 44.5);
     await finish(tester);
   });
 
@@ -251,7 +332,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '40');
     await tester.enterText(fieldShowing('충북 진천군'), '');
     await tester.pump();
-    await tester.tap(find.text('1건 등록하기'));
+    await tester.tap(find.text('1장 등록하기'));
     await settleQueued(tester, [a.id]);
 
     expect((await reload(tester, a.id)).location, '');
@@ -272,7 +353,7 @@ void main() {
     await tester.enterText(fields.at(1), '41.5');
     await tester.enterText(fields.last, '새벽 탑워터');
     await tester.pump();
-    await tester.tap(find.text('2건 등록하기'));
+    await tester.tap(find.text('2장 등록하기'));
     await settleQueued(tester, [a.id, b.id]);
 
     final sa = await reload(tester, a.id);
@@ -285,6 +366,85 @@ void main() {
     expect([sa.lat, sb.lat], [36.1, 36.2], reason: '좌표는 항목마다 그대로');
     expect(sc.caption, isNull);
     await finish(tester);
+  });
+
+  testWidgets('일괄: 아무것도 안 적으면 "길이를 입력해 주세요"로 꺼져 있다', (tester) async {
+    final a = await draft(tester, const CaptureTarget.personal(),
+        wall: 1, lat: 36.1);
+    final b = await draft(tester, const CaptureTarget.personal(),
+        wall: 2, lat: 36.2);
+    await open(
+        tester,
+        PersonalCatchBatchScreen(
+            items: [a, b], geocode: (lat, lng) async => null));
+
+    expect(find.text('조과 2장 등록'), findsOneWidget);
+    expect(find.text('개인 기록'), findsOneWidget);
+    final off = tester.widget<AppButton>(find.ancestor(
+        of: find.text('길이를 입력해 주세요'), matching: find.byType(AppButton)));
+    expect(off.onPressed, isNull);
+
+    await tester.enterText(find.byType(TextField).first, '40');
+    await tester.pump();
+    expect(find.text('1장 등록하기'), findsOneWidget);
+  });
+
+  // 2026-12-15 화면 정리: 줄마다 X 가 있어 지우기로 오해했다(사진은 그대로 남는다).
+  testWidgets('일괄: 목록에서 빼는 X 가 없다', (tester) async {
+    final a = await draft(tester, const CaptureTarget.personal(),
+        wall: 1, lat: 36.1);
+    final b = await draft(tester, const CaptureTarget.personal(),
+        wall: 2, lat: 36.2);
+    await open(
+        tester,
+        PersonalCatchBatchScreen(
+            items: [a, b], geocode: (lat, lng) async => null));
+
+    expect(find.byTooltip('목록에서 제외'), findsNothing);
+    expect(
+        find.text('사진을 누르면 크게 보여요. 길이를 안 적은 사진은 보관함에 남아요.'),
+        findsOneWidget);
+    expect(find.text('선택 · 모든 사진에 같이 들어가요'), findsNWidgets(2));
+    expect(
+        find.byWidgetPredicate(
+            (w) => w is AppIconButton && w.semanticLabel == '현재 위치'),
+        findsOneWidget,
+        reason: '여러 장은 지금처럼 늘 보인다(좌표 없는 사진에만 쓰여 덮어쓰지 않음)');
+  });
+
+  testWidgets('일괄: 두 번째 사진을 눌러 확대 화면에서 적으면 그 칸에 들어가고 장수가 바뀐다',
+      (tester) async {
+    final a = await draft(tester, const CaptureTarget.personal(),
+        wall: 1, lat: 36.1);
+    final b = await draft(tester, const CaptureTarget.personal(),
+        wall: 2, lat: 36.2);
+    final c = await draft(tester, const CaptureTarget.personal(),
+        wall: 3, lat: 36.3);
+    await open(
+        tester,
+        PersonalCatchBatchScreen(
+            items: [a, b, c], geocode: (lat, lng) async => null));
+
+    await tester.tap(find.byType(CatchBoxPhoto).at(1));
+    await step(tester);
+    expect(find.text('2/3'), findsOneWidget);
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(CatchPhotoZoomScreen),
+            matching: find.byType(TextField)),
+        '41');
+    await tester.tap(find.text('다음'));
+    await step(tester);
+    expect(find.text('3/3'), findsOneWidget);
+    await tester.tap(find.text('확인'));
+    await step(tester);
+
+    expect(find.byType(CatchPhotoZoomScreen), findsNothing);
+    final fields = find.byType(TextField);
+    expect(
+        [for (var i = 0; i < 3; i++) tester.widget<TextField>(fields.at(i)).controller!.text],
+        ['', '41', '']);
+    expect(find.text('1장 등록하기'), findsOneWidget);
   });
 
   testWidgets('묶음 공유 화면에 리그 태그가 없다', (tester) async {

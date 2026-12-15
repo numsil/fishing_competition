@@ -26,7 +26,7 @@ const ratchet = <String, int>{
   // feed_screen.dart 는 phase6 이전으로 되돌려 검사에서 뺐다 (2026-11-30).
   'feed': 45, // 카드·댓글 시트를 공용 위젯으로 옮기며 줄었다
   'marketplace': 52,
-  'my_league': 28,
+  'my_league': 23, // 여러 장 입력 화면의 검은 사진 보기를 걷어 내며 줄었다
   'upload': 43,
   'profile': 21,
   'dm': 24,

@@ -83,8 +83,8 @@ Future<void> startCaptureFlow(
       }
     }
 
-    final action = await showCaptureSavedSheet(context,
-        target: current, count: shots.length);
+    final action =
+        await showCaptureSavedSheet(context, target: current, shots: shots);
     if (!context.mounted) return;
 
     if (action == CaptureSheetAction.another) {

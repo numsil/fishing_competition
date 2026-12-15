@@ -2,10 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import '../../../core/extensions/theme_extensions.dart';
 import '../../../core/services/catch_camera_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icon_size.dart';
@@ -14,7 +12,6 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/app_list_row.dart';
 import '../../../core/widgets/app_section_header.dart';
@@ -22,17 +19,20 @@ import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/app_tappable.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/status_dot.dart';
 import '../data/catch_box_actions.dart';
 import '../data/catch_box_item.dart';
 import '../data/catch_box_providers.dart';
 import '../data/gallery_copy.dart';
 import 'capture_flow.dart';
 import 'widgets/catch_box_photo.dart';
+import 'widgets/catch_input_parts.dart';
 
 /// 보관함: 낚스타 카메라로 찍고 아직 올라가지 않은 조과 사진들.
 ///
 /// 인터넷 없이도 열린다. 대상(리그 / 개인 기록)별로 묶어 보여 주고, 입력·
-/// 다시 보내기·개인 기록으로 옮기기·지우기를 여기서 한다.
+/// 다시 보내기·개인 기록으로 옮기기·지우기를 여기서 한다. 지우기는 위
+/// 오른쪽 '편집'을 눌러야 나온다 (2026-12-15 정리).
 class CatchBoxScreen extends ConsumerStatefulWidget {
   const CatchBoxScreen({super.key});
 
@@ -42,6 +42,9 @@ class CatchBoxScreen extends ConsumerStatefulWidget {
 
 class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
   bool _uploading = false;
+
+  /// 편집 중이면 줄마다 휴지통이 보이고, 줄을 눌러도 입력 화면을 열지 않는다.
+  bool _editing = false;
 
   Future<void> _uploadNow() async {
     setState(() => _uploading = true);
@@ -54,39 +57,49 @@ class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final sub =
-        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    // 편집 중에 사진이 다 없어지면 편집을 끝낸다. 다시 생겨도 편집이 아닌 채로.
+    ref.listen(catchBoxItemsProvider, (_, next) {
+      final empty = (next.valueOrNull ?? const <CatchBoxItem>[]).isEmpty;
+      if (empty && _editing) setState(() => _editing = false);
+    });
     final items = ref.watch(catchBoxItemsProvider);
     final list = items.valueOrNull ?? const <CatchBoxItem>[];
-    final sendable = list.any((i) =>
-        i.status == CatchBoxStatus.queued ||
-        i.status == CatchBoxStatus.failed ||
-        i.status == CatchBoxStatus.uploading);
+    // 지금 올리기 버튼을 켜는 기준과 같다: 대기·실패·올리는 중.
+    final sendable = list
+        .where((i) =>
+            i.status == CatchBoxStatus.queued ||
+            i.status == CatchBoxStatus.failed ||
+            i.status == CatchBoxStatus.uploading)
+        .length;
+    final editing = _editing && list.isNotEmpty;
 
     return Scaffold(
-      appBar: const AppAppBar(title: '보관함'),
-      body: Column(children: [
-        const _GalleryCopyRow(),
-        Expanded(
-          child: items.when(
-            loading: () => const SizedBox.shrink(),
-            error: (_, __) => EmptyState(
-              icon: LucideIcons.inbox,
-              message: '보관함을 읽지 못했어요',
-              subMessage: '앱을 다시 열어 주세요',
-              subColor: sub,
+      appBar: AppAppBar(
+        title: '보관함',
+        actions: [
+          if (list.isNotEmpty)
+            AppButton(
+              label: editing ? '완료' : '편집',
+              fullWidth: false,
+              size: AppButtonSize.sm,
+              variant: AppButtonVariant.quiet,
+              onPressed: () => setState(() => _editing = !editing),
             ),
-            data: (all) => all.isEmpty
-                ? EmptyState(
-                    icon: LucideIcons.inbox,
-                    message: '보관함이 비어 있어요',
-                    subMessage: '낚스타 카메라로 찍은 조과는 올라가기 전까지 여기 있어요',
-                    subColor: sub,
-                  )
-                : _BoxList(items: all, sub: sub),
-          ),
+        ],
+      ),
+      body: items.when(
+        loading: () => const SizedBox.shrink(),
+        error: (_, __) => const _EmptyBody(
+          message: '보관함을 읽지 못했어요',
+          subMessage: '앱을 다시 열어 주세요',
         ),
-      ]),
+        data: (all) => all.isEmpty
+            ? const _EmptyBody(
+                message: '보관함이 비어 있어요',
+                subMessage: '낚스타 카메라로 찍은 조과는 올라가기 전까지 여기 있어요',
+              )
+            : _BoxList(items: all, editing: editing),
+      ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.only(bottom: AppSpacing.xl),
         child: Padding(
@@ -105,10 +118,10 @@ class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: AppButton(
-                label: '지금 올리기',
+                label: sendable == 0 ? '지금 올리기' : '$sendable장 지금 올리기',
                 fullWidth: true,
                 loading: _uploading,
-                onPressed: sendable ? _uploadNow : null,
+                onPressed: sendable > 0 ? _uploadNow : null,
               ),
             ),
           ]),
@@ -118,9 +131,61 @@ class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
   }
 }
 
-/// 맨 위 "갤러리에 사본 저장" 스위치 (스펙 §6-1). 기본은 켜짐.
-///
-/// 보관함이 비어 있어도 보인다 — 앞으로 올릴 사진에 대한 설정이다.
+/// 비었거나 읽지 못했을 때. 맨 아래 스위치·안내는 그대로 보인다 — 앞으로
+/// 올릴 사진에 대한 설정이다.
+class _EmptyBody extends StatelessWidget {
+  const _EmptyBody({required this.message, required this.subMessage});
+
+  final String message;
+  final String subMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      Expanded(
+        child: EmptyState(
+          icon: LucideIcons.inbox,
+          message: message,
+          subMessage: subMessage,
+          subColor: AppColors.textSecondary,
+        ),
+      ),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(
+            AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.md),
+        child: _BoxFooter(),
+      ),
+    ]);
+  }
+}
+
+/// 목록 맨 아래: 갤러리 사본 스위치 + 앱을 지우면 사라진다는 안내.
+/// (2026-12-15 사용자 결정: 처음 설계 §6-1 의 맨 위에서 내림.)
+class _BoxFooter extends StatelessWidget {
+  const _BoxFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _GalleryCopyRow(),
+        const SizedBox(height: AppSpacing.md),
+        // 목록 줄 글자와 줄을 맞춘다.
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          child: Text(
+            '앱을 지우면 아직 안 올라간 사진도 함께 지워져요',
+            style: AppTextStyles.bodySm.copyWith(color: AppColors.textTertiary),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "갤러리에 사본 저장" 스위치 (스펙 §6-1). 기본은 켜짐.
 class _GalleryCopyRow extends StatefulWidget {
   const _GalleryCopyRow();
 
@@ -149,20 +214,16 @@ class _GalleryCopyRowState extends State<_GalleryCopyRow> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl, AppSpacing.md, AppSpacing.xl, 0),
-      child: AppListGroup(children: [
-        AppListRow(
-          label: '갤러리에 사본 저장',
-          subtitle: '올린 조과 사진을 워터마크와 함께 갤러리에 저장해요',
-          trailing: Switch(
-            value: _on ?? true,
-            onChanged: _on == null ? null : _set,
-          ),
+    return AppListGroup(children: [
+      AppListRow(
+        label: '갤러리에 사본 저장',
+        subtitle: '올린 사진을 워터마크와 함께 저장해요',
+        trailing: Switch(
+          value: _on ?? true,
+          onChanged: _on == null ? null : _set,
         ),
-      ]),
-    );
+      ),
+    ]);
   }
 }
 
@@ -194,61 +255,64 @@ List<_Group> _groupByTarget(List<CatchBoxItem> items) {
   return [...leagues.values, if (personal != null) personal];
 }
 
-class _BoxList extends ConsumerWidget {
-  const _BoxList({required this.items, required this.sub});
+class _BoxList extends StatelessWidget {
+  const _BoxList({required this.items, required this.editing});
 
   final List<CatchBoxItem> items;
-  final Color sub;
+  final bool editing;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final groups = _groupByTarget(items);
     return ListView(
       padding: const EdgeInsets.fromLTRB(
           AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.xxxl),
       children: [
-        AppCard(
-          variant: AppCardVariant.inset,
-          child: Row(children: [
-            Icon(LucideIcons.info, size: AppIconSize.sm, color: sub),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text('앱을 지우면 올리지 않은 사진도 지워져요',
-                  style: AppTextStyles.bodySm.copyWith(color: sub)),
+        for (final (n, g) in groups.indexed) ...[
+          if (n > 0) const SizedBox(height: AppSpacing.section),
+          // 높이를 작은 버튼(32)에 맞춰 둔다. '모두 입력'이 있는 묶음과 없는
+          // 묶음의 제목 줄 높이가 같아야 목록이 들쭉날쭉하지 않다.
+          SizedBox(
+            height: AppSpacing.huge,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: AppSectionHeader(
+                      title: g.label, value: '${g.items.length}장'),
+                ),
+                if (g.drafts.length >= 2 && !editing) ...[
+                  const SizedBox(width: AppSpacing.md),
+                  AppButton(
+                    label: '모두 입력',
+                    fullWidth: false,
+                    size: AppButtonSize.sm,
+                    variant: AppButtonVariant.quiet,
+                    onPressed: () => openCatchInput(context, g.drafts),
+                  ),
+                ],
+              ],
             ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppListGroup(children: [
+            for (final i in g.items) _BoxRow(item: i, editing: editing),
           ]),
-        ),
-        for (final g in groups) ...[
-          const SizedBox(height: AppSpacing.xxl),
-          Row(children: [
-            Expanded(
-              child: AppSectionHeader(
-                  title: g.label, value: '${g.items.length}장'),
-            ),
-            if (g.drafts.isNotEmpty) ...[
-              const SizedBox(width: AppSpacing.md),
-              AppButton(
-                label: '입력하기',
-                fullWidth: false,
-                size: AppButtonSize.sm,
-                variant: AppButtonVariant.secondary,
-                onPressed: () => openCatchInput(context, g.drafts),
-              ),
-            ],
-          ]),
-          const SizedBox(height: AppSpacing.xs),
-          for (final i in g.items) _BoxRow(item: i, sub: sub),
         ],
+        const SizedBox(height: AppSpacing.section),
+        const _BoxFooter(),
       ],
     );
   }
 }
 
 class _BoxRow extends ConsumerWidget {
-  const _BoxRow({required this.item, required this.sub});
+  const _BoxRow({required this.item, required this.editing});
 
   final CatchBoxItem item;
-  final Color sub;
+  final bool editing;
+
+  static const double _thumb = 52;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final ok = await showConfirmDialog(
@@ -288,7 +352,9 @@ class _BoxRow extends ConsumerWidget {
     final reason = item.rejectReason;
     final rejected = item.status == CatchBoxStatus.rejected;
     final Widget? action;
-    if (rejected &&
+    if (editing) {
+      action = null; // 편집 중에는 버튼 대신 휴지통
+    } else if (rejected &&
         (reason == CatchRejectReason.leagueClosed ||
             reason == CatchRejectReason.outsideWindow ||
             reason == CatchRejectReason.notParticipant)) {
@@ -301,7 +367,7 @@ class _BoxRow extends ConsumerWidget {
       );
     } else if (rejected && reason == CatchRejectReason.invalidInput) {
       action = AppButton(
-        label: '입력',
+        label: '다시 입력',
         fullWidth: false,
         size: AppButtonSize.sm,
         variant: AppButtonVariant.secondary,
@@ -311,63 +377,75 @@ class _BoxRow extends ConsumerWidget {
       action = null;
     }
 
-    final statusColor = switch (item.status) {
-      CatchBoxStatus.draft => context.accentColor,
-      CatchBoxStatus.rejected => AppColors.danger,
-      _ => sub,
-    };
-    final time = DateFormat('M.d HH:mm').format(item.stamp.deviceTime);
     final draft = item.status == CatchBoxStatus.draft;
+    final status = catchBoxStatus(item);
+    // 올리는 중에는 지우지 않는다(업로드와 겹치면 글은 생기고 사진만
+    // 지워질 수 있다).
+    final deletable = editing && item.status != CatchBoxStatus.uploading;
 
-    final info = Row(children: [
-      ClipRRect(
-        borderRadius: AppRadius.brSm,
-        child: CatchBoxPhoto(item: item, width: 56, height: 56),
-      ),
-      const SizedBox(width: AppSpacing.lg),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(catchBoxMeasureText(item), style: AppTextStyles.body),
-            const SizedBox(height: AppSpacing.xxs),
-            Text('$time · ${catchBoxStatusText(item)}',
-                style: AppTextStyles.bodySm.copyWith(color: statusColor)),
-          ],
-        ),
-      ),
-      // 누르면 이 한 장의 입력 화면으로 간다 (목록 줄의 이동 표시와 같은 모양).
-      if (draft)
-        const Icon(
-          LucideIcons.chevronRight,
-          size: AppIconSize.sm,
-          color: AppColors.textTertiary,
-        ),
-    ]);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-      child: Row(children: [
-        Expanded(
-          child: draft ? _OpenInputTap(item: item, child: info) : info,
-        ),
-        if (action != null) ...[
-          const SizedBox(width: AppSpacing.md),
-          action,
-        ],
-        // 올리는 중에는 지우지 않는다(업로드와 겹치면 글은 생기고 사진만
-        // 지워질 수 있다).
-        if (item.status != CatchBoxStatus.uploading) ...[
-          const SizedBox(width: AppSpacing.xs),
-          AppIconButton(
-            icon: LucideIcons.trash2,
-            size: AppIconButtonSize.sm,
-            semanticLabel: '보관함에서 지우기',
-            onTap: () => _delete(context, ref),
+    final row = Padding(
+      padding: AppSpacing.listRow,
+      // 아래 버튼이 붙은 줄은 사진을 글 첫 줄에 맞춘다(가운데면 사진이 버튼
+      // 쪽으로 내려가 떠 보인다).
+      child: Row(
+        crossAxisAlignment: action != null
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: AppRadius.brSm,
+            child: CatchBoxPhoto(item: item, width: _thumb, height: _thumb),
           ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  catchBoxMeasureText(item),
+                  style: AppTextStyles.body.copyWith(
+                      fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                // 입력 전은 찍은 시각만(점 없음). 나머지는 점 색 + 중성 글씨.
+                if (draft)
+                  Text(status.text,
+                      style: AppTextStyles.bodySm
+                          .copyWith(color: AppColors.textSecondary))
+                else
+                  StatusDot(label: status.text, status: status.kind),
+                if (action != null) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  action,
+                ],
+              ],
+            ),
+          ),
+          if (deletable) ...[
+            const SizedBox(width: AppSpacing.md),
+            AppIconButton(
+              icon: LucideIcons.trash2,
+              size: AppIconButtonSize.sm,
+              color: AppColors.textSecondary,
+              semanticLabel: '보관함에서 지우기',
+              onTap: () => _delete(context, ref),
+            ),
+          ] else if (draft && !editing) ...[
+            // 누르면 이 한 장의 입력 화면으로 간다 (목록 줄의 이동 표시와 같은 모양).
+            const SizedBox(width: AppSpacing.md),
+            const Icon(
+              LucideIcons.chevronRight,
+              size: AppIconSize.sm,
+              color: AppColors.textTertiary,
+            ),
+          ],
         ],
-      ]),
+      ),
     );
+
+    // 입력 전 줄은 누르면 그 한 장 입력. 편집 중에는 열지 않는다.
+    return draft && !editing ? _OpenInputTap(item: item, child: row) : row;
   }
 }
 
@@ -402,20 +480,19 @@ class _OpenInputTapState extends State<_OpenInputTap> {
   @override
   Widget build(BuildContext context) => AppTappable(
         minHitSize: 0,
-        radius: AppRadius.brSm,
         onTap: _open,
         child: widget.child,
       );
 }
 
-/// 보관함 항목의 측정값 한 줄.
+/// 보관함 항목의 측정값 한 줄. 입력 전이면 무엇을 넣어야 하는지.
 String catchBoxMeasureText(CatchBoxItem item) {
   final weight = item.weight;
   final length = item.length;
   if (weight != null) return '${_num(weight)}g';
   if (length != null) return '${_num(length)}cm';
   if (item.status == CatchBoxStatus.draft) {
-    return item.target.isWeightRule ? '무게 입력 전' : '길이 입력 전';
+    return item.target.isWeightRule ? '무게 입력 필요' : '길이 입력 필요';
   }
   return '길이 없음';
 }
@@ -423,36 +500,39 @@ String catchBoxMeasureText(CatchBoxItem item) {
 String _num(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
-/// 보관함 항목의 상태 문구 (계획 Task 10 표).
-String catchBoxStatusText(CatchBoxItem item) {
+/// 보관함 항목 둘째 줄의 문구와 점 색 (2026-12-15 정리, 스펙 "보관함").
+///
+/// 입력 전은 찍은 시각만 쓴다(점을 그리지 않는다). 시작 전 리그는 노랑 —
+/// 거절이 아니라 시작되면 올라간다.
+({String text, StatusKind kind}) catchBoxStatus(CatchBoxItem item) {
+  final time = catchShotTime(item);
   switch (item.status) {
     case CatchBoxStatus.draft:
-      return '입력 필요';
+      return (text: time, kind: StatusKind.neutral);
     case CatchBoxStatus.queued:
-      return '대기';
+      return (text: '올리기 대기 · $time', kind: StatusKind.neutral);
     case CatchBoxStatus.uploading:
-      return '올리는 중';
+      return (text: '올리는 중', kind: StatusKind.success);
     case CatchBoxStatus.failed:
       return item.rejectReason == CatchRejectReason.notStarted
-          ? '리그 시작 전 · 시작되면 올라가요'
-          : '실패 · 다시 시도할게요';
+          ? (text: '리그가 시작되면 올라가요', kind: StatusKind.warning)
+          : (text: '다시 시도할게요 · $time', kind: StatusKind.warning);
     case CatchBoxStatus.rejected:
-      switch (item.rejectReason) {
-        case CatchRejectReason.leagueClosed:
-        case CatchRejectReason.outsideWindow:
-          return '리그 마감이 지났어요';
-        case CatchRejectReason.notParticipant:
-          return '참가 승인된 리그가 아니에요';
-        case CatchRejectReason.duplicatePhoto:
-          return '이미 등록된 사진이에요';
-        case CatchRejectReason.invalidInput:
-          return item.target.isWeightRule
-              ? '무게를 다시 입력해 주세요'
-              : '길이를 다시 입력해 주세요';
-        case CatchRejectReason.notStarted:
-          return '리그 시작 전 · 시작되면 올라가요';
-        case null:
-          return '올리지 못했어요';
+      final reason = item.rejectReason;
+      if (reason == CatchRejectReason.notStarted) {
+        return (text: '리그가 시작되면 올라가요', kind: StatusKind.warning);
       }
+      final text = switch (reason) {
+        CatchRejectReason.leagueClosed ||
+        CatchRejectReason.outsideWindow =>
+          '리그 마감이 지났어요',
+        CatchRejectReason.notParticipant => '참가 승인된 리그가 아니에요',
+        CatchRejectReason.duplicatePhoto => '이미 올린 사진이에요',
+        CatchRejectReason.invalidInput => item.target.isWeightRule
+            ? '무게를 다시 입력해 주세요'
+            : '길이를 다시 입력해 주세요',
+        CatchRejectReason.notStarted || null => '올리지 못했어요',
+      };
+      return (text: text, kind: StatusKind.danger);
   }
 }

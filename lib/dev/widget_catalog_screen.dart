@@ -437,6 +437,19 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
             AppTextField(
                 label: '텍스트 필드', hint: '입력하세요', controller: _textCtrl),
             const SizedBox(height: AppSpacing.xl),
+            // 측정값 칸: 큰 숫자 + 칸 안 단위 (조과 입력, 2026-12-15).
+            const AppTextField(
+              label: '측정값 — xl + 단위',
+              hint: '0.0',
+              size: AppTextFieldSize.xl,
+              unit: 'cm',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            const AppTextField(
+                hint: '무게', size: AppTextFieldSize.lg, unit: 'g'),
+            const SizedBox(height: AppSpacing.md),
+            const AppTextField(hint: '길이', unit: 'cm'),
+            const SizedBox(height: AppSpacing.xl),
             ScoreCard(
               label: '개인 기록 점수',
               icon: LucideIcons.fish,
