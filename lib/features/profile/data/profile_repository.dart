@@ -177,13 +177,17 @@ class ProfileRepository {
     return _withMyLikes(response.map((data) => _mapPost(data)).toList());
   }
 
+  /// 내 기록 목록.
+  ///
+  /// `lat`·`lng` 는 기록 상세의 지도가 쓴다 — 빠지면 좌표가 늘 null 로
+  /// 와서 지도가 통째로 안 그려진다 (2026-12-16 에 그래서 추가했다).
   Future<List<Post>> getMyPersonalRecords() async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) throw Exception('Not logged in');
 
     final response = await _supabase
         .from('posts')
-        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, captured_at, capture_verified, location, created_at, users(username, avatar_url), post_likes(count), post_comments(count)')
+        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, captured_at, capture_verified, location, lat, lng, created_at, users(username, avatar_url), post_likes(count), post_comments(count)')
         .eq('user_id', userId)
         .isFilter('league_id', null)
         .eq('is_personal_record', true)
