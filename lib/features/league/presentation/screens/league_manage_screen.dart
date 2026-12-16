@@ -43,6 +43,17 @@ enum LeagueManageStatus { upcoming, live, ended }
 String leagueEndedNotice({required bool isCanceled}) =>
     isCanceled ? '대회가 취소되었습니다' : '대회가 종료되었습니다';
 
+/// 호스트가 대회를 끝낼 때 묻는 말.
+///
+/// 인터넷이 안 되는 곳에서 찍은 조과는 아직 참가자 폰에 있을 수 있다.
+/// 종료하면 그 조과는 순위에 못 들어가므로, 서두르지 않아도 끝난 뒤 약
+/// 1시간이면 자동으로 종료된다는 것도 알린다 (2026-12-16).
+const leagueEndConfirmText =
+    '대회를 종료하면 더 이상 조과를 등록할 수 없고\n최종 결과가 확정됩니다.\n\n'
+    '인터넷이 안 되는 곳에서 찍어 아직 올리지 못한 참가자가 있을 수 있습니다.\n'
+    '종료하지 않아도 종료 시각 약 1시간 뒤 자동으로 종료됩니다.\n\n'
+    '지금 종료하시겠습니까?';
+
 /// 순위 탭 이름. 취소된 대회에는 **확정된 결과가 없다.**
 ///
 /// 취소 전에 올린 조과는 남아 있어서 순위 자체는 보여주지만, '최종' 이라고
@@ -178,7 +189,7 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
     final confirmed = await showConfirmDialog(
       context,
       title: '대회 종료',
-      content: '대회를 종료하면 더 이상 조과를 등록할 수 없고\n최종 결과가 확정됩니다.\n\n지금 종료하시겠습니까?',
+      content: leagueEndConfirmText,
       confirmText: '대회 종료',
       confirmColor: Colors.grey[700],
     );

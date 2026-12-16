@@ -12,13 +12,12 @@ import 'catch_box_store.dart';
 import 'catch_submit_repository.dart';
 
 /// 실패한 뒤 다시 보내기까지 기다리는 시간. 앱이 켜져 있는 동안만 돈다.
-Duration backoffFor(int attempts) => switch (attempts) {
-      <= 1 => const Duration(seconds: 30),
-      2 => const Duration(minutes: 1),
-      3 => const Duration(minutes: 2),
-      4 => const Duration(minutes: 5),
-      _ => const Duration(minutes: 10),
-    };
+///
+/// 늦어도 1분 안에 다시 보낸다 — 인터넷이 돌아온 뒤 오래 기다리다 리그가
+/// 닫히면 순위에 못 들어간다 (2026-12-16, 전에는 10분까지 늘었다).
+Duration backoffFor(int attempts) => attempts <= 1
+    ? const Duration(seconds: 30)
+    : const Duration(minutes: 1);
 
 /// 한 번 실행한 결과. 메인 화면이 안내와 새로고침에 쓴다.
 @immutable

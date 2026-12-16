@@ -263,4 +263,42 @@ void main() {
       expect(find.text('HOME'), findsOneWidget);
     });
   });
+
+  // 2026-12-16: 저장 공간이 빠듯하면 이유를 말하고, 비율은 넣은 뒤에 잰다.
+  group('보관함에 넣기', () {
+    test('catchBoxAddErrorText: 저장 공간 부족이면 이유와 할 일을 말한다', () {
+      expect(
+        catchBoxAddErrorText(const FileSystemException(
+            'x', 'p', OSError('No space left on device', 28))),
+        '저장 공간이 부족해서 사진을 넣지 못했어요. 폰 저장 공간을 비워 주세요.',
+      );
+      expect(catchBoxAddErrorText(const FileSystemException('x')),
+          '사진을 보관함에 넣지 못했어요.');
+    });
+
+    test('attachAspectRatio: 보관함에 넣은 사진의 비율을 재서 적는다', () async {
+      final item = await addOne(1);
+      await store.put(item.copyWith(aspectRatio: null));
+      final measured = <String>[];
+
+      final out = await attachAspectRatio(store, item, measure: (f) async {
+        measured.add(f.path);
+        return 0.8;
+      });
+
+      expect(measured, [(await store.photoOf(item)).path]);
+      expect(out.aspectRatio, 0.8);
+      expect((await saved())[item.id]!.aspectRatio, 0.8);
+    });
+
+    test('attachAspectRatio: 못 재면 그대로 둔다', () async {
+      final item = await addOne(1);
+
+      final out = await attachAspectRatio(store, item,
+          measure: (_) async => throw const FormatException('깨진 사진'));
+
+      expect(out, item);
+      expect((await saved())[item.id], item);
+    });
+  });
 }

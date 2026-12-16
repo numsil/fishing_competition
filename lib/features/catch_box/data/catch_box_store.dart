@@ -16,56 +16,147 @@ import 'catch_box_item.dart';
 /// `{id}.jpg` 와 정보 `{id}.json` 을 따로 둔다. 하나가 깨져도 나머지는
 /// 남는다.
 class CatchBoxStore {
-  CatchBoxStore({Future<Directory> Function()? baseDir})
-      : _baseDir = baseDir ?? getApplicationSupportDirectory;
+  /// [renamePhoto] 는 테스트에서 옮기기 실패(저장소가 다른 기기)를 흉내 낼
+  /// 때만 넘긴다.
+  CatchBoxStore({
+    Future<Directory> Function()? baseDir,
+    Future<File> Function(File photo, String to)? renamePhoto,
+  })  : _baseDir = baseDir ?? getApplicationSupportDirectory,
+        _renamePhoto = renamePhoto ?? _rename;
 
   final Future<Directory> Function() _baseDir;
+  final Future<File> Function(File photo, String to) _renamePhoto;
   final StreamController<void> _changes = StreamController<void>.broadcast();
+
+  static Future<File> _rename(File photo, String to) => photo.rename(to);
 
   /// add·put·remove 뒤에 알린다.
   Stream<void> get changes => _changes.stream;
 
+  /// 켠 뒤 처음 한 번 도는 정리([_rescue]). 모든 읽기·쓰기가 이것을 기다린다.
+  Future<void>? _rescued;
+
   Future<Directory> _box() async {
     final dir = Directory('${(await _baseDir()).path}/catch_box');
     if (!await dir.exists()) await dir.create(recursive: true);
+    await (_rescued ??= _rescue(dir));
     return dir;
   }
 
   /// 찍은 사진을 보관함으로 옮기고 입력 전(draft) 항목을 만든다.
   ///
-  /// 사진은 **복사한 뒤 원본을 지운다.** 이름 바꾸기는 저장소가 다르면
-  /// 실패할 수 있다.
+  /// 순서가 중요하다(2026-12-16): 정보를 임시 이름으로 먼저 적고 → 사진을
+  /// 옮기고 → 정보에 제 이름을 붙인다. 그 사이 앱이 꺼져도 다음에 켤 때
+  /// [_rescue] 가 마저 끝내서 사진이 목록에서 사라지지 않는다. 사진은 복사하지
+  /// 않고 옮긴다 — 같은 저장소라 공간이 더 들지 않아, 빠듯해도 들어간다.
   Future<CatchBoxItem> add({
     required String userId,
     required CaptureTarget target,
     required File photo,
     required CaptureStamp stamp,
     double? aspectRatio,
-  }) async {
-    final box = await _box();
-    final id = newCaptureId();
-    final name = '$id.jpg';
-    await photo.copy('${box.path}/$name');
+  }) =>
+      _serial(() async {
+        final box = await _box();
+        final id = newCaptureId();
+        final item = CatchBoxItem(
+          id: id,
+          userId: userId,
+          kind: target.kind,
+          photoFile: '$id.jpg',
+          aspectRatio: aspectRatio,
+          monoAtCaptureMs: stamp.monoMs,
+          wallAtCaptureMs: stamp.wallMs,
+        ).retarget(target);
 
-    final item = CatchBoxItem(
-      id: id,
-      userId: userId,
-      kind: target.kind,
-      photoFile: name,
-      aspectRatio: aspectRatio,
-      monoAtCaptureMs: stamp.monoMs,
-      wallAtCaptureMs: stamp.wallMs,
-    ).retarget(target);
-    await _write(box, item);
+        final tmp = File('${box.path}/$id.json.tmp');
+        await tmp.writeAsString(jsonEncode(item.toJson()), flush: true);
+        try {
+          await _movePhoto(photo, '${box.path}/${item.photoFile}');
+        } catch (_) {
+          // 사진이 안 들어갔으면 정보도 남기지 않는다.
+          try {
+            await tmp.delete();
+          } catch (e) {
+            debugPrint('[CatchBox] 임시 정보 삭제 실패: $e');
+          }
+          rethrow;
+        }
+        await tmp.rename('${box.path}/$id.json');
+        _changes.add(null);
+        return item;
+      });
 
+  /// 사진을 보관함으로 옮긴다. 옮기기가 안 되는 기기(저장소가 다름)에서는
+  /// 복사본을 다 만든 뒤에 제 이름을 붙이고 원본을 지운다.
+  Future<void> _movePhoto(File photo, String to) async {
+    try {
+      await _renamePhoto(photo, to);
+      return;
+    } on FileSystemException catch (e) {
+      debugPrint('[CatchBox] 옮기기 실패, 복사로 넣는다: $e');
+    }
+    final part = File('$to.part');
+    try {
+      await photo.copy(part.path);
+      await part.rename(to);
+    } catch (_) {
+      try {
+        if (await part.exists()) await part.delete();
+      } catch (_) {}
+      rethrow;
+    }
     try {
       await photo.delete();
     } catch (e) {
       // 사진은 이미 보관함에 있다. 원본은 카메라 임시 파일이라 남아도 된다.
       debugPrint('[CatchBox] 원본 삭제 실패: $e');
     }
-    _changes.add(null);
-    return item;
+  }
+
+  /// 넣다가·고쳐 쓰다가 앱이 꺼져 남은 것을 정리한다. 켠 뒤 처음 한 번.
+  ///
+  /// - 사진과 임시 정보만 있으면(사진을 옮긴 뒤 꺼짐) 정보에 제 이름을 붙여
+  ///   목록에 다시 보이게 한다.
+  /// - 임시 정보만 있으면(사진을 옮기기 전에 꺼짐) 임시 정보를 지운다.
+  /// - 정보가 이미 있으면(고쳐 쓰다 꺼짐) 원래 내용을 두고 임시를 지운다.
+  /// - 다 못 만든 복사본(.part)은 지운다.
+  /// 사진은 지우지 않는다. 오류는 기록만 하고 넘어간다.
+  Future<void> _rescue(Directory box) async {
+    final List<FileSystemEntity> entries;
+    try {
+      entries = await box.list().toList();
+    } catch (e) {
+      debugPrint('[CatchBox] 보관함 정리 실패: $e');
+      return;
+    }
+    for (final entity in entries) {
+      if (entity is! File) continue;
+      final path = entity.path;
+      try {
+        if (path.endsWith('.part')) {
+          await entity.delete();
+        } else if (path.endsWith('.json.tmp')) {
+          await _rescueTmp(entity, path.substring(0, path.length - 4));
+        }
+      } catch (e) {
+        debugPrint('[CatchBox] 남은 파일 정리 실패 $path: $e');
+      }
+    }
+  }
+
+  Future<void> _rescueTmp(File tmp, String jsonPath) async {
+    if (await File(jsonPath).exists()) {
+      await tmp.delete();
+      return;
+    }
+    final item = CatchBoxItem.fromJson(
+        jsonDecode(await tmp.readAsString()) as Map<String, dynamic>);
+    if (await File('${tmp.parent.path}/${item.photoFile}').exists()) {
+      await tmp.rename(jsonPath);
+    } else {
+      await tmp.delete();
+    }
   }
 
   /// 그 계정의 항목만, 찍은 순서대로. 읽을 수 없는 항목은 건너뛴다.
@@ -152,7 +243,7 @@ class CatchBoxStore {
     }
   }
 
-  /// 쓰기(put·update·remove)를 하나씩 차례로 한다. [update] 의 읽고 바꿔
+  /// 쓰기(add·put·update·remove)를 하나씩 차례로 한다. [update] 의 읽고 바꿔
   /// 쓰기 사이에 다른 쓰기가 끼지 않고, 같은 임시 파일을 동시에 쓰지 않는다.
   Future<void> _tail = Future<void>.value();
 
@@ -168,4 +259,12 @@ class CatchBoxStore {
     await tmp.writeAsString(jsonEncode(item.toJson()), flush: true);
     await tmp.rename('${box.path}/${item.id}.json');
   }
+}
+
+/// 저장 공간이 꽉 차서 난 오류인가 (안드로이드·아이폰 모두 오류 번호 28).
+bool isDiskFull(Object error) {
+  if (error is! FileSystemException) return false;
+  final os = error.osError;
+  if (os != null && os.errorCode == 28) return true;
+  return '${error.message} ${os?.message ?? ''}'.contains('No space left');
 }

@@ -263,14 +263,16 @@ void main() {
     expect(api.requests.length, 2);
   });
 
-  test('backoffFor: 30초, 1분, 2분, 5분, 10분에서 멈춘다', () {
+  // 2026-12-16: 인터넷이 돌아오면 늦어도 1분 안에 다시 보낸다(리그가 닫히기
+  // 전에 올라가게).
+  test('backoffFor: 30초 다음부터는 1분에서 멈춘다', () {
     expect([for (var a = 1; a <= 6; a++) backoffFor(a)], const [
       Duration(seconds: 30),
       Duration(minutes: 1),
-      Duration(minutes: 2),
-      Duration(minutes: 5),
-      Duration(minutes: 10),
-      Duration(minutes: 10),
+      Duration(minutes: 1),
+      Duration(minutes: 1),
+      Duration(minutes: 1),
+      Duration(minutes: 1),
     ]);
   });
 

@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_compress/video_compress.dart';
+import '../../../../core/services/catch_camera_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
@@ -216,8 +217,9 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
   Future<void> _pickPhotoFromCamera() async {
     setState(() => _loadingMedia = true);
     try {
-      final image = await _picker.pickImage(
-        source: ImageSource.camera,
+      // 카메라 사이 앱이 꺼져도 다음에 켤 때 사진첩에 저장되게 표시를 남긴다.
+      final image = await CatchCamera.openFeedCamera(
+        () => _picker.pickImage(source: ImageSource.camera),
       );
       if (image == null) return;
       await widget.onMediaPicked([_PickedItem(type: 'image', file: image)]);
@@ -233,9 +235,12 @@ class _MediaPickerStepState extends State<_MediaPickerStep> {
   Future<void> _pickVideoFromCamera() async {
     setState(() => _loadingMedia = true);
     try {
-      final video = await _picker.pickVideo(
-        source: ImageSource.camera,
-        maxDuration: const Duration(minutes: 3),
+      // 카메라 사이 앱이 꺼져도 다음에 켤 때 사진첩에 저장되게 표시를 남긴다.
+      final video = await CatchCamera.openFeedCamera(
+        () => _picker.pickVideo(
+          source: ImageSource.camera,
+          maxDuration: const Duration(minutes: 3),
+        ),
       );
       if (video == null) return;
       widget.onProcessing(true);

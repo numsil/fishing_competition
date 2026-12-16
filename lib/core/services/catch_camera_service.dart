@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -20,6 +21,10 @@ import 'capture_clock.dart';
 /// 남은 기록이 갤러리 사진과 짝지어지지 않도록 앱 시작 시 [recover] 가
 /// 다른 어떤 피커보다 먼저, 기록 유무와 상관없이 유실 데이터를 꺼내
 /// 비운다. 기록은 [maxAge] 가 지나면 무효다.
+///
+/// 글쓰기 카메라(2026-12-16): 열기 직전에 따로 표시를 남겨, 그 사이 앱이
+/// 꺼져 되찾은 사진·동영상은 사진첩에 저장한다. 보관함에는 넣지 않는다 —
+/// 그래서 갤러리 사진이 조과로 둔갑할 길은 여전히 없다.
 enum CatchKind { league, personal }
 
 @immutable
@@ -48,9 +53,31 @@ class PendingCapture {
   }
 }
 
+/// 앱이 꺼져 되찾은 사진·동영상 (안드로이드 image_picker 유실 데이터).
+@immutable
+class LostMedia {
+  const LostMedia({required this.file, required this.isVideo});
+  final File file;
+  final bool isVideo;
+}
+
+/// 앱이 꺼졌다 켜질 때 되찾은 것. 조과 카메라 사진([RecoveredCapture])은
+/// 보관함으로, 글쓰기 카메라 사진·동영상([RecoveredFeedMedia])은 사진첩으로.
+sealed class LostRecovery {
+  const LostRecovery();
+}
+
+/// 글쓰기 카메라에서 찍던 사진·동영상. 사진첩에 저장한다.
+@immutable
+class RecoveredFeedMedia extends LostRecovery {
+  const RecoveredFeedMedia({required this.file, required this.isVideo});
+  final File file;
+  final bool isVideo;
+}
+
 /// 복구된 사진과 그 촬영 목적.
 @immutable
-class RecoveredCapture {
+class RecoveredCapture extends LostRecovery {
   const RecoveredCapture({
     required this.capture,
     required this.file,
@@ -113,6 +140,64 @@ class PendingCaptureStore {
   }
 }
 
+/// 글쓰기 카메라를 연 시각을 앱 내부 파일 하나에 적어 둔다.
+class FeedCameraMarker {
+  FeedCameraMarker({Future<Directory> Function()? directory})
+      : _directory = directory ?? getApplicationSupportDirectory;
+
+  final Future<Directory> Function() _directory;
+
+  Future<File> _file() async =>
+      File('${(await _directory()).path}/pending_feed_camera.json');
+
+  Future<void> write(DateTime at) async {
+    try {
+      await (await _file())
+          .writeAsString(jsonEncode({'at': at.toUtc().toIso8601String()}));
+    } catch (e) {
+      // 표시 실패는 촬영을 막지 않는다. 되찾지만 못 할 뿐이다.
+      debugPrint('[CatchCamera] 글쓰기 카메라 표시 저장 실패: $e');
+    }
+  }
+
+  Future<DateTime?> read() async {
+    try {
+      final f = await _file();
+      if (!await f.exists()) return null;
+      final json = jsonDecode(await f.readAsString());
+      if (json is! Map<String, dynamic>) return null;
+      return DateTime.tryParse(json['at'] as String? ?? '');
+    } catch (e) {
+      debugPrint('[CatchCamera] 글쓰기 카메라 표시 읽기 실패: $e');
+      return null;
+    }
+  }
+
+  Future<void> clear() async {
+    try {
+      final f = await _file();
+      if (await f.exists()) await f.delete();
+    } catch (e) {
+      debugPrint('[CatchCamera] 글쓰기 카메라 표시 삭제 실패: $e');
+    }
+  }
+}
+
+/// 되찾은 것이 글쓰기 카메라에서 찍던 것인지 가린다. 표시가 없거나
+/// [maxAge] 보다 오래됐거나 미래 시각이면 null — 사진첩에서 고른 것일 수
+/// 있다(그건 이미 사진첩에 있다).
+RecoveredFeedMedia? matchLostFeedMedia({
+  required DateTime? openedAt,
+  required LostMedia? lost,
+  required DateTime now,
+  Duration maxAge = CatchCamera.maxAge,
+}) {
+  if (openedAt == null || lost == null) return null;
+  final age = now.difference(openedAt);
+  if (age.isNegative || age > maxAge) return null;
+  return RecoveredFeedMedia(file: lost.file, isVideo: lost.isVideo);
+}
+
 /// 유실 사진과 촬영 기록을 짝짓는다. 둘 중 하나라도 없거나 기록이
 /// [maxAge] 보다 오래됐으면 null.
 RecoveredCapture? matchLostCapture({
@@ -136,7 +221,25 @@ class CatchCamera {
   /// 촬영 기록 저장소. 테스트에서 바꿀 수 있다(파일 입출력 없이).
   @visibleForTesting
   static PendingCaptureStore store = PendingCaptureStore();
+
+  /// 글쓰기 카메라 표시. 테스트에서 바꿀 수 있다.
+  @visibleForTesting
+  static FeedCameraMarker feedMarker = FeedCameraMarker();
+
+  /// 유실 데이터 읽기(안드로이드만). 테스트에서 바꿀 수 있다.
+  @visibleForTesting
+  static Future<LostMedia?> Function() lostMediaReader = _readLostMedia;
+
+  /// 사진첩에 넣기. 테스트에서 바꿀 수 있다.
+  @visibleForTesting
+  static Future<void> Function(RecoveredFeedMedia media) galleryWriter =
+      _writeToGallery;
+
   static bool _recovered = false;
+
+  /// 테스트용: 앱을 다시 켠 것처럼 [recover] 가 다시 돌게 한다.
+  @visibleForTesting
+  static void debugReset() => _recovered = false;
 
   /// 촬영 도장에 쓰는 스톱워치. 테스트에서 바꿀 수 있다.
   static MonotonicClock clock = const PlatformMonotonicClock();
@@ -185,30 +288,80 @@ class CatchCamera {
     }
   }
 
+  /// 글쓰기 카메라(사진·동영상)를 연다. 열기 직전에 표시를 남기고, 돌아오면
+  /// 지운다 — 그 사이 앱이 꺼지면 다음에 켤 때 [recover] 가 찍던 것을
+  /// 사진첩에 저장한다 (안드로이드).
+  static Future<T> openFeedCamera<T>(Future<T> Function() open) async {
+    await feedMarker.write(DateTime.now());
+    try {
+      return await open();
+    } finally {
+      await feedMarker.clear();
+    }
+  }
+
+  /// 되찾은 글쓰기 사진·동영상을 사진첩에 넣는다. 권한이 없으면 던진다.
+  static Future<void> saveToGallery(RecoveredFeedMedia media) =>
+      galleryWriter(media);
+
   /// 앱 시작 후 한 번만 호출한다. 다른 어떤 이미지 피커보다 먼저.
   ///
-  /// 기록 유무와 상관없이 유실 데이터를 꺼내 비우고 기록도 지운다.
-  static Future<RecoveredCapture?> recover() async {
+  /// 기록 유무와 상관없이 유실 데이터를 꺼내 비우고 기록·표시도 지운다.
+  /// 조과 촬영 기록과 짝지어진 사진 → [RecoveredCapture](보관함),
+  /// 글쓰기 카메라 표시가 있으면 → [RecoveredFeedMedia](사진첩),
+  /// 둘 다 아니면 null(사진첩에서 고른 것 — 이미 사진첩에 있다).
+  static Future<LostRecovery?> recover() async {
     if (_recovered) return null;
     _recovered = true;
 
-    File? lostFile;
-    if (!kIsWeb && Platform.isAndroid) {
-      try {
-        lostFile = await _takeLostFile(ImagePicker());
-      } catch (e) {
-        debugPrint('[CatchCamera] 유실 사진 복구 실패: $e');
-      }
+    LostMedia? lost;
+    try {
+      lost = await lostMediaReader();
+    } catch (e) {
+      debugPrint('[CatchCamera] 유실 사진 복구 실패: $e');
     }
     final capture = await store.read();
     await store.clear();
-    return matchLostCapture(
+    final feedOpenedAt = await feedMarker.read();
+    await feedMarker.clear();
+    final now = DateTime.now();
+    final caught = matchLostCapture(
       capture: capture,
-      lostFile: lostFile,
-      now: DateTime.now(),
+      // 조과는 사진만. 동영상은 조과로 쓰지 않는다.
+      lostFile: lost != null && !lost.isVideo ? lost.file : null,
+      now: now,
       // 복구한 순간을 촬영 순간으로 친다.
       stamp: await CaptureStamp.take(clock),
     );
+    return caught ??
+        matchLostFeedMedia(openedAt: feedOpenedAt, lost: lost, now: now);
+  }
+
+  static Future<LostMedia?> _readLostMedia() async {
+    if (kIsWeb || !Platform.isAndroid) return null;
+    final lost = await ImagePicker().retrieveLostData();
+    if (lost.isEmpty) return null;
+    if (lost.exception != null) {
+      debugPrint('[CatchCamera] 유실 데이터 오류: ${lost.exception}');
+    }
+    final file = lost.file;
+    if (file == null) return null;
+    return LostMedia(
+      file: File(file.path),
+      isVideo: lost.type == RetrieveType.video,
+    );
+  }
+
+  static Future<void> _writeToGallery(RecoveredFeedMedia media) async {
+    if (!await Gal.hasAccess(toAlbum: false) &&
+        !await Gal.requestAccess(toAlbum: false)) {
+      throw StateError('사진첩 권한이 없어요');
+    }
+    if (media.isVideo) {
+      await Gal.putVideo(media.file.path);
+    } else {
+      await Gal.putImage(media.file.path);
+    }
   }
 
   static Future<File?> _takeLostFile(ImagePicker picker) async {
