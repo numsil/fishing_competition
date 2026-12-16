@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/utils/address_utils.dart';
 import '../../../../core/widgets/user_avatar.dart';
+import '../../data/catch_sort.dart';
 import '../../data/league_repository.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
@@ -47,7 +48,7 @@ class LeagueParticipantArgs {
 }
 
 // ── 참가자 상세 화면 ─────────────────────────────────────────
-class LeagueParticipantDetailScreen extends ConsumerWidget {
+class LeagueParticipantDetailScreen extends ConsumerStatefulWidget {
   const LeagueParticipantDetailScreen({
     super.key,
     required this.leagueId,
@@ -103,13 +104,32 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
       entry.bestLength != null && (catchLimit > 1 || rule == '마릿수');
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final postsAsync = ref.watch(leagueUserPostsProvider(leagueId, userId));
+  ConsumerState<LeagueParticipantDetailScreen> createState() =>
+      _LeagueParticipantDetailScreenState();
+}
+
+class _LeagueParticipantDetailScreenState
+    extends ConsumerState<LeagueParticipantDetailScreen> {
+  /// 화면을 열면 늘 잡은 순서부터. 보고 있던 정렬을 다음 참가자에게까지
+  /// 끌고 가면, 누구 것을 보는지와 무엇으로 줄 세웠는지가 한꺼번에 바뀐다.
+  CatchSortOrder _order = CatchSortOrder.caught;
+
+  @override
+  Widget build(BuildContext context) {
+    final postsAsync = ref.watch(leagueUserPostsProvider(widget.leagueId, widget.userId));
     final currentUserId = ref.watch(currentUserProvider)?.id;
-    final isMyPost = currentUserId != null && currentUserId == userId;
+    final isMyPost = currentUserId != null && currentUserId == widget.userId;
+
+    // 고른 순서로 줄 세운 목록. 서버에 다시 묻지 않고 받아 온 것 안에서만
+    // 바꾼다 — 버튼을 누를 때마다 쿼리가 나가면 같은 데이터를 두 번 받는다.
+    final sorted = sortCatches(
+      postsAsync.valueOrNull ?? const [],
+      _order,
+      sizeKeyRule(widget.rule),
+    );
 
     return Scaffold(
-      appBar: AppAppBar(title: '${entry.username}의 조과'),
+      appBar: AppAppBar(title: '${widget.entry.username}의 조과'),
       body: postsAsync.when(
         data: (posts) => CustomScrollView(
           slivers: [
@@ -123,8 +143,8 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                       clipBehavior: Clip.none,
                       children: [
                         UserAvatar(
-                          username: entry.username,
-                          avatarUrl: entry.avatarUrl,
+                          username: widget.entry.username,
+                          avatarUrl: widget.entry.avatarUrl,
                           radius: 36,
                           isDark: context.isDark,
                         ),
@@ -135,7 +155,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                             width: 26,
                             height: 26,
                             decoration: BoxDecoration(
-                              color: _rankColor(context.isDark),
+                              color: widget._rankColor(context.isDark),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: context.isDark ? AppColors.bg : Colors.white,
@@ -144,7 +164,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                             ),
                             child: Center(
                               child: Text(
-                                '$rank',
+                                '${widget.rank}',
                                 style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
                               ),
                             ),
@@ -157,10 +177,10 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          entry.username,
+                          widget.entry.username,
                           style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
                         ),
-                        if (entry.isLunker) ...[
+                        if (widget.entry.isLunker) ...[
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -184,24 +204,24 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                     // 하나를 크게, 나머지는 작게 비대칭으로 둔다
                     // (stat_block.dart 주석, DESIGN_SYSTEM 7.7).
                     StatBlock(
-                      value: _mainValue,
-                      label: _mainLabel,
+                      value: widget._mainValue,
+                      label: widget._mainLabel,
                       emphasis: StatEmphasis.primary,
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     Row(
                       children: [
                         StatBlock(
-                          value: '${entry.totalCount}마리',
+                          value: '${widget.entry.totalCount}마리',
                           label: '마릿수',
                         ),
-                        if (_showBestCard) ...[
+                        if (widget._showBestCard) ...[
                           const SizedBox(width: AppSpacing.huge),
                           StatBlock(
-                            value: rule == '무게'
-                                ? '${entry.bestLength!.toStringAsFixed(0)}g'
-                                : '${entry.bestLength!.toStringAsFixed(1)}cm',
-                            label: rule == '무게' ? '최대 무게' : '최대어',
+                            value: widget.rule == '무게'
+                                ? '${widget.entry.bestLength!.toStringAsFixed(0)}g'
+                                : '${widget.entry.bestLength!.toStringAsFixed(1)}cm',
+                            label: widget.rule == '무게' ? '최대 무게' : '최대어',
                           ),
                         ],
                       ],
@@ -223,6 +243,17 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                     '등록 조과 (${posts.length}건)',
                     style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                   ),
+                  const Spacer(),
+                  // 조과가 하나면 줄 세울 게 없다.
+                  if (posts.length > 1)
+                    _SortToggle(
+                      order: _order,
+                      sizeKey: sizeKeyRule(widget.rule),
+                      onTap: () => setState(() => _order =
+                          _order == CatchSortOrder.caught
+                              ? CatchSortOrder.size
+                              : CatchSortOrder.caught),
+                    ),
                 ]),
               ),
             ),
@@ -243,7 +274,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      final post = posts[index];
+                      final post = sorted[index];
 
                       void showActions() {
                         final isDark = context.isDark;
@@ -269,8 +300,8 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                     isDark: isDark,
                                     accent: accent,
                                     onSaved: () {
-                                      ref.invalidate(leagueUserPostsProvider(leagueId, userId));
-                                      ref.invalidate(leagueRankingProvider(leagueId));
+                                      ref.invalidate(leagueUserPostsProvider(widget.leagueId, widget.userId));
+                                      ref.invalidate(leagueRankingProvider(widget.leagueId));
                                       ref.invalidate(feedPostsProvider);
                                     },
                                   ),
@@ -298,13 +329,13 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                 Navigator.pop(context);
                                 try {
                                   final league = await ref.read(
-                                      leagueDetailProvider(leagueId).future);
+                                      leagueDetailProvider(widget.leagueId).future);
                                   await downloadImageToGallery(
                                     post.imageUrl,
                                     watermark: watermarkSpecFor(
                                       length: post.length,
                                       weight: post.weight,
-                                      weightRule: rule == '무게',
+                                      weightRule: widget.rule == '무게',
                                       verified: leagueCatchVerifiedMark(
                                         reviewStatus: post.reviewStatus,
                                         leagueStatus: league.status,
@@ -334,8 +365,8 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                   onConfirmed: () async {
                                     try {
                                       await ref.read(feedRepositoryProvider).deletePost(post.id);
-                                      ref.invalidate(leagueUserPostsProvider(leagueId, userId));
-                                      ref.invalidate(leagueRankingProvider(leagueId));
+                                      ref.invalidate(leagueUserPostsProvider(widget.leagueId, widget.userId));
+                                      ref.invalidate(leagueRankingProvider(widget.leagueId));
                                       ref.invalidate(feedPostsProvider);
                                       ref.invalidate(mySeasonStatsProvider);
                                       invalidateScoreCaches(ref);
@@ -366,6 +397,72 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _loadError(context, e, '조과'),
+      ),
+    );
+  }
+}
+
+// ── 정렬 토글 ─────────────────────────────────────────────
+//
+// 이 화면에서만 쓰므로 공용 위젯으로 올리지 않는다. 다른 목록에도
+// 필요해지면 그때 `core/widgets` 로 옮긴다.
+class _SortToggle extends StatelessWidget {
+  const _SortToggle({
+    required this.order,
+    required this.sizeKey,
+    required this.onTap,
+  });
+
+  final CatchSortOrder order;
+  final CatchSizeKey sizeKey;
+  final VoidCallback onTap;
+
+  /// 지금 무엇으로 줄 세웠는지. 누르면 어떻게 되는지가 아니라 **지금
+  /// 보이는 순서**를 적는다 — 버튼 글자가 화면과 어긋나면 안 된다.
+  String get _label {
+    if (order == CatchSortOrder.caught) return '잡은 순서';
+    return sizeKey == CatchSizeKey.weight ? '무거운 순서' : '큰 순서';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    final on = order == CatchSortOrder.size;
+    final fg = on
+        ? context.accentColor
+        : (isDark ? AppColors.textSecondary : AppColors.lightTextSub);
+
+    return AppTappable(
+      onTap: onTap,
+      minHitSize: 0,
+      radius: AppRadius.brPill,
+      child: Semantics(
+        button: true,
+        label: '정렬: $_label. 눌러서 바꾸기',
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surface2 : AppColors.lightSurface,
+            borderRadius: AppRadius.brPill,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.arrowUpDown, size: AppIconSize.xs, color: fg),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  _label,
+                  style: AppTextStyles.bodySm.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
