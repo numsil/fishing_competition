@@ -4,6 +4,8 @@
 // 누를 때마다 쿼리가 나가면 같은 데이터를 두 번 받는다. 목록은
 // `getUserLeaguePosts` 가 한 사람 것만, 최신순으로 주고 온다.
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../feed/data/post_model.dart';
 
 /// 목록을 어떤 순서로 보여줄지.
@@ -17,6 +19,14 @@ enum CatchSortOrder {
 
 /// 크기를 무엇으로 재는가.
 enum CatchSizeKey { length, weight }
+
+/// 지금 고른 정렬. 앱이 켜져 있는 동안 유지된다.
+///
+/// 화면 안에 들고 있으면 참가자를 옮겨 다닐 때마다 잡은 순서로 되돌아가,
+/// 큰 순서로 보려면 사람마다 다시 눌러야 한다. 앱을 완전히 끄면 초기화된다
+/// (마켓 목록·격자 전환과 같은 방식).
+final catchSortOrderProvider =
+    StateProvider<CatchSortOrder>((ref) => CatchSortOrder.caught);
 
 /// 이 리그에서 '크기' 가 길이인지 무게인지.
 ///

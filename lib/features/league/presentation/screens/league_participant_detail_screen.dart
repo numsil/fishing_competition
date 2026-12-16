@@ -48,7 +48,7 @@ class LeagueParticipantArgs {
 }
 
 // ── 참가자 상세 화면 ─────────────────────────────────────────
-class LeagueParticipantDetailScreen extends ConsumerStatefulWidget {
+class LeagueParticipantDetailScreen extends ConsumerWidget {
   const LeagueParticipantDetailScreen({
     super.key,
     required this.leagueId,
@@ -104,32 +104,24 @@ class LeagueParticipantDetailScreen extends ConsumerStatefulWidget {
       entry.bestLength != null && (catchLimit > 1 || rule == '마릿수');
 
   @override
-  ConsumerState<LeagueParticipantDetailScreen> createState() =>
-      _LeagueParticipantDetailScreenState();
-}
-
-class _LeagueParticipantDetailScreenState
-    extends ConsumerState<LeagueParticipantDetailScreen> {
-  /// 화면을 열면 늘 잡은 순서부터. 보고 있던 정렬을 다음 참가자에게까지
-  /// 끌고 가면, 누구 것을 보는지와 무엇으로 줄 세웠는지가 한꺼번에 바뀐다.
-  CatchSortOrder _order = CatchSortOrder.caught;
-
-  @override
-  Widget build(BuildContext context) {
-    final postsAsync = ref.watch(leagueUserPostsProvider(widget.leagueId, widget.userId));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final postsAsync = ref.watch(leagueUserPostsProvider(leagueId, userId));
     final currentUserId = ref.watch(currentUserProvider)?.id;
-    final isMyPost = currentUserId != null && currentUserId == widget.userId;
+    final isMyPost = currentUserId != null && currentUserId == userId;
 
     // 고른 순서로 줄 세운 목록. 서버에 다시 묻지 않고 받아 온 것 안에서만
-    // 바꾼다 — 버튼을 누를 때마다 쿼리가 나가면 같은 데이터를 두 번 받는다.
+    // 바꾼다 — 버튼을 눌러도 쿼리가 나가지 않는다. 건수·빈 목록 여부는
+    // 순서와 무관하므로 아래에서는 원래 목록을 그대로 쓴다.
+    final order = ref.watch(catchSortOrderProvider);
+    final sizeKey = sizeKeyRule(rule);
     final sorted = sortCatches(
       postsAsync.valueOrNull ?? const [],
-      _order,
-      sizeKeyRule(widget.rule),
+      order,
+      sizeKey,
     );
 
     return Scaffold(
-      appBar: AppAppBar(title: '${widget.entry.username}의 조과'),
+      appBar: AppAppBar(title: '${entry.username}의 조과'),
       body: postsAsync.when(
         data: (posts) => CustomScrollView(
           slivers: [
@@ -143,8 +135,8 @@ class _LeagueParticipantDetailScreenState
                       clipBehavior: Clip.none,
                       children: [
                         UserAvatar(
-                          username: widget.entry.username,
-                          avatarUrl: widget.entry.avatarUrl,
+                          username: entry.username,
+                          avatarUrl: entry.avatarUrl,
                           radius: 36,
                           isDark: context.isDark,
                         ),
@@ -155,7 +147,7 @@ class _LeagueParticipantDetailScreenState
                             width: 26,
                             height: 26,
                             decoration: BoxDecoration(
-                              color: widget._rankColor(context.isDark),
+                              color: _rankColor(context.isDark),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: context.isDark ? AppColors.bg : Colors.white,
@@ -164,7 +156,7 @@ class _LeagueParticipantDetailScreenState
                             ),
                             child: Center(
                               child: Text(
-                                '${widget.rank}',
+                                '$rank',
                                 style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
                               ),
                             ),
@@ -177,10 +169,10 @@ class _LeagueParticipantDetailScreenState
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          widget.entry.username,
+                          entry.username,
                           style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
                         ),
-                        if (widget.entry.isLunker) ...[
+                        if (entry.isLunker) ...[
                           const SizedBox(width: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -204,24 +196,24 @@ class _LeagueParticipantDetailScreenState
                     // 하나를 크게, 나머지는 작게 비대칭으로 둔다
                     // (stat_block.dart 주석, DESIGN_SYSTEM 7.7).
                     StatBlock(
-                      value: widget._mainValue,
-                      label: widget._mainLabel,
+                      value: _mainValue,
+                      label: _mainLabel,
                       emphasis: StatEmphasis.primary,
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     Row(
                       children: [
                         StatBlock(
-                          value: '${widget.entry.totalCount}마리',
+                          value: '${entry.totalCount}마리',
                           label: '마릿수',
                         ),
-                        if (widget._showBestCard) ...[
+                        if (_showBestCard) ...[
                           const SizedBox(width: AppSpacing.huge),
                           StatBlock(
-                            value: widget.rule == '무게'
-                                ? '${widget.entry.bestLength!.toStringAsFixed(0)}g'
-                                : '${widget.entry.bestLength!.toStringAsFixed(1)}cm',
-                            label: widget.rule == '무게' ? '최대 무게' : '최대어',
+                            value: rule == '무게'
+                                ? '${entry.bestLength!.toStringAsFixed(0)}g'
+                                : '${entry.bestLength!.toStringAsFixed(1)}cm',
+                            label: rule == '무게' ? '최대 무게' : '최대어',
                           ),
                         ],
                       ],
@@ -247,12 +239,13 @@ class _LeagueParticipantDetailScreenState
                   // 조과가 하나면 줄 세울 게 없다.
                   if (posts.length > 1)
                     _SortToggle(
-                      order: _order,
-                      sizeKey: sizeKeyRule(widget.rule),
-                      onTap: () => setState(() => _order =
-                          _order == CatchSortOrder.caught
-                              ? CatchSortOrder.size
-                              : CatchSortOrder.caught),
+                      order: order,
+                      sizeKey: sizeKey,
+                      onTap: () => ref
+                          .read(catchSortOrderProvider.notifier)
+                          .state = order == CatchSortOrder.caught
+                          ? CatchSortOrder.size
+                          : CatchSortOrder.caught,
                     ),
                 ]),
               ),
@@ -300,8 +293,8 @@ class _LeagueParticipantDetailScreenState
                                     isDark: isDark,
                                     accent: accent,
                                     onSaved: () {
-                                      ref.invalidate(leagueUserPostsProvider(widget.leagueId, widget.userId));
-                                      ref.invalidate(leagueRankingProvider(widget.leagueId));
+                                      ref.invalidate(leagueUserPostsProvider(leagueId, userId));
+                                      ref.invalidate(leagueRankingProvider(leagueId));
                                       ref.invalidate(feedPostsProvider);
                                     },
                                   ),
@@ -329,13 +322,13 @@ class _LeagueParticipantDetailScreenState
                                 Navigator.pop(context);
                                 try {
                                   final league = await ref.read(
-                                      leagueDetailProvider(widget.leagueId).future);
+                                      leagueDetailProvider(leagueId).future);
                                   await downloadImageToGallery(
                                     post.imageUrl,
                                     watermark: watermarkSpecFor(
                                       length: post.length,
                                       weight: post.weight,
-                                      weightRule: widget.rule == '무게',
+                                      weightRule: rule == '무게',
                                       verified: leagueCatchVerifiedMark(
                                         reviewStatus: post.reviewStatus,
                                         leagueStatus: league.status,
@@ -365,8 +358,8 @@ class _LeagueParticipantDetailScreenState
                                   onConfirmed: () async {
                                     try {
                                       await ref.read(feedRepositoryProvider).deletePost(post.id);
-                                      ref.invalidate(leagueUserPostsProvider(widget.leagueId, widget.userId));
-                                      ref.invalidate(leagueRankingProvider(widget.leagueId));
+                                      ref.invalidate(leagueUserPostsProvider(leagueId, userId));
+                                      ref.invalidate(leagueRankingProvider(leagueId));
                                       ref.invalidate(feedPostsProvider);
                                       ref.invalidate(mySeasonStatsProvider);
                                       invalidateScoreCaches(ref);

@@ -66,16 +66,33 @@ Future<void> _pump(
     ],
     child: MaterialApp(
       theme: AppTheme.darkTheme,
-      home: LeagueParticipantDetailScreen(
-        leagueId: _leagueId,
-        userId: _userId,
-        entry: _entry,
-        rule: rule,
-        catchLimit: 1,
-        rank: 1,
+      // 순위 탭에서 눌러 들어가는 구조를 그대로 흉내 낸다 — '나갔다 들어오기'
+      // 를 보려면 뒤로가기가 있는 진짜 화면 더미가 필요하다.
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => LeagueParticipantDetailScreen(
+                    leagueId: _leagueId,
+                    userId: _userId,
+                    entry: _entry,
+                    rule: rule,
+                    catchLimit: 1,
+                    rank: 1,
+                  ),
+                ),
+              ),
+              child: const Text('조과 보기'),
+            ),
+          ),
+        ),
       ),
     ),
   ));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('조과 보기'));
   await tester.pumpAndSettle();
 }
 
@@ -149,6 +166,30 @@ void main() {
 
       expect(find.text('무거운 순서'), findsOneWidget);
       expect(_cardOrder(tester, ['가벼움', '무거움']), ['무거움', '가벼움']);
+    });
+
+    testWidgets('화면을 나갔다 들어와도 고른 순서를 기억한다', (tester) async {
+      // 한 번 큰 순서로 보기 시작하면 계속 그렇게 보고 싶다. 참가자를
+      // 옮겨 다닐 때마다 잡은 순서로 되돌아가면 매번 다시 눌러야 한다.
+      await _pump(tester, posts: [
+        _post(id: 'a', caption: '작은놈', length: 32, hoursAgo: 0),
+        _post(id: 'b', caption: '큰놈', length: 58, hoursAgo: 2),
+      ]);
+
+      await tester.tap(find.text('잡은 순서'));
+      await tester.pumpAndSettle();
+      expect(find.text('큰 순서'), findsOneWidget);
+
+      // 뒤로 나갔다가 다시 들어온다. 앱바의 뒤로가기는 공용 위젯이라
+      // 툴팁이 없어, 네비게이터를 직접 되돌린다.
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('조과 보기'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('큰 순서'), findsOneWidget,
+          reason: '다시 들어와도 큰 순서여야 한다');
+      expect(_cardOrder(tester, ['작은놈', '큰놈']), ['큰놈', '작은놈']);
     });
 
     testWidgets('조과가 하나면 버튼이 없다', (tester) async {
