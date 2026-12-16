@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -190,5 +191,137 @@ void main() {
     final a = await addOne('u1', w);
     await store.remove(a);
     expect(await store.removeIf(a, (_) => true), isNull);
+  });
+
+  // 2026-12-16: 넣는 찰나에 앱이 꺼지거나 저장 공간이 빠듯해도 사진이
+  // 목록에서 사라지지 않게.
+  group('넣기 순서', () {
+    test('add: 정보를 임시 이름으로 먼저 적고, 사진을 옮긴 뒤 제 이름을 붙인다',
+        () async {
+      final seen = <String>[];
+      final s = CatchBoxStore(
+        baseDir: () async => base,
+        renamePhoto: (photo, to) async {
+          final dir = to.substring(0, to.lastIndexOf('/'));
+          final id = to.split('/').last.replaceAll('.jpg', '');
+          seen.add('임시=${File('$dir/$id.json.tmp').existsSync()} '
+              '정보=${File('$dir/$id.json').existsSync()}');
+          return photo.rename(to);
+        },
+      );
+
+      final item = await s.add(
+        userId: 'u1',
+        target: const CaptureTarget.personal(),
+        photo: await photo('cam.jpg'),
+        stamp: const CaptureStamp(monoMs: 1, wallMs: w),
+      );
+
+      expect(seen, ['임시=true 정보=false']);
+      final box = '${base.path}/catch_box';
+      expect(File('$box/${item.id}.json').existsSync(), isTrue);
+      expect(File('$box/${item.id}.json.tmp').existsSync(), isFalse);
+      expect((await s.list('u1')).single, item);
+    });
+
+    test('add: 옮기기가 안 되면 복사해서 넣고 원본은 지운다', () async {
+      final s = CatchBoxStore(
+        baseDir: () async => base,
+        renamePhoto: (photo, to) async => throw FileSystemException(
+            '다른 저장소', to, const OSError('Cross-device link', 18)),
+      );
+      final original = await photo('cam.jpg');
+
+      final item = await s.add(
+        userId: 'u1',
+        target: const CaptureTarget.personal(),
+        photo: original,
+        stamp: const CaptureStamp(monoMs: 1, wallMs: w),
+      );
+
+      final box = Directory('${base.path}/catch_box');
+      expect(File('${box.path}/${item.photoFile}').readAsBytesSync(),
+          [0xFF, 0xD8, 1, 2, 3]);
+      expect(original.existsSync(), isFalse);
+      expect(box.listSync().where((e) => e.path.endsWith('.part')), isEmpty);
+      expect((await s.list('u1')).single, item);
+    });
+
+    test('add: 사진을 못 넣으면 실패를 알리고 임시 정보도 남기지 않는다', () async {
+      final missing = File('${base.path}/camera/none.jpg');
+
+      await expectLater(
+        store.add(
+          userId: 'u1',
+          target: const CaptureTarget.personal(),
+          photo: missing,
+          stamp: const CaptureStamp(monoMs: 1, wallMs: w),
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+
+      expect(Directory('${base.path}/catch_box').listSync(), isEmpty);
+      expect(await store.list('u1'), isEmpty);
+    });
+  });
+
+  group('앱을 켤 때 남은 것 정리', () {
+    String boxPath() => '${base.path}/catch_box';
+
+    test('사진과 임시 정보만 남은 항목은 마저 끝내 목록에 다시 보인다', () async {
+      final item = await addOne('u1', w);
+      final box = boxPath();
+      File('$box/${item.id}.json').renameSync('$box/${item.id}.json.tmp');
+
+      final reopened = CatchBoxStore(baseDir: () async => base);
+      expect((await reopened.list('u1')).single, item);
+      expect(File('$box/${item.id}.json').existsSync(), isTrue);
+      expect(File('$box/${item.id}.json.tmp').existsSync(), isFalse);
+    });
+
+    test('사진을 옮기기 전에 꺼져 남은 임시 정보는 지운다', () async {
+      final item = await addOne('u1', w);
+      final box = boxPath();
+      File('$box/${item.id}.json').renameSync('$box/${item.id}.json.tmp');
+      File('$box/${item.photoFile}').deleteSync();
+
+      final reopened = CatchBoxStore(baseDir: () async => base);
+      expect(await reopened.list('u1'), isEmpty);
+      expect(Directory(box).listSync(), isEmpty);
+    });
+
+    test('고쳐 쓰다 남은 임시 정보는 지우고 원래 내용을 둔다', () async {
+      final item = await addOne('u1', w);
+      final box = boxPath();
+      File('$box/${item.id}.json.tmp').writeAsStringSync(
+          jsonEncode(item.copyWith(length: 99).toJson()));
+
+      final reopened = CatchBoxStore(baseDir: () async => base);
+      expect((await reopened.list('u1')).single.length, isNull);
+      expect(File('$box/${item.id}.json.tmp').existsSync(), isFalse);
+    });
+
+    test('다 못 만든 복사본(.part)은 지운다', () async {
+      final item = await addOne('u1', w);
+      final box = boxPath();
+      File('$box/half.jpg.part').writeAsBytesSync([1, 2]);
+
+      final reopened = CatchBoxStore(baseDir: () async => base);
+      expect((await reopened.list('u1')).single, item);
+      expect(File('$box/half.jpg.part').existsSync(), isFalse);
+    });
+  });
+
+  test('isDiskFull: 저장 공간 부족(오류 번호 28)만 가려낸다', () {
+    expect(
+        isDiskFull(const FileSystemException(
+            'x', 'p', OSError('No space left on device', 28))),
+        isTrue);
+    expect(
+        isDiskFull(const FileSystemException(
+            'x', 'p', OSError('Permission denied', 13))),
+        isFalse);
+    expect(isDiskFull(const FileSystemException('x')), isFalse);
+    expect(isDiskFull(Exception('No space left on device')), isFalse);
   });
 }

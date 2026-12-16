@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -201,6 +202,29 @@ Future<void> attachCaptureLocation(
   }
 }
 
+/// 보관함에 넣지 못했을 때 보여 줄 말. 저장 공간이 꽉 찼으면 이유와 할 일을
+/// 말한다(2026-12-16).
+String catchBoxAddErrorText(Object error) => isDiskFull(error)
+    ? '저장 공간이 부족해서 사진을 넣지 못했어요. 폰 저장 공간을 비워 주세요.'
+    : '사진을 보관함에 넣지 못했어요.';
+
+/// 보관함에 넣은 사진의 가로세로 비율을 재서 적는다. 못 재면 그대로 둔다.
+Future<CatchBoxItem> attachAspectRatio(
+  CatchBoxStore store,
+  CatchBoxItem item, {
+  Future<double> Function(File photo) measure = getAspectRatioForUpload,
+}) async {
+  try {
+    final ratio = await measure(await store.photoOf(item));
+    return await store.update(
+            item, (cur) => cur.copyWith(aspectRatio: ratio)) ??
+        item;
+  } catch (e) {
+    debugPrint('[CaptureFlow] 사진 비율을 재지 못함: $e');
+    return item;
+  }
+}
+
 /// 한 장 찍어 보관함에 넣는다. 취소했거나 실패하면 null.
 Future<CatchBoxItem?> _shoot(
   BuildContext context,
@@ -223,27 +247,24 @@ Future<CatchBoxItem?> _shoot(
   }
   if (shot == null) return null;
 
-  double? ratio;
+  // 찍은 사진은 곧바로 보관함에 넣는다. 비율 재기는 넣은 다음에 — 그 사이
+  // 앱이 꺼져도 사진이 남게 (2026-12-16).
+  final CatchBoxItem added;
   try {
-    ratio = await getAspectRatioForUpload(shot.file);
-  } catch (_) {}
-
-  final CatchBoxItem item;
-  try {
-    item = await store.add(
+    added = await store.add(
       userId: uid,
       target: target,
       photo: shot.file,
       stamp: shot.stamp,
-      aspectRatio: ratio,
     );
   } catch (e) {
     debugPrint('[CaptureFlow] 보관함에 넣기 실패: $e');
     if (context.mounted) {
-      AppSnackBar.error(context, '사진을 보관함에 넣지 못했어요.');
+      AppSnackBar.error(context, catchBoxAddErrorText(e));
     }
     return null;
   }
+  final item = await attachAspectRatio(store, added);
   if (target.kind == CatchKind.personal) {
     unawaited(attachCaptureLocation(
         store, item, () => captureLocationIfAllowed(userId: uid)));

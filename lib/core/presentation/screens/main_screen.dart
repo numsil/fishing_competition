@@ -8,7 +8,6 @@ import '../../services/catch_camera_service.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../widgets/app_snack_bar.dart';
-import '../../utils/image_compress.dart';
 import '../../../features/auth/data/auth_repository.dart';
 import '../../../features/catch_box/data/capture_target.dart';
 import '../../../features/catch_box/data/catch_box_item.dart';
@@ -92,7 +91,9 @@ class _MainScreenState extends ConsumerState<MainScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _recoverLostCatch();
       if (!mounted) return;
-      unawaited(kickCatchBoxUpload(ref));
+      // 기다리던 간격이 남아 있어도 바로 보낸다 — 그 사이 인터넷이 돌아왔을
+      // 수 있고, 늦으면 리그가 닫힌다 (2026-12-16).
+      unawaited(kickCatchBoxUpload(ref, force: true));
       unawaited(_maybeShowHint());
     });
   }
@@ -215,34 +216,56 @@ class _MainScreenState extends ConsumerState<MainScreen>
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(myJoinedLeaguesProvider);
       // 보관함이 비어 있으면 서버를 부르지 않는다(무거운 호출 아님).
-      unawaited(kickCatchBoxUpload(ref));
+      // 다시 열면 기다리던 간격이 남아 있어도 바로 보낸다 (2026-12-16).
+      unawaited(kickCatchBoxUpload(ref, force: true));
     }
   }
 
-  /// 카메라 도중 앱이 꺼져 되찾은 사진도 다른 촬영처럼 보관함에 넣는다.
-  /// 리그가 끝났는지는 올릴 때 서버가 촬영 시각으로 판단한다.
+  /// 카메라 도중 앱이 꺼져 되찾은 것을 제자리에 둔다 — 조과 사진은 다른
+  /// 촬영처럼 보관함에, 글쓰기 사진·동영상은 사진첩에. 말없이 버리지 않는다
+  /// (2026-12-16).
   Future<void> _recoverLostCatch() async {
     final recovered = await CatchCamera.recover();
     if (recovered == null || !mounted) return;
+    switch (recovered) {
+      case RecoveredCapture():
+        await _putRecoveredCatch(recovered);
+      case RecoveredFeedMedia():
+        await _saveRecoveredFeedMedia(recovered);
+    }
+  }
+
+  /// 리그가 끝났는지는 올릴 때 서버가 촬영 시각으로 판단한다.
+  Future<void> _putRecoveredCatch(RecoveredCapture recovered) async {
     final uid = ref.read(currentUserProvider)?.id;
     if (uid == null) return;
     final store = ref.read(catchBoxStoreProvider);
     try {
       final target = await _recoveredTarget(uid, recovered.capture);
-      double? ratio;
-      try {
-        ratio = await getAspectRatioForUpload(recovered.file);
-      } catch (_) {}
-      await store.add(
+      final item = await store.add(
         userId: uid,
         target: target,
         photo: recovered.file,
         stamp: recovered.stamp,
-        aspectRatio: ratio,
       );
+      await attachAspectRatio(store, item);
       if (mounted) AppSnackBar.info(context, '촬영한 조과 사진을 보관함에 넣었어요');
     } catch (e) {
       debugPrint('[MainScreen] 되찾은 조과 사진을 보관함에 넣지 못함: $e');
+      if (mounted) AppSnackBar.error(context, catchBoxAddErrorText(e));
+    }
+  }
+
+  Future<void> _saveRecoveredFeedMedia(RecoveredFeedMedia media) async {
+    final what = media.isVideo ? '동영상' : '사진';
+    try {
+      await CatchCamera.saveToGallery(media);
+      if (mounted) AppSnackBar.info(context, '올리던 $what을 사진첩에 저장해 뒀어요');
+    } catch (e) {
+      debugPrint('[MainScreen] 되찾은 글쓰기 $what을 사진첩에 넣지 못함: $e');
+      if (mounted) {
+        AppSnackBar.error(context, '올리던 $what을 사진첩에 저장하지 못했어요');
+      }
     }
   }
 
