@@ -250,7 +250,8 @@ void main() {
   });
 
   // 2026-12-15 사용자 요청: 여러 장을 골라 한꺼번에 지운다. '편집'(줄마다
-  // 휴지통)을 앨범과 같은 '선택'으로 바꿨다. 한 장 지우기도 한 장 골라 지운다.
+  // 휴지통)을 앨범과 같은 '선택'으로 바꿨다. 2026-12-18 한 장은 다시 줄
+  // 오른쪽 휴지통으로 바로 지운다("하나씩 지우기 너무 어려워졌어").
   Finder pickOn(CatchBoxItem i) => find.byKey(ValueKey('pick-on-${i.id}'));
   Finder pickOff(CatchBoxItem i) => find.byKey(ValueKey('pick-off-${i.id}'));
   Finder rowOf(CatchBoxItem i) =>
@@ -357,6 +358,70 @@ void main() {
     await settleUntilShown(tester, find.text('1장을 지웠어요'));
     expect(find.text('1장을 지웠어요'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
+  });
+
+  Finder trashOf(CatchBoxItem i) => find.byKey(ValueKey('trash-${i.id}'));
+
+  testWidgets('줄마다 휴지통 — 올리는 중인 사진과 고르는 중에는 없다',
+      (tester) async {
+    final t = CaptureTarget.league(_league('l1', 'T백곡지'));
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    final b = await put(tester, status: CatchBoxStatus.draft, wall: 2);
+    final c = await put(tester, status: CatchBoxStatus.uploading, wall: 3);
+    final d = await put(tester,
+        target: t,
+        status: CatchBoxStatus.rejected,
+        reason: CatchRejectReason.leagueClosed,
+        wall: 4);
+    await open(tester, [a, b, c, d]);
+
+    expect(trashOf(a), findsOneWidget);
+    expect(trashOf(b), findsOneWidget, reason: '입력 전 사진도 지울 수 있다');
+    expect(trashOf(c), findsNothing, reason: '올리는 중에는 못 지운다');
+    expect(trashOf(d), findsOneWidget, reason: '버튼이 있는 줄에도 있다');
+    expect(find.text('개인 기록으로 남기기'), findsOneWidget);
+
+    await tapAppBar(tester, '선택');
+
+    for (final i in [a, b, c, d]) {
+      expect(trashOf(i), findsNothing, reason: '고르는 중엔 고르기 표시만');
+    }
+  });
+
+  testWidgets('휴지통을 누르면 확인 뒤 그 한 장만 지운다', (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    final b = await put(tester, status: CatchBoxStatus.queued, wall: 2);
+    await open(tester, [a, b]);
+
+    await tester.tap(trashOf(a));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('보관함에서 지울까요?'), findsOneWidget);
+    expect(find.text('이 사진은 올라가지 않고 폰에서도 지워져요. 되돌릴 수 없어요.'),
+        findsOneWidget);
+    await tester.tap(find.text('지우기'));
+    await settleUntil(tester, (items) => items.length == 1);
+    await settleUntilShown(tester, find.text('1장을 지웠어요'));
+
+    final left = (await tester.runAsync(() => store.list('u1')))!;
+    expect(left.map((i) => i.id), [b.id]);
+    expect(find.text('1장을 지웠어요'), findsOneWidget);
+    expect(find.text('촬영하기'), findsOneWidget, reason: '고르기로 바뀌지 않는다');
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('휴지통 확인창에서 취소하면 지우지 않는다', (tester) async {
+    final a = await put(tester, status: CatchBoxStatus.failed);
+    await open(tester, [a]);
+
+    await tester.tap(trashOf(a));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('취소'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final left = (await tester.runAsync(() => store.list('u1')))!;
+    expect(left.map((i) => i.id), [a.id]);
+    expect(find.text('보관함에서 지울까요?'), findsNothing);
   });
 
   testWidgets('올라가는 중인 사진은 고를 수 없다', (tester) async {
@@ -685,6 +750,18 @@ void main() {
 
       expect(find.textContaining('ONE:'), findsNothing);
       expect(find.byType(CatchBoxScreen), findsOneWidget);
+    });
+
+    testWidgets('입력 전 사진의 휴지통을 누르면 입력 화면 대신 지울지 묻는다',
+        (tester) async {
+      final a = await put(tester, status: CatchBoxStatus.draft);
+      await openRouted(tester, [a]);
+
+      await tester.tap(find.byKey(ValueKey('trash-${a.id}')));
+      await step(tester);
+
+      expect(find.textContaining('ONE:'), findsNothing);
+      expect(find.text('보관함에서 지울까요?'), findsOneWidget);
     });
   });
 }
