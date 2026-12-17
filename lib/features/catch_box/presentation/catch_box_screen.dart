@@ -12,6 +12,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_app_bar.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_icon_button.dart';
 import '../../../core/widgets/app_list_row.dart';
 import '../../../core/widgets/app_section_header.dart';
 import '../../../core/widgets/app_snack_bar.dart';
@@ -30,9 +31,9 @@ import 'widgets/catch_input_parts.dart';
 /// 보관함: 낚스타 카메라로 찍고 아직 올라가지 않은 조과 사진들.
 ///
 /// 인터넷 없이도 열린다. 대상(리그 / 개인 기록)별로 묶어 보여 주고, 입력·
-/// 다시 보내기·개인 기록으로 옮기기·지우기를 여기서 한다. 지우기는 위
-/// 오른쪽 '선택'으로 여러 장을 골라 한 번에 한다 — 한 장도 한 장 골라서
-/// (2026-12-15 사용자 요청, 앨범의 '선택'과 같은 말).
+/// 다시 보내기·개인 기록으로 옮기기·지우기를 여기서 한다. 한 장은 줄
+/// 오른쪽 휴지통으로 바로 지우고(2026-12-18 사용자 요청), 여러 장은 위
+/// 오른쪽 '선택'으로 골라 한 번에 지운다(2026-12-15, 앨범의 '선택'과 같은 말).
 class CatchBoxScreen extends ConsumerStatefulWidget {
   const CatchBoxScreen({super.key});
 
@@ -198,6 +199,7 @@ class _CatchBoxScreenState extends ConsumerState<CatchBoxScreen> {
                         onPickAll: _pickAll,
                       )
                     : null,
+                onDelete: (item) => _deletePicked([item]),
               ),
       ),
       bottomNavigationBar: SafeArea(
@@ -388,12 +390,19 @@ List<_Group> _groupByTarget(List<CatchBoxItem> items) {
 }
 
 class _BoxList extends StatelessWidget {
-  const _BoxList({required this.items, required this.selection});
+  const _BoxList({
+    required this.items,
+    required this.selection,
+    required this.onDelete,
+  });
 
   final List<CatchBoxItem> items;
 
   /// 고르는 중이면 있다.
   final _Selection? selection;
+
+  /// 줄 휴지통을 눌렀을 때 — 확인 뒤 그 한 장을 지운다.
+  final void Function(CatchBoxItem item) onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -407,7 +416,8 @@ class _BoxList extends StatelessWidget {
           _GroupHeader(group: g, selection: selection),
           const SizedBox(height: AppSpacing.md),
           AppListGroup(children: [
-            for (final i in g.items) _BoxRow(item: i, selection: selection),
+            for (final i in g.items)
+              _BoxRow(item: i, selection: selection, onDelete: onDelete),
           ]),
         ],
         const SizedBox(height: AppSpacing.section),
@@ -475,12 +485,19 @@ class _GroupHeader extends StatelessWidget {
 }
 
 class _BoxRow extends ConsumerWidget {
-  const _BoxRow({required this.item, required this.selection});
+  const _BoxRow({
+    required this.item,
+    required this.selection,
+    required this.onDelete,
+  });
 
   final CatchBoxItem item;
 
   /// 고르는 중이면 있다. 그때는 줄을 눌러 고르고, 줄의 버튼은 숨긴다.
   final _Selection? selection;
+
+  /// 휴지통을 눌렀을 때.
+  final void Function(CatchBoxItem item) onDelete;
 
   static const double _thumb = 52;
 
@@ -578,14 +595,28 @@ class _BoxRow extends ConsumerWidget {
               const SizedBox(width: AppSpacing.md),
               _PickMark(id: item.id, on: picked),
             ],
-          ] else if (draft) ...[
-            // 누르면 이 한 장의 입력 화면으로 간다 (목록 줄의 이동 표시와 같은 모양).
-            const SizedBox(width: AppSpacing.md),
-            const Icon(
-              LucideIcons.chevronRight,
-              size: AppIconSize.sm,
-              color: AppColors.textTertiary,
-            ),
+          ] else ...[
+            // 한 장 바로 지우기 (2026-12-18). 올리는 중인 사진은 못 지운다.
+            if (pickable) ...[
+              const SizedBox(width: AppSpacing.md),
+              AppIconButton(
+                key: ValueKey('trash-${item.id}'),
+                icon: LucideIcons.trash2,
+                size: AppIconButtonSize.sm,
+                color: AppColors.textSecondary,
+                semanticLabel: '보관함에서 지우기',
+                onTap: () => onDelete(item),
+              ),
+            ],
+            if (draft) ...[
+              // 누르면 이 한 장의 입력 화면으로 간다 (목록 줄의 이동 표시와 같은 모양).
+              const SizedBox(width: AppSpacing.xs),
+              const Icon(
+                LucideIcons.chevronRight,
+                size: AppIconSize.sm,
+                color: AppColors.textTertiary,
+              ),
+            ],
           ],
         ],
       ),
