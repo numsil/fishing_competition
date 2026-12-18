@@ -79,6 +79,53 @@ String? blockReasonFor(MyAccountStatus? s) {
   return null;
 }
 
+/// 탈퇴 직전 애플 확인 창의 결과.
+/// [canceled] 면 사용자가 창을 닫은 것 — 탈퇴를 멈춘다.
+/// [code] 는 애플 연결을 끊을 일회용 코드. 애플 쪽이 실패하면 null 이고,
+/// 그래도 탈퇴는 계속한다.
+typedef AppleWithdrawalCode = ({bool canceled, String? code});
+
+/// 애플 확인 창을 띄워 일회용 코드를 받는다 (2026-12-18).
+///
+/// 애플 심사 기준 5.1.1(v): 애플 로그인을 쓰는 앱은 탈퇴 때 애플 연결을
+/// 끊어야 하고, 끊으려면 이 코드가 있어야 한다. 사용자가 닫으면 멈추고,
+/// 그 밖의 실패는 코드 없이 탈퇴를 계속한다 — 애플도 끊지 못했다고
+/// 탈퇴 요청을 거절하지 말라고 적어 두었다.
+Future<AppleWithdrawalCode> requestAppleCodeForWithdrawal(
+  Future<AuthorizationCredentialAppleID> Function() getCredential,
+) async {
+  try {
+    final credential = await getCredential();
+    return (canceled: false, code: credential.authorizationCode);
+  } on SignInWithAppleAuthorizationException catch (e) {
+    if (e.code == AuthorizationErrorCode.canceled) {
+      return (canceled: true, code: null);
+    }
+    return (canceled: false, code: null);
+  } catch (_) {
+    return (canceled: false, code: null);
+  }
+}
+
+/// 탈퇴 순서: 서버에서 숨김 → (애플 가입자면) 애플 연결 끊기 → 로그아웃.
+///
+/// 숨김이 먼저다 — 탈퇴가 실패했는데 애플 연결만 끊기면 안 된다.
+/// 애플 연결 끊기는 할 수 있는 만큼만 한다. 실패해도 탈퇴는 이미 됐으니
+/// 로그아웃까지 마친다.
+Future<void> runWithdrawal({
+  required Future<void> Function() softDelete,
+  required Future<void> Function()? revokeApple,
+  required Future<void> Function() signOut,
+}) async {
+  await softDelete();
+  if (revokeApple != null) {
+    try {
+      await revokeApple();
+    } catch (_) {/* 탈퇴는 이미 됐다 — 서버 쪽 실패는 서버 기능 기록에 남는다 */}
+  }
+  await signOut();
+}
+
 /// 차단한 사용자 (관리 화면용).
 class BlockedUser {
   final String id;
@@ -384,15 +431,46 @@ class AuthRepository {
     return (await loginBlockReason()) != null;
   }
 
+  /// 탈퇴 직전 애플 확인 (애플 가입자만). iOS 가 아니면 애플 창을 띄울 수
+  /// 없으니 코드 없이 탈퇴를 계속한다 — 애플 로그인 버튼은 iOS 에만 있다.
+  Future<AppleWithdrawalCode> appleCodeForWithdrawal() {
+    if (!Platform.isIOS) {
+      return Future.value((canceled: false, code: null));
+    }
+    // 이름·이메일은 필요 없다 — 연결을 끊을 일회용 코드만 받는다.
+    return requestAppleCodeForWithdrawal(
+      () => SignInWithApple.getAppleIDCredential(scopes: const []),
+    );
+  }
+
   /// 회원 탈퇴 (soft-delete). RPC가 users + posts 를 한 트랜잭션으로 처리.
-  /// auth.users 의 hard-delete 는 service_role 필요하므로 여기서는 미수행.
-  Future<void> withdraw() async {
+  /// auth.users 의 hard-delete 는 service_role 필요하므로 여기서는 미수행
+  /// (30일 뒤 서버 정기 작업 cleanup_users 가 지운다).
+  ///
+  /// [appleAuthorizationCode] 가 있으면 서버 기능 `revoke-apple-token` 으로
+  /// 애플 연결도 끊는다 (2026-12-18, 애플 심사 기준 5.1.1(v)). 오래 걸리면
+  /// 기다리지 않는다 — 로그아웃이 늦어지면 안 된다.
+  Future<void> withdraw({String? appleAuthorizationCode}) async {
     final user = _supabase.auth.currentUser;
     if (user == null) throw Exception('Not logged in');
-    await _supabase.rpc('withdraw_user');
-    invalidateAccountStatusCache();
-    invalidateBlockedIdsCache();
-    await _supabase.auth.signOut();
+    final code = appleAuthorizationCode;
+    await runWithdrawal(
+      softDelete: () async {
+        await _supabase.rpc('withdraw_user');
+      },
+      revokeApple: code == null
+          ? null
+          : () async {
+              await _supabase.functions
+                  .invoke('revoke-apple-token', body: {'code': code})
+                  .timeout(const Duration(seconds: 10));
+            },
+      signOut: () async {
+        invalidateAccountStatusCache();
+        invalidateBlockedIdsCache();
+        await _supabase.auth.signOut();
+      },
+    );
   }
 
   /// 가입. raw_user_meta_data 에 모든 정보 담아 보내면 DB 트리거 handle_new_user 가
