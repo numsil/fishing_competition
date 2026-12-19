@@ -14,16 +14,24 @@ import 'package:fishing_competition/features/auth/presentation/utils/withdraw_fl
 class _FakeAuth extends Fake implements AuthRepository {
   _FakeAuth({
     required this.apple,
+    bool? appleLinked,
     this.appleResult = (canceled: false, code: 'CODE-1'),
-  });
+  }) : appleLinked = appleLinked ?? apple;
 
+  /// 처음 가입을 애플로 했는지.
   final bool apple;
+
+  /// 애플이 붙어 있는지 — 구글·이메일로 만든 뒤 애플을 붙인 것도 포함.
+  final bool appleLinked;
   final AppleWithdrawalCode appleResult;
   int appleAsks = 0;
   final withdrawCalls = <String?>[];
 
   @override
   bool get isAppleAccount => apple;
+
+  @override
+  bool get hasAppleLogin => appleLinked;
 
   @override
   Future<AppleWithdrawalCode> appleCodeForWithdrawal() async {
@@ -131,5 +139,24 @@ void main() {
     await _pump(tester, _FakeAuth(apple: false));
     await _openDialog(tester);
     expect(find.textContaining('애플 확인 창'), findsNothing);
+  });
+
+  // 2026-12-19 실기기: 구글로 만든 계정에 애플이 자동으로 붙었다.
+  // 처음 가입 수단은 구글이라 isAppleAccount 는 false 다.
+  testWidgets('구글로 만들고 애플을 나중에 붙인 계정도 애플 확인 뒤 그 코드로 탈퇴한다',
+      (tester) async {
+    final auth = _FakeAuth(apple: false, appleLinked: true);
+    await _pump(tester, auth);
+    await _confirm(tester);
+
+    expect(auth.appleAsks, 1);
+    expect(auth.withdrawCalls, ['CODE-1']);
+    expect(find.text('로그인 화면'), findsOneWidget);
+  });
+
+  testWidgets('애플을 나중에 붙인 계정에도 애플 확인 창 안내가 나온다', (tester) async {
+    await _pump(tester, _FakeAuth(apple: false, appleLinked: true));
+    await _openDialog(tester);
+    expect(find.textContaining('애플 확인 창'), findsOneWidget);
   });
 }

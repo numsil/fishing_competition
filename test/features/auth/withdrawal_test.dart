@@ -109,4 +109,48 @@ void main() {
           reason: '탈퇴가 안 됐는데 애플 연결만 끊기면 안 된다');
     });
   });
+
+  group('애플이 붙은 계정인지', () {
+    // 2026-12-19 실기기에서 찾았다: 구글로 만든 계정에 같은 이메일의 애플로
+    // 로그인하면 수파베이스가 애플을 자동으로 붙인다. 처음 가입 수단(provider)은
+    // google 그대로이고, 붙은 목록(providers)에만 apple 이 생긴다.
+    test('애플로 처음 가입한 계정', () {
+      expect(
+        hasAppleProvider({'provider': 'apple', 'providers': ['apple']}),
+        isTrue,
+      );
+    });
+
+    test('구글로 만들고 애플을 나중에 붙인 계정', () {
+      expect(
+        hasAppleProvider({'provider': 'google', 'providers': ['google', 'apple']}),
+        isTrue,
+      );
+    });
+
+    test('이메일로 만들고 애플을 나중에 붙인 계정', () {
+      expect(
+        hasAppleProvider({'provider': 'email', 'providers': ['email', 'apple']}),
+        isTrue,
+      );
+    });
+
+    test('구글만 쓰는 계정은 아니다', () {
+      expect(
+        hasAppleProvider({'provider': 'google', 'providers': ['google']}),
+        isFalse,
+      );
+    });
+
+    test('정보가 비어 있으면 아니다', () {
+      expect(hasAppleProvider({}), isFalse);
+    });
+
+    test('붙은 목록이 목록 모양이 아니면 아니다', () {
+      expect(
+        hasAppleProvider({'provider': 'google', 'providers': 'apple'}),
+        isFalse,
+      );
+    });
+  });
 }
