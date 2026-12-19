@@ -126,6 +126,18 @@ Future<void> runWithdrawal({
   await signOut();
 }
 
+/// 애플 로그인이 붙어 있는 계정인지 — 처음 무엇으로 가입했는지와 상관없이 (2026-12-19).
+///
+/// 구글·이메일로 만든 계정도 같은 이메일의 애플로 로그인하면 수파베이스가
+/// 애플을 자동으로 붙인다. 그때 처음 가입 수단(`provider`)은 그대로고,
+/// 붙은 목록(`providers`)에만 apple 이 생긴다. 탈퇴 때 애플 연결을 끊을지는
+/// 이것으로 정한다 — 처음 가입 수단만 보면 이런 계정을 놓친다.
+bool hasAppleProvider(Map<String, dynamic> appMetadata) {
+  if (appMetadata['provider'] == 'apple') return true;
+  final providers = appMetadata['providers'];
+  return providers is List && providers.contains('apple');
+}
+
 /// 차단한 사용자 (관리 화면용).
 class BlockedUser {
   final String id;
@@ -189,6 +201,11 @@ class AuthRepository {
   /// 애플 로그인 뒤 이름을 다시 요구하면 거절 사유).
   bool get isAppleAccount =>
       _supabase.auth.currentUser?.appMetadata['provider'] == 'apple';
+
+  /// 애플 로그인이 붙어 있는지 — 구글·이메일로 만든 뒤 애플을 붙인 계정도 포함.
+  /// 탈퇴 때 애플 연결을 끊을지 이것으로 정한다. [hasAppleProvider] 참고.
+  bool get hasAppleLogin =>
+      hasAppleProvider(_supabase.auth.currentUser?.appMetadata ?? const {});
 
   /// 이메일이 아닌 방법(구글·애플)으로 가입한 계정인지. 비밀번호 변경 메뉴를 가린다.
   bool get isSocialAccount {

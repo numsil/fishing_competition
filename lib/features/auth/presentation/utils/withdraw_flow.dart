@@ -12,7 +12,9 @@ import '../../../../core/theme/app_text_styles.dart';
 /// profile_screen 설정 시트, profile_edit 하단 등에서 공통 사용.
 Future<void> showWithdrawFlow(BuildContext context, WidgetRef ref) async {
   final repo = ref.read(authRepositoryProvider);
-  final isApple = repo.isAppleAccount;
+  // 처음 가입 수단이 아니라 "애플이 붙어 있는지"로 본다 — 구글로 만든 뒤
+  // 애플을 붙인 계정도 애플 연결을 끊어야 한다 (2026-12-19 실기기에서 찾음).
+  final isApple = repo.hasAppleLogin;
   final controller = TextEditingController();
   final confirmed = await showDialog<bool>(
     context: context,
