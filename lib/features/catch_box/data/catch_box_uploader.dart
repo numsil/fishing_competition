@@ -254,11 +254,8 @@ class CatchBoxUploader {
             failed: 0,
             held: outcome.reviewStatus == 'held' ? 1 : 0,
           );
-        case SubmitRejected(reason: CatchRejectReason.notStarted):
-          // 모집 중 리그: 시작되면 받는다. 시간을 두고 다시 보낸다.
-          await _store.put(_failed(it, reason: CatchRejectReason.notStarted));
-          return const UploadRunResult(
-              uploaded: 0, leagueIds: {}, personal: false, rejected: 0, failed: 1);
+        // 리그 시작 전에 찍은 사진(notStarted)도 다시 보내지 않는다 — 리그
+        // 조과가 될 수 없다(2026-12-20). 보관함에서 개인 기록으로 옮긴다.
         case SubmitRejected(:final reason):
           await _store.put(it.copyWith(
               status: CatchBoxStatus.rejected, rejectReason: reason));

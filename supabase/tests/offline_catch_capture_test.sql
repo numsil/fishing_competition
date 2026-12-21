@@ -48,12 +48,12 @@ insert into public.leagues (id, host_id, title, location, start_time, end_time, 
 insert into public.league_participants (league_id, user_id, status)
 select pg_temp.id(l), pg_temp.id('a2'), 'approved' from unnest(array['b1', 'b2', 'b3', 'b4', 'b5']) as l;
 
--- 1 확인됨 + 리그 시간 안 → 등록·승인·인증. 촬영 시각 = 서버 시각 − 스톱워치 차이
+-- 1 확인됨 + 리그 시간 안 → 등록·승인·인증. 이 시험 안에서 진행 중으로 만든 리그는 트리거가
+--   시작 시각을 '지금'으로 적으므로, 시간 안 = 지금 찍은 조과다(시작 전 사진은 not_started —
+--   21·22). 촬영 시각 = 서버 시각 − 스톱워치 차이는 12(개인 기록)에서 본다.
 select pg_temp.expect('확인됨+시간 안 → approved',
   r->>'result' = 'created' and r->>'review_status' = 'approved' and (r->>'capture_verified')::boolean, r)
-from (select pg_temp.submit('a2', 'c1', 'b1', 45.5, null, 600000, 600400) as r) s;
-select pg_temp.expect('촬영 시각 = now − 10분', captured_at = now() - interval '10 minutes', to_jsonb(captured_at))
-from public.posts where capture_id = pg_temp.id('c1');
+from (select pg_temp.submit('a2', 'c1', 'b1', 45.5, null, 0, 400) as r) s;
 
 -- 2 같은 촬영 ID 재전송 → exists, 글은 한 건
 select pg_temp.expect('재전송 → exists', r->>'result' = 'exists', r)
@@ -61,11 +61,7 @@ from (select pg_temp.submit('a2', 'c1', 'b1', 45.5, null, 900000, 900000) as r) 
 select pg_temp.expect('글은 한 건', count(*) = 1, to_jsonb(count(*)))
 from public.posts where capture_id = pg_temp.id('c1');
 
--- 3·4 종료 시각은 지났지만 아직 종료 처리 전인 리그
-select pg_temp.expect('종료 전 촬영(40분 전) → approved', r->>'review_status' = 'approved', r)
-from (select pg_temp.submit('a2', 'c2', 'b2', 40, null, 2400000, 2400000) as r) s;
-select pg_temp.expect('종료 후 촬영(10분 전) → outside_window', r->>'reason' = 'outside_window', r)
-from (select pg_temp.submit('a2', 'c3', 'b2', 40, null, 600000, 600000) as r) s;
+-- 3·4 종료 시각은 지났지만 아직 종료 처리 전인 리그(b2) → 22 (시작 시각을 과거로 둬야 해서 맨 끝)
 
 -- 5·6·7 확인 안 됨 → 보류, 인증 없음, 촬영 시각은 폰 기록
 select pg_temp.expect('두 차이가 2분 넘게 다름 → held',
@@ -88,7 +84,7 @@ from (select pg_temp.submit('a4', 'c9', 'b1', 40, null, 600000, 600000) as r) s;
 select pg_temp.expect('무게 리그에 무게 없음 → invalid_input', r->>'reason' = 'invalid_input', r)
 from (select pg_temp.submit('a2', 'ca', 'b5', 45, null, 600000, 600000) as r) s;
 select pg_temp.expect('무게 리그 1250g → created', r->>'result' = 'created', r)
-from (select pg_temp.submit('a2', 'cb', 'b5', null, 1250, 600000, 600000) as r) s;
+from (select pg_temp.submit('a2', 'cb', 'b5', null, 1250, 0, 0) as r) s;
 select pg_temp.expect('개인 기록 길이 250 → invalid_input (예외가 아니라 거절)', r->>'reason' = 'invalid_input', r)
 from (select pg_temp.submit('a2', 'd0', null, 250, null, 600000, 600000) as r) s;
 
@@ -96,6 +92,8 @@ from (select pg_temp.submit('a2', 'd0', null, 250, null, 600000, 600000) as r) s
 select pg_temp.expect('개인 → pending·인증',
   r->>'review_status' = 'pending' and (r->>'capture_verified')::boolean, r)
 from (select pg_temp.submit('a2', 'cc', null, 38, null, 600000, 600000) as r) s;
+select pg_temp.expect('촬영 시각 = now − 10분', captured_at = now() - interval '10 minutes', to_jsonb(captured_at))
+from public.posts where capture_id = pg_temp.id('cc');
 select pg_temp.expect('인증 요청·투표 행', exists (
   select 1 from public.catch_verifications v
   join public.verification_votes vv on vv.verification_id = v.id
@@ -104,7 +102,7 @@ select pg_temp.expect('인증 요청·투표 행', exists (
 
 -- 13 같은 사진을 다른 촬영 ID 로 같은 리그에 → duplicate_photo
 select pg_temp.expect('같은 사진 → duplicate_photo', r->>'reason' = 'duplicate_photo', r)
-from (select pg_temp.submit('a2', 'cd', 'b1', 44, null, 600000, 600000, md5('c1') || md5('c1')) as r) s;
+from (select pg_temp.submit('a2', 'cd', 'b1', 44, null, 0, 0, md5('c1') || md5('c1')) as r) s;
 
 -- 14 마감된 리그여도 이미 받은 촬영 ID 는 exists (응답만 잃은 재시도)
 insert into public.posts (user_id, league_id, image_url, capture_id, captured_at, capture_verified)
@@ -155,7 +153,7 @@ select pg_temp.expect('anon 실행 불가', not has_function_privilege('anon',
   'public.submit_catch(uuid,uuid,text,text,double precision,numeric,numeric,text,text,numeric,numeric,bigint,bigint,timestamptz)', 'execute'));
 
 -- 18 호스트가 예정보다 일찍 시작한 리그: 시작한 뒤 찍은 조과는 받는다(예정 시작 전이어도).
---    시작 처리 전에 찍은 것은 여전히 시간 밖. 시작 시각은 트리거만 적는다.
+--    시작 처리 전에 찍은 것은 리그 시작 전 사진(not_started). 시작 시각은 트리거만 적는다.
 select pg_temp.expect('처음부터 진행 중으로 만든 리그도 시작 시각을 적는다', started_at = now(), to_jsonb(started_at))
 from public.leagues where id = pg_temp.id('b1');
 insert into public.leagues (id, host_id, title, location, start_time, end_time, status, rule) values
@@ -175,7 +173,7 @@ select pg_temp.expect('호스트도 시작 시각은 못 고친다', started_at 
 from public.leagues l where id = pg_temp.id('b6');
 select pg_temp.expect('일찍 시작한 뒤 찍음(예정 시작 30분 전) → approved', r->>'review_status' = 'approved', r)
 from (select pg_temp.submit('a2', 'd1', 'b6', 40, null, 0, 0) as r) s;
-select pg_temp.expect('시작 처리 전에 찍음 → outside_window', r->>'reason' = 'outside_window', r)
+select pg_temp.expect('시작 처리 전에 찍음 → not_started', r->>'reason' = 'not_started', r)
 from (select pg_temp.submit('a2', 'd2', 'b6', 40, null, 600000, 600000) as r) s;
 
 -- 19 작성자는 자기 글의 심사 상태를 못 바꾼다 — 호스트의 자기 보류 조과도 관리자·인증 담당이 푼다.
@@ -226,5 +224,38 @@ begin
 end $$;
 select pg_temp.expect('촬영 ID 없는 글은 없다', count(*) = 0, to_jsonb(count(*)))
 from public.posts where image_url = 'https://example.invalid/nullcap.jpg';
+
+-- 21 호스트가 예정보다 늦게 시작한 리그 (2026-12-20): 리그가 시작되지도 않았는데 먼저 잡아
+--    찍은 사진은 반칙이다. 예정 시각이 지났어도 시작 전에 찍은 조과는 받지 않는다.
+--    시각을 확인하지 못한 조과는 지금처럼 보류 — 호스트가 확인한다.
+insert into public.leagues (id, host_id, title, location, start_time, end_time, status, rule) values
+  (pg_temp.id('b7'), pg_temp.id('a1'), 'T늦게', 'x', now() - interval '3 hours', now() + interval '2 hours', 'recruiting', '최대어');
+insert into public.league_participants (league_id, user_id, status) values
+  (pg_temp.id('b7'), pg_temp.id('a2'), 'approved'), (pg_temp.id('b7'), pg_temp.id('a3'), 'approved');
+select pg_temp.expect('예정 시각이 지났어도 모집 중 → not_started', r->>'reason' = 'not_started', r)
+from (select pg_temp.submit('a2', 'd4', 'b7', 40, null, 0, 0) as r) s;
+update public.leagues set status = 'in_progress' where id = pg_temp.id('b7');
+select pg_temp.expect('예정 뒤·시작 전에 찍음(1시간 전) → not_started', r->>'reason' = 'not_started', r)
+from (select pg_temp.submit('a2', 'd5', 'b7', 40, null, 3600000, 3600000) as r) s;
+select pg_temp.expect('늦게 시작한 뒤 찍음 → approved', r->>'review_status' = 'approved', r)
+from (select pg_temp.submit('a2', 'd6', 'b7', 41, null, 0, 0) as r) s;
+select pg_temp.expect('시작 전 사진이라도 시각 확인 안 됨 → held', r->>'review_status' = 'held', r)
+from (select pg_temp.submit('a2', 'd7', 'b7', 42, null, null, 3600000) as r) s;
+
+-- 22 시작 시각 칼럼이 생기기 전에 시작한 리그(started_at 없음)는 예정 시작부터 받는다. 종료
+--    시각이 지났어도 종료 처리 전이면 종료 전에 찍은 조과는 받는다(유예). 시작 시각은 트리거만
+--    적어 이 시험 안에서는 늘 '지금'이 되므로, 되돌릴 이 묶음 안에서만 트리거를 잠깐 끄고 비운다.
+--    그동안 다른 사람의 리그 쓰기는 이 시험이 끝날 때까지 기다리므로 맨 끝에 두고,
+--    3초 안에 잠금을 못 잡으면 멈춘다(읽기는 막지 않는다).
+set local lock_timeout = '3s';
+alter table public.leagues disable trigger trg_stamp_league_started_at;
+update public.leagues set started_at = null where id = pg_temp.id('b2');
+alter table public.leagues enable trigger trg_stamp_league_started_at;
+select pg_temp.expect('예정 시작 전 촬영(6시간 전) → not_started', r->>'reason' = 'not_started', r)
+from (select pg_temp.submit('a2', 'd8', 'b2', 40, null, 21600000, 21600000) as r) s;
+select pg_temp.expect('종료 전 촬영(40분 전) → approved', r->>'review_status' = 'approved', r)
+from (select pg_temp.submit('a2', 'c2', 'b2', 40, null, 2400000, 2400000) as r) s;
+select pg_temp.expect('종료 후 촬영(10분 전) → outside_window', r->>'reason' = 'outside_window', r)
+from (select pg_temp.submit('a2', 'c3', 'b2', 40, null, 600000, 600000) as r) s;
 
 \echo PASS offline_catch_capture
