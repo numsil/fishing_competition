@@ -38,6 +38,7 @@ class GalleryCopySetting {
 Future<bool> _galHasAccess() => Gal.hasAccess(toAlbum: false);
 Future<bool> _galRequestAccess() => Gal.requestAccess(toAlbum: false);
 Future<void> _galPutImage(String path) => Gal.putImage(path);
+Future<String?> _noUserKey(String _) async => null;
 
 /// 올라간 조과 사진의 워터마크 사본을 갤러리에 저장한다.
 ///
@@ -47,8 +48,13 @@ Future<void> _galPutImage(String path) => Gal.putImage(path);
 /// 인증 마크는 넣지 않는다 (스펙 §6-3). 사본은 올리는 순간 한 번 만들어져
 /// 고칠 수 없는데, 개인 기록은 이때 늘 '인증 중'이고 리그 조과는 인증 뒤에도
 /// 호스트가 보류할 수 있다.
+///
+/// 잡은 사람의 고유 이름은 넣는다 (2026-12-21). [userKeyOf] 로 묻고 3분
+/// 동안 기억한다 — 보관함이 여러 장을 연달아 올려도 사진마다 묻지 않게.
+/// 못 받아 오면 이름 없이 저장한다. 사본은 폰에 남는 하나뿐인 사진이라
+/// 이름 때문에 잃으면 안 된다.
 class WatermarkGalleryCopier implements GalleryCopier {
-  const WatermarkGalleryCopier({
+  WatermarkGalleryCopier({
     GalleryCopySetting setting = const GalleryCopySetting(),
     Future<bool> Function() hasAccess = _galHasAccess,
     Future<bool> Function() requestAccess = _galRequestAccess,
@@ -56,12 +62,28 @@ class WatermarkGalleryCopier implements GalleryCopier {
     Future<Uint8List> Function(Uint8List, WatermarkSpec) render =
         renderCatchWatermark,
     Duration renderTimeout = const Duration(seconds: 20),
+    Future<String?> Function(String userId) userKeyOf = _noUserKey,
+    Duration userKeyTimeout = const Duration(seconds: 5),
+    DateTime Function() now = DateTime.now,
   })  : _setting = setting,
         _renderTimeout = renderTimeout,
         _hasAccess = hasAccess,
         _requestAccess = requestAccess,
         _putImage = putImage,
-        _render = render;
+        _render = render,
+        _userKeyOf = userKeyOf,
+        _userKeyTimeout = userKeyTimeout,
+        _now = now;
+
+  /// 받아 온 고유 이름을 기억하는 시간 (프로필 캐시와 같은 3분).
+  static const _userKeyTtl = Duration(minutes: 3);
+
+  final Future<String?> Function(String userId) _userKeyOf;
+  final Duration _userKeyTimeout;
+  final DateTime Function() _now;
+
+  /// 마지막으로 받아 온 고유 이름. 못 받아 온 것은 적지 않는다.
+  ({String userId, String? key, DateTime at})? _known;
 
   final GalleryCopySetting _setting;
   final Future<bool> Function() _hasAccess;
@@ -86,6 +108,7 @@ class WatermarkGalleryCopier implements GalleryCopier {
       capturedAt: accepted.capturedAt,
       createdAt: accepted.capturedAt,
       leagueTitle: item.kind == CatchKind.league ? target.label : null,
+      userKey: await _userKeyFor(item.userId),
     );
     // 업로드 차례 안에서 그린다. 끝나지 않으면(예: 앱이 뒤로 가 그래픽을
     // 못 쓰는 순간) 기다리지 않는다 — 뒤의 조과가 올라가지 못하게 된다.
@@ -100,6 +123,25 @@ class WatermarkGalleryCopier implements GalleryCopier {
       try {
         await dir.delete(recursive: true);
       } catch (_) {}
+    }
+  }
+
+  /// [userId] 의 고유 이름. 못 받아 오거나 오래 걸리면 null — 업로드
+  /// 차례를 붙잡지 않는다.
+  Future<String?> _userKeyFor(String userId) async {
+    final known = _known;
+    if (known != null &&
+        known.userId == userId &&
+        _now().difference(known.at) < _userKeyTtl) {
+      return known.key;
+    }
+    try {
+      final key = await _userKeyOf(userId).timeout(_userKeyTimeout);
+      _known = (userId: userId, key: key, at: _now());
+      return key;
+    } catch (e) {
+      debugPrint('[GalleryCopy] 고유 이름을 못 받아 이름 없이 저장: $e');
+      return null;
     }
   }
 }

@@ -112,6 +112,19 @@ class ProfileRepository {
     return _buildProfileViaRpc(me.id, posts, email: me.email);
   }
 
+  /// [userId] 의 고유 이름(user_key). 행이 없으면 null.
+  ///
+  /// 올리자마자 갤러리에 남기는 사본의 @고유 이름에 쓴다 (2026-12-21).
+  /// 사진마다 묻지 않게 기억하는 일은 부르는 쪽(갤러리 사본)이 한다.
+  Future<String?> getUserKey(String userId) async {
+    final row = await _supabase
+        .from('users')
+        .select('user_key')
+        .eq('id', userId)
+        .maybeSingle();
+    return row?['user_key'] as String?;
+  }
+
   Future<bool> isUserKeyAvailable(String userKey) async {
     final userId = _supabase.auth.currentUser?.id;
     final existing = await _supabase
@@ -181,13 +194,14 @@ class ProfileRepository {
   ///
   /// `lat`·`lng` 는 기록 상세의 지도가 쓴다 — 빠지면 좌표가 늘 null 로
   /// 와서 지도가 통째로 안 그려진다 (2026-12-16 에 그래서 추가했다).
+  /// `user_key` 는 "사진 저장" 사진 아래 띠의 @고유 이름이다 (2026-12-21).
   Future<List<Post>> getMyPersonalRecords() async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) throw Exception('Not logged in');
 
     final response = await _supabase
         .from('posts')
-        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, captured_at, capture_verified, location, lat, lng, created_at, users(username, avatar_url), post_likes(count), post_comments(count)')
+        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, captured_at, capture_verified, location, lat, lng, created_at, users(username, avatar_url, user_key), post_likes(count), post_comments(count)')
         .eq('user_id', userId)
         .isFilter('league_id', null)
         .eq('is_personal_record', true)
@@ -206,9 +220,14 @@ class ProfileRepository {
     final String avatarUrl = (usersData != null && usersData is Map)
         ? usersData['avatar_url'] ?? ''
         : '';
+    // user_key 를 같이 받은 목록(내 기록)에서만 채워진다. 나머지는 ''.
+    final String userKey = (usersData != null && usersData is Map)
+        ? usersData['user_key'] ?? ''
+        : '';
     return post.copyWith(
       username: username,
       avatarUrl: avatarUrl,
+      userKey: userKey,
       likeCount: _embeddedCount(data['post_likes']),
       commentsCount: _embeddedCount(data['post_comments']),
     );

@@ -17,10 +17,11 @@ const _url = 'nakstar.app';
 /// 사진 아래에 슬림 B 워터마크를 그린 새 이미지 (스펙 §6-2). 크기는 그대로.
 ///
 /// ```
-/// 48.5cm  [✓ 낚스타 인증]                  NAKSTAR
+/// 48.5cm  @배스왕 [✓ 낚스타 인증]          NAKSTAR
 ///         백곡지 리그 · 2026.12.14 06:32   nakstar.app
 /// ```
-/// 블록들은 아래쪽 끝을 맞추고, 띠는 아래로 갈수록 어두워진다.
+/// 블록들은 아래쪽 끝을 맞추고, 띠는 아래로 갈수록 어두워진다. 이름과
+/// 인증 표시는 있을 때만 그린다 — 둘 다 없으면 가운데는 아래 줄뿐이다.
 Future<ui.Image> drawCatchWatermark(ui.Image photo, WatermarkSpec spec) async {
   final logo = await vg.loadPicture(const SvgAssetLoader(_logoAsset), null);
   final painters = <TextPainter>[];
@@ -141,21 +142,30 @@ void _paintBand(
   final rightW = math.max(l.logoWidth, url.width);
   final rightH = l.logoHeight + l.urlGap + url.height;
 
-  // 가운데: 인증 알약(있을 때만) + 리그·일시. 남는 폭을 넘으면 말줄임.
+  // 가운데 위 줄: 이름 + 인증 알약(각각 있을 때만). 아래 줄: 리그·일시.
+  // 남는 폭을 넘으면 말줄임 — 알약은 그대로 두고 이름을 줄인다. 이름 둘
+  // 자리가 한 글자도 안 되면 이름은 빼고 그린다(로고와 겹치지 않게).
   final middleX = l.padSide + (numberPainter == null ? 0 : numberW + l.gap);
   final middleMaxW = size.width - l.padSide - rightW - l.gap - middleX;
   final pill = spec.verified
       ? text(_verifiedLabel, l.pillSize,
           color: AppColors.onAccent, maxWidth: middleMaxW - l.pillPadH * 2)
       : null;
+  final pillW = pill == null ? 0.0 : pill.width + l.pillPadH * 2;
   final pillH = pill == null ? 0.0 : pill.height + l.pillPadV * 2;
+  final accountMaxW =
+      middleMaxW - (pill == null ? 0 : pillW + l.accountGap);
+  final account = spec.account == null || accountMaxW < l.metaSize
+      ? null
+      : text(spec.account!, l.metaSize, maxWidth: accountMaxW);
+  final topH = math.max(pillH, account?.height ?? 0.0);
   final meta = text(
     spec.meta,
     l.metaSize,
     color: AppColors.textPrimary.withValues(alpha: .88),
     maxWidth: middleMaxW,
   );
-  final middleH = (pill == null ? 0 : pillH + l.metaGap) + meta.height;
+  final middleH = (topH == 0 ? 0 : topH + l.metaGap) + meta.height;
 
   final blockH = math.max(numberH, math.max(middleH, rightH));
   final bandH = l.padTop + blockH + l.padBottom;
@@ -198,19 +208,22 @@ void _paintBand(
     }
   }
 
+  // 위 줄의 이름과 알약은 세로 가운데를 맞춘다.
+  final topY = bottom - middleH;
+  if (account != null) {
+    account.paint(
+        canvas, Offset(middleX, topY + (topH - account.height) / 2));
+  }
   if (pill != null) {
-    final pillRect = Rect.fromLTWH(
-      middleX,
-      bottom - middleH,
-      pill.width + l.pillPadH * 2,
-      pillH,
-    );
+    final pillX =
+        account == null ? middleX : middleX + account.width + l.accountGap;
+    final pillRect =
+        Rect.fromLTWH(pillX, topY + (topH - pillH) / 2, pillW, pillH);
     canvas.drawRRect(
       RRect.fromRectAndRadius(pillRect, Radius.circular(pillH / 2)),
       Paint()..color = AppColors.accent,
     );
-    pill.paint(
-        canvas, Offset(middleX + l.pillPadH, pillRect.top + l.pillPadV));
+    pill.paint(canvas, Offset(pillX + l.pillPadH, pillRect.top + l.pillPadV));
   }
   meta.paint(canvas, Offset(middleX, bottom - meta.height));
 
