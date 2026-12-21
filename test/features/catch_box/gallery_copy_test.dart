@@ -180,4 +180,98 @@ void main() {
     expect(rendered[0].unit, 'g');
     expect(rendered[1].meta, '개인 기록 · 2026.12.14 06:32');
   });
+
+  // 2026-12-21 사용자 결정: 사본에도 잡은 사람의 @고유 이름을 넣는다.
+  // 이름 때문에 사본을 잃으면 안 된다 — 사본은 폰에 남는 유일한 사진이다.
+  group('고유 이름', () {
+    late List<String> asked;
+    late DateTime clock;
+    late Future<String?> Function(String userId) lookup;
+
+    setUp(() {
+      asked = [];
+      clock = DateTime(2026, 12, 21, 9);
+      lookup = (_) async => '배스왕';
+    });
+
+    WatermarkGalleryCopier named(
+            {Duration timeout = const Duration(seconds: 5)}) =>
+        WatermarkGalleryCopier(
+          hasAccess: () async => true,
+          putImage: (path) async {
+            savedPaths.add(path);
+            savedBytes.add(await File(path).readAsBytes());
+          },
+          render: (bytes, spec) async {
+            rendered.add(spec);
+            return Uint8List.fromList([9, ...bytes]);
+          },
+          userKeyOf: (uid) {
+            asked.add(uid);
+            return lookup(uid);
+          },
+          userKeyTimeout: timeout,
+          now: () => clock,
+        );
+
+    test('잡은 사람의 고유 이름을 물어 "@고유 이름"으로 넣는다', () async {
+      await named().saveCopy(_league(), photo, _accepted());
+
+      expect(asked, ['u1']);
+      expect(rendered.single.account, '@배스왕');
+    });
+
+    test('고유 이름을 못 받아 와도 사본은 이름 없이 저장한다', () async {
+      lookup = (_) async => throw Exception('연결 끊김');
+
+      await named().saveCopy(_league(), photo, _accepted());
+
+      expect(rendered.single.account, isNull);
+      expect(savedBytes, hasLength(1));
+    });
+
+    test('고유 이름 묻기가 끝나지 않으면 기다리지 않고 이름 없이 저장한다',
+        () async {
+      lookup = (_) => Completer<String?>().future;
+
+      await named(timeout: const Duration(milliseconds: 50))
+          .saveCopy(_league(), photo, _accepted());
+
+      expect(rendered.single.account, isNull);
+      expect(savedBytes, hasLength(1));
+    });
+
+    test('연달아 올리면 한 번만 묻고, 3분이 지나거나 계정이 바뀌면 다시 묻는다',
+        () async {
+      final c = named();
+      await c.saveCopy(_league(), photo, _accepted());
+      clock = clock.add(const Duration(minutes: 2));
+      await c.saveCopy(_personal, photo, _accepted());
+      expect(asked, ['u1']);
+
+      clock = clock.add(const Duration(minutes: 1, seconds: 1));
+      await c.saveCopy(_league(), photo, _accepted());
+      expect(asked, ['u1', 'u1']);
+
+      await c.saveCopy(_personal.copyWith(userId: 'u2'), photo, _accepted());
+      expect(asked, ['u1', 'u1', 'u2']);
+      expect(rendered.map((s) => s.account), everyElement('@배스왕'));
+    });
+
+    test('못 받아 온 것은 기억하지 않는다 — 다음 장에서 다시 묻는다', () async {
+      var fail = true;
+      lookup = (_) async {
+        if (fail) throw Exception('연결 끊김');
+        return '배스왕';
+      };
+      final c = named();
+
+      await c.saveCopy(_league(), photo, _accepted());
+      fail = false;
+      await c.saveCopy(_league(), photo, _accepted());
+
+      expect(asked, ['u1', 'u1']);
+      expect(rendered.map((s) => s.account), [null, '@배스왕']);
+    });
+  });
 }

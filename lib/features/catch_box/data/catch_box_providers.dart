@@ -9,6 +9,7 @@ import '../../../core/services/capture_clock.dart';
 import '../../../core/utils/banned_error_handler.dart';
 import '../../../core/utils/placemark_text.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../profile/data/profile_repository.dart';
 import 'catch_box_item.dart';
 import 'catch_box_store.dart';
 import 'catch_box_uploader.dart';
@@ -31,7 +32,12 @@ CatchBoxUploader catchBoxUploader(CatchBoxUploaderRef ref) => CatchBoxUploader(
       store: ref.watch(catchBoxStoreProvider),
       api: ref.watch(catchSubmitRepositoryProvider),
       clock: const PlatformMonotonicClock(),
-      gallery: const WatermarkGalleryCopier(),
+      // 사본에 넣을 @고유 이름을 묻는 곳. 기억은 사본 쪽이 3분 한다.
+      // 클라이언트는 부를 때 읽는다 — 아래 currentUserId 와 같은 방식.
+      gallery: WatermarkGalleryCopier(
+        userKeyOf: (userId) =>
+            ProfileRepository(Supabase.instance.client).getUserKey(userId),
+      ),
       geocode: reverseGeocodeText,
       currentUserId: () => Supabase.instance.client.auth.currentUser?.id,
     );

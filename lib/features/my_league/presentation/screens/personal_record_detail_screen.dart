@@ -183,6 +183,7 @@ class _PersonalRecordDetailScreenState extends ConsumerState<PersonalRecordDetai
           verified: personalRecordVerifiedMark(reviewStatus: post.reviewStatus),
           capturedAt: post.capturedAt,
           createdAt: post.createdAt,
+          userKey: post.userKey,
         ),
       );
       if (mounted) AppSnackBar.success(context, '갤러리에 저장되었습니다');

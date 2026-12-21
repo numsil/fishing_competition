@@ -336,6 +336,8 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                       capturedAt: post.capturedAt,
                                       createdAt: post.createdAt,
                                       leagueTitle: league.title,
+                                      // 이 메뉴는 내 조과에만 뜬다 — 이 참가자가 나다.
+                                      userKey: entry.userKey,
                                     ),
                                   );
                                   if (context.mounted) AppSnackBar.success(context, '갤러리에 저장되었습니다');

@@ -9,6 +9,7 @@ class WatermarkSpec {
     required this.unit,
     required this.verified,
     required this.meta,
+    this.account,
   });
 
   /// 큰 숫자. null 이면 숫자 블록을 그리지 않는다.
@@ -22,6 +23,9 @@ class WatermarkSpec {
 
   /// 아래 줄: '리그명 · 일시' 또는 '개인 기록 · 일시'. 장소는 넣지 않는다.
   final String meta;
+
+  /// 잡은 사람의 '@고유 이름'. null 이면 그리지 않는다.
+  final String? account;
 }
 
 /// 글 정보로 워터마크 내용을 정한다.
@@ -30,6 +34,8 @@ class WatermarkSpec {
 /// - 인증 표시는 [verified] 가 true 일 때만. 붙여도 되는지는
 ///   [personalRecordVerifiedMark]·[leagueCatchVerifiedMark] 가 정한다.
 /// - 일시는 촬영 시각, 없으면(예전 글) 등록 시각. 폰 시간대로 쓴다.
+/// - 이름은 잡은 사람의 고유 이름 [userKey] 를 '@' 와 함께 (2026-12-21
+///   사용자 결정). 닉네임은 남과 겹칠 수 있어서 쓰지 않는다. 없으면 빼고 그린다.
 WatermarkSpec watermarkSpecFor({
   double? length,
   double? weight,
@@ -38,6 +44,7 @@ WatermarkSpec watermarkSpecFor({
   DateTime? capturedAt,
   required DateTime createdAt,
   String? leagueTitle,
+  String? userKey,
 }) {
   final value = weightRule ? weight : length;
   final number = value == null
@@ -45,11 +52,13 @@ WatermarkSpec watermarkSpecFor({
       : NumberFormat(weightRule ? '0' : '0.#').format(value);
   final when =
       DateFormat('yyyy.MM.dd HH:mm').format((capturedAt ?? createdAt).toLocal());
+  final key = userKey?.trim() ?? '';
   return WatermarkSpec(
     number: number,
     unit: number == null ? null : (weightRule ? 'g' : 'cm'),
     verified: verified,
     meta: '${leagueTitle ?? '개인 기록'} · $when',
+    account: key.isEmpty ? null : '@$key',
   );
 }
 
@@ -85,6 +94,7 @@ class WatermarkLayout {
     required this.pillPadH,
     required this.metaSize,
     required this.metaGap,
+    required this.accountGap,
     required this.logoWidth,
     required this.logoHeight,
     required this.urlSize,
@@ -104,6 +114,7 @@ class WatermarkLayout {
         pillPadH: w * .018,
         metaSize: w * .028,
         metaGap: w * .009,
+        accountGap: w * .014,
         logoWidth: w * .17,
         logoHeight: w * .17 * logoAspect,
         urlSize: w * .023,
@@ -122,8 +133,11 @@ class WatermarkLayout {
   /// 인증 알약 글자와 안쪽 여백(세로·가로).
   final double pillSize, pillPadV, pillPadH;
 
-  /// 아래 줄 글자와 위 간격.
+  /// 아래 줄 글자와 위 간격. 이름(@고유 이름)도 이 크기로 쓴다.
   final double metaSize, metaGap;
+
+  /// 이름과 인증 알약 사이 간격.
+  final double accountGap;
 
   /// 로고 크기.
   final double logoWidth, logoHeight;

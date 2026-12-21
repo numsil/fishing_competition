@@ -80,6 +80,27 @@ void main() {
     expect(s.meta, '개인 기록 · 2026.12.14 06:32');
   });
 
+  // 2026-12-21 사용자 결정: 잡은 사람의 고유 이름을 '@' 와 함께 넣는다.
+  // 닉네임은 남과 겹칠 수 있어서 누가 잡았는지 확실히 못 보여 준다.
+  test('고유 이름을 주면 "@고유 이름"으로 넣는다', () {
+    final s = watermarkSpecFor(
+        weightRule: false, createdAt: _created, userKey: '배스왕');
+    expect(s.account, '@배스왕');
+  });
+
+  test('고유 이름이 없거나 비어 있으면 이름을 넣지 않는다', () {
+    expect(watermarkSpecFor(weightRule: false, createdAt: _created).account,
+        isNull);
+    expect(
+        watermarkSpecFor(weightRule: false, createdAt: _created, userKey: '')
+            .account,
+        isNull);
+    expect(
+        watermarkSpecFor(weightRule: false, createdAt: _created, userKey: '  ')
+            .account,
+        isNull);
+  });
+
   test('forWidth(1000): numberSize 80, logoWidth 170, padTop 80, padBottom 34',
       () {
     final l = WatermarkLayout.forWidth(1000);
