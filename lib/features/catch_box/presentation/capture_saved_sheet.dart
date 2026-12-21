@@ -13,13 +13,13 @@ import 'widgets/catch_box_photo.dart';
 enum CaptureSheetAction { another, input, done, changeTarget }
 
 /// 찍은 직후 시트 (스펙 §5-5, 2026-12-15 정리). 밖을 눌러 닫으면 null —
-/// 완료와 같다.
+/// 완료와 같다. 완료가 맨 아래 제일 큰 주 버튼이다(2026-12-20 사용자 요청).
 ///
 /// ```
 /// [사진] 보관함에 저장했어요                 [바꾸기]
 ///        백곡지 리그 · 이번에 2장
-/// [          한 장 더 찍기          ]
-/// [   길이 입력   ]  [     완료     ]
+/// [  한 장 더 찍기  ]  [   길이 입력   ]
+/// [                완료                ]
 /// ```
 ///
 /// [shots] 는 이번 흐름에서 찍은 사진(1장 이상). 사진은 마지막 장을 보여 준다.
@@ -104,14 +104,17 @@ class _CaptureSavedSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xxl),
-            AppButton(
-              label: '한 장 더 찍기',
-              fullWidth: true,
-              onPressed: () => pick(CaptureSheetAction.another),
-            ),
-            const SizedBox(height: AppSpacing.md),
             Row(
               children: [
+                Expanded(
+                  child: AppButton(
+                    label: '한 장 더 찍기',
+                    fullWidth: true,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: () => pick(CaptureSheetAction.another),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: AppButton(
                     label: target.isWeightRule ? '무게 입력' : '길이 입력',
@@ -120,16 +123,13 @@ class _CaptureSavedSheet extends StatelessWidget {
                     onPressed: () => pick(CaptureSheetAction.input),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: AppButton(
-                    label: '완료',
-                    fullWidth: true,
-                    variant: AppButtonVariant.secondary,
-                    onPressed: () => pick(CaptureSheetAction.done),
-                  ),
-                ),
               ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: '완료',
+              fullWidth: true,
+              onPressed: () => pick(CaptureSheetAction.done),
             ),
           ],
         ),

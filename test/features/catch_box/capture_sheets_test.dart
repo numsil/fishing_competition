@@ -9,6 +9,7 @@ import 'package:fishing_competition/core/services/capture_clock.dart';
 import 'package:fishing_competition/core/services/catch_camera_service.dart';
 import 'package:fishing_competition/core/services/location_consent_service.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
+import 'package:fishing_competition/core/widgets/app_button.dart';
 import 'package:fishing_competition/features/catch_box/data/capture_target.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_item.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_providers.dart';
@@ -121,6 +122,37 @@ void main() {
         await tester.pumpAndSettle();
         expect(await result, action, reason: label);
       }
+    });
+
+    // 2026-12-20 사용자 요청: "사진 찍고 나서 완료 버튼이 제일 큰게 좋을거같아".
+    testWidgets('완료가 맨 아래 제일 큰 주 버튼, 그 위에 한 장 더 찍기·길이 입력이 반씩',
+        (tester) async {
+      final shot = await shots(tester, const CaptureTarget.personal(), 1);
+      final ctx = await _host(tester, store: store);
+      showCaptureSavedSheet(ctx,
+              target: const CaptureTarget.personal(), shots: shot)
+          .ignore();
+      await tester.pumpAndSettle();
+
+      Finder button(String label) => find.ancestor(
+          of: find.text(label), matching: find.byType(AppButton));
+      AppButtonVariant variant(String label) =>
+          tester.widget<AppButton>(button(label)).variant;
+
+      expect(variant('완료'), AppButtonVariant.primary);
+      expect(variant('한 장 더 찍기'), AppButtonVariant.secondary);
+      expect(variant('길이 입력'), AppButtonVariant.secondary);
+
+      final done = tester.getRect(button('완료'));
+      final another = tester.getRect(button('한 장 더 찍기'));
+      final input = tester.getRect(button('길이 입력'));
+      expect(another.top, input.top, reason: '같은 줄');
+      expect(another.right, lessThan(input.left), reason: '한 장 더 찍기가 왼쪽');
+      expect(another.width, input.width, reason: '반씩');
+      expect(done.top, greaterThan(another.bottom), reason: '완료가 그 아래');
+      expect((done.left, done.right), (another.left, input.right),
+          reason: '완료는 두 버튼을 합친 너비');
+      expect(done.height, greaterThanOrEqualTo(another.height));
     });
 
     testWidgets('무게 리그면 "무게 입력", 아니면 "길이 입력"', (tester) async {

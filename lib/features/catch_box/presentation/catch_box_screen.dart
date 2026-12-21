@@ -524,7 +524,8 @@ class _BoxRow extends ConsumerWidget {
     if (sel != null) {
       action = null; // 고르는 중에는 버튼 대신 고르기 표시
     } else if (rejected &&
-        (reason == CatchRejectReason.leagueClosed ||
+        (reason == CatchRejectReason.notStarted ||
+            reason == CatchRejectReason.leagueClosed ||
             reason == CatchRejectReason.outsideWindow ||
             reason == CatchRejectReason.notParticipant)) {
       action = AppButton(
@@ -740,8 +741,9 @@ String _num(double v) =>
 
 /// 보관함 항목 둘째 줄의 문구와 점 색 (2026-12-15 정리, 스펙 "보관함").
 ///
-/// 입력 전은 찍은 시각만 쓴다(점을 그리지 않는다). 시작 전 리그는 노랑 —
-/// 거절이 아니라 시작되면 올라간다.
+/// 입력 전은 찍은 시각만 쓴다(점을 그리지 않는다). 리그 시작 전에 찍은
+/// 사진은 리그에 못 올리는 거절이다(2026-12-20, 전에는 노랑으로 '시작되면
+/// 올라가요'). 예전 버전이 다시 보내려고 남긴 항목(failed)도 같은 문구다.
 ({String text, StatusKind kind}) catchBoxStatus(CatchBoxItem item) {
   final time = catchShotTime(item);
   switch (item.status) {
@@ -753,14 +755,11 @@ String _num(double v) =>
       return (text: '올리는 중', kind: StatusKind.success);
     case CatchBoxStatus.failed:
       return item.rejectReason == CatchRejectReason.notStarted
-          ? (text: '리그가 시작되면 올라가요', kind: StatusKind.warning)
+          ? (text: _beforeStart, kind: StatusKind.danger)
           : (text: '다시 시도할게요 · $time', kind: StatusKind.warning);
     case CatchBoxStatus.rejected:
-      final reason = item.rejectReason;
-      if (reason == CatchRejectReason.notStarted) {
-        return (text: '리그가 시작되면 올라가요', kind: StatusKind.warning);
-      }
-      final text = switch (reason) {
+      final text = switch (item.rejectReason) {
+        CatchRejectReason.notStarted => _beforeStart,
         CatchRejectReason.leagueClosed ||
         CatchRejectReason.outsideWindow =>
           '리그 마감이 지났어요',
@@ -769,8 +768,10 @@ String _num(double v) =>
         CatchRejectReason.invalidInput => item.target.isWeightRule
             ? '무게를 다시 입력해 주세요'
             : '길이를 다시 입력해 주세요',
-        CatchRejectReason.notStarted || null => '올리지 못했어요',
+        null => '올리지 못했어요',
       };
       return (text: text, kind: StatusKind.danger);
   }
 }
+
+const _beforeStart = '리그 시작 전에 찍은 사진이에요';

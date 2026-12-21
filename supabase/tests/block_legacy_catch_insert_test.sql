@@ -95,7 +95,7 @@ reset role;
 
 -- 5·6 새 버전 경로(submit_catch)는 그대로 created
 select pg_temp.expect('submit_catch 리그 조과 → created', r->>'result' = 'created', r)
-from (select pg_temp.submit('a2', 'c1', 'b1', 45.5, null, 600000, 600400) as r) s;
+from (select pg_temp.submit('a2', 'c1', 'b1', 45.5, null, 0, 400) as r) s;  -- 시작한 뒤(지금) 찍음
 select pg_temp.expect('submit_catch 개인 기록 → created', r->>'result' = 'created', r)
 from (select pg_temp.submit('a2', 'c2', null, 30, null, 600000, 600400) as r) s;
 

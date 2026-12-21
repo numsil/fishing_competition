@@ -173,10 +173,14 @@ void main() {
 
     expect(find.text('길이 입력 필요'), findsOneWidget);
     expect(find.textContaining('다시 시도할게요'), findsOneWidget);
-    expect(find.text('리그가 시작되면 올라가요'), findsOneWidget);
+    expect(find.text('리그 시작 전에 찍은 사진이에요'), findsOneWidget);
     expect(find.textContaining('올리기 대기'), findsOneWidget);
     expect(find.text('이미 올린 사진이에요'), findsOneWidget);
     expect(find.byType(StatusDot), findsNWidgets(4), reason: '입력 전은 점 없음');
+    // 예전 버전이 '시작되면 다시 보내기'로 남긴 항목(failed)은 아직 업로더가
+    // 다시 보내는 중이라 버튼을 달지 않는다(보내는 사이에 바꾸면 덮어쓴다).
+    // 서버 답을 받아 거절(rejected)이 되면 버튼이 생긴다.
+    expect(find.text('개인 기록으로 남기기'), findsNothing);
   });
 
   testWidgets('무게 리그의 입력 전 사진은 "무게 입력 필요"', (tester) async {
@@ -201,10 +205,9 @@ void main() {
     expect(of(CatchBoxStatus.failed),
         (text: '다시 시도할게요 · $time', kind: StatusKind.warning));
     expect(of(CatchBoxStatus.failed, CatchRejectReason.notStarted),
-        (text: '리그가 시작되면 올라가요', kind: StatusKind.warning));
-    expect(of(CatchBoxStatus.rejected, CatchRejectReason.notStarted),
-        (text: '리그가 시작되면 올라가요', kind: StatusKind.warning));
+        (text: '리그 시작 전에 찍은 사진이에요', kind: StatusKind.danger));
     for (final (r, text) in [
+      (CatchRejectReason.notStarted, '리그 시작 전에 찍은 사진이에요'),
       (CatchRejectReason.leagueClosed, '리그 마감이 지났어요'),
       (CatchRejectReason.outsideWindow, '리그 마감이 지났어요'),
       (CatchRejectReason.notParticipant, '참가 승인된 리그가 아니에요'),
@@ -235,6 +238,30 @@ void main() {
         reason: CatchRejectReason.leagueClosed);
     await open(tester, [a]);
     expect(find.textContaining('리그 마감이 지났어요'), findsOneWidget);
+
+    await tester.tap(find.text('개인 기록으로 남기기'));
+    await settleUntil(
+        tester, (items) => items.single.kind == CatchKind.personal);
+
+    final saved = (await tester.runAsync(() => store.list('u1')))!.single;
+    expect(saved.kind, CatchKind.personal);
+    expect(saved.leagueId, isNull);
+    expect(saved.status, CatchBoxStatus.queued);
+    expect(saved.rejectReason, isNull);
+    expect(uploader.forces, [true]);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  // 2026-12-20: 리그 시작 전에 찍은 사진은 리그에 못 올린다(반칙). 시작되길
+  // 기다리지 않고 바로 개인 기록으로 남길 수 있게 한다.
+  testWidgets('리그 시작 전에 찍은 사진은 "개인 기록으로 남기기"로 개인 기록 대기가 된다',
+      (tester) async {
+    final a = await put(tester,
+        target: CaptureTarget.league(_league('l1', 'T백곡지')),
+        status: CatchBoxStatus.rejected,
+        reason: CatchRejectReason.notStarted);
+    await open(tester, [a]);
+    expect(find.text('리그 시작 전에 찍은 사진이에요'), findsOneWidget);
 
     await tester.tap(find.text('개인 기록으로 남기기'));
     await settleUntil(

@@ -242,25 +242,25 @@ void main() {
     expect(r.rejected, 1);
   });
 
-  test('시작 전 리그는 failed 로 두고 30초 뒤에 다시 보낸다', () async {
+  // 2026-12-20: 리그 시작 전에 찍은 사진은 리그 조과가 아니다(반칙). 시작되길
+  // 기다렸다 다시 보내지 않고 바로 거절로 남긴다 — 보관함에서 개인 기록으로
+  // 옮길 수 있다.
+  test('리그 시작 전에 찍은 사진은 rejected 로 남고 다시 보내지 않는다', () async {
     final it = await item();
     api.outcome = (_) => const SubmitRejected(CatchRejectReason.notStarted);
     final u = uploader();
 
-    await u.run('u1');
+    final r = await u.run('u1');
+    now = start.add(const Duration(minutes: 5));
+    await u.run('u1', force: true);
+
     final saved = await reload(it);
-    expect(saved.status, CatchBoxStatus.failed);
+    expect(saved.status, CatchBoxStatus.rejected);
     expect(saved.rejectReason, CatchRejectReason.notStarted);
-    expect(saved.attempts, 1);
-    expect(saved.nextAttemptAt, start.add(const Duration(seconds: 30)));
-
-    now = start.add(const Duration(seconds: 10));
-    await u.run('u1');
+    expect(saved.nextAttemptAt, isNull);
     expect(api.requests.length, 1);
-
-    now = start.add(const Duration(seconds: 31));
-    await u.run('u1');
-    expect(api.requests.length, 2);
+    expect((r.rejected, r.failed), (1, 0));
+    expect(await u.nextRetryIn('u1'), isNull);
   });
 
   // 2026-12-16: 인터넷이 돌아오면 늦어도 1분 안에 다시 보낸다(리그가 닫히기
