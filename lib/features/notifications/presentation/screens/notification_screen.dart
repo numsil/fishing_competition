@@ -15,6 +15,37 @@ import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
 
+/// 알림함 한 줄의 굵은 글. 종류마다 한 문장이다.
+@visibleForTesting
+String notificationLabel(String type, String actor) {
+  switch (type) {
+    case 'dm':
+      return '$actor님의 메시지';
+    // 문의는 운영자에게만 온다. 전에는 이 타입을 몰라서 '알림' 으로만
+    // 떴고, 쓸모없는 알림처럼 보여 그냥 지워졌다.
+    case 'inquiry':
+      return '$actor님의 문의';
+    case 'comment':
+      return '$actor님이 댓글을 남겼습니다';
+    case 'follow':
+      return '$actor님이 팔로우했습니다';
+    case 'league_catch_edit':
+      return '$actor님이 조과 기록을 수정했습니다';
+    case 'league_invite':
+      return '$actor님이 리그에 초대했습니다';
+    case 'league_start':
+      return '$actor님이 리그를 시작했습니다';
+    case 'league_approved':
+      return '$actor님이 참가를 승인했습니다';
+    // 블라인드 리그가 끝나 가려 둔 순위가 열렸다. 보낸 사람은 개설자지만
+    // 개설자가 한 일이 아니라 대회가 끝난 일이라 이름을 앞세우지 않는다.
+    case 'league_result':
+      return '리그 결과가 공개됐어요';
+    default:
+      return '알림';
+  }
+}
+
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
 
@@ -115,7 +146,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(_label(n.type, n.actorUsername),
+                                  Text(notificationLabel(n.type, n.actorUsername),
                                       style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
                                   const SizedBox(height: 3),
                                   Text(n.body,
@@ -142,31 +173,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                 Center(child: Text('알림을 불러오지 못했습니다', style: TextStyle(color: sub))),
           ),
     );
-  }
-
-  String _label(String type, String actor) {
-    switch (type) {
-      case 'dm':
-        return '$actor님의 메시지';
-      // 문의는 운영자에게만 온다. 전에는 이 타입을 몰라서 '알림' 으로만
-      // 떴고, 쓸모없는 알림처럼 보여 그냥 지워졌다.
-      case 'inquiry':
-        return '$actor님의 문의';
-      case 'comment':
-        return '$actor님이 댓글을 남겼습니다';
-      case 'follow':
-        return '$actor님이 팔로우했습니다';
-      case 'league_catch_edit':
-        return '$actor님이 조과 기록을 수정했습니다';
-      case 'league_invite':
-        return '$actor님이 리그에 초대했습니다';
-      case 'league_start':
-        return '$actor님이 리그를 시작했습니다';
-      case 'league_approved':
-        return '$actor님이 참가를 승인했습니다';
-      default:
-        return '알림';
-    }
   }
 
   String _formatTime(DateTime dt) {

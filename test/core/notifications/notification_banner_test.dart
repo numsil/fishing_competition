@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:fishing_competition/core/notifications/notification_banner.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
@@ -32,6 +33,16 @@ void main() {
     expect(find.text('새 쪽지'), findsOneWidget);
     expect(find.text('안녕하세요'), findsOneWidget);
     expect(find.text(''), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('블라인드 결과 공개: 보낸 사람을 모르면 "결과 공개", 트로피', (tester) async {
+    await tester.pumpWidget(_wrap(NotificationBanner(
+        payload: _payload(type: 'league_result', actorName: '', body: "'봄 배스'"),
+        onTap: () {},
+        onDismiss: () {})));
+    expect(find.text('결과 공개'), findsOneWidget);
+    expect(find.byIcon(LucideIcons.trophy), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
