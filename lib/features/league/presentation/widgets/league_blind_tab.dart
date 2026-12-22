@@ -16,6 +16,7 @@ import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/status_dot.dart';
+import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/post_model.dart';
 import '../../data/catch_sort.dart';
@@ -83,6 +84,7 @@ class LeagueBlindTab extends ConsumerWidget {
           ref.invalidate(leagueUserPostsProvider(league.id, myId));
         }
         ref.invalidate(leagueTeamsProvider(league.id));
+        ref.invalidate(leagueMembersProvider(league.id));
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -98,8 +100,68 @@ class LeagueBlindTab extends ConsumerWidget {
             AppSpacing.gapH12,
             _MyCatches(leagueId: league.id, userId: myId, rule: league.rule),
           ],
+          _Members(leagueId: league.id),
         ],
       ),
+    );
+  }
+}
+
+/// 참가자 N명 — 얼굴과 이름만, 들어온 순서대로 (2026-12-22 시험 뒤 결정).
+///
+/// 대회에 안 나간 사람도 누가 나왔는지 궁금해한다. 조과·점수·마릿수는 순위를
+/// 짐작하게 하므로 넣지 않는다. 아직 못 받았거나 못 받았으면 칸을 비운다 —
+/// 이 탭의 본론(안내·내 조과)을 가리지 않게. 아무도 없을 때도 비운다.
+class _Members extends ConsumerWidget {
+  const _Members({required this.leagueId});
+
+  final String leagueId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final members = ref.watch(leagueMembersProvider(leagueId)).valueOrNull;
+    if (members == null || members.isEmpty) return const SizedBox.shrink();
+    final isDark = context.isDark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppSpacing.gapH24,
+        Text('참가자 ${members.length}명',
+            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+        AppSpacing.gapH12,
+        AppCard(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+          child: Column(
+            children: [
+              for (final m in members)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      UserAvatar(
+                        username: m.username,
+                        avatarUrl: m.avatarUrl,
+                        radius: 16,
+                        isDark: isDark,
+                      ),
+                      AppSpacing.gapW12,
+                      Expanded(
+                        child: Text(
+                          m.username,
+                          style: AppTextStyles.bodySm
+                              .copyWith(fontWeight: FontWeight.w600),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

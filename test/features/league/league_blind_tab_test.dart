@@ -72,6 +72,7 @@ Future<void> _pump(
   List<Post> posts = const [],
   String? myStatus = 'approved',
   List<LeagueTeam> teams = const [],
+  List<LeagueMember> members = const [],
 }) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -81,6 +82,7 @@ Future<void> _pump(
       myParticipantStatusProvider(_leagueId)
           .overrideWith((ref) async => myStatus),
       leagueTeamsProvider(_leagueId).overrideWith((ref) async => teams),
+      leagueMembersProvider(_leagueId).overrideWith((ref) async => members),
     ],
     child: MaterialApp(
       theme: AppTheme.darkTheme,
@@ -175,6 +177,44 @@ void main() {
       );
 
       expect(find.byType(LeagueMyTeamBanner), findsNothing);
+    });
+  });
+
+  // 12/22 시험 뒤 결정: 대회에 안 나간 사람도 누가 나왔는지 궁금해한다.
+  // 얼굴과 이름만 — 조과·점수·마릿수는 순위를 짐작하게 하므로 없다.
+  group('참가자 목록', () {
+    const members = [
+      LeagueMember(userId: 'U2', username: '붕어왕'),
+      LeagueMember(userId: _userId, username: '손맛좋아'),
+      LeagueMember(userId: 'U3', username: '찌올림'),
+    ];
+
+    double top(WidgetTester t, String name) =>
+        t.getTopLeft(find.text(name)).dy;
+
+    testWidgets('참가자에게: 몇 명인지와 이름이 들어온 순서대로 보인다',
+        (tester) async {
+      await _pump(tester, league: _league(), members: members);
+      await tester.scrollUntilVisible(find.text('찌올림'), 200);
+
+      expect(find.text('참가자 3명'), findsOneWidget);
+      expect(top(tester, '붕어왕'), lessThan(top(tester, '손맛좋아')));
+      expect(top(tester, '손맛좋아'), lessThan(top(tester, '찌올림')));
+    });
+
+    testWidgets('참가 안 한 사람에게도 보인다', (tester) async {
+      await _pump(tester, league: _league(), myStatus: null, members: members);
+      await tester.scrollUntilVisible(find.text('찌올림'), 200);
+
+      expect(find.text('내 조과'), findsNothing);
+      expect(find.text('참가자 3명'), findsOneWidget);
+      expect(find.text('붕어왕'), findsOneWidget);
+    });
+
+    testWidgets('아직 아무도 없으면 칸이 없다', (tester) async {
+      await _pump(tester, league: _league(), myStatus: null);
+
+      expect(find.textContaining(RegExp(r'^참가자 \d+명$')), findsNothing);
     });
   });
 }

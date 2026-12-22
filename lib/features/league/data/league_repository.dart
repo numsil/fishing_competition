@@ -71,6 +71,22 @@ class LeaguePendingEntry {
   final String? avatarUrl;
 }
 
+// ── 참가자(승인됨) 모델 ────────────────────────────────────
+/// 리그에 참가한(승인된) 사람 — 얼굴과 이름만.
+///
+/// 블라인드 탭의 참가자 목록용(2026-12-22). 조과·점수·마릿수는 순위를
+/// 짐작하게 하므로 일부러 싣지 않는다.
+class LeagueMember {
+  const LeagueMember({
+    required this.userId,
+    required this.username,
+    this.avatarUrl,
+  });
+  final String userId;
+  final String username;
+  final String? avatarUrl;
+}
+
 /// 조과 수치 수정 결과 (RPC 반환값).
 class CatchMeasureResult {
   const CatchMeasureResult({
@@ -466,6 +482,28 @@ class LeagueRepository {
         username: user?['username'] as String? ?? '알 수 없음',
         avatarUrl: user?['avatar_url'] as String?,
         joinedAt: DateTime.parse(d['joined_at'] as String),
+      );
+    }).toList();
+  }
+
+  // ── 참가자 목록(승인됨) ─────────────────────────────────────
+  /// 승인된 참가자를 들어온 순서대로. 얼굴·이름만 가져온다.
+  ///
+  /// 정원이 '무제한'(0)일 수 있어 넉넉히 500 명에서 자른다.
+  Future<List<LeagueMember>> getApprovedMembers(String leagueId) async {
+    final data = await _supabase
+        .from('league_participants')
+        .select('user_id, users!inner(username, avatar_url)')
+        .eq('league_id', leagueId)
+        .eq('status', 'approved')
+        .order('joined_at')
+        .limit(500);
+    return data.map((d) {
+      final user = d['users'] as Map;
+      return LeagueMember(
+        userId: d['user_id'] as String,
+        username: user['username'] as String? ?? '알 수 없음',
+        avatarUrl: user['avatar_url'] as String?,
       );
     }).toList();
   }
@@ -901,6 +939,17 @@ Future<List<LeaguePendingEntry>> leaguePending(
   final link = ref.keepAlive();
   Timer(const Duration(minutes: 3), link.close);
   return ref.watch(leagueRepositoryProvider).getPendingParticipants(leagueId);
+}
+
+/// 승인된 참가자(얼굴·이름). 블라인드 탭 참가자 목록용 — 리스트라 5분.
+@riverpod
+Future<List<LeagueMember>> leagueMembers(
+  LeagueMembersRef ref,
+  String leagueId,
+) {
+  final link = ref.keepAlive();
+  Timer(const Duration(minutes: 5), link.close);
+  return ref.watch(leagueRepositoryProvider).getApprovedMembers(leagueId);
 }
 
 @riverpod
