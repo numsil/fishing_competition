@@ -22,6 +22,12 @@ class AppVersionInfo {
   final String? releaseNotes;
   final bool forceUpdate;
 
+  /// 스토어(플레이·앱스토어)로 받은 앱인가. 그러면 '업데이트' 는 스토어 화면을 연다.
+  final bool storeBuild;
+
+  /// 이 앱의 패키지 이름. 안드로이드 플레이 스토어 주소에 쓴다.
+  final String packageName;
+
   const AppVersionInfo({
     required this.version,
     required this.buildNumber,
@@ -30,51 +36,78 @@ class AppVersionInfo {
     this.iosUrl,
     this.releaseNotes,
     this.forceUpdate = false,
+    this.storeBuild = false,
+    this.packageName = '',
   });
 }
 
 class AppUpdateService {
   final SupabaseClient _supabase;
-  AppUpdateService(this._supabase);
+  final String? _envOverride;
+  final Future<Map<String, dynamic>?> Function(String env)? _fetchRowOverride;
+
+  /// 확인 제한 시간. 인터넷이 없거나 느린 낚시터에서 시작이 막히지 않게,
+  /// 넘기면 창 없이 지나간다.
+  final Duration timeout;
+
+  /// [env]·[fetchRow] 는 시험용. 없으면 .env 의 APP_ENV 와 서버 표를 쓴다.
+  AppUpdateService(
+    this._supabase, {
+    String? env,
+    Future<Map<String, dynamic>?> Function(String env)? fetchRow,
+    this.timeout = const Duration(seconds: 3),
+  })  : _envOverride = env,
+        _fetchRowOverride = fetchRow;
 
   // .env의 APP_ENV 값에 따라 체크할 환경 결정
   // develop → development, staging → staging, main → production
-  String get _env => dotenv.env['APP_ENV'] ?? 'production';
+  String get _env => _envOverride ?? dotenv.env['APP_ENV'] ?? 'production';
+
+  Future<Map<String, dynamic>?> _fetchRow(String env) async {
+    final override = _fetchRowOverride;
+    if (override != null) return override(env);
+    return await _supabase
+        .from('app_versions')
+        .select(
+          'version, build_number, apk_url, ios_url, release_notes, force_update',
+        )
+        .eq('env', env)
+        .maybeSingle();
+  }
 
   Future<AppVersionInfo?> checkForUpdate() async {
-    // production은 Play Store / App Store가 업데이트를 담당하므로
-    // 자체 APK 다운로드/설치 로직을 비활성화한다 (Play 정책 준수).
-    if (_env == 'production') return null;
-
+    // 2026-12-22 스토어용(production)도 확인한다(1.0.9~). 설치는 스토어가 맡고,
+    // 창의 '업데이트' 는 스토어 화면만 연다(플레이 정책: 앱이 스스로 설치하지 않음).
+    // 시간 초과·통신 오류는 모두 창 없이 넘어간다.
     try {
-      final info = await PackageInfo.fromPlatform();
-      final currentBuild = int.tryParse(info.buildNumber) ?? 0;
-
-      final row = await _supabase
-          .from('app_versions')
-          .select(
-            'version, build_number, apk_url, ios_url, release_notes, force_update',
-          )
-          .eq('env', _env)
-          .maybeSingle();
-
-      if (row == null) return null;
-
-      final remoteBuild = (row['build_number'] as num?)?.toInt() ?? 0;
-      if (remoteBuild <= currentBuild) return null;
-
-      return AppVersionInfo(
-        version: row['version'] as String? ?? '',
-        buildNumber: remoteBuild,
-        currentBuildNumber: currentBuild,
-        apkUrl: row['apk_url'] as String?,
-        iosUrl: row['ios_url'] as String?,
-        releaseNotes: row['release_notes'] as String?,
-        forceUpdate: row['force_update'] as bool? ?? false,
-      );
+      return await _check().timeout(timeout);
     } catch (_) {
       return null;
     }
+  }
+
+  Future<AppVersionInfo?> _check() async {
+    final env = _env;
+    final info = await PackageInfo.fromPlatform();
+    final currentBuild = int.tryParse(info.buildNumber) ?? 0;
+
+    final row = await _fetchRow(env);
+    if (row == null) return null;
+
+    final remoteBuild = (row['build_number'] as num?)?.toInt() ?? 0;
+    if (remoteBuild <= currentBuild) return null;
+
+    return AppVersionInfo(
+      version: row['version'] as String? ?? '',
+      buildNumber: remoteBuild,
+      currentBuildNumber: currentBuild,
+      apkUrl: row['apk_url'] as String?,
+      iosUrl: row['ios_url'] as String?,
+      releaseNotes: row['release_notes'] as String?,
+      forceUpdate: row['force_update'] as bool? ?? false,
+      storeBuild: env == 'production',
+      packageName: info.packageName,
+    );
   }
 
   Future<void> downloadAndInstall(
