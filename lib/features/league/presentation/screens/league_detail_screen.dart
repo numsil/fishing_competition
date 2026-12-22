@@ -150,6 +150,9 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
           showRegisterHint: !preStart,
           preStart: preStart,
         );
+      case LeagueDetailTab.blind:
+        // 블라인드 탭 본문은 다음 단계에서 채운다.
+        return const SizedBox.shrink();
       case LeagueDetailTab.review:
         return CatchReviewTab(leagueId: league.id);
       case LeagueDetailTab.info:
@@ -564,24 +567,13 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
         onJoinWithPassword: _joinWithPassword,
         onCancelJoin: _cancelJoin,
         isHost: _isHost,
-        showCatchButton: isRankingTabIndex(_currentTabIndex,
-            isTeamMode: widget.league.isTeamMode),
+        showCatchButton: showsCatchButton(_tabs, _currentTabIndex),
       ),
     );
   }
 }
 
 // ── 탭바 고정 헤더 delegate ──────────────────────────────
-/// 하단 "조과 사진 등록" 버튼을 보여줄 탭인지.
-///
-/// 순위 탭은 팀전이면 두 개다 (0: 팀 순위, 1: 개인 순위). 팀 탭을 맨 앞에
-/// 끼워 넣으면서 이 조건을 `index == 0` 으로 두면 개인 순위 탭에서 버튼이
-/// 사라지고, 그 탭의 "아래 버튼으로 첫 조과를 등록해보세요!" 안내가 없는
-/// 버튼을 가리키게 된다.
-@visibleForTesting
-bool isRankingTabIndex(int index, {required bool isTeamMode}) =>
-    index <= (isTeamMode ? 1 : 0);
-
 class _StickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   const _StickyTabBarDelegate({required this.tabBar, required this.isDark});
   final TabBar tabBar;
