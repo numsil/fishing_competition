@@ -42,6 +42,18 @@ import '../../../../core/utils/load_error_text.dart';
 bool leagueEditIsLocked(String? status) =>
     status == 'completed' || status == 'canceled';
 
+/// 블라인드 스위치를 잠그는가. 시작 전(모집중·새로 만들기)에만 바꿀 수 있다.
+///
+/// 진행 중에 켜면 이미 본 순위를 다시 가리고, 끄면 깜짝 공개가 망가진다.
+/// 서버도 막는다(trg_guard_league_blind) — 잠근 스위치는 그 오류를 미리 막는다.
+bool blindSwitchLocked(String? status) =>
+    status != null && status != 'recruiting';
+
+/// 저장할 때 보낼 블라인드 값. 잠겼으면 null(보내지 않음) — 같은 값이라도
+/// 보내지 않아야 수정 화면의 다른 칸 저장이 서버 잠금에 걸리지 않는다.
+bool? blindFieldForSave({required String? status, required bool value}) =>
+    blindSwitchLocked(status) ? null : value;
+
 /// 잠금 안내 문구. 취소된 대회를 "종료" 라고 말하지 않는다.
 String leagueEditLockNotice(String? status) {
   final what = status == 'canceled' ? '취소' : '종료';
@@ -88,6 +100,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   bool _customLimitMode = false;
   final _customLimitCtrl = TextEditingController();
   bool _isPublic = true;
+  bool _isBlind = false;
   bool _isTeamMode = false;
   String _teamAssignMode = 'host';
   int _teamCapacity = 0;
@@ -155,6 +168,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       _catchLimit = l.catchLimit;
       _storedCatchLimit = l.catchLimit;
       _isPublic = l.isPublic;
+      _isBlind = l.isBlind;
       _isTeamMode = l.isTeamMode;
     _teamAssignMode = l.teamAssignMode;
     _teamCapacity = l.teamCapacity;
@@ -285,6 +299,8 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           catchLimit: _catchLimit,
           prizeInfo: _buildPrizeInfo(),
           isPublic: _isPublic,
+          isBlind: blindFieldForSave(
+              status: widget.league!.status, value: _isBlind),
           // 조과는 낚스타 카메라 사진만 받는다(계획 결정 13).
           allowGallery: false,
           isTeamMode: _isTeamMode,
@@ -330,6 +346,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           catchLimit: _catchLimit,
           prizeInfo: _buildPrizeInfo(),
           isPublic: _isPublic,
+          isBlind: _isBlind,
           // 조과는 낚스타 카메라 사진만 받는다(계획 결정 13).
           allowGallery: false,
           isTeamMode: _isTeamMode,
@@ -1718,6 +1735,28 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       ),
                     ),
                   ],
+                  // 블라인드: 끝날 때까지 순위·남의 조과를 개설자만 본다.
+                  // 비밀번호 칸이 공개 스위치에 붙어 있도록 그 아래에 둔다.
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    title: const Text(
+                      '블라인드 리그',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      blindSwitchLocked(widget.league?.status)
+                          ? '대회가 시작되면 바꿀 수 없어요'
+                          : '대회가 끝날 때까지 순위와 조과를 개설자만 봐요',
+                      style: AppTextStyles.bodySm.copyWith(color: sub),
+                    ),
+                    value: _isBlind,
+                    // ignore: deprecated_member_use
+                    activeColor: context.accentColor,
+                    onChanged: blindSwitchLocked(widget.league?.status)
+                        ? null
+                        : (v) => setState(() => _isBlind = v),
+                  ),
                 ],
                 ),
               ),
