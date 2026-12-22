@@ -7,18 +7,54 @@
 --       b5 블라인드·모집중
 
 insert into public.leagues (id, host_id, title, location, start_time, end_time, status, rule, is_blind) values
-  (pg_temp.id('b1'), pg_temp.id('a1'), 'T블라인드진행', 'x', now() - interval '3 hours', now() + interval '1 hour', 'in_progress', '최대어', true),
+  (pg_temp.id('b1'), pg_temp.id('a1'), 'T블라인드진행', 'x', now() - interval '3 hours', now() + interval '1 hour', 'in_progress', '최대어', true);
+insert into public.league_participants (league_id, user_id, status)
+select pg_temp.id('b1'), pg_temp.id(u), 'approved' from unnest(array['a2', 'a3']) as u;
+-- b1 조과: c3 A 50cm(런커) · c4 B 30cm
+insert into public.posts (id, user_id, league_id, image_url, length, is_lunker, review_status) values
+  (pg_temp.id('c3'), pg_temp.id('a2'), pg_temp.id('b1'), 'https://example.invalid/blind-c3.jpg', 50, true, 'approved'),
+  (pg_temp.id('c4'), pg_temp.id('a3'), pg_temp.id('b1'), 'https://example.invalid/blind-c4.jpg', 30, false, 'approved');
+
+-- ── 2-3 블라인드가 아닌 숫자는 그대로, 가려진 조과는 아무에게도 세지 않는다 ──────
+--     (before 파일이 떠 둔 값과 같아야 한다. b3·b4 조과를 넣기 전에 본다.)
+select pg_temp.as_user('a2');
+select pg_temp.expect('2-3 보통 리그 순위 그대로',
+  (select v from blind_snap where k = 'rank_b2')
+    = (select jsonb_agg(to_jsonb(r) order by r.user_id) from public.get_league_ranking(pg_temp.id('b2')) r),
+  (select jsonb_agg(to_jsonb(r) order by r.user_id) from public.get_league_ranking(pg_temp.id('b2')) r));
+select pg_temp.expect('2-3 시즌 리그 점수 순위 그대로(A 의 가려진 조과 빠짐)',
+  (select v from blind_snap where k = 'score_rank')
+    = (select jsonb_agg(to_jsonb(r) order by r.user_id) from public.get_league_score_ranking(100) r),
+  (select jsonb_agg(to_jsonb(r)) from public.get_league_score_ranking(100) r where r.user_id = pg_temp.id('a2')));
+select pg_temp.expect('2-3 A 시즌 숫자 그대로',
+  (select v from blind_snap where k = 'season_a')
+    = (select jsonb_agg(to_jsonb(r)) from public.get_user_season_stats(pg_temp.id('a2')) r),
+  (select jsonb_agg(to_jsonb(r)) from public.get_user_season_stats(pg_temp.id('a2')) r));
+select pg_temp.expect('2-3 A 프로필 숫자 그대로',
+  (select v from blind_snap where k = 'profile_a') = public.get_user_profile_summary(pg_temp.id('a2')),
+  public.get_user_profile_summary(pg_temp.id('a2')));
+select pg_temp.expect('2-3 팔로잉 점수 그대로',
+  (select v from blind_snap where k = 'following_b')
+    = (select jsonb_agg(to_jsonb(r) order by r.user_id) from public.get_following_with_max_score(pg_temp.id('a3')) r),
+  (select jsonb_agg(to_jsonb(r) order by r.user_id) from public.get_following_with_max_score(pg_temp.id('a3')) r));
+reset role;
+select pg_temp.as_user('a3');
+select pg_temp.expect('2-3 B 최고 순위 그대로(가려진 리그에서 1등으로 계산되지 않음)',
+  (select v from blind_snap where k = 'season_b')
+    = (select jsonb_agg(to_jsonb(r)) from public.get_user_season_stats(pg_temp.id('a3')) r),
+  (select jsonb_agg(to_jsonb(r)) from public.get_user_season_stats(pg_temp.id('a3')) r));
+reset role;
+
+-- 나머지 블라인드 리그: b3 완료 · b4 취소 · b5 모집중
+insert into public.leagues (id, host_id, title, location, start_time, end_time, status, rule, is_blind) values
   (pg_temp.id('b3'), pg_temp.id('a1'), 'T블라인드완료', 'x', now() - interval '5 hours', now() - interval '2 hours', 'completed', '최대어', true),
   (pg_temp.id('b4'), pg_temp.id('a1'), 'T블라인드취소', 'x', now() - interval '5 hours', now() + interval '1 hour', 'canceled', '최대어', true),
   (pg_temp.id('b5'), pg_temp.id('a1'), 'T블라인드모집', 'x', now() + interval '1 hour', now() + interval '5 hours', 'recruiting', '최대어', true);
 insert into public.league_participants (league_id, user_id, status)
 select pg_temp.id(l), pg_temp.id(u), 'approved'
-from unnest(array['b1', 'b3', 'b4', 'b5']) as l, unnest(array['a2', 'a3']) as u;
-
--- 조과: b1 에 c3 A 50cm · c4 B 30cm / b3 에 c5 A · c6 B / b4 에 c7 A · c8 B
+from unnest(array['b3', 'b4', 'b5']) as l, unnest(array['a2', 'a3']) as u;
+-- 조과: b3 에 c5 A 41 · c6 B 42 / b4 에 c7 A 43 · c8 B 44
 insert into public.posts (id, user_id, league_id, image_url, length, review_status) values
-  (pg_temp.id('c3'), pg_temp.id('a2'), pg_temp.id('b1'), 'https://example.invalid/blind-c3.jpg', 50, 'approved'),
-  (pg_temp.id('c4'), pg_temp.id('a3'), pg_temp.id('b1'), 'https://example.invalid/blind-c4.jpg', 30, 'approved'),
   (pg_temp.id('c5'), pg_temp.id('a2'), pg_temp.id('b3'), 'https://example.invalid/blind-c5.jpg', 41, 'approved'),
   (pg_temp.id('c6'), pg_temp.id('a3'), pg_temp.id('b3'), 'https://example.invalid/blind-c6.jpg', 42, 'approved'),
   (pg_temp.id('c7'), pg_temp.id('a2'), pg_temp.id('b4'), 'https://example.invalid/blind-c7.jpg', 43, 'approved'),
@@ -112,5 +148,61 @@ reset role;
 select set_config('request.jwt.claims', '', true);
 select pg_temp.expect('1-4 서버 내부·service_role 은 바꾼 뒤 되돌림', is_blind, to_jsonb(is_blind))
 from public.leagues where id = pg_temp.id('b1');
+
+-- ── 2-1 리그 순위: 가려진 동안 개설자·관리자 말고는 빈 결과 ────────────────
+select pg_temp.as_user('a3');
+select pg_temp.expect('2-1 B 에게 b1 순위는 빈 결과', count(*) = 0, to_jsonb(count(*)))
+from public.get_league_ranking(pg_temp.id('b1'));
+select pg_temp.expect('2-1 B 에게 b3(끝난 블라인드) 순위는 2명', count(*) = 2, to_jsonb(count(*)))
+from public.get_league_ranking(pg_temp.id('b3'));
+reset role;
+select pg_temp.as_user('a1');
+select pg_temp.expect('2-1 개설자에게 b1 순위 2명', count(*) = 2, to_jsonb(count(*)))
+from public.get_league_ranking(pg_temp.id('b1'));
+reset role;
+select pg_temp.as_user('a5');
+select pg_temp.expect('2-1 관리자에게 b1 순위 2명', count(*) = 2, to_jsonb(count(*)))
+from public.get_league_ranking(pg_temp.id('b1'));
+reset role;
+select set_config('request.jwt.claims', '', true);
+select pg_temp.expect('2-1 서버 내부에는 b1 순위 2명', count(*) = 2, to_jsonb(count(*)))
+from public.get_league_ranking(pg_temp.id('b1'));
+
+-- ── 2-4 가려진 동안: A 본인·개설자에게도 가려진 조과는 숫자에 안 들어간다 ────────
+select pg_temp.as_user('a2');
+select pg_temp.expect('2-4 A 시즌 최대어 45(가려진 50 빠짐)', max_fish_length = 45, to_jsonb(max_fish_length))
+from public.get_user_season_stats(pg_temp.id('a2'));
+select pg_temp.expect('2-4 A 프로필 최대어 45', (r->'max_fish'->>'length')::numeric = 45, r)
+from (select public.get_user_profile_summary(pg_temp.id('a2')) as r) s;
+select pg_temp.expect('2-4 A 런커 수 0(가려진 런커 빠짐)', (r->>'lunker_count')::int = 0, r)
+from (select public.get_user_profile_summary(pg_temp.id('a2')) as r) s;
+select pg_temp.expect('2-4 A 시즌 리그 점수 = b2·b3 조과 점수 합',
+  r.score = (select sum(p.score) from public.posts p
+             where p.user_id = pg_temp.id('a2') and p.league_id in (pg_temp.id('b2'), pg_temp.id('b3'))),
+  to_jsonb(r))
+from public.get_league_score_ranking(1000) r where r.user_id = pg_temp.id('a2');
+reset role;
+select pg_temp.as_user('a1');
+select pg_temp.expect('2-4 개설자가 봐도 A 최대어 45', max_fish_length = 45, to_jsonb(max_fish_length))
+from public.get_user_season_stats(pg_temp.id('a2'));
+reset role;
+
+-- ── 9 대회 종료 = 결과 공개 (개설자가 '대회 종료') ───────────────────────────
+select pg_temp.as_user('a1');
+update public.leagues set status = 'completed' where id = pg_temp.id('b1');
+reset role;
+
+select pg_temp.as_user('a3');
+select pg_temp.expect('9 끝나면 B 가 A 의 b1 조과를 본다', count(*) = 1, to_jsonb(count(*)))
+from public.posts where id = pg_temp.id('c3');
+select pg_temp.expect('9 끝나면 B 에게 b1 순위 2명', count(*) = 2, to_jsonb(count(*)))
+from public.get_league_ranking(pg_temp.id('b1'));
+reset role;
+select pg_temp.as_user('a2');
+select pg_temp.expect('9 끝나면 A 시즌 최대어 50', max_fish_length = 50, to_jsonb(max_fish_length))
+from public.get_user_season_stats(pg_temp.id('a2'));
+select pg_temp.expect('9 끝나면 A 런커 수 1', (r->>'lunker_count')::int = 1, r)
+from (select public.get_user_profile_summary(pg_temp.id('a2')) as r) s;
+reset role;
 
 \echo PASS blind_league

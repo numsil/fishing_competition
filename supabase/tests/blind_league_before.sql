@@ -43,4 +43,30 @@ insert into public.posts (id, user_id, league_id, image_url, length, review_stat
   (pg_temp.id('c1'), pg_temp.id('a2'), pg_temp.id('b2'), 'https://example.invalid/blind-c1.jpg', 45, 'approved'),
   (pg_temp.id('c2'), pg_temp.id('a3'), pg_temp.id('b2'), 'https://example.invalid/blind-c2.jpg', 40, 'approved');
 
+-- B 가 A 를 팔로우한다(get_following_with_max_score 용).
+insert into public.follows (follower_id, followee_id) values (pg_temp.id('a3'), pg_temp.id('a2'));
+
+-- 바꾸기 전 값을 떠 둔다. 마이그레이션 뒤 블라인드 리그 조과를 더해도 이 값이 그대로여야
+-- 한다(블라인드가 아닌 숫자는 그대로 + 가려진 조과는 빠짐). 본인(A)으로 불러야 자기 조과가
+-- 읽기 규칙에 걸리지 않아 '빼기'가 빠졌을 때 드러난다. 'season_b' 는 B 로 — 가려진 리그에서
+-- 남의 조과가 안 보여 B 가 1등으로 계산되는지 본다.
+create temp table blind_snap (k text primary key, v jsonb);
+grant all on blind_snap to authenticated;
+select pg_temp.as_user('a2');
+insert into blind_snap
+select 'rank_b2', jsonb_agg(to_jsonb(r) order by r.user_id) from public.get_league_ranking(pg_temp.id('b2')) r;
+insert into blind_snap
+select 'score_rank', jsonb_agg(to_jsonb(r) order by r.user_id) from public.get_league_score_ranking(100) r;
+insert into blind_snap
+select 'season_a', jsonb_agg(to_jsonb(r)) from public.get_user_season_stats(pg_temp.id('a2')) r;
+insert into blind_snap
+select 'profile_a', public.get_user_profile_summary(pg_temp.id('a2'));
+insert into blind_snap
+select 'following_b', jsonb_agg(to_jsonb(r) order by r.user_id) from public.get_following_with_max_score(pg_temp.id('a3')) r;
+reset role;
+select pg_temp.as_user('a3');
+insert into blind_snap
+select 'season_b', jsonb_agg(to_jsonb(r)) from public.get_user_season_stats(pg_temp.id('a3')) r;
+reset role;
+
 \echo READY blind_league_before

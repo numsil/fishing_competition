@@ -135,3 +135,462 @@ CREATE POLICY "blind league catches hidden while in progress"
     )
     OR (SELECT public.caller_is_admin())
   );
+
+-- ── 1-5 리그 순위: 가려진 동안 개설자·관리자 말고는 빈 결과 ─────────────────
+--
+-- 읽기 규칙만 믿으면 참가자마다 자기 조과만 보여 모두가 자기를 1위로 본다(틀린 순위).
+-- 그래서 통째로 비운다. 옛 앱에는 빈 순위로 보인다. 종료 순간의 보너스 계산
+-- (save_league_rank_bonuses → 이 함수)은 이미 completed 뒤라 가려지지 않는다.
+-- 아래 본문은 운영 정의(2026-12-22)에 맨 앞 세 줄만 더한 것이다.
+
+CREATE OR REPLACE FUNCTION public.get_league_ranking(p_league_id uuid)
+ RETURNS TABLE(user_id uuid, username text, user_key text, avatar_url text, best_length numeric, total_length numeric, total_count integer, total_score integer, best_score integer, fish_type text, is_lunker boolean)
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  DECLARE
+    v_rule text;
+    v_limit int;
+  BEGIN
+    -- 블라인드 리그가 진행중이면 개설자·관리자 말고는 빈 결과.
+    IF public.league_hidden_from_me(p_league_id) THEN
+      RETURN;
+    END IF;
+
+    SELECT COALESCE(l.rule, '합산 길이'), COALESCE(l.catch_limit, 1)
+    INTO v_rule, v_limit
+    FROM leagues l WHERE l.id = p_league_id;
+
+    IF v_rule IS NULL THEN
+      RETURN;
+    END IF;
+
+    RETURN QUERY
+    WITH user_posts AS (
+      SELECT
+        p.user_id AS uid,
+        p.score AS sc,
+        CASE WHEN v_rule = '무게' THEN p.weight ELSE p.length END AS measure,
+        p.fish_type AS ft,
+        p.is_lunker AS lunker_flag
+      FROM posts p
+      WHERE p.league_id = p_league_id
+        AND p.review_status = 'approved'
+        AND COALESCE(p.is_deleted, false) = false
+    ),
+    user_aggregates AS (
+      SELECT
+        up.uid,
+        MAX(up.measure) AS max_measure,
+        COUNT(*)::int AS cnt,
+        COALESCE(MAX(up.sc), 0)::int AS max_score,
+        bool_or(COALESCE(up.lunker_flag, false)) AS lunker
+      FROM user_posts up
+      GROUP BY up.uid
+    ),
+    top_measures AS (
+      SELECT
+        uids.uid,
+        COALESCE(SUM(t.m), 0) AS sum_top_measure
+      FROM (SELECT DISTINCT uid FROM user_posts) uids
+      LEFT JOIN LATERAL (
+        SELECT up.measure AS m
+        FROM user_posts up
+        WHERE up.uid = uids.uid AND up.measure IS NOT NULL
+        ORDER BY up.measure DESC
+        LIMIT NULLIF(v_limit, 0)
+      ) t ON true
+      GROUP BY uids.uid
+    ),
+    top_scores AS (
+      SELECT
+        uids.uid,
+        COALESCE(SUM(t.s), 0)::int AS sum_top_score
+      FROM (SELECT DISTINCT uid FROM user_posts) uids
+      LEFT JOIN LATERAL (
+        SELECT up.sc AS s
+        FROM user_posts up
+        WHERE up.uid = uids.uid
+        ORDER BY up.sc DESC
+        LIMIT NULLIF(v_limit, 0)
+      ) t ON true
+      GROUP BY uids.uid
+    ),
+    user_fish AS (
+      SELECT DISTINCT ON (up.uid) up.uid, up.ft AS chosen_ft
+      FROM user_posts up
+      ORDER BY up.uid, up.ft
+    )
+    SELECT
+      p.user_id,
+      u.username,
+      u.user_key,
+      u.avatar_url,
+      ua.max_measure,
+      COALESCE(tm.sum_top_measure, 0::numeric),
+      COALESCE(ua.cnt, 0),
+      COALESCE(ts.sum_top_score, 0),
+      COALESCE(ua.max_score, 0),
+      COALESCE(uf.chosen_ft, '배스'),
+      COALESCE(ua.lunker, false)
+    FROM league_participants p
+    JOIN users u ON u.id = p.user_id
+    LEFT JOIN user_aggregates ua ON ua.uid = p.user_id
+    LEFT JOIN top_measures tm ON tm.uid = p.user_id
+    LEFT JOIN top_scores ts ON ts.uid = p.user_id
+    LEFT JOIN user_fish uf ON uf.uid = p.user_id
+    WHERE p.league_id = p_league_id
+      AND p.status = 'approved'
+    ORDER BY
+      -- 마릿수: count 우선
+      CASE WHEN v_rule = '마릿수' THEN COALESCE(ua.cnt, 0) ELSE 0 END DESC,
+      -- 무게(g) / 길이(cm) 모두 실측 합산값 기준 (표시값과 일치)
+      COALESCE(tm.sum_top_measure, 0) DESC,
+      COALESCE(ua.cnt, 0) DESC,
+      COALESCE(ua.max_score, 0) DESC;
+  END;
+$function$;
+
+-- ── 1-6 시즌·프로필 숫자: 가려진 리그의 조과는 아무에게도 세지 않는다 ─────────
+--
+-- 본인·개설자 포함. 대회가 끝나는 순간 한꺼번에 들어간다. 읽기 규칙만 믿으면 보는 사람마다
+-- 숫자가 달라지고, 남의 조과가 0 으로 계산돼 '1위'가 생긴다.
+-- 리그 조과·리그 참가를 읽는 곳마다 `NOT (l.is_blind AND l.status = 'in_progress')` 를
+-- 더했다(leagues 를 붙이지 않은 런커 수는 NOT EXISTS). 나머지 본문은 운영 정의 그대로.
+-- get_user_league_stats·league_user_score 는 그대로(끝난 리그만 센다 / 위 함수들이 거른 뒤 부른다).
+
+CREATE OR REPLACE FUNCTION public.get_league_score_ranking(top_n integer DEFAULT 10, season_year integer DEFAULT NULL::integer)
+ RETURNS TABLE(user_id uuid, username text, avatar_url text, score integer)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  WITH season AS (
+    SELECT season_start AS s, season_end AS e FROM season_range(season_year)
+  ),
+  catch_scores AS (
+    SELECT p.user_id AS uid, COALESCE(SUM(p.score), 0)::int AS s
+    FROM posts p
+    JOIN leagues l ON l.id = p.league_id
+    , season
+    WHERE l.status IN ('in_progress', 'completed')
+      AND NOT (l.is_blind AND l.status = 'in_progress')
+      AND p.review_status = 'approved'
+      AND COALESCE(p.is_deleted, false) = false
+      AND p.created_at >= season.s
+      AND p.created_at < season.e
+    GROUP BY p.user_id
+  ),
+  bonus_scores AS (
+    SELECT lp.user_id AS uid, COALESCE(SUM(lp.rank_bonus), 0)::int AS s
+    FROM league_participants lp
+    JOIN leagues l ON l.id = lp.league_id
+    , season
+    WHERE l.status = 'completed'
+      AND lp.rank_bonus > 0
+      AND LEAST(lp.rank_bonus_earned_at, l.end_time) >= season.s
+      AND LEAST(lp.rank_bonus_earned_at, l.end_time) < season.e
+    GROUP BY lp.user_id
+  ),
+  combined AS (
+    SELECT uid, SUM(s)::int AS total
+    FROM (
+      SELECT uid, s FROM catch_scores
+      UNION ALL
+      SELECT uid, s FROM bonus_scores
+    ) sub
+    GROUP BY uid
+  )
+  SELECT u.id, u.username, u.avatar_url, c.total
+  FROM combined c
+  JOIN users u ON u.id = c.uid
+  WHERE c.total > 0
+  ORDER BY c.total DESC
+  LIMIT top_n;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_user_season_stats(p_user_id uuid)
+ RETURNS TABLE(best_rank integer, max_fish_length numeric, total_fish_count integer)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  WITH season AS (
+    SELECT season_start AS s, season_end AS e FROM season_range()
+  ),
+  max_fish AS (
+    SELECT MAX(p.length) AS m
+    FROM posts p
+    JOIN leagues l ON l.id = p.league_id, season
+    WHERE p.user_id = p_user_id
+      AND p.review_status = 'approved'
+      AND COALESCE(p.is_deleted, false) = false
+      AND p.length IS NOT NULL
+      AND p.created_at >= season.s
+      AND p.created_at < season.e
+      AND l.status IN ('in_progress', 'completed')
+      AND NOT (l.is_blind AND l.status = 'in_progress')
+  ),
+  total_fish AS (
+    SELECT COUNT(*)::int AS cnt
+    FROM posts p
+    JOIN leagues l ON l.id = p.league_id, season
+    WHERE p.user_id = p_user_id
+      AND p.review_status = 'approved'
+      AND COALESCE(p.is_deleted, false) = false
+      AND p.created_at >= season.s
+      AND p.created_at < season.e
+      AND l.status IN ('in_progress', 'completed')
+      AND NOT (l.is_blind AND l.status = 'in_progress')
+  ),
+  my_leagues AS (
+    SELECT lp.league_id, l.rule, COALESCE(l.catch_limit, 1) AS catch_limit
+    FROM league_participants lp
+    JOIN leagues l ON l.id = lp.league_id, season
+    WHERE lp.user_id = p_user_id
+      AND l.start_time >= season.s
+      AND l.start_time < season.e
+      AND l.status != 'canceled'
+      AND NOT (l.is_blind AND l.status = 'in_progress')
+  ),
+  ranks AS (
+    SELECT
+      ml.league_id,
+      league_user_score(ml.league_id, p_user_id, ml.rule, ml.catch_limit) AS my_score,
+      ml.rule,
+      ml.catch_limit
+    FROM my_leagues ml
+  ),
+  rank_values AS (
+    SELECT
+      r.league_id,
+      (SELECT COUNT(*) FROM league_participants lp
+       WHERE lp.league_id = r.league_id
+         AND lp.user_id != p_user_id
+         AND league_user_score(r.league_id, lp.user_id, r.rule, r.catch_limit) > r.my_score
+      ) + 1 AS rk
+    FROM ranks r
+  )
+  SELECT
+    (SELECT MIN(rk)::int FROM rank_values) AS best_rank,
+    (SELECT m FROM max_fish) AS max_fish_length,
+    (SELECT cnt FROM total_fish) AS total_fish_count;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_user_profile_summary(p_user_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+    DECLARE
+      v_season_start timestamptz;
+      v_season_end   timestamptz;
+      v_user record;
+      v_catch_score int;
+      v_bonus_score int;
+      v_angler_score int;
+      v_max_fish record;
+      v_stats record;
+      v_lunker_count int;
+      v_follower_count int;
+      v_following_count int;
+      v_is_following boolean;
+      v_likes_received int;
+      v_viewer_id uuid := auth.uid();
+    BEGIN
+      SELECT season_start, season_end INTO v_season_start, v_season_end FROM season_range();
+
+      SELECT id, username, user_key, avatar_url, manner_temperature, is_lunker_club
+      INTO v_user
+      FROM users WHERE id = p_user_id;
+      IF NOT FOUND THEN RETURN NULL; END IF;
+
+      SELECT COALESCE(SUM(p.score), 0)::int INTO v_catch_score
+      FROM posts p
+      JOIN leagues l ON l.id = p.league_id
+      WHERE p.user_id = p_user_id
+        AND p.review_status = 'approved' AND COALESCE(p.is_deleted, false) = false
+        AND p.created_at >= v_season_start AND p.created_at < v_season_end
+        AND l.status IN ('in_progress', 'completed')
+        AND NOT (l.is_blind AND l.status = 'in_progress');
+
+      SELECT COALESCE(SUM(lp.rank_bonus), 0)::int INTO v_bonus_score
+      FROM league_participants lp
+      JOIN leagues l ON l.id = lp.league_id
+      WHERE lp.user_id = p_user_id AND lp.rank_bonus > 0
+        AND LEAST(lp.rank_bonus_earned_at, l.end_time) >= v_season_start
+        AND LEAST(lp.rank_bonus_earned_at, l.end_time) < v_season_end;
+
+      SELECT COALESCE(SUM(score), 0)::int INTO v_angler_score
+      FROM posts
+      WHERE user_id = p_user_id AND is_personal_record = true
+        AND review_status = 'approved' AND COALESCE(is_deleted, false) = false
+        AND created_at >= v_season_start AND created_at < v_season_end;
+
+      SELECT p.id, p.image_url, p.fish_type, p.length, p.location, p.created_at
+      INTO v_max_fish
+      FROM posts p
+      LEFT JOIN leagues l ON l.id = p.league_id
+      WHERE p.user_id = p_user_id AND p.review_status = 'approved'
+        AND COALESCE(p.is_deleted, false) = false AND p.length IS NOT NULL
+        AND (p.league_id IS NULL
+             OR (l.status IN ('in_progress', 'completed')
+                 AND NOT (l.is_blind AND l.status = 'in_progress')))
+      ORDER BY p.length DESC LIMIT 1;
+
+      SELECT COUNT(*)::int INTO v_lunker_count
+      FROM posts
+      WHERE user_id = p_user_id
+        AND is_lunker = true
+        AND review_status = 'approved'
+        AND COALESCE(is_deleted, false) = false
+        AND (league_id IS NOT NULL OR is_personal_record = true)
+        AND NOT EXISTS (
+          SELECT 1 FROM leagues l
+          WHERE l.id = posts.league_id AND l.is_blind AND l.status = 'in_progress'
+        );
+
+      SELECT * INTO v_stats FROM get_user_league_stats(p_user_id);
+
+      SELECT COUNT(*)::int INTO v_follower_count
+      FROM follows f
+      JOIN users u ON u.id = f.follower_id
+      WHERE f.followee_id = p_user_id
+        AND COALESCE(u.is_deleted, false) = false;
+
+      SELECT COUNT(*)::int INTO v_following_count
+      FROM follows f
+      JOIN users u ON u.id = f.followee_id
+      WHERE f.follower_id = p_user_id
+        AND COALESCE(u.is_deleted, false) = false;
+
+      -- 받은 총 좋아요: 본인 비삭제 게시물에 달린 좋아요 합계
+      SELECT COUNT(*)::int INTO v_likes_received
+      FROM post_likes pl
+      JOIN posts p ON p.id = pl.post_id
+      WHERE p.user_id = p_user_id
+        AND COALESCE(p.is_deleted, false) = false;
+
+      IF v_viewer_id IS NULL OR v_viewer_id = p_user_id THEN
+        v_is_following := false;
+      ELSE
+        SELECT EXISTS(
+          SELECT 1 FROM follows
+          WHERE follower_id = v_viewer_id AND followee_id = p_user_id
+        ) INTO v_is_following;
+      END IF;
+
+      RETURN jsonb_build_object(
+        'id', v_user.id,
+        'username', v_user.username,
+        'user_key', v_user.user_key,
+        'avatar_url', v_user.avatar_url,
+        'manner_temperature', v_user.manner_temperature,
+        'is_lunker_club', COALESCE(v_user.is_lunker_club, false),
+        'league_score', v_catch_score + v_bonus_score,
+        'angler_score', v_angler_score,
+        'participation_count', COALESCE(v_stats.participation_count, 0),
+        'win_count', COALESCE(v_stats.win_count, 0),
+        'lunker_count', v_lunker_count,
+        'follower_count', v_follower_count,
+        'following_count', v_following_count,
+        'is_following', v_is_following,
+        'total_likes_received', v_likes_received,
+        'max_fish', CASE
+          WHEN v_max_fish.id IS NULL THEN NULL
+          ELSE jsonb_build_object(
+            'id', v_max_fish.id,
+            'image_url', v_max_fish.image_url,
+            'fish_type', v_max_fish.fish_type,
+            'length', v_max_fish.length,
+            'location', v_max_fish.location,
+            'created_at', v_max_fish.created_at
+          )
+        END
+      );
+    END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.get_following_with_max_score(p_user_id uuid, p_limit integer DEFAULT 100)
+ RETURNS TABLE(user_id uuid, username text, user_key text, avatar_url text, is_lunker_club boolean, is_following boolean, followed_at timestamp with time zone, max_score integer, last_post_at timestamp with time zone)
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'public'
+AS $function$
+  WITH season AS (
+    SELECT season_start, season_end FROM season_range()
+  ),
+  base AS (
+    SELECT
+      u.id,
+      u.username,
+      u.user_key,
+      u.avatar_url,
+      COALESCE(u.is_lunker_club, false) AS is_lunker_club,
+      f.created_at                       AS followed_at
+    FROM follows f
+    JOIN users u ON u.id = f.followee_id
+    WHERE f.follower_id = p_user_id
+      AND COALESCE(u.is_deleted, false) = false
+    ORDER BY f.created_at DESC
+    LIMIT p_limit
+  )
+  SELECT
+    b.id,
+    b.username,
+    b.user_key,
+    b.avatar_url,
+    b.is_lunker_club,
+    CASE
+      WHEN auth.uid() IS NULL OR auth.uid() = b.id THEN false
+      ELSE EXISTS(
+        SELECT 1 FROM follows f2
+        WHERE f2.follower_id = auth.uid() AND f2.followee_id = b.id
+      )
+    END AS is_following,
+    b.followed_at,
+    GREATEST(
+      COALESCE((
+        SELECT SUM(p.score)::int
+        FROM posts p
+        JOIN leagues l ON l.id = p.league_id
+        WHERE p.user_id = b.id
+          AND p.review_status = 'approved'
+          AND COALESCE(p.is_deleted, false) = false
+          AND p.created_at >= (SELECT season_start FROM season)
+          AND p.created_at <  (SELECT season_end FROM season)
+          AND l.status IN ('in_progress', 'completed')
+          AND NOT (l.is_blind AND l.status = 'in_progress')
+      ), 0)
+      + COALESCE((
+        SELECT SUM(lp.rank_bonus)::int
+        FROM league_participants lp
+        JOIN leagues l ON l.id = lp.league_id
+        WHERE lp.user_id = b.id AND lp.rank_bonus > 0
+          AND LEAST(lp.rank_bonus_earned_at, l.end_time) >= (SELECT season_start FROM season)
+          AND LEAST(lp.rank_bonus_earned_at, l.end_time) <  (SELECT season_end FROM season)
+      ), 0),
+      COALESCE((
+        SELECT SUM(score)::int
+        FROM posts
+        WHERE user_id = b.id AND is_personal_record = true
+          AND review_status = 'approved'
+          AND COALESCE(is_deleted, false) = false
+          AND created_at >= (SELECT season_start FROM season)
+          AND created_at <  (SELECT season_end FROM season)
+      ), 0)
+    ) AS max_score,
+    -- 가장 최근 피드 게시물 시각 (리그 전용·개인기록 제외)
+    (
+      SELECT MAX(created_at)
+      FROM posts
+      WHERE user_id = b.id
+        AND league_id IS NULL
+        AND is_personal_record = FALSE
+        AND (is_deleted IS NULL OR is_deleted = FALSE)
+    ) AS last_post_at
+  FROM base b
+  ORDER BY last_post_at DESC NULLS LAST, b.followed_at DESC;
+$function$;
