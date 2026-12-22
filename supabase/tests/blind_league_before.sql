@@ -4,10 +4,18 @@
 --     -f supabase/tests/blind_league_before.sql \
 --     -f supabase/migrations/20261222102812_blind_league.sql \
 --     -f supabase/tests/blind_league_test.sql -c 'rollback'
+-- 운영 DB 에서는 줄마다 왕복해 마이그레이션이 잡은 잠금(leagues·posts)을 20초 넘게 쥔다.
+-- 세 파일을 한 문자열로 묶어 -c 로 한 번에 보내면 1~2초로 준다: psql 전용 줄(\echo)은 빼고
+-- 맨 앞에 begin; 맨 끝에 do $p$ begin raise exception 'PASS blind_league'; end $p$; 를 붙여
+-- 'ERROR:  PASS blind_league' 가 나오면 통과(그 오류로 전부 되돌려진다).
 --
 -- 사람: a1 개설자 · a2 참가자 A · a3 참가자 B · a4 외부인 · a5 관리자
 -- 리그: b2 블라인드 아님·진행중. 블라인드 리그(b1·b3·b4·b5)는 is_blind 칸이 생긴 뒤
 --       blind_league_test.sql 이 만든다.
+
+-- 마이그레이션이 leagues·posts 에 칸·트리거·규칙을 만들며 잠금을 잡는다. 운영 사용자를 오래
+-- 기다리게 하지 않게, 3초 안에 잠금을 못 잡으면 멈춘다.
+set local lock_timeout = '3s';
 
 create function pg_temp.id(code text) returns uuid language sql immutable
   as $$ select ('00000000-0000-4000-8000-' || lpad(code, 12, '0'))::uuid $$;

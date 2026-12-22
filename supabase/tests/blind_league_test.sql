@@ -213,6 +213,151 @@ from public.posts
 where league_id is null and user_id = pg_temp.id('a2')
   and image_url in ('https://example.invalid/blind-c1.jpg', 'https://example.invalid/blind-feed.jpg');
 
+-- ── 4 자동 종료 시각 · 팀 잠금 · 옛 앱 막기 ─────────────────────────────────
+-- 리그: d1 진행중(끝 +1h) · d2 진행중(끝 -30분) · d3 진행중(끝 -2h) · d4 모집중 · d5 완료
+--       f1 팀(본인 고르기)·진행중(끝 +1h) · f2 팀·진행중(끝 -10분)
+--       e1 진행중(끝 -2일) · e2 진행중(끝 -30분) · e3 블라인드·진행중(끝 -2일)
+insert into public.leagues (id, host_id, title, location, start_time, end_time, status, rule, is_blind,
+                            is_team_mode, team_assign_mode) values
+  (pg_temp.id('d1'), pg_temp.id('a1'), 'T막기1', 'x', now() - interval '3 hours', now() + interval '1 hour', 'in_progress', '최대어', false, false, 'host'),
+  (pg_temp.id('d2'), pg_temp.id('a1'), 'T막기2', 'x', now() - interval '3 hours', now() - interval '30 minutes', 'in_progress', '최대어', false, false, 'host'),
+  (pg_temp.id('d3'), pg_temp.id('a1'), 'T막기3', 'x', now() - interval '5 hours', now() - interval '2 hours', 'in_progress', '최대어', false, false, 'host'),
+  (pg_temp.id('d4'), pg_temp.id('a1'), 'T막기4', 'x', now() + interval '1 hour', now() + interval '5 hours', 'recruiting', '최대어', false, false, 'host'),
+  (pg_temp.id('d5'), pg_temp.id('a1'), 'T막기5', 'x', now() - interval '5 hours', now() - interval '3 hours', 'completed', '최대어', false, false, 'host'),
+  (pg_temp.id('f1'), pg_temp.id('a1'), 'T팀1', 'x', now() - interval '3 hours', now() + interval '1 hour', 'in_progress', '최대어', false, true, 'self'),
+  (pg_temp.id('f2'), pg_temp.id('a1'), 'T팀2', 'x', now() - interval '3 hours', now() - interval '10 minutes', 'in_progress', '최대어', false, true, 'self'),
+  (pg_temp.id('e1'), pg_temp.id('a1'), 'T자동1', 'x', now() - interval '3 days', now() - interval '2 days', 'in_progress', '최대어', false, false, 'host'),
+  (pg_temp.id('e2'), pg_temp.id('a1'), 'T자동2', 'x', now() - interval '3 hours', now() - interval '30 minutes', 'in_progress', '최대어', false, false, 'host'),
+  (pg_temp.id('e3'), pg_temp.id('a1'), 'T자동3', 'x', now() - interval '3 days', now() - interval '2 days', 'in_progress', '최대어', true, false, 'host');
+insert into public.league_participants (league_id, user_id, status)
+select pg_temp.id(l), pg_temp.id('a2'), 'approved'
+from unnest(array['d1', 'd2', 'd3', 'd4', 'd5', 'f1', 'f2', 'e1', 'e2', 'e3']) as l;
+insert into public.league_teams (id, league_id, name) values
+  (pg_temp.id('f11'), pg_temp.id('f1'), '팀가'), (pg_temp.id('f12'), pg_temp.id('f1'), '팀나'),
+  (pg_temp.id('f21'), pg_temp.id('f2'), '팀가'), (pg_temp.id('f22'), pg_temp.id('f2'), '팀나');
+
+-- 4-1 자동 종료 시각: 한 함수가 규칙을 갖고, 계산된 칸이 그 값을 내준다. 최소 1시간 뒤.
+--     23:30 끝 → 다음 날 00:30 은 서버 1·서버 2 규칙이 같은 값이라 서버 2 를 켠 뒤에도 맞다.
+select pg_temp.expect('4-1 23:30 끝 → 다음 날 00:30',
+  public.league_auto_end_at('2026-12-22 23:30+09') = '2026-12-23 00:30+09'::timestamptz,
+  to_jsonb(public.league_auto_end_at('2026-12-22 23:30+09')));
+select pg_temp.expect('4-1 언제나 끝나고 1시간 이상 뒤',
+  bool_and(public.league_auto_end_at(t) >= t + interval '1 hour'),
+  jsonb_agg(public.league_auto_end_at(t)))
+from unnest(array['2026-12-22 00:00+09', '2026-12-22 14:00+09', '2026-12-22 22:58+09',
+                  '2026-12-22 23:59+09']::timestamptz[]) as t;
+select pg_temp.as_user('a3');
+select pg_temp.expect('4-1 계산된 칸 auto_end_at = league_auto_end_at(끝 시각)',
+  public.auto_end_at(l) = public.league_auto_end_at(l.end_time), to_jsonb(public.auto_end_at(l)))
+from public.leagues l where l.id = pg_temp.id('d1');
+reset role;
+
+-- 4-3 팀 잠금: 끝나는 시각 전에는 바뀌고, 지나면 진행중이어도 거부
+update public.league_participants set team_id = pg_temp.id('f11')
+where league_id = pg_temp.id('f1') and user_id = pg_temp.id('a2');
+do $$
+declare v_msg text;
+begin
+  begin
+    update public.league_participants set team_id = '00000000-0000-4000-8000-000000000f21'
+    where league_id = '00000000-0000-4000-8000-0000000000f2' and user_id = '00000000-0000-4000-8000-0000000000a2';
+    v_msg := 'updated';
+  exception when others then
+    v_msg := sqlerrm;
+  end;
+  if v_msg is distinct from '끝난 대회의 팀은 바꿀 수 없습니다.' then
+    raise exception 'FAIL 4-3 끝나는 시각 뒤 팀 바꾸기가 그 문장으로 막히지 않음: %', v_msg;
+  end if;
+end $$;
+select pg_temp.as_user('a2');
+select public.set_my_league_team(pg_temp.id('f1'), pg_temp.id('f12'));
+do $$
+declare v_msg text;
+begin
+  begin
+    perform public.set_my_league_team('00000000-0000-4000-8000-0000000000f2', '00000000-0000-4000-8000-000000000f22');
+    v_msg := 'updated';
+  exception when others then
+    v_msg := sqlerrm;
+  end;
+  if v_msg is distinct from '끝난 대회의 팀은 바꿀 수 없습니다.' then
+    raise exception 'FAIL 4-3 끝나는 시각 뒤 내 팀 고르기가 그 문장으로 막히지 않음: %', v_msg;
+  end if;
+end $$;
+reset role;
+select pg_temp.expect('4-3 시간 안 팀 바꾸기는 됨(f1 → 팀나)', team_id = pg_temp.id('f12'), to_jsonb(team_id))
+from public.league_participants where league_id = pg_temp.id('f1') and user_id = pg_temp.id('a2');
+
+-- 4-4 옛 앱 막기: 직접 넣기는 진행중 + 끝나고 1시간 안만, 오류 코드는 42501 이 아님
+select pg_temp.as_user('a2');
+insert into public.posts (user_id, league_id, image_url, length)
+values (pg_temp.id('a2'), pg_temp.id('d1'), 'https://example.invalid/cap-d1.jpg', 40);
+insert into public.posts (user_id, league_id, image_url, length)
+values (pg_temp.id('a2'), pg_temp.id('d2'), 'https://example.invalid/cap-d2.jpg', 40);
+insert into public.posts (user_id, image_url, caption)
+values (pg_temp.id('a2'), 'https://example.invalid/cap-feed.jpg', '피드');
+do $$
+declare v_msg text; v_state text; v_lg text;
+begin
+  foreach v_lg in array array['d3', 'd4', 'd5'] loop
+    begin
+      insert into public.posts (user_id, league_id, image_url, length)
+      values ('00000000-0000-4000-8000-0000000000a2', ('00000000-0000-4000-8000-0000000000' || v_lg)::uuid,
+              'https://example.invalid/cap-' || v_lg || '.jpg', 40);
+      v_msg := 'inserted'; v_state := null;
+    exception when others then
+      v_msg := sqlerrm; v_state := sqlstate;
+    end;
+    if v_msg is distinct from '대회 조과를 올릴 수 있는 시간이 지났어요.' then
+      raise exception 'FAIL 4-4 % 직접 넣기가 그 문장으로 막히지 않음: %', v_lg, v_msg;
+    end if;
+    if v_state = '42501' then
+      raise exception 'FAIL 4-4 % 막힌 오류가 42501(정지 계정으로 오인)', v_lg;
+    end if;
+  end loop;
+end $$;
+reset role;
+select pg_temp.expect('4-4 시간 안 리그 조과 2건·피드 1건은 들어감', count(*) = 3, to_jsonb(count(*)))
+from public.posts where image_url in ('https://example.invalid/cap-d1.jpg',
+  'https://example.invalid/cap-d2.jpg', 'https://example.invalid/cap-feed.jpg');
+
+-- 4-5 새 앱(submit_catch)은 영향 없음: 끝난 지 2시간, 끝나기 전(2.5시간 전)에 찍은 사진은 받는다.
+--     시작 시각은 트리거가 '지금'으로 적으므로 잠깐 꺼서 과거로 둔다(offline_catch_capture_test 와 같은 방법).
+create function pg_temp.submit(u text, cap text, lg text, len numeric, mono bigint, wall bigint)
+  returns jsonb language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', pg_temp.id(u), 'role', 'authenticated')::text, true);
+  return public.submit_catch(
+    p_capture_id => pg_temp.id(cap),
+    p_league_id => pg_temp.id(lg),
+    p_image_url => 'https://example.invalid/' || cap || '.jpg',
+    p_image_hash => md5(cap) || md5(cap),
+    p_aspect_ratio => 1.0, p_length => len, p_weight => null,
+    p_caption => null, p_location => null, p_lat => null, p_lng => null,
+    p_mono_elapsed_ms => mono, p_wall_elapsed_ms => wall,
+    p_device_captured_at => now() - (wall || ' milliseconds')::interval);
+end $$;
+alter table public.leagues disable trigger trg_stamp_league_started_at;
+update public.leagues set started_at = now() - interval '5 hours' where id = pg_temp.id('d3');
+alter table public.leagues enable trigger trg_stamp_league_started_at;
+select pg_temp.expect('4-5 submit_catch 는 끝나고 1시간 뒤에도 끝나기 전 사진을 받는다',
+  r->>'result' = 'created', r)
+from (select pg_temp.submit('a2', 'cc1', 'd3', 41, 9000000, 9000000) as r) s;
+select set_config('request.jwt.claims', '', true);
+
+-- 4-2 자동 종료(10분마다 도는 예약 작업과 같은 호출): 시각이 지난 리그만 끝낸다.
+--     블라인드 리그도 자동 종료 = 결과 공개 알림.
+select public.auto_complete_expired_leagues();
+select pg_temp.expect('4-2 끝난 지 2일 → 자동 종료', status = 'completed', to_jsonb(status))
+from public.leagues where id = pg_temp.id('e1');
+select pg_temp.expect('4-2 끝난 지 30분 → 아직 진행중', status = 'in_progress', to_jsonb(status))
+from public.leagues where id = pg_temp.id('e2');
+select pg_temp.expect('4-2 블라인드 자동 종료 → 결과 공개 알림',
+  count(*) = 1 and bool_and(actor_id = pg_temp.id('a1')), jsonb_agg(to_jsonb(n)))
+from public.notifications n
+where type = 'league_result' and target_id = pg_temp.id('e3') and user_id = pg_temp.id('a2');
+
 -- ── 9 대회 종료 = 결과 공개 (개설자가 '대회 종료') ───────────────────────────
 select pg_temp.as_user('a1');
 update public.leagues set status = 'completed' where id = pg_temp.id('b1');

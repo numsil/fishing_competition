@@ -740,3 +740,132 @@ BEGIN
     );
 END;
 $function$;
+
+-- ── 1-9 자동 종료 시각 ───────────────────────────────────────────────────
+--
+-- 규칙은 이 함수 하나만 갖는다. 서버 1 에서는 지금과 같은 '끝나고 1시간 뒤'.
+-- 서버 2(20261222…_auto_end_day_end.sql, 1.0.10 출시 뒤에 켬)가 본문만 '끝나는 날 23:59,
+-- 최소 1시간 뒤'로 바꾼다. 앱은 아래 계산된 칸(auto_end_at)으로 같은 값을 받아 보여 주기만
+-- 하므로, 서버를 바꾸는 날과 앱이 나오는 날이 어긋나도 앱 문구가 틀리지 않는다.
+
+CREATE OR REPLACE FUNCTION public.league_auto_end_at(p_end timestamptz)
+RETURNS timestamptz
+LANGUAGE sql
+STABLE
+SET search_path TO 'public'
+AS $function$
+  SELECT p_end + interval '1 hour';
+$function$;
+
+-- PostgREST 계산된 칸: select=…,auto_end_at 으로 읽는다(기본으로는 안 내려온다).
+CREATE OR REPLACE FUNCTION public.auto_end_at(public.leagues)
+RETURNS timestamptz
+LANGUAGE sql
+STABLE
+SET search_path TO 'public'
+AS $function$
+  SELECT public.league_auto_end_at($1.end_time);
+$function$;
+
+-- 10분마다 도는 예약 작업(auto-complete-leagues)이 부른다. 고르는 조건만 바꿨다.
+CREATE OR REPLACE FUNCTION public.auto_complete_expired_leagues()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_id uuid;
+  v_n  integer := 0;
+BEGIN
+  FOR v_id IN
+    SELECT id
+    FROM leagues
+    WHERE status = 'in_progress'
+      AND NOW() >= public.league_auto_end_at(end_time)
+    ORDER BY end_time
+  LOOP
+    -- 상태만 바꾼다. 보너스는 trg_award_bonus_on_complete 가 **같은
+    -- 트랜잭션에서** 지급한다. 여기서 또 부르면 경로가 둘이 된다.
+    UPDATE leagues SET status = 'completed' WHERE id = v_id;
+    v_n := v_n + 1;
+  END LOOP;
+
+  RETURN v_n;
+END;
+$function$;
+
+-- ── 1-10 팀 잠금: 끝나는 시각부터 팀을 옮길 수 없다 ─────────────────────────
+--
+-- 자동 종료가 늦어지는 만큼(서버 2), 끝나는 시각과 자동 종료 사이에 팀을 옮겨 팀 점수를
+-- 바꾸는 길을 막는다. 문구는 그대로. 리그가 지워지는 중(행이 이미 없음)이면 지금처럼 통과.
+
+CREATE OR REPLACE FUNCTION public.lock_team_after_end()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_status text;
+  v_end    timestamptz;
+BEGIN
+  -- 팀이 안 바뀌면 볼 것 없다. 점수·상태 등 다른 컬럼 수정은 그대로 둔다
+  -- (종료 시 랭킹 보너스를 적립하는 save_league_rank_bonuses 포함).
+  IF NEW.team_id IS NOT DISTINCT FROM OLD.team_id THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT status, end_time INTO v_status, v_end FROM public.leagues WHERE id = NEW.league_id;
+
+  IF v_status IN ('completed', 'canceled') OR NOW() >= v_end THEN
+    RAISE EXCEPTION '끝난 대회의 팀은 바꿀 수 없습니다.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+-- ── 1-11 옛 앱 막기: 리그 조과 직접 넣기는 진행중 + 끝나고 1시간 안만 ─────────
+--
+-- 옛 앱(1.0.8)은 posts 에 바로 넣고, 넣기 규칙에는 리그 상태·시각 검사가 없다. 자동 종료가
+-- 늦어져도(서버 2) 옛 앱은 지금처럼 끝나고 1시간까지만 올리게 한다. 새 앱은 submit_catch
+-- (소유자 권한 → current_user 가 postgres)라 통과한다. 피드 글(league_id 없음)은 그대로.
+-- 오류 코드는 기본값 P0001 — 옛 앱이 42501 을 정지 계정으로 보고 로그아웃시키지 않게.
+-- 이름이 posts_block_legacy_catch_insert(파일만 있고 아직 안 켬) 보다 뒤라, 그걸 켜면 그
+-- 문장이 먼저 뜬다. SECURITY DEFINER 로 바꾸지 말 것(current_user 가 늘 postgres 가 된다).
+
+CREATE OR REPLACE FUNCTION public.cap_legacy_league_catch()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NEW.league_id IS NULL
+     OR current_user IN ('postgres', 'supabase_admin')
+     OR COALESCE(auth.role(), '') = 'service_role' THEN
+    RETURN NEW;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.leagues l
+    WHERE l.id = NEW.league_id
+      AND l.status = 'in_progress'
+      AND NOW() <= l.end_time + interval '1 hour'
+  ) THEN
+    RAISE EXCEPTION '대회 조과를 올릴 수 있는 시간이 지났어요.';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.cap_legacy_league_catch() FROM anon, authenticated, PUBLIC;
+
+DROP TRIGGER IF EXISTS posts_cap_legacy_league_catch ON public.posts;
+CREATE TRIGGER posts_cap_legacy_league_catch
+  BEFORE INSERT ON public.posts
+  FOR EACH ROW
+  EXECUTE FUNCTION public.cap_legacy_league_catch();
