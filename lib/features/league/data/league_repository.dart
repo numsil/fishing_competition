@@ -153,6 +153,7 @@ class LeagueRepository {
     bool isTeamMode = false,
     String teamAssignMode = 'host',
     int teamCapacity = 0,
+    bool isBlind = false,
     List<XFile> introImageFiles = const [],
   }) async {
     final imageUrls = introImageFiles.isNotEmpty
@@ -182,6 +183,7 @@ class LeagueRepository {
       'is_team_mode': isTeamMode,
       'team_assign_mode': teamAssignMode,
       'team_capacity': teamCapacity,
+      'is_blind': isBlind,
       'intro_image_urls': imageUrls,
     }).select('id').single();
     return row['id'] as String;
@@ -201,7 +203,8 @@ class LeagueRepository {
           'lat, lng, start_time, end_time, entry_fee, max_participants, '
           'status, fish_types, rule, catch_limit, prize_info, is_public, '
           'allow_gallery, is_team_mode, team_assign_mode, team_capacity, '
-          'intro_image_urls, created_at, has_join_password, '
+          'intro_image_urls, created_at, has_join_password, is_blind, '
+          'auto_end_at, '
           'league_participants(count), users!host_id(username, avatar_url)',
         )
         .eq('id', id)
@@ -227,7 +230,7 @@ class LeagueRepository {
   }) async {
     var query = _supabase
         .from('leagues')
-        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username)')
+        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, is_blind, created_at, league_participants(count), users!host_id(username)')
         .eq('league_participants.status', 'approved')
         .neq('status', 'canceled');
 
@@ -305,7 +308,7 @@ class LeagueRepository {
 
     final response = await _supabase
         .from('league_participants')
-        .select('leagues(id, host_id, title, short_description, location, status, rule, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at)')
+        .select('leagues(id, host_id, title, short_description, location, status, rule, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, is_blind, created_at)')
         .eq('user_id', userId)
         .eq('status', 'approved');
 
@@ -623,6 +626,7 @@ class LeagueRepository {
     bool? isTeamMode,
     String? teamAssignMode,
     int? teamCapacity,
+    bool? isBlind,
     List<XFile>? newImageFiles,
     List<String>? existingImageUrls,
     String? hostId,
@@ -647,6 +651,8 @@ class LeagueRepository {
     if (isTeamMode != null) update['is_team_mode'] = isTeamMode;
     if (teamAssignMode != null) update['team_assign_mode'] = teamAssignMode;
     if (teamCapacity != null) update['team_capacity'] = teamCapacity;
+    // 시작한 리그는 서버가 블라인드 바꾸기를 거부한다 — 수정 화면은 그때 null 을 넘긴다.
+    if (isBlind != null) update['is_blind'] = isBlind;
     if (newImageFiles != null || existingImageUrls != null) {
       final uploaded = (newImageFiles?.isNotEmpty == true && hostId != null)
           ? await _uploadIntroImages(hostId, newImageFiles!)
