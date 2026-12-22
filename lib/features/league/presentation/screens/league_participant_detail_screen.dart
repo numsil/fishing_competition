@@ -40,12 +40,23 @@ class LeagueParticipantArgs {
     required this.rule,
     required this.catchLimit,
     required this.rank,
+    this.resultsHidden = false,
   });
   final LeagueRankEntry entry;
   final String rule;
   final int catchLimit;
   final int rank;
+
+  /// 블라인드 리그가 진행중인가(`League.resultsHidden`).
+  final bool resultsHidden;
 }
+
+/// 조과 메뉴에 '피드에 공유' 를 두는가.
+///
+/// 블라인드 리그가 진행중이면 내 조과라도 두지 않는다 — 피드는 모두가 보므로
+/// 가린 조과가 풀린다. 서버도 막는다(posts_block_hidden_blind_share).
+bool canShareCatchToFeed({required bool isMyPost, required bool resultsHidden}) =>
+    isMyPost && !resultsHidden;
 
 // ── 참가자 상세 화면 ─────────────────────────────────────────
 class LeagueParticipantDetailScreen extends ConsumerWidget {
@@ -57,6 +68,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
     required this.rule,
     required this.catchLimit,
     required this.rank,
+    this.resultsHidden = false,
   });
 
   final String leagueId;
@@ -64,6 +76,9 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
   final LeagueRankEntry entry;
   final String rule;
   final int catchLimit;
+
+  /// 블라인드 리그가 진행중인가. 그 동안은 '피드에 공유' 를 두지 않는다.
+  final bool resultsHidden;
   final int rank;
 
   Color _rankColor(bool isDark) {
@@ -301,6 +316,9 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                 );
                               },
                             ),
+                            if (canShareCatchToFeed(
+                                isMyPost: isMyPost,
+                                resultsHidden: resultsHidden))
                             AppMenuItem(
                               icon: LucideIcons.share2,
                               label: '피드에 공유',

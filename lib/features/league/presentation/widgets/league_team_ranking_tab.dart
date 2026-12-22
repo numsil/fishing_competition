@@ -76,9 +76,9 @@ class LeagueTeamRankingTab extends ConsumerWidget {
         ref.watch(myParticipantStatusProvider(league.id)).valueOrNull ==
             'pending';
     // 끝난 대회에서는 팀을 못 바꾼다 — 서버가 막는다. 버튼을 숨겨
-    // 누르고 오류를 보는 일이 없게 한다.
-    final isEnded =
-        league.status == 'completed' || league.status == 'canceled';
+    // 누르고 오류를 보는 일이 없게 한다. 끝나는 시각이 지나면(자동 종료
+    // 전이라도) 서버가 이미 막으므로 그때부터 숨긴다.
+    final isEnded = league.teamLocked(DateTime.now());
     final showBanner = shouldShowMyTeamBanner(
       isSelfPick: league.isSelfPick,
       isApprovedParticipant: isApproved,
@@ -200,6 +200,7 @@ class LeagueTeamRankingTab extends ConsumerWidget {
             initiallyExpanded: row.isUnassigned || expandAll || i == 0,
             preStart: preStart,
             capacity: league.teamCapacity,
+            resultsHidden: league.resultsHidden,
           );
         },
       ),
@@ -304,6 +305,7 @@ class _TeamRankCard extends StatefulWidget {
     required this.initiallyExpanded,
     required this.preStart,
     required this.capacity,
+    required this.resultsHidden,
   });
 
   final int rank; // 0 = 미배정
@@ -323,6 +325,9 @@ class _TeamRankCard extends StatefulWidget {
 
   /// 팀당 정원. 0 이면 무제한. 모집중 부제목에 `3 / 5` 로 쓴다.
   final int capacity;
+
+  /// 블라인드 리그가 진행중인가. 참가자 상세로 넘겨 공유를 숨긴다.
+  final bool resultsHidden;
 
   @override
   State<_TeamRankCard> createState() => _TeamRankCardState();
@@ -476,6 +481,7 @@ class _TeamRankCardState extends State<_TeamRankCard> {
                         rule: widget.rule,
                         catchLimit: widget.catchLimit,
                         rank: widget.rankByUserId[m.userId] ?? 0,
+                        resultsHidden: widget.resultsHidden,
                       ),
                     ),
               child: Padding(
