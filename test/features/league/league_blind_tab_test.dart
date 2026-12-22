@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:fishing_competition/core/router/app_router.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
+import 'package:fishing_competition/core/widgets/user_avatar.dart';
 import 'package:fishing_competition/features/auth/data/auth_repository.dart';
 import 'package:fishing_competition/features/feed/data/post_model.dart';
 import 'package:fishing_competition/features/league/data/league_end_time.dart';
@@ -74,6 +78,18 @@ Future<void> _pump(
   List<LeagueTeam> teams = const [],
   List<LeagueMember> members = const [],
 }) async {
+  final router = GoRouter(routes: [
+    GoRoute(
+      path: '/',
+      builder: (_, __) => Scaffold(body: LeagueBlindTab(league: league)),
+    ),
+    // 참가자 줄을 누르면 오는 곳 — 누구의 프로필인지 글자로 보인다.
+    GoRoute(
+      path: '${AppRoutes.userProfile}/:id',
+      builder: (_, s) =>
+          Scaffold(body: Text('프로필 ${s.pathParameters['id']}')),
+    ),
+  ]);
   await tester.pumpWidget(ProviderScope(
     overrides: [
       currentUserProvider.overrideWith((ref) => _user),
@@ -84,9 +100,9 @@ Future<void> _pump(
       leagueTeamsProvider(_leagueId).overrideWith((ref) async => teams),
       leagueMembersProvider(_leagueId).overrideWith((ref) async => members),
     ],
-    child: MaterialApp(
+    child: MaterialApp.router(
       theme: AppTheme.darkTheme,
-      home: Scaffold(body: LeagueBlindTab(league: league)),
+      routerConfig: router,
     ),
   ));
   await tester.pumpAndSettle();
@@ -209,6 +225,27 @@ void main() {
       expect(find.text('내 조과'), findsNothing);
       expect(find.text('참가자 3명'), findsOneWidget);
       expect(find.text('붕어왕'), findsOneWidget);
+    });
+
+    testWidgets('줄을 누르면 그 사람 프로필로 간다', (tester) async {
+      await _pump(tester, league: _league(), myStatus: null, members: members);
+      await tester.scrollUntilVisible(find.text('찌올림'), 200);
+
+      await tester.tap(find.text('붕어왕'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('프로필 U2'), findsOneWidget);
+    });
+
+    // 12/22 사용자: "살짝 크면 좋겠다" — 얼굴을 대회 시작 전 참가자 목록과 같은
+    // 크기(42)로, 누를 수 있다는 '>' 를 줄마다.
+    testWidgets('얼굴은 42 크기이고, 줄마다 누를 수 있다는 화살표가 있다',
+        (tester) async {
+      await _pump(tester, league: _league(), myStatus: null, members: members);
+      await tester.scrollUntilVisible(find.text('찌올림'), 200);
+
+      expect(tester.getSize(find.byType(UserAvatar).first), const Size(42, 42));
+      expect(find.byIcon(LucideIcons.chevronRight), findsNWidgets(3));
     });
 
     testWidgets('아직 아무도 없으면 칸이 없다', (tester) async {

@@ -14,6 +14,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/status_dot.dart';
 import '../../../../core/widgets/user_avatar.dart';
@@ -121,7 +122,6 @@ class _Members extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(leagueMembersProvider(leagueId)).valueOrNull;
     if (members == null || members.isEmpty) return const SizedBox.shrink();
-    final isDark = context.isDark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -133,35 +133,53 @@ class _Members extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
           child: Column(
-            children: [
-              for (final m in members)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                  child: Row(
-                    children: [
-                      UserAvatar(
-                        username: m.username,
-                        avatarUrl: m.avatarUrl,
-                        radius: 16,
-                        isDark: isDark,
-                      ),
-                      AppSpacing.gapW12,
-                      Expanded(
-                        child: Text(
-                          m.username,
-                          style: AppTextStyles.bodySm
-                              .copyWith(fontWeight: FontWeight.w600),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+            children: [for (final m in members) _MemberRow(member: m)],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 참가자 한 줄 — 얼굴·이름·'>'. 누르면 그 사람 프로필로 간다(대회 시작 전
+/// 참가자 목록과 같은 동작, 12/22 사용자 요청). 얼굴도 그 목록과 같은 크기.
+///
+/// 프로필로 가도 결과는 새지 않는다 — 프로필에는 리그 조과가 안 나오고,
+/// 리그 점수에서도 진행중인 블라인드 리그 몫은 서버가 빼 둔다.
+class _MemberRow extends StatelessWidget {
+  const _MemberRow({required this.member});
+
+  final LeagueMember member;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    final sub = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    return AppTappable(
+      onTap: () => context.push('${AppRoutes.userProfile}/${member.userId}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            UserAvatar(
+              username: member.username,
+              avatarUrl: member.avatarUrl,
+              radius: 21,
+              isDark: isDark,
+            ),
+            AppSpacing.gapW12,
+            Expanded(
+              child: Text(
+                member.username,
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Icon(LucideIcons.chevronRight, size: AppIconSize.sm, color: sub),
+          ],
+        ),
+      ),
     );
   }
 }
