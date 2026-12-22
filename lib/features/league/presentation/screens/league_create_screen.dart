@@ -1740,9 +1740,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                   const Divider(height: 1),
                   SwitchListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    title: const Text(
+                    title: Text(
                       '블라인드 리그',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: AppTextStyles.body
+                          .copyWith(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
                       blindSwitchLocked(widget.league?.status)
