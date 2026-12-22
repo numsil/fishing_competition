@@ -328,4 +328,36 @@ void main() {
       }
     });
   });
+
+  group('showsBlindHostNotice — 제목 아래 개설자 안내 띠', () {
+    test('블라인드 모집중·진행중: 개설자와 관리자에게만 보인다', () {
+      for (final s in ['recruiting', 'in_progress']) {
+        final l = _league(isBlind: true, status: s);
+        expect(showsBlindHostNotice(league: l, isHost: true, isAdmin: false),
+            isTrue,
+            reason: '$s 개설자');
+        expect(showsBlindHostNotice(league: l, isHost: false, isAdmin: true),
+            isTrue,
+            reason: '$s 관리자');
+        expect(showsBlindHostNotice(league: l, isHost: false, isAdmin: false),
+            isFalse,
+            reason: '$s 참가자');
+      }
+    });
+
+    test('끝났거나 블라인드가 아니면 아무에게도 없다', () {
+      for (final s in ['completed', 'canceled']) {
+        expect(
+            showsBlindHostNotice(
+                league: _league(isBlind: true, status: s),
+                isHost: true,
+                isAdmin: true),
+            isFalse,
+            reason: s);
+      }
+      expect(
+          showsBlindHostNotice(league: _league(), isHost: true, isAdmin: true),
+          isFalse);
+    });
+  });
 }

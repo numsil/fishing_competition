@@ -89,6 +89,20 @@ bool hidesResultsFor({
 }) =>
     league.resultsHidden && !isHost && !isAdmin;
 
+/// 제목 아래에 '블라인드 리그 · 참가자에게는 순위가 안 보여요' 띠를 다는가.
+///
+/// 개설자·관리자는 블라인드 리그에서도 순위가 그대로 보인다. 띠가 없으면
+/// 참가자도 같은 화면을 보고 있다고 착각한다. 끝난 리그는 이미 모두에게
+/// 공개됐으므로 달지 않는다.
+bool showsBlindHostNotice({
+  required League league,
+  required bool isHost,
+  required bool isAdmin,
+}) =>
+    league.isBlind &&
+    (league.status == 'recruiting' || league.status == 'in_progress') &&
+    (isHost || isAdmin);
+
 /// 하단 '조과 사진 등록' 버튼을 보일 탭인가 — 순위 탭과 블라인드 탭.
 ///
 /// 예전에는 인덱스로 셌다(팀전이면 0·1). 블라인드 탭이 생기며 탭 목록으로

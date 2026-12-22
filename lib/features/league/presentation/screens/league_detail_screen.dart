@@ -22,7 +22,10 @@ import '../../data/league_invite_repository.dart';
 import '../../../catch_box/data/capture_target.dart';
 import '../../../catch_box/presentation/capture_flow.dart';
 import '../../data/league_detail_tabs.dart';
+import '../../data/league_end_time.dart';
+import '../../../verification/data/verification_repository.dart';
 import '../widgets/catch_review_tab.dart';
+import '../widgets/league_blind_tab.dart';
 import '../widgets/league_ranking_tab.dart';
 import '../widgets/league_team_ranking_tab.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
@@ -151,8 +154,7 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
           preStart: preStart,
         );
       case LeagueDetailTab.blind:
-        // 블라인드 탭 본문은 다음 단계에서 채운다.
-        return const SizedBox.shrink();
+        return LeagueBlindTab(league: league);
       case LeagueDetailTab.review:
         return CatchReviewTab(leagueId: league.id);
       case LeagueDetailTab.info:
@@ -411,11 +413,17 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
 
     // 모집중에는 조과가 없으므로 순위가 아니라 명단으로 그린다.
     final preStart = league.status == 'recruiting';
+    // 관리자 여부는 블라인드 리그에서만 묻는다 — 다른 리그에서는 쓸 데가 없는
+    // 조회다. 아직 못 받았으면 false 로 그리고(가린 쪽), 받으면 다시 그린다.
+    final isAdmin = league.isBlind &&
+        (ref.watch(isAdminUserProvider).valueOrNull ?? false);
     _tabs = leagueDetailTabs(
       status: league.status,
       isTeamMode: league.isTeamMode,
       isHost: _isHost,
       myStatus: ref.watch(myParticipantStatusProvider(league.id)).valueOrNull,
+      hideResults:
+          hidesResultsFor(league: league, isHost: _isHost, isAdmin: isAdmin),
     );
     _syncTabController(_tabs.length);
     final hasTabs = _tabs.isNotEmpty;
@@ -520,6 +528,30 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                         style: AppTextStyles.bodySm.copyWith(color: isDark ? AppColors.textSecondary : AppColors.lightTextSub),
                       ),
                     ]),
+                  ],
+                  if (showsBlindHostNotice(
+                      league: league, isHost: _isHost, isAdmin: isAdmin)) ...[
+                    const SizedBox(height: 10),
+                    AppCard(
+                      variant: AppCardVariant.inset,
+                      radius: AppRadius.sm,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+                      child: Row(children: [
+                        Icon(LucideIcons.lock,
+                            size: AppIconSize.xs, color: accent),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            '블라인드 리그 · 참가자에게는 순위가 안 보여요',
+                            style: AppTextStyles.bodySm.copyWith(
+                                color: isDark
+                                    ? AppColors.textSecondary
+                                    : AppColors.lightTextSub),
+                          ),
+                        ),
+                      ]),
+                    ),
                   ],
                   const SizedBox(height: 8),
                 ],
@@ -626,6 +658,8 @@ class _InfoTab extends StatelessWidget {
             label: '공개',
             value: league.isPublic ? '공개 리그' : '비공개',
           ),
+          if (league.isBlind)
+            const AppListRow(label: '순위 공개', value: '대회가 끝나면 공개'),
         ]),
         const SizedBox(height: AppSpacing.xxl),
 
@@ -913,6 +947,64 @@ class _InfoSection extends StatelessWidget {
 }
 
 // ── 하단 버튼 ────────────────────────────────────────────
+/// 진행중 리그 상세의 하단. 무엇을 그릴지는 [catchBarMode] 가 정한다.
+///
+/// 찍기 버튼은 낚스타 카메라로만 간다(앨범 올리기는 없다). 끝나는 시각이
+/// 지나면 버튼을 거두고, 이미 찍어 둔 사진을 보관함에서 언제까지 올릴 수
+/// 있는지 한 줄로 알린다 — 그 뒤에 찍은 사진은 서버가 받지 않는다.
+@visibleForTesting
+Widget leagueCatchBar({
+  required CatchBarMode mode,
+  required League league,
+  required DateTime now,
+  required VoidCallback onCapture,
+}) {
+  switch (mode) {
+    case CatchBarMode.none:
+      return const SizedBox.shrink();
+    case CatchBarMode.captureButton:
+      return SafeArea(
+        minimum: const EdgeInsets.only(bottom: 16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+          child: AppButton(
+            fullWidth: true,
+            label: '조과 사진 등록',
+            onPressed: onCapture,
+          ),
+        ),
+      );
+    case CatchBarMode.pastEndNotice:
+      return SafeArea(
+        minimum: const EdgeInsets.only(bottom: 16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+          child: Builder(builder: (context) {
+            final sub = context.isDark
+                ? AppColors.textSecondary
+                : AppColors.lightTextSub;
+            return AppCard(
+              variant: AppCardVariant.inset,
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl, vertical: AppSpacing.lg),
+              child: Row(children: [
+                Icon(LucideIcons.clock, size: AppIconSize.sm, color: sub),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    pastEndNotice(league.autoEndAt, now),
+                    style:
+                        AppTextStyles.bodySm.copyWith(color: sub, height: 1.4),
+                  ),
+                ),
+              ]),
+            );
+          }),
+        ),
+      );
+  }
+}
+
 class _BottomBar extends ConsumerWidget {
   const _BottomBar({
     required this.league,
@@ -962,33 +1054,25 @@ class _BottomBar extends ConsumerWidget {
       }
     }
 
-    // ── 진행중: 참가자에게만 카메라 버튼 (순위 탭에서만) ─────
+    // ── 진행중: 참가자에게만 카메라 버튼 (순위·블라인드 탭에서만) ─────
+    // 끝나는 시각이 지나면 버튼 대신 한 줄 안내 (catchBarMode).
     if (league.status == 'in_progress') {
       if (!showCatchButton) return const SizedBox.shrink();
       return ref.watch(myParticipantStatusProvider(league.id)).when(
         data: (status) {
-          if (status != 'approved') return const SizedBox.shrink();
-          return SafeArea(
-            minimum: const EdgeInsets.only(bottom: 16),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-              child: Row(
-                children: [
-                  // 카메라 버튼 — 찍은 사진은 먼저 보관함에 들어간다
-                  // (앨범 업로드는 없다: 낚스타 카메라 사진만).
-                  Expanded(
-                    child: AppButton(
-                      fullWidth: true,
-                      label: '조과 사진 등록',
-                      // 찍은 사진은 먼저 보관함에 들어가고, 저장됨 시트에서
-                      // 한 장 더·바꾸기·길이 입력을 고른다.
-                      onPressed: () => startCaptureFlow(context, ref,
-                          target: CaptureTarget.league(league)),
-                    ),
-                  ),
-                ],
-              ),
+          final now = DateTime.now();
+          return leagueCatchBar(
+            mode: catchBarMode(
+              league: league,
+              isApprovedParticipant: status == 'approved',
+              now: now,
             ),
+            league: league,
+            now: now,
+            // 찍은 사진은 먼저 보관함에 들어가고, 저장됨 시트에서
+            // 한 장 더·바꾸기·길이 입력을 고른다.
+            onCapture: () => startCaptureFlow(context, ref,
+                target: CaptureTarget.league(league)),
           );
         },
         loading: () => const SizedBox.shrink(),
