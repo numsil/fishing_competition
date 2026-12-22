@@ -594,3 +594,149 @@ AS $function$
   FROM base b
   ORDER BY last_post_at DESC NULLS LAST, b.followed_at DESC;
 $function$;
+
+-- ── 1-7 피드 공유 막기 ───────────────────────────────────────────────────
+--
+-- '피드에 공유'(sharePostToFeed)는 리그 조과를 복사해 league_id 가 빈 새 글을 만든다
+-- (image_url 이 같다). 가려진 동안 그 길로 남에게 조과가 보이지 않게, 같은 사람의 가려진 리그
+-- 조과와 image_url 이 같은 새 피드 글을 거부한다. 옛 앱도 이 문장을 그대로 띄운다.
+-- 참가자가 사진을 **새로** 올리는 것은 막지 않는다(설계의 '안 하는 것').
+
+CREATE OR REPLACE FUNCTION public.block_hidden_blind_share()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NEW.league_id IS NULL
+     AND NEW.image_url IS NOT NULL
+     AND EXISTS (
+       SELECT 1
+       FROM public.leagues l
+       JOIN public.posts p ON p.league_id = l.id
+       WHERE l.is_blind
+         AND l.status = 'in_progress'
+         AND p.user_id = NEW.user_id
+         AND p.image_url = NEW.image_url
+     ) THEN
+    RAISE EXCEPTION '블라인드 리그 조과는 대회가 끝난 뒤에 공유할 수 있어요.';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.block_hidden_blind_share() FROM anon, authenticated, PUBLIC;
+
+DROP TRIGGER IF EXISTS posts_block_hidden_blind_share ON public.posts;
+CREATE TRIGGER posts_block_hidden_blind_share
+  BEFORE INSERT ON public.posts
+  FOR EACH ROW
+  EXECUTE FUNCTION public.block_hidden_blind_share();
+
+-- ── 1-8 결과 공개 알림 ───────────────────────────────────────────────────
+--
+-- 블라인드 리그가 completed 로 **바뀌는** 순간(개설자 '대회 종료'·자동 종료 모두) 승인된
+-- 참가자마다 'league_result' 알림. 개설자 본인은 create_notification 이 거른다.
+-- 같은 순간의 보너스 트리거(trg_award_bonus_on_complete)가 이름순으로 먼저 돈다.
+-- 알림 종류 검사(notifications_type_check)에 'league_result' 를 더한다 — 빠지면 알림 넣기가
+-- 실패해 리그 종료 자체가 실패한다.
+
+ALTER TABLE public.notifications DROP CONSTRAINT IF EXISTS notifications_type_check;
+ALTER TABLE public.notifications ADD CONSTRAINT notifications_type_check
+  CHECK (type = ANY (ARRAY['dm'::text, 'comment'::text, 'follow'::text,
+                           'league_catch_edit'::text, 'league_invite'::text,
+                           'league_start'::text, 'league_approved'::text,
+                           'inquiry'::text, 'league_result'::text]));
+
+CREATE OR REPLACE FUNCTION public.on_blind_league_completed()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+DECLARE r record;
+BEGIN
+  IF NEW.status = 'completed'
+     AND OLD.status IS DISTINCT FROM 'completed'
+     AND NEW.is_blind THEN
+    FOR r IN
+      SELECT user_id FROM public.league_participants
+      WHERE league_id = NEW.id AND status = 'approved'
+    LOOP
+      PERFORM public.create_notification(
+        r.user_id, 'league_result', NEW.host_id, NEW.id,
+        '''' || COALESCE(NEW.title, '리그') || '''');
+    END LOOP;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.on_blind_league_completed() FROM anon, authenticated, PUBLIC;
+
+DROP TRIGGER IF EXISTS trg_blind_league_result_notify ON public.leagues;
+CREATE TRIGGER trg_blind_league_result_notify
+  AFTER UPDATE OF status ON public.leagues
+  FOR EACH ROW
+  EXECUTE FUNCTION public.on_blind_league_completed();
+
+-- 푸시 제목에 'league_result' → '결과 공개' 한 줄. 나머지는 운영 정의(2026-12-22) 그대로.
+CREATE OR REPLACE FUNCTION public.create_notification(p_recipient uuid, p_type text, p_actor uuid, p_target uuid, p_body text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+    v_url text;
+    v_key text;
+    v_actor_name text;
+    v_title text;
+BEGIN
+    -- 본인 행위는 알림 없음
+    IF p_recipient = p_actor THEN RETURN; END IF;
+
+    -- 차단 관계(양방향)면 알림 없음
+    IF EXISTS (
+        SELECT 1 FROM public.blocks
+        WHERE (blocker_id = p_recipient AND blocked_id = p_actor)
+           OR (blocker_id = p_actor AND blocked_id = p_recipient)
+    ) THEN RETURN; END IF;
+
+    INSERT INTO public.notifications(user_id, type, actor_id, target_id, body)
+    VALUES (p_recipient, p_type, p_actor, p_target, p_body);
+
+    -- 푸시 발송 (Vault 시크릿 사용)
+    SELECT decrypted_secret INTO v_url FROM vault.decrypted_secrets WHERE name = 'project_url';
+    SELECT decrypted_secret INTO v_key FROM vault.decrypted_secrets WHERE name = 'service_role_key';
+    IF v_url IS NULL OR v_key IS NULL THEN RETURN; END IF;
+
+    SELECT username INTO v_actor_name FROM public.users WHERE id = p_actor;
+    v_title := CASE p_type
+        WHEN 'dm' THEN COALESCE(v_actor_name, '낚시친구')
+        WHEN 'comment' THEN '새 댓글'
+        WHEN 'follow' THEN '새 팔로워'
+        WHEN 'league_catch_edit' THEN '조과 기록 수정'
+        WHEN 'league_invite' THEN '리그 초대'
+        WHEN 'league_start' THEN '리그 시작'
+        WHEN 'league_approved' THEN '참가 승인'
+        WHEN 'inquiry' THEN '새 문의'
+        WHEN 'league_result' THEN '결과 공개'
+        ELSE '알림' END;
+
+    PERFORM net.http_post(
+        url := v_url || '/functions/v1/send-push',
+        headers := jsonb_build_object(
+            'Content-Type', 'application/json',
+            'Authorization', 'Bearer ' || v_key
+        ),
+        body := jsonb_build_object(
+            'user_id', p_recipient,
+            'title', v_title,
+            'body', p_body,
+            'data', jsonb_build_object('type', p_type, 'target_id', p_target, 'actor_id', p_actor)
+        )
+    );
+END;
+$function$;

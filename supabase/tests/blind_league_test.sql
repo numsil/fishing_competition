@@ -187,6 +187,32 @@ select pg_temp.expect('2-4 개설자가 봐도 A 최대어 45', max_fish_length 
 from public.get_user_season_stats(pg_temp.id('a2'));
 reset role;
 
+-- ── 3 피드 공유 막기: 가려진 리그의 내 조과 사진으로 새 피드 글을 못 만든다 ─────────
+select pg_temp.as_user('a2');
+do $$
+declare v_msg text;
+begin
+  begin
+    insert into public.posts (user_id, image_url, caption)
+    values ('00000000-0000-4000-8000-0000000000a2', 'https://example.invalid/blind-c3.jpg', '공유');
+    v_msg := 'inserted';
+  exception when others then
+    v_msg := sqlerrm;
+  end;
+  if v_msg is distinct from '블라인드 리그 조과는 대회가 끝난 뒤에 공유할 수 있어요.' then
+    raise exception 'FAIL 3-1 가려진 조과 피드 공유가 그 문장으로 막히지 않음: %', v_msg;
+  end if;
+end $$;
+insert into public.posts (user_id, image_url, caption)
+values (pg_temp.id('a2'), 'https://example.invalid/blind-c1.jpg', '보통 리그 공유');
+insert into public.posts (user_id, image_url, caption)
+values (pg_temp.id('a2'), 'https://example.invalid/blind-feed.jpg', '일반 글');
+reset role;
+select pg_temp.expect('3-2·3-3 보통 리그 조과 공유·일반 글은 들어간다', count(*) = 2, to_jsonb(count(*)))
+from public.posts
+where league_id is null and user_id = pg_temp.id('a2')
+  and image_url in ('https://example.invalid/blind-c1.jpg', 'https://example.invalid/blind-feed.jpg');
+
 -- ── 9 대회 종료 = 결과 공개 (개설자가 '대회 종료') ───────────────────────────
 select pg_temp.as_user('a1');
 update public.leagues set status = 'completed' where id = pg_temp.id('b1');
@@ -204,5 +230,41 @@ from public.get_user_season_stats(pg_temp.id('a2'));
 select pg_temp.expect('9 끝나면 A 런커 수 1', (r->>'lunker_count')::int = 1, r)
 from (select public.get_user_profile_summary(pg_temp.id('a2')) as r) s;
 reset role;
+
+-- 3-4 끝나면 공유된다
+select pg_temp.as_user('a2');
+insert into public.posts (user_id, image_url, caption)
+values (pg_temp.id('a2'), 'https://example.invalid/blind-c3.jpg', '끝난 뒤 공유');
+reset role;
+select pg_temp.expect('3-4 끝난 뒤 공유는 들어간다', count(*) = 1, to_jsonb(count(*)))
+from public.posts where league_id is null and image_url = 'https://example.invalid/blind-c3.jpg';
+
+-- 3-5 결과 공개 알림: 승인된 참가자에게 한 번씩, 개설자는 없음
+select pg_temp.expect('3-5 A·B 에게 한 번씩', count(*) = 2 and count(distinct user_id) = 2
+    and bool_and(user_id in (pg_temp.id('a2'), pg_temp.id('a3'))),
+  jsonb_agg(to_jsonb(n)))
+from public.notifications n where type = 'league_result' and target_id = pg_temp.id('b1');
+select pg_temp.expect('3-5 보낸 사람은 개설자, 문구는 리그 이름',
+  bool_and(actor_id = pg_temp.id('a1') and body = '''T블라인드진행2'''), jsonb_agg(to_jsonb(n)))
+from public.notifications n where type = 'league_result' and target_id = pg_temp.id('b1');
+
+-- 3-6 블라인드가 아닌 리그 종료, 블라인드 리그 취소 → 알림 없음
+update public.leagues set status = 'completed' where id = pg_temp.id('b2');
+update public.leagues set status = 'canceled' where id = pg_temp.id('b5');
+select pg_temp.expect('3-6 보통 리그 종료·블라인드 취소는 알림 없음', count(*) = 0, to_jsonb(count(*)))
+from public.notifications where type = 'league_result' and target_id in (pg_temp.id('b2'), pg_temp.id('b5'));
+
+-- 3-7 이미 끝난 블라인드 리그를 다시 completed 로 보내거나 제목만 바꿔도 새 알림 없음
+update public.leagues set status = 'completed', title = 'T블라인드완료2' where id = pg_temp.id('b3');
+select pg_temp.expect('3-7 이미 끝난 리그는 알림 없음', count(*) = 0, to_jsonb(count(*)))
+from public.notifications where type = 'league_result' and target_id = pg_temp.id('b3');
+
+-- 3-8 보너스는 지금처럼 한 번, 진짜 등수대로(A 50cm 1등 > B 30cm 2등)
+select pg_temp.expect('3-8 보너스 A > B, 둘 다 받은 시각 있음',
+  max(rank_bonus) filter (where user_id = pg_temp.id('a2'))
+    > max(rank_bonus) filter (where user_id = pg_temp.id('a3'))
+  and bool_and(rank_bonus_earned_at is not null),
+  jsonb_agg(jsonb_build_object('u', user_id, 'bonus', rank_bonus, 'at', rank_bonus_earned_at)))
+from public.league_participants where league_id = pg_temp.id('b1');
 
 \echo PASS blind_league
