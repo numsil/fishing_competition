@@ -73,6 +73,10 @@ class AppColors {
   /// 실시간 배지 점.
   static const Color live = Color(0xFFFF6B6B);
 
+  /// 블라인드 리그 배지(보라). tierMaster 와 hex 가 같지만 서로 독립이다 —
+  /// 한쪽을 바꿔도 다른 쪽을 따라 바꾸지 않는다.
+  static const Color blind = Color(0xFFA86FD4);
+
   // ── Medal (랭킹 1·2·3위) ──────────────────────────
   static const Color gold = Color(0xFFE8B45A);
   static const Color silver = Color(0xFFB8BCC4);

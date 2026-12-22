@@ -123,6 +123,7 @@ class _LeagueScreenState extends ConsumerState<LeagueScreen> {
       endTime: l.endTime,
       isPublic: l.isPublic,
       isTeamMode: l.isTeamMode,
+      showBlindBadge: showsBlindBadge(l),
       isPending: isPending,
     );
   }
@@ -329,6 +330,7 @@ class _LeagueItem extends StatelessWidget {
     required this.endTime,
     required this.isPublic,
     required this.isTeamMode,
+    required this.showBlindBadge,
     this.isPending = false,
   });
 
@@ -338,6 +340,9 @@ class _LeagueItem extends StatelessWidget {
   final DateTime startTime, endTime;
   final bool isPublic;
   final bool isTeamMode;
+
+  /// 모집중·진행중인 블라인드 리그라 '블라인드' 배지를 붙이는가.
+  final bool showBlindBadge;
 
   /// 내 참가 신청이 호스트 승인을 기다리는 중인가. 모집중 배지만으로는
   /// 이미 참가한 리그와 구분이 안 된다.
@@ -400,6 +405,10 @@ class _LeagueItem extends StatelessWidget {
                 if (isTeamMode) ...[
                   const SizedBox(width: 6),
                   const LeagueModeBadge(isTeamMode: true),
+                ],
+                if (showBlindBadge) ...[
+                  const SizedBox(width: 6),
+                  const LeagueBlindBadge(),
                 ],
                 const SizedBox(width: 8),
                 Expanded(

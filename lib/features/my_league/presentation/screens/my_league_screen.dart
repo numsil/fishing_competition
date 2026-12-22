@@ -478,6 +478,10 @@ class _ActiveLeagueCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   const LeagueModeBadge(isTeamMode: true),
                 ],
+                if (showsBlindBadge(league)) ...[
+                  const SizedBox(width: 6),
+                  const LeagueBlindBadge(),
+                ],
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1220,6 +1224,10 @@ class _MyLeagueCard extends ConsumerWidget {
                   if (league.isTeamMode) ...[
                     const SizedBox(width: 6),
                     const LeagueModeBadge(isTeamMode: true),
+                  ],
+                  if (showsBlindBadge(league)) ...[
+                    const SizedBox(width: 6),
+                    const LeagueBlindBadge(),
                   ],
                   const SizedBox(width: 8),
                   Expanded(
