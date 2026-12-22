@@ -296,6 +296,7 @@ GoRouter appRouter(Ref ref) {
               rule: args.rule,
               catchLimit: args.catchLimit,
               rank: args.rank,
+              resultsHidden: args.resultsHidden,
             ),
           );
         },

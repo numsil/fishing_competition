@@ -35,6 +35,34 @@ bool shouldDropSnapshot(Object error) {
   return s.contains('TEAM_NOT_IN_LEAGUE') || s.contains('NOT_PARTICIPANT');
 }
 
+/// 팀 관리(배정·섞기·만들기·지우기)가 실패했을 때 보여 줄 한 줄.
+@visibleForTesting
+String teamManageErrorText(Object e) {
+  final s = e.toString();
+  // UI 가 꽉 찬 팀을 미리 막으므로 TEAM_FULL 이 실제로 뜨는 경우는 경합뿐이다.
+  if (s.contains('TEAM_FULL')) return '방금 정원이 찼습니다. 다른 팀을 골라주세요.';
+  if (s.contains('CAPACITY_TOO_SMALL')) {
+    return '정원이 너무 작습니다. 팀을 늘리거나 정원을 올려주세요.';
+  }
+  if (s.contains('SELF_PICK_DISABLED')) return '이 리그는 호스트가 팀을 배정합니다.';
+  if (s.contains('NOT_LEAGUE_HOST')) return '호스트만 팀을 배정할 수 있습니다.';
+  if (s.contains('TEAM_NOT_IN_LEAGUE')) {
+    return '팀 정보가 바뀌었습니다. 새로고침 해주세요.';
+  }
+  if (s.contains('NOT_PARTICIPANT')) return '이 리그의 참가자가 아닙니다.';
+  if (s.contains('NO_TEAMS')) return '먼저 팀을 만들어주세요.';
+  if (s.contains('AUTH_REQUIRED') || s.contains('LEAGUE_NOT_FOUND')) {
+    return '다시 시도해주세요.';
+  }
+  if (s.contains('league_teams_league_id_name_key')) {
+    return '이미 같은 이름의 팀이 있습니다.';
+  }
+  if (s.contains('league_teams_name_not_blank')) return '팀 이름을 입력해주세요.';
+  // 서버가 한국어로 이유를 보낸 경우(예: 끝나는 시각이 지나 팀이 잠김)는
+  // 그 문장을 그대로 보여 준다.
+  return serverMessage(e) ?? '처리에 실패했습니다: $e';
+}
+
 /// 호스트 전용 팀 관리 화면.
 ///
 /// 팀 생성/이름 변경/색 변경/삭제, 참가자 배정(단건·다중), 자동 셔플과
@@ -791,29 +819,7 @@ class _LeagueTeamManageScreenState
     );
   }
 
-  String _message(Object e) {
-    final s = e.toString();
-    // UI 가 꽉 찬 팀을 미리 막으므로 TEAM_FULL 이 실제로 뜨는 경우는 경합뿐이다.
-    if (s.contains('TEAM_FULL')) return '방금 정원이 찼습니다. 다른 팀을 골라주세요.';
-    if (s.contains('CAPACITY_TOO_SMALL')) {
-      return '정원이 너무 작습니다. 팀을 늘리거나 정원을 올려주세요.';
-    }
-    if (s.contains('SELF_PICK_DISABLED')) return '이 리그는 호스트가 팀을 배정합니다.';
-    if (s.contains('NOT_LEAGUE_HOST')) return '호스트만 팀을 배정할 수 있습니다.';
-    if (s.contains('TEAM_NOT_IN_LEAGUE')) {
-      return '팀 정보가 바뀌었습니다. 새로고침 해주세요.';
-    }
-    if (s.contains('NOT_PARTICIPANT')) return '이 리그의 참가자가 아닙니다.';
-    if (s.contains('NO_TEAMS')) return '먼저 팀을 만들어주세요.';
-    if (s.contains('AUTH_REQUIRED') || s.contains('LEAGUE_NOT_FOUND')) {
-      return '다시 시도해주세요.';
-    }
-    if (s.contains('league_teams_league_id_name_key')) {
-      return '이미 같은 이름의 팀이 있습니다.';
-    }
-    if (s.contains('league_teams_name_not_blank')) return '팀 이름을 입력해주세요.';
-    return '처리에 실패했습니다: $e';
-  }
+  String _message(Object e) => teamManageErrorText(e);
 }
 
 class _TeamPick {

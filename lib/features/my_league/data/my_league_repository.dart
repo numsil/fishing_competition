@@ -26,7 +26,7 @@ class MyLeagueRepository {
     // 1. Hosted leagues
     final hostedRes = await _supabase
         .from('leagues')
-        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username)')
+        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, is_blind, created_at, league_participants(count), users!host_id(username)')
         .eq('host_id', userId)
         .eq('league_participants.status', 'approved')
         .order('created_at', ascending: false);
@@ -39,7 +39,7 @@ class MyLeagueRepository {
     // 상단을 막는 노이즈가 된다 → 쿼리에서 뺀다.
     final participatedRes = await _supabase
         .from('league_participants')
-        .select('status, leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username))')
+        .select('status, leagues(id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, is_blind, created_at, league_participants(count), users!host_id(username))')
         .eq('user_id', userId)
         .neq('status', 'rejected')
         .eq('leagues.league_participants.status', 'approved')

@@ -90,6 +90,7 @@ class LeagueRankingTab extends ConsumerWidget {
               team: teamByUserId[entries[i].userId],
               showTeamBadge: league.isTeamMode,
               preStart: preStart,
+              resultsHidden: league.resultsHidden,
             ),
           ),
         );
@@ -113,6 +114,7 @@ class LeagueRankCard extends StatelessWidget {
     this.team,
     this.showTeamBadge = false,
     this.preStart = false,
+    this.resultsHidden = false,
   });
 
   final int rank;
@@ -130,6 +132,9 @@ class LeagueRankCard extends StatelessWidget {
   /// 모집중 명단 모드. 순위 배지·기록·1위 강조를 모두 끄고,
   /// 탭하면 순위 상세가 아니라 프로필로 보낸다 (볼 조과가 없다).
   final bool preStart;
+
+  /// 블라인드 리그가 진행중인가. 참가자 상세로 넘겨 공유를 숨긴다.
+  final bool resultsHidden;
 
   Color get _rankColor {
     if (rank == 1) return AppColors.gold;
@@ -173,7 +178,11 @@ class LeagueRankCard extends StatelessWidget {
       : context.push(
               '/league/participant/$leagueId/${entry.userId}',
               extra: LeagueParticipantArgs(
-                  entry: entry, rule: rule, catchLimit: catchLimit, rank: rank),
+                  entry: entry,
+                  rule: rule,
+                  catchLimit: catchLimit,
+                  rank: rank,
+                  resultsHidden: resultsHidden),
             ),
       child: AppCard(
         variant: (rank == 1 && !preStart)

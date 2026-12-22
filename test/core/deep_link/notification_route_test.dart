@@ -31,6 +31,12 @@ void main() {
       expect(routeFromNotification('league_approved', uuid),
           '/league/detail/$uuid');
     });
+    // 블라인드 리그 결과 공개 — 눌러서 바로 공개된 순위를 본다.
+    test('league_result → /league/detail/{id}', () {
+      expect(routeFromNotification('league_result', uuid),
+          '/league/detail/$uuid');
+      expect(routeFromNotification('league_result', null), isNull);
+    });
 
     // target_id 가 없으면 보낼 곳이 없다. 라우팅하지 않는다 (알림함에 남는다).
     test('리그 알림에 target_id 가 없으면 null', () {

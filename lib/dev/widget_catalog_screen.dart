@@ -87,6 +87,7 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
               _Swatch('success', AppColors.success),
               _Swatch('info', AppColors.info),
               _Swatch('live', AppColors.live),
+              _Swatch('blind', AppColors.blind),
             ]),
           ]),
           _Section(title: '색 — tier 7 · medal 3', children: [

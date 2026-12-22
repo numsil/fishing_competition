@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../data/league_model.dart';
 
 /// 목록에서 팀전 리그를 가려내는 배지.
 ///
@@ -40,6 +41,43 @@ class LeagueModeBadge extends StatelessWidget {
           const SizedBox(width: 3),
           Text('팀전',
               style: AppTextStyles.label.copyWith(color: AppColors.info)),
+        ],
+      ),
+    );
+  }
+}
+
+/// 리그 카드에 [LeagueBlindBadge] 를 붙이는가 — 모집중·진행중인 블라인드 리그만.
+///
+/// 끝났거나 취소된 리그는 결과가 이미 공개돼(또는 열리지 않아) 가릴 게 없다.
+bool showsBlindBadge(League league) =>
+    league.isBlind &&
+    (league.status == 'recruiting' || league.status == 'in_progress');
+
+/// 목록에서 블라인드 리그를 알리는 배지 (2026-12-22 시험 뒤 결정).
+///
+/// 대회 중에는 순위·남의 조과가 안 보이는 리그라는 걸 들어가기 전에 알아야
+/// 참가를 정할 수 있다. 색은 [AppColors.blind](보라) — 옆의 모집중(초록)·
+/// LIVE(빨강)·비공개(회색)·팀전(파랑)과 겹치지 않는다.
+class LeagueBlindBadge extends StatelessWidget {
+  const LeagueBlindBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.blind.withValues(alpha: 0.14),
+        borderRadius: AppRadius.brXs,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(LucideIcons.eyeOff,
+              size: AppIconSize.xs, color: AppColors.blind),
+          const SizedBox(width: 3),
+          Text('블라인드',
+              style: AppTextStyles.label.copyWith(color: AppColors.blind)),
         ],
       ),
     );

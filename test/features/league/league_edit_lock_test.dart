@@ -29,6 +29,33 @@ void main() {
     });
   });
 
+  group('blindSwitchLocked — 블라인드는 시작 전에만 바꾼다', () {
+    test('새로 만드는 중·모집중은 바꿀 수 있다', () {
+      expect(blindSwitchLocked(null), isFalse);
+      expect(blindSwitchLocked('recruiting'), isFalse);
+    });
+
+    test('시작했거나 끝났으면 잠근다', () {
+      // 진행 중에 켜면 이미 본 순위를 다시 가리고, 끄면 깜짝 공개가 망가진다.
+      // 서버도 막는다(trg_guard_league_blind).
+      for (final s in ['in_progress', 'completed', 'canceled']) {
+        expect(blindSwitchLocked(s), isTrue, reason: s);
+      }
+    });
+  });
+
+  group('blindFieldForSave — 저장할 때 보낼 값', () {
+    test('잠겼으면 보내지 않는다(null) — 서버가 바꾸기를 거절하지 않게', () {
+      expect(blindFieldForSave(status: 'in_progress', value: true), isNull);
+      expect(blindFieldForSave(status: 'completed', value: false), isNull);
+    });
+
+    test('모집중·새로 만들 때는 고른 값을 그대로 보낸다', () {
+      expect(blindFieldForSave(status: 'recruiting', value: true), isTrue);
+      expect(blindFieldForSave(status: null, value: false), isFalse);
+    });
+  });
+
   group('leagueEditLockNotice — 잠금 안내 문구', () {
     test('종료는 종료라고 한다', () {
       expect(leagueEditLockNotice('completed'),

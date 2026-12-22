@@ -37,6 +37,10 @@ _League _$LeagueFromJson(Map<String, dynamic> json) => _League(
           ?.map((e) => e as String)
           .toList() ??
       const [],
+  isBlind: json['is_blind'] as bool? ?? false,
+  autoEndAt: const LocalDateTimeNullableConverter().fromJson(
+    json['auto_end_at'] as String?,
+  ),
   createdAt: DateTime.parse(json['created_at'] as String),
 );
 
@@ -65,5 +69,9 @@ Map<String, dynamic> _$LeagueToJson(_League instance) => <String, dynamic>{
   'team_assign_mode': instance.teamAssignMode,
   'team_capacity': instance.teamCapacity,
   'intro_image_urls': instance.introImageUrls,
+  'is_blind': instance.isBlind,
+  'auto_end_at': const LocalDateTimeNullableConverter().toJson(
+    instance.autoEndAt,
+  ),
   'created_at': instance.createdAt.toIso8601String(),
 };

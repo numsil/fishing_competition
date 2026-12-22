@@ -71,6 +71,22 @@ class LeaguePendingEntry {
   final String? avatarUrl;
 }
 
+// ── 참가자(승인됨) 모델 ────────────────────────────────────
+/// 리그에 참가한(승인된) 사람 — 얼굴과 이름만.
+///
+/// 블라인드 탭의 참가자 목록용(2026-12-22). 조과·점수·마릿수는 순위를
+/// 짐작하게 하므로 일부러 싣지 않는다.
+class LeagueMember {
+  const LeagueMember({
+    required this.userId,
+    required this.username,
+    this.avatarUrl,
+  });
+  final String userId;
+  final String username;
+  final String? avatarUrl;
+}
+
 /// 조과 수치 수정 결과 (RPC 반환값).
 class CatchMeasureResult {
   const CatchMeasureResult({
@@ -153,6 +169,7 @@ class LeagueRepository {
     bool isTeamMode = false,
     String teamAssignMode = 'host',
     int teamCapacity = 0,
+    bool isBlind = false,
     List<XFile> introImageFiles = const [],
   }) async {
     final imageUrls = introImageFiles.isNotEmpty
@@ -182,6 +199,7 @@ class LeagueRepository {
       'is_team_mode': isTeamMode,
       'team_assign_mode': teamAssignMode,
       'team_capacity': teamCapacity,
+      'is_blind': isBlind,
       'intro_image_urls': imageUrls,
     }).select('id').single();
     return row['id'] as String;
@@ -201,7 +219,8 @@ class LeagueRepository {
           'lat, lng, start_time, end_time, entry_fee, max_participants, '
           'status, fish_types, rule, catch_limit, prize_info, is_public, '
           'allow_gallery, is_team_mode, team_assign_mode, team_capacity, '
-          'intro_image_urls, created_at, has_join_password, '
+          'intro_image_urls, created_at, has_join_password, is_blind, '
+          'auto_end_at, '
           'league_participants(count), users!host_id(username, avatar_url)',
         )
         .eq('id', id)
@@ -227,7 +246,7 @@ class LeagueRepository {
   }) async {
     var query = _supabase
         .from('leagues')
-        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at, league_participants(count), users!host_id(username)')
+        .select('id, host_id, title, short_description, location, status, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, is_blind, created_at, league_participants(count), users!host_id(username)')
         .eq('league_participants.status', 'approved')
         .neq('status', 'canceled');
 
@@ -305,7 +324,7 @@ class LeagueRepository {
 
     final response = await _supabase
         .from('league_participants')
-        .select('leagues(id, host_id, title, short_description, location, status, rule, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, created_at)')
+        .select('leagues(id, host_id, title, short_description, location, status, rule, start_time, end_time, entry_fee, max_participants, is_public, has_join_password, is_team_mode, team_assign_mode, team_capacity, is_blind, created_at)')
         .eq('user_id', userId)
         .eq('status', 'approved');
 
@@ -467,6 +486,28 @@ class LeagueRepository {
     }).toList();
   }
 
+  // ── 참가자 목록(승인됨) ─────────────────────────────────────
+  /// 승인된 참가자를 들어온 순서대로. 얼굴·이름만 가져온다.
+  ///
+  /// 정원이 '무제한'(0)일 수 있어 넉넉히 500 명에서 자른다.
+  Future<List<LeagueMember>> getApprovedMembers(String leagueId) async {
+    final data = await _supabase
+        .from('league_participants')
+        .select('user_id, users!inner(username, avatar_url)')
+        .eq('league_id', leagueId)
+        .eq('status', 'approved')
+        .order('joined_at')
+        .limit(500);
+    return data.map((d) {
+      final user = d['users'] as Map;
+      return LeagueMember(
+        userId: d['user_id'] as String,
+        username: user['username'] as String? ?? '알 수 없음',
+        avatarUrl: user['avatar_url'] as String?,
+      );
+    }).toList();
+  }
+
   // ── 참가 신청 수락 ──────────────────────────────────────────
   Future<void> approveParticipant(String leagueId, String userId) async {
     await _supabase
@@ -623,6 +664,7 @@ class LeagueRepository {
     bool? isTeamMode,
     String? teamAssignMode,
     int? teamCapacity,
+    bool? isBlind,
     List<XFile>? newImageFiles,
     List<String>? existingImageUrls,
     String? hostId,
@@ -647,6 +689,8 @@ class LeagueRepository {
     if (isTeamMode != null) update['is_team_mode'] = isTeamMode;
     if (teamAssignMode != null) update['team_assign_mode'] = teamAssignMode;
     if (teamCapacity != null) update['team_capacity'] = teamCapacity;
+    // 시작한 리그는 서버가 블라인드 바꾸기를 거부한다 — 수정 화면은 그때 null 을 넘긴다.
+    if (isBlind != null) update['is_blind'] = isBlind;
     if (newImageFiles != null || existingImageUrls != null) {
       final uploaded = (newImageFiles?.isNotEmpty == true && hostId != null)
           ? await _uploadIntroImages(hostId, newImageFiles!)
@@ -895,6 +939,17 @@ Future<List<LeaguePendingEntry>> leaguePending(
   final link = ref.keepAlive();
   Timer(const Duration(minutes: 3), link.close);
   return ref.watch(leagueRepositoryProvider).getPendingParticipants(leagueId);
+}
+
+/// 승인된 참가자(얼굴·이름). 블라인드 탭 참가자 목록용 — 리스트라 5분.
+@riverpod
+Future<List<LeagueMember>> leagueMembers(
+  LeagueMembersRef ref,
+  String leagueId,
+) {
+  final link = ref.keepAlive();
+  Timer(const Duration(minutes: 5), link.close);
+  return ref.watch(leagueRepositoryProvider).getApprovedMembers(leagueId);
 }
 
 @riverpod

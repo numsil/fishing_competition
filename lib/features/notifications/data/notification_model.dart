@@ -2,7 +2,7 @@ class AppNotification {
   final String id;
   final String type;
   // dm | comment | follow | league_catch_edit
-  // | league_invite | league_start | league_approved
+  // | league_invite | league_start | league_approved | league_result
   final String actorId;
   final String? targetId;
   final String body;

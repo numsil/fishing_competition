@@ -130,7 +130,7 @@ void main() {
 
   test('reminderBody', () {
     expect(reminderBody(2),
-        '올리지 못한 조과 2건이 있어요. 1시간 안에 인터넷 되는 곳에서 낚스타를 열어주세요');
+        '올리지 못한 조과 2건이 있어요. 대회가 마감되기 전에 인터넷 되는 곳에서 낚스타를 열어주세요');
   });
 
   group('LeagueEndReminderScheduler', () {

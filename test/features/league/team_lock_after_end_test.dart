@@ -47,7 +47,9 @@ void main() {
       final src = File(
         'lib/features/league/presentation/widgets/league_team_ranking_tab.dart',
       ).readAsStringSync();
-      expect(src, contains("league.status == 'completed'"));
+      // 끝남·취소뿐 아니라 끝나는 시각이 지난 때도 잠근다(2026-12-22) —
+      // 서버가 그때부터 막는다. 규칙은 League.teamLocked 한 곳에 있다.
+      expect(src, contains('league.teamLocked('));
       expect(src, contains('isEnded: isEnded'));
       // 팀 만들기 푸터도 같이 막혀야 한다 — 빈 팀이 생기는 것 자체는
       // 점수를 바꾸지 않지만, 끝난 대회에 팀을 더하는 것은 말이 안 된다.
