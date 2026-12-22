@@ -23,7 +23,6 @@ import '../../../catch_box/data/capture_target.dart';
 import '../../../catch_box/presentation/capture_flow.dart';
 import '../../data/league_detail_tabs.dart';
 import '../../data/league_end_time.dart';
-import '../../../verification/data/verification_repository.dart';
 import '../widgets/catch_review_tab.dart';
 import '../widgets/league_blind_tab.dart';
 import '../widgets/league_ranking_tab.dart';
@@ -413,17 +412,12 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
 
     // 모집중에는 조과가 없으므로 순위가 아니라 명단으로 그린다.
     final preStart = league.status == 'recruiting';
-    // 관리자 여부는 블라인드 리그에서만 묻는다 — 다른 리그에서는 쓸 데가 없는
-    // 조회다. 아직 못 받았으면 false 로 그리고(가린 쪽), 받으면 다시 그린다.
-    final isAdmin = league.isBlind &&
-        (ref.watch(isAdminUserProvider).valueOrNull ?? false);
     _tabs = leagueDetailTabs(
       status: league.status,
       isTeamMode: league.isTeamMode,
       isHost: _isHost,
       myStatus: ref.watch(myParticipantStatusProvider(league.id)).valueOrNull,
-      hideResults:
-          hidesResultsFor(league: league, isHost: _isHost, isAdmin: isAdmin),
+      hideResults: hidesResultsFor(league: league),
     );
     _syncTabController(_tabs.length);
     final hasTabs = _tabs.isNotEmpty;
@@ -529,28 +523,11 @@ class _LeagueDetailBodyState extends ConsumerState<_LeagueDetailBody>
                       ),
                     ]),
                   ],
-                  if (showsBlindHostNotice(
-                      league: league, isHost: _isHost, isAdmin: isAdmin)) ...[
+                  if (showsBlindHostNotice(league: league, isHost: _isHost)) ...[
                     const SizedBox(height: 10),
-                    AppCard(
-                      variant: AppCardVariant.inset,
-                      radius: AppRadius.sm,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-                      child: Row(children: [
-                        Icon(LucideIcons.lock,
-                            size: AppIconSize.xs, color: accent),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            '블라인드 리그 · 참가자에게는 순위가 안 보여요',
-                            style: AppTextStyles.bodySm.copyWith(
-                                color: isDark
-                                    ? AppColors.textSecondary
-                                    : AppColors.lightTextSub),
-                          ),
-                        ),
-                      ]),
+                    blindHostBand(
+                      onTap: () =>
+                          context.push('${AppRoutes.leagueManage}/${league.id}'),
                     ),
                   ],
                   const SizedBox(height: 8),
@@ -943,6 +920,47 @@ class _InfoSection extends StatelessWidget {
       const SizedBox(height: 10),
       child,
     ]);
+  }
+}
+
+// ── 개설자 띠 ────────────────────────────────────────────
+/// 블라인드 리그 제목 아래, 개설자에게만 보이는 띠. 누르면 '대회 관리' 로 간다.
+///
+/// 리그 화면에서는 개설자도 순위를 못 본다(2026-12-22 결정) — 순위는 대회 관리의
+/// 실시간 순위 탭에 있다. 대회 관리는 '나의 리그' 에서만 들어갈 수 있었으므로
+/// 띠가 바로 가는 길이 된다.
+@visibleForTesting
+Widget blindHostBand({required VoidCallback onTap}) =>
+    _BlindHostBand(onTap: onTap);
+
+class _BlindHostBand extends StatelessWidget {
+  const _BlindHostBand({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final sub =
+        context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    return AppCard(
+      variant: AppCardVariant.inset,
+      radius: AppRadius.sm,
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      onTap: onTap,
+      child: Row(children: [
+        Icon(LucideIcons.lock,
+            size: AppIconSize.xs, color: context.accentColor),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            '블라인드 리그 · 순위는 대회 관리에서 볼 수 있어요',
+            style: AppTextStyles.bodySm.copyWith(color: sub),
+          ),
+        ),
+        Icon(LucideIcons.chevronRight, size: AppIconSize.xs, color: sub),
+      ]),
+    );
   }
 }
 

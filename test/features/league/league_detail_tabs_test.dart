@@ -181,8 +181,8 @@ void main() {
     });
   });
 
-  // 2026-12-22 블라인드 리그: 가려진 동안 개설자·관리자가 아닌 사람에게는 순위 탭 대신
-  // '블라인드' 탭 하나. 모집중·끝난 뒤는 지금 그대로.
+  // 2026-12-22 블라인드 리그: 가려진 동안 리그 화면에서는 누구에게나 순위 탭 대신
+  // '블라인드' 탭 하나(개설자는 대회 관리에서 본다). 모집중·끝난 뒤는 지금 그대로.
   group('leagueDetailTabs — 블라인드', () {
     test('진행중 + 가림이면 블라인드/대회 정보 (팀전이어도)', () {
       expect(
@@ -234,22 +234,16 @@ void main() {
   });
 
   group('hidesResultsFor — 누구에게 가리는가', () {
-    test('블라인드 진행중: 개설자·관리자는 보고, 나머지는 가린다', () {
-      final l = _league(isBlind: true);
-      expect(hidesResultsFor(league: l, isHost: true, isAdmin: false), isFalse);
-      expect(hidesResultsFor(league: l, isHost: false, isAdmin: true), isFalse);
-      expect(hidesResultsFor(league: l, isHost: false, isAdmin: false), isTrue);
+    // 12/22 시험 뒤 결정: 리그 화면에서는 개설자·관리자도 가린다. 개설자는
+    // '대회 관리' 의 실시간 순위 탭에서 본다.
+    test('블라인드 진행중: 리그 화면에서는 개설자·관리자도 가린다', () {
+      expect(hidesResultsFor(league: _league(isBlind: true)), isTrue);
     });
 
     test('블라인드가 아니거나 끝났으면 아무에게도 안 가린다', () {
+      expect(hidesResultsFor(league: _league()), isFalse);
       expect(
-          hidesResultsFor(league: _league(), isHost: false, isAdmin: false),
-          isFalse);
-      expect(
-          hidesResultsFor(
-              league: _league(isBlind: true, status: 'completed'),
-              isHost: false,
-              isAdmin: false),
+          hidesResultsFor(league: _league(isBlind: true, status: 'completed')),
           isFalse);
     });
   });
@@ -330,18 +324,15 @@ void main() {
   });
 
   group('showsBlindHostNotice — 제목 아래 개설자 안내 띠', () {
-    test('블라인드 모집중·진행중: 개설자와 관리자에게만 보인다', () {
+    test('블라인드 모집중·진행중: 개설자에게만 보인다(대회 관리로 가는 길)', () {
       for (final s in ['recruiting', 'in_progress']) {
         final l = _league(isBlind: true, status: s);
-        expect(showsBlindHostNotice(league: l, isHost: true, isAdmin: false),
-            isTrue,
+        expect(showsBlindHostNotice(league: l, isHost: true), isTrue,
             reason: '$s 개설자');
-        expect(showsBlindHostNotice(league: l, isHost: false, isAdmin: true),
-            isTrue,
-            reason: '$s 관리자');
-        expect(showsBlindHostNotice(league: l, isHost: false, isAdmin: false),
-            isFalse,
-            reason: '$s 참가자');
+        // 개설자가 아니면 관리자여도 없다 — 남의 리그 대회 관리에는 들어갈
+        // 길이 없어 띠가 가리킬 곳이 없다.
+        expect(showsBlindHostNotice(league: l, isHost: false), isFalse,
+            reason: '$s 개설자 아님(참가자·관리자)');
       }
     });
 
@@ -349,14 +340,12 @@ void main() {
       for (final s in ['completed', 'canceled']) {
         expect(
             showsBlindHostNotice(
-                league: _league(isBlind: true, status: s),
-                isHost: true,
-                isAdmin: true),
+                league: _league(isBlind: true, status: s), isHost: true),
             isFalse,
             reason: s);
       }
       expect(
-          showsBlindHostNotice(league: _league(), isHost: true, isAdmin: true),
+          showsBlindHostNotice(league: _league(), isHost: true),
           isFalse);
     });
   });

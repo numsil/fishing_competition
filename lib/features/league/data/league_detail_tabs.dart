@@ -78,30 +78,23 @@ String leagueDetailTabLabel(LeagueDetailTab tab, String status) {
   }
 }
 
-/// 이 사람에게 남의 조과·순위를 가리는가. 개설자와 관리자는 전부 본다.
+/// 리그 화면에서 남의 조과·순위를 가리는가.
 ///
-/// 관리자 여부를 아직 못 받았으면 false 로 넘겨 가린 쪽으로 그린다 — 받으면
-/// 다시 그려 순위 탭이 나온다(탭 길이가 달라도 컨트롤러를 갈아 끼운다).
-bool hidesResultsFor({
-  required League league,
-  required bool isHost,
-  required bool isAdmin,
-}) =>
-    league.resultsHidden && !isHost && !isAdmin;
+/// 블라인드 대회가 진행중이면 **누구에게나** 가린다 — 개설자와 관리자도
+/// (2026-12-22 시험 뒤 결정: 리그 화면은 모두에게 같은 모습). 개설자는 '대회
+/// 관리' 의 실시간 순위·심사 탭에서 본다. 서버는 여전히 개설자·관리자에게
+/// 순위를 주므로, 이 가림은 리그 화면만의 약속이다.
+bool hidesResultsFor({required League league}) => league.resultsHidden;
 
-/// 제목 아래에 '블라인드 리그 · 참가자에게는 순위가 안 보여요' 띠를 다는가.
+/// 제목 아래에 '블라인드 리그 · 순위는 대회 관리에서 볼 수 있어요' 띠를 다는가.
 ///
-/// 개설자·관리자는 블라인드 리그에서도 순위가 그대로 보인다. 띠가 없으면
-/// 참가자도 같은 화면을 보고 있다고 착각한다. 끝난 리그는 이미 모두에게
-/// 공개됐으므로 달지 않는다.
-bool showsBlindHostNotice({
-  required League league,
-  required bool isHost,
-  required bool isAdmin,
-}) =>
+/// 리그 화면에서는 개설자도 순위를 못 보니, 순위가 있는 '대회 관리' 로 가는
+/// 길을 띠로 낸다. 관리자는 남의 리그 대회 관리에 들어갈 길이 없어 달지
+/// 않는다. 끝난 리그는 이미 모두에게 공개됐으므로 달지 않는다.
+bool showsBlindHostNotice({required League league, required bool isHost}) =>
     league.isBlind &&
     (league.status == 'recruiting' || league.status == 'in_progress') &&
-    (isHost || isAdmin);
+    isHost;
 
 /// 하단 '조과 사진 등록' 버튼을 보일 탭인가 — 순위 탭과 블라인드 탭.
 ///
