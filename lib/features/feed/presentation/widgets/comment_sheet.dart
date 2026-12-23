@@ -7,6 +7,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/utils/load_error_text.dart';
@@ -278,9 +279,9 @@ class _CommentSheetState extends ConsumerState<CommentSheet> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
     final accent = widget.accent;
-    final bg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
-    final divColor = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE);
+    final bg = isDark ? AppColors.surface1 : AppColors.lightSurface;
+    final subColor = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
+    final divColor = isDark ? AppColors.surface3 : AppColors.lightDivider;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -299,7 +300,7 @@ class _CommentSheetState extends ConsumerState<CommentSheet> {
               Container(
                 width: 36, height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF444444) : const Color(0xFFCCCCCC),
+                  color: isDark ? AppColors.surface3 : AppColors.lightDivider,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -345,7 +346,7 @@ class _CommentSheetState extends ConsumerState<CommentSheet> {
               // 답글 대상 표시
               if (_replyTo != null)
                 Container(
-                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF5F5F5),
+                  color: isDark ? AppColors.surface2 : AppColors.lightSurface2,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
@@ -365,7 +366,7 @@ class _CommentSheetState extends ConsumerState<CommentSheet> {
               // 수정 중 표시
               if (_editingId != null)
                 Container(
-                  color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF5F5F5),
+                  color: isDark ? AppColors.surface2 : AppColors.lightSurface2,
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     children: [
@@ -410,7 +411,7 @@ class _CommentSheetState extends ConsumerState<CommentSheet> {
                         width: 32, height: 32,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFEEEEEE),
+                          color: isDark ? AppColors.surface2 : AppColors.lightSurface2,
                         ),
                         child: Center(
                           child: Text(

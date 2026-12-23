@@ -117,6 +117,18 @@ class AppColors {
   static const Color lightTextSub = Color(0xFF71717A);
   static const Color lightDivider = Color(0xFFE4E4E7);
 
+  /// 밝을 때 '한 칸 위 면' — 검색칸, 칩, 아바타 바탕, 안내 띠.
+  ///
+  /// [lightSurface] 는 순백이라 흰 바탕 위에서 구분되지 않는다. 어두울 때의
+  /// [surface2] 에 대응한다.
+  static const Color lightSurface2 = Color(0xFFF4F4F5);
+
+  /// 밝을 때 입력칸 안내 글자 전용.
+  ///
+  /// [lightTextSub] 는 안내 글자로는 너무 진하다. 어두울 때의 [textHint] 에
+  /// 대응한다.
+  static const Color lightTextHint = Color(0xFFA1A1AA);
+
   // ── 팀전 팀 색상 ──
   // 키는 league_teams.color 에 저장되는 값이다. 변경 금지.
   // 색상만으로 구분되지 않도록 UI 에서 팀명을 항상 함께 표시한다.

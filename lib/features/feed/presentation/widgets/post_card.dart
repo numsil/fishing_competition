@@ -227,7 +227,7 @@ class _PostCardState extends ConsumerState<PostCard> {
     final isDark = widget.isDark;
     final accent = widget.accent;
     final iconColor = isDark ? Colors.white : Colors.black;
-    final subColor = isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373);
+    final subColor = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
     final bgColor = isDark ? AppColors.bg : Colors.white;
     final commentCount = p.commentsCount;
     final hashTags = extractHashtags(p.caption);
@@ -419,7 +419,7 @@ class _PostCardState extends ConsumerState<PostCard> {
             child: Text(
               hashTags.join('  '),
               style: AppTextStyles.bodySmTight.copyWith(
-                color: isDark ? const Color(0xFF4A9ECC) : const Color(0xFF00376B),
+                color: isDark ? AppColors.info : AppColors.navy,
               ),
             ),
           ),
@@ -475,7 +475,7 @@ class _PostCardState extends ConsumerState<PostCard> {
         Divider(
           height: 0.5,
           thickness: 0.5,
-          color: isDark ? const Color(0xFF262626) : const Color(0xFFDBDBDB),
+          color: isDark ? AppColors.surface3 : AppColors.lightDivider,
         ),
       ],
     );

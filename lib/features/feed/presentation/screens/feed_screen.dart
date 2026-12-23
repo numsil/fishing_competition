@@ -276,12 +276,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   Widget _buildSearchBar(BuildContext context,
       {Widget? trailing, bool followingOverlay = false}) {
     final isDark = context.isDark;
-    final hint = isDark ? const Color(0xFF888888) : const Color(0xFFAAAAAA);
+    final hint = isDark ? AppColors.textHint : AppColors.lightTextHint;
     final field = Container(
       key: _fieldKey,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0),
+        color: isDark ? AppColors.surface1 : AppColors.lightSurface2,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -429,10 +429,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen> with SingleTickerProvid
   Widget _marketplaceViewToggle() {
     final isDark = context.isDark;
     final isList = ref.watch(marketplaceListViewProvider);
-    final track = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF0F0F0);
-    final activeBg = isDark ? const Color(0xFF3A3A3C) : Colors.white;
+    final track = isDark ? AppColors.surface1 : AppColors.lightSurface2;
+    final activeBg = isDark ? AppColors.surface2 : AppColors.lightSurface;
     final activeFg = isDark ? Colors.white : Colors.black;
-    final inactiveFg = isDark ? const Color(0xFF888888) : const Color(0xFF999999);
+    final inactiveFg = isDark ? AppColors.textSecondary : AppColors.lightTextSub;
 
     Widget btn(IconData icon, bool listMode) {
       final selected = isList == listMode;
@@ -649,12 +649,12 @@ class _SearchResultBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5),
+      color: isDark ? AppColors.surface1 : AppColors.lightSurface2,
       child: Text(
         '결과 $count개',
         style: TextStyle(
           fontSize: 12,
-          color: isDark ? const Color(0xFF8E8E8E) : const Color(0xFF737373),
+          color: isDark ? AppColors.textSecondary : AppColors.lightTextSub,
         ),
       ),
     );

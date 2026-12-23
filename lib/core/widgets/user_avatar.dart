@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
+
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
@@ -22,7 +24,7 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final url = (avatarUrl?.isNotEmpty == true) ? avatarUrl! : null;
-    final bg = isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF0F0F0);
+    final bg = isDark ? AppColors.surface2 : AppColors.lightSurface2;
     final size = radius * 2;
     final borderRadius = BorderRadius.circular(radius * 0.32);
 
