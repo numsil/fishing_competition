@@ -156,7 +156,8 @@ const ratchet = <String, Map<String, int>>{
   // Border.all 링 + borderColor 계약 때문에 호출처가 많다. Phase 6 에서 TierAvatar 와 통합.
   'lib/core/widgets/user_avatar.dart': {
     'border-all': 1,
-    'color-literal': 1,
+    // color-literal 은 0 이 되어 항목을 지웠다 (2026-12-23) — 아바타 바탕을
+    // surface2 / lightSurface2 토큰으로 옮겼다.
   },
   // 티어별 그라디언트 팔레트. AppColors 티어 토큰 설계 후 재작성.
   'lib/core/widgets/tier_avatar.dart': {
@@ -319,11 +320,16 @@ void main() {
       print('[guard] lib/features Border.all: ${v.length}건 (Phase 6 목표 0)');
     });
 
-    test('lib/features 의 Color 리터럴 수를 출력한다', () {
+    // 세기만 하던 것을 막기로 바꿨다 (2026-12-23). 0 이 된 날 잠갔다 —
+    // 0 일 때 잠그지 않으면 다시 늘어난 뒤에는 잠글 수 없다.
+    //
+    // 예외는 splash_screen 뿐이다. 그 화면 전용 배경이라 다른 데 안 쓰인다.
+    test('lib/features 에 Color 리터럴이 없다', () {
       final v = violations(
           ['lib/features'], RegExp(r'Color\(0x[0-9A-Fa-f]{8}\)'));
-      // ignore: avoid_print
-      print('[guard] lib/features Color 리터럴: ${v.length}건 (Phase 6 목표 0)');
+      expect(v, isEmpty,
+          reason: 'AppColors 토큰을 쓸 것. 이름이 없으면 app_colors.dart 에 먼저 '
+              '추가한다.\n${v.join('\n')}');
     });
 
     test('lib/features 의 TextStyle 직접 생성 수를 출력한다', () {

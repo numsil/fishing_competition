@@ -295,11 +295,11 @@ class _PostCardState extends ConsumerState<PostCard> {
             child: Row(
               children: [
                 if (p.length != null) ...[
-                  Icon(LucideIcons.ruler, size: 12, color: accent),
+                  Icon(LucideIcons.ruler, size: 12, color: iconColor),
                   const SizedBox(width: 4),
                   Text(
                     '${p.length!.toStringAsFixed(1)}cm',
-                    style: AppTextStyles.bodySmTight.copyWith(fontWeight: FontWeight.w700, color: accent),
+                    style: AppTextStyles.bodySmTight.copyWith(fontWeight: FontWeight.w700, color: iconColor),
                   ),
                   const SizedBox(width: 12),
                 ],
