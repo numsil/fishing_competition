@@ -22,6 +22,7 @@ class AppBottomNav extends StatelessWidget {
     required this.activeIndex,
     required this.onTabTap,
     required this.onCenterTap,
+    this.onCenterLongPress,
   });
 
   /// 현재 활성 탭. 2가 들어오면 어떤 탭도 활성이 아니다.
@@ -32,6 +33,9 @@ class AppBottomNav extends StatelessWidget {
 
   /// 중앙 원형 버튼.
   final VoidCallback onCenterTap;
+
+  /// 중앙 버튼 길게 누르기 = 바로 촬영 (스펙 §5-5). 없으면 탭만 된다.
+  final VoidCallback? onCenterLongPress;
 
   /// 네비바 자체 높이 (세이프에어리어 제외).
   static const double navBarHeight = 60;
@@ -113,6 +117,7 @@ class AppBottomNav extends StatelessWidget {
             child: AppTappable(
               key: const Key('bottom-nav-center'),
               onTap: onCenterTap,
+              onLongPress: onCenterLongPress,
               radius: BorderRadius.circular(fabSize / 2),
               child: SizedBox(
                 width: fabSize,

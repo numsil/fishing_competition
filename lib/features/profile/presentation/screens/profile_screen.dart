@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../verification/data/verification_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../dm/data/dm_repository.dart';
 import '../../../../core/widgets/score_card.dart';
@@ -156,14 +157,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             rootContext.push(AppRoutes.profileEdit, extra: profile);
           },
         ),
-        AppMenuItem(
-          icon: LucideIcons.lock,
-          label: '비밀번호 변경',
-          onTap: () {
-            Navigator.pop(rootContext);
-            rootContext.push(AppRoutes.passwordChange);
-          },
-        ),
+        // 구글·애플로 가입한 계정은 비밀번호가 없다
+        if (!ref.read(authRepositoryProvider).isSocialAccount)
+          AppMenuItem(
+            icon: LucideIcons.lock,
+            label: '비밀번호 변경',
+            onTap: () {
+              Navigator.pop(rootContext);
+              rootContext.push(AppRoutes.passwordChange);
+            },
+          ),
         AppMenuItem(
           icon: LucideIcons.headphones,
           label: '관리자에게 문의',
@@ -172,6 +175,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
             _openAdminDm();
           },
         ),
+        // 문의함은 운영자(role=admin)에게만 보인다. 일반 사용자에게는
+        // 메뉴 자체가 없고, 서버 RPC 도 운영자가 아니면 거부한다 —
+        // 메뉴를 숨기는 것에 기대지 않는다.
+        //
+        // 비동기 답이 아직 없을 때는 캐시로 판단한다. `valueOrNull ?? false`
+        // 로 두면 메뉴가 **숨었다 나타난다** — provider 의 keepAlive 가
+        // 10분 뒤 닫혀 다시 로딩부터 시작하므로 계속 반복된다.
+        if (isOperatorView(
+          ref.watch(isAdminUserProvider).valueOrNull,
+          AuthRepository.cachedAccountStatus,
+        ))
+          AppMenuItem(
+            icon: LucideIcons.inbox,
+            label: '문의함',
+            onTap: () {
+              Navigator.pop(rootContext);
+              rootContext.push(AppRoutes.inquiry);
+            },
+          ),
         AppMenuItem(
           icon: LucideIcons.ban,
           label: '차단한 사용자',
@@ -457,7 +479,53 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         );
       },
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text(loadErrorText(e, subject: '프로필').title))),
+      error: (e, st) => _buildLoadFailed(context, e, sub),
+    );
+  }
+
+  /// 프로필을 못 불러왔을 때의 화면.
+  ///
+  /// **로그아웃 버튼이 반드시 있어야 한다.** 전에는 이 자리에 문장 한 줄만
+  /// 있었고, 로그아웃은 프로필이 떴을 때만 그려지는 상단 메뉴 안에 있었다.
+  /// 그래서 프로필 조회가 실패하면 계정을 바꿀 방법이 없어 앱 데이터를
+  /// 지워야 빠져나올 수 있었다.
+  Widget _buildLoadFailed(BuildContext context, Object error, Color sub) {
+    final t = loadErrorText(error, subject: '프로필');
+    return Scaffold(
+      appBar: const AppAppBar(title: '프로필', showBack: false),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(t.title,
+                  textAlign: TextAlign.center, style: AppTextStyles.h3),
+              const SizedBox(height: 8),
+              Text(t.hint,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body.copyWith(color: sub)),
+              const SizedBox(height: 28),
+              AppButton(
+                label: '다시 시도',
+                fullWidth: true,
+                onPressed: () {
+                  ref.invalidate(myProfileProvider);
+                  ref.invalidate(myPostsProvider);
+                },
+              ),
+              const SizedBox(height: 10),
+              AppButton(
+                label: '로그아웃',
+                variant: AppButtonVariant.quiet,
+                fullWidth: true,
+                onPressed: _logout,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

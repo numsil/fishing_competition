@@ -13,14 +13,20 @@ String? routeFromNotification(String type, String? targetId, {String? actorId}) 
       return targetId != null ? '/post/$targetId' : null;
     case 'dm':
       return '/dm';
+    // 문의는 운영자(role=admin)에게만 오고, 문의함으로 보낸다.
+    // `/dm` 으로 보내면 안 된다 — 운영자는 그 대화의 참가자가 아니라서
+    // 쪽지 목록에 그 대화가 없다. 탭했더니 빈 목록이 나오는 길이 된다.
+    case 'inquiry':
+      return '/inquiry';
     case 'follow':
       return actorId != null ? '/user/$actorId' : null;
     case 'league_catch_edit':
       return targetId != null ? '/post/$targetId' : null;
-    // 리그 초대 / 시작 / 참가 승인 — target_id 는 league_id 다.
+    // 리그 초대 / 시작 / 참가 승인 / 블라인드 결과 공개 — target_id 는 league_id 다.
     case 'league_invite':
     case 'league_start':
     case 'league_approved':
+    case 'league_result':
       return targetId != null ? '/league/detail/$targetId' : null;
     default:
       return null;

@@ -161,7 +161,6 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
     return _NetImage(
       url: item.url,
       isDark: widget.isDark,
-      accent: widget.accent,
       fit: useContain ? BoxFit.contain : BoxFit.cover,
     );
   }
@@ -239,8 +238,11 @@ class _PostImageCarouselState extends State<PostImageCarousel> {
                           const Icon(LucideIcons.trophy,
                               size: AppIconSize.xs, color: AppColors.gold),
                           const SizedBox(width: 5),
+                          // 사진 위 검은 알약이라 밝을 때도 흰 글자다. 옆의 금색
+                          // 트로피가 이미 강조라, 글자까지 강조색이면 한 칸에
+                          // 강조가 두 겹이 된다 (강조색 = 동작이거나 현재).
                           Text('리그 게시물',
-                              style: AppTextStyles.bodySm.copyWith(color: widget.accent, fontWeight: FontWeight.w600)),
+                              style: AppTextStyles.bodySm.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600)),
                         ]),
                       ),
                     ),
@@ -311,12 +313,10 @@ class _NetImage extends StatelessWidget {
   const _NetImage({
     required this.url,
     required this.isDark,
-    required this.accent,
     this.fit = BoxFit.cover,
   });
   final String url;
   final bool isDark;
-  final Color accent;
   final BoxFit fit;
 
   @override
@@ -325,7 +325,9 @@ class _NetImage extends StatelessWidget {
       imageUrl: url,
       fit: fit,
       placeholder: (_, __) => Center(
-        child: CircularProgressIndicator(strokeWidth: 2, color: accent),
+        // 기다리는 것은 강조할 일이 아니다 — 강조색은 동작과 현재에만.
+        child: const CircularProgressIndicator(
+            strokeWidth: 2, color: AppColors.textSecondary),
       ),
       errorWidget: (_, __, ___) => Center(
         child: Icon(LucideIcons.image,

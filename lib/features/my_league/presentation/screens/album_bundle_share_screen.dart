@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/extensions/theme_extensions.dart';
@@ -9,7 +8,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../feed/data/feed_repository.dart';
 import '../../../feed/data/post_model.dart';
-import '../../../league/data/league_repository.dart';
 import '../../../profile/data/profile_repository.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -17,6 +15,7 @@ import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/utils/load_error_text.dart';
+import '../../../../core/utils/measure_input.dart';
 
 class AlbumBundleShareScreen extends ConsumerStatefulWidget {
   const AlbumBundleShareScreen({super.key, required this.posts});
@@ -35,7 +34,6 @@ class _AlbumBundleShareScreenState
   final _locationCtrl = TextEditingController();
   final _lengthCtrl = TextEditingController();
   final _weightCtrl = TextEditingController();
-  String? _selectedLeagueId;
   bool _sharing = false;
 
   @override
@@ -65,6 +63,19 @@ class _AlbumBundleShareScreenState
 
   Future<void> _share() async {
     if (_sharing) return;
+
+    // 길이·무게는 비워 둬도 되는 칸이지만, 적었다면 제대로 적혀야 한다.
+    // 쉼표 사고(42,5 → 425)와 오타를 여기서 잡는다.
+    final lengthVal = parseMeasure(_lengthCtrl.text);
+    final weightVal = parseMeasure(_weightCtrl.text);
+    final measureErr =
+        measureRangeError(lengthVal, isWeight: false, required: false) ??
+            measureRangeError(weightVal, isWeight: true, required: false);
+    if (measureErr != null) {
+      AppSnackBar.warning(context, measureErr);
+      return;
+    }
+
     setState(() => _sharing = true);
     try {
       await ref.read(feedRepositoryProvider).shareMultiplePostsToFeed(
@@ -75,9 +86,12 @@ class _AlbumBundleShareScreenState
         location: _locationCtrl.text.trim().isEmpty
             ? null
             : _locationCtrl.text.trim(),
-        length: double.tryParse(_lengthCtrl.text.trim()),
-        weight: double.tryParse(_weightCtrl.text.trim()),
-        leagueId: _selectedLeagueId,
+        length: lengthVal,
+        weight: weightVal,
+        // 리그 태그는 없앴다(계획 결정 15). 손으로 적은 길이로 리그 글을
+        // 만들면 카메라 전용 규칙과 촬영 시각 확인을 비켜 가므로, 묶음
+        // 공유는 항상 일반 피드로 보낸다.
+        leagueId: null,
       );
       ref.invalidate(feedPostsProvider);
       ref.invalidate(myPostsProvider);
@@ -300,11 +314,7 @@ class _AlbumBundleShareScreenState
                           controller: _lengthCtrl,
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          inputFormatters: [
-                            // TODO: 전체 앱에서 소수점 입력 유효성 개선 필요 (#inherited)
-                            FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d*\.?\d*')),
-                          ],
+                          inputFormatters: measureInputFormatters(),
                           style: AppTextStyles.body.copyWith(color: textColor),
                           decoration: InputDecoration(
                             hintText: '예) 42.5',
@@ -338,11 +348,7 @@ class _AlbumBundleShareScreenState
                           controller: _weightCtrl,
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          inputFormatters: [
-                            // TODO: 전체 앱에서 소수점 입력 유효성 개선 필요 (#inherited)
-                            FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d*\.?\d*')),
-                          ],
+                          inputFormatters: measureInputFormatters(),
                           style: AppTextStyles.body.copyWith(color: textColor),
                           decoration: InputDecoration(
                             hintText: '예) 980',
@@ -371,91 +377,6 @@ class _AlbumBundleShareScreenState
             const SizedBox(height: 20),
             const Divider(height: 1),
 
-            // ── 리그 태그 ──
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('리그 태그',
-                      style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700, color: textColor)),
-                  const SizedBox(height: 10),
-                  AppTappable(
-                    onTap: () =>
-                    setState(() => _selectedLeagueId = null),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Row(children: [
-                        Icon(LucideIcons.ban,
-                            size: AppIconSize.sm,
-                            color: _selectedLeagueId == null ? accent : sub),
-                        const SizedBox(width: 10),
-                        Text('없음',
-                            style: AppTextStyles.body.copyWith(color: _selectedLeagueId == null
-                                  ? accent
-                                  : textColor, fontWeight: _selectedLeagueId == null
-                                  ? FontWeight.w600
-                                  : FontWeight.w400)),
-                        const Spacer(),
-                        if (_selectedLeagueId == null)
-                          Icon(LucideIcons.check,
-                              size: AppIconSize.md, color: accent),
-                      ]),
-                    ),
-                  ),
-                  ref.watch(myJoinedLeaguesProvider).when(
-                    data: (leagues) => Column(
-                      children: leagues.isEmpty
-                          ? [
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
-                                child: Text('참가 중인 리그가 없습니다.',
-                                    style: AppTextStyles.bodySm.copyWith(color: sub)),
-                              )
-                            ]
-                          : leagues.map((l) {
-                              final selected = _selectedLeagueId == l.id;
-                              return AppTappable(
-                                onTap: () => setState(
-                                    () => _selectedLeagueId = l.id),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10),
-                                  child: Row(children: [
-                                    Icon(LucideIcons.trophy,
-                                        size: AppIconSize.sm,
-                                        color: selected ? accent : sub),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(l.title,
-                                          style: AppTextStyles.body.copyWith(color: selected
-                                                ? accent
-                                                : textColor, fontWeight: selected
-                                                ? FontWeight.w600
-                                                : FontWeight.w400)),
-                                    ),
-                                    if (selected)
-                                      Icon(LucideIcons.check,
-                                          size: AppIconSize.md, color: accent),
-                                  ]),
-                                ),
-                              );
-                            }).toList(),
-                    ),
-                    loading: () => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: accent),
-                    ),
-                    error: (_, __) => const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 8),
-            const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(children: [

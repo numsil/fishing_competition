@@ -1,4 +1,3 @@
-import 'dart:io';
 import '../../../../core/theme/app_radius.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -6,8 +5,6 @@ import '../../../../core/utils/load_error_text.dart';
 import '../../../../core/widgets/empty_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
-import '../../../../core/services/catch_camera_service.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/router/app_router.dart';
@@ -15,7 +12,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../league/presentation/widgets/league_mode_badge.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_icon_button.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../data/my_league_repository.dart';
@@ -29,10 +25,9 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../league/data/league_live_sync.dart';
-
-/// 개인 기록 일괄 등록 시 한 번에 고를 수 있는 최대 사진 수.
-/// 순차 업로드라 장수가 늘수록 대기 시간이 길어져 상한을 둔다.
-const int _kMaxBatchPhotos = 10;
+import '../../../catch_box/data/capture_target.dart';
+import '../../../catch_box/presentation/capture_flow.dart';
+import '../../../catch_box/presentation/widgets/catch_box_button.dart';
 
 class MyLeagueScreen extends ConsumerStatefulWidget {
   const MyLeagueScreen({super.key});
@@ -483,6 +478,10 @@ class _ActiveLeagueCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   const LeagueModeBadge(isTeamMode: true),
                 ],
+                if (showsBlindBadge(league)) ...[
+                  const SizedBox(width: 6),
+                  const LeagueBlindBadge(),
+                ],
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -787,7 +786,7 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                     ),
                                     // 선택 오버레이
                                     if (_selectMode && isSelected)
-                                      Container(color: Colors.blue.withValues(alpha: 0.35)),
+                                      Container(color: AppColors.info.withValues(alpha: 0.35)),
                                     // 선택 순번 뱃지
                                     if (_selectMode)
                                       Positioned(
@@ -796,9 +795,9 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                             ? Container(
                                                 width: 22, height: 22,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.blue,
+                                                  color: AppColors.info,
                                                   shape: BoxShape.circle,
-                                                  border: Border.all(color: Colors.white, width: 1.5),
+                                                  border: Border.all(color: AppColors.textPrimary, width: 1.5),
                                                 ),
                                                 child: Center(
                                                   child: Text(
@@ -839,10 +838,11 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: Colors.green.withValues(alpha: 0.85),
+                                            color: AppColors.success.withValues(alpha: 0.85),
                                             borderRadius: AppRadius.brXs,
                                           ),
-                                          child: Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.white),
+                                          // 네온그린 면 위에는 검정이 읽힌다 (onAccent).
+                                          child: Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: AppColors.onAccent),
                                         ),
                                       )
                                     else if (post.reviewStatus == 'rejected')
@@ -864,11 +864,11 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: Colors.orange.withValues(alpha: 0.9),
+                                            color: AppColors.warning.withValues(alpha: 0.9),
                                             borderRadius: AppRadius.brXs,
                                           ),
                                           child: Text('인증중',
-                                              style: AppTextStyles.label.copyWith(color: Colors.white)),
+                                              style: AppTextStyles.label.copyWith(color: AppColors.onAccent)),
                                         ),
                                       ),
                                   ],
@@ -914,41 +914,9 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                 )
               : Row(
                   children: [
-                    // 테두리 대신 면으로 구분한다 (spec §3.2). 높이 48 은
-                    // 옆 AppButton 과 같다.
-                    AppIconButton(
-                      icon: LucideIcons.folderOpen,
-                      size: AppIconButtonSize.lg,
-                      filled: true,
-                      semanticLabel: '갤러리에서 사진 선택',
-                      onTap: () async {
-                        // 여러 장 선택 가능. 1장이면 기존 단일 화면,
-                        // 2장 이상이면 사진별로 길이를 받는 일괄 등록 화면으로.
-                        List<File> picked = const [];
-                        try {
-                          final imgs = await ImagePicker().pickMultiImage(
-                            imageQuality: 85,
-                            maxWidth: 1280,
-                            limit: _kMaxBatchPhotos,
-                          );
-                          picked = imgs.map((x) => File(x.path)).toList();
-                        } catch (e) {
-                          if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '갤러리를 열지 못했어요.'));
-                          return;
-                        }
-                        if (picked.isEmpty || !context.mounted) return;
-                        if (picked.length > _kMaxBatchPhotos) {
-                          picked = picked.sublist(0, _kMaxBatchPhotos);
-                          AppSnackBar.warning(
-                              context, '한 번에 최대 $_kMaxBatchPhotos장까지 등록할 수 있습니다');
-                        }
-                        if (picked.length == 1) {
-                          await context.push(AppRoutes.personalCatch, extra: picked.first);
-                        } else {
-                          await context.push(AppRoutes.personalCatchBatch, extra: picked);
-                        }
-                      },
-                    ),
+                    // 보관함: 찍고 아직 올라가지 않은 사진. 기록 목록을
+                    // 못 불러와도 보이므로 인터넷 없이도 열 수 있다.
+                    const CatchBoxButton(),
                     const SizedBox(width: AppSpacing.md),
                     // 그림자(elevation 6 + 초록 shadowColor)를 지웠다 —
                     // 버튼은 그림자를 쓰지 않는다 (spec §3.2). 라벨이
@@ -957,21 +925,10 @@ class _PersonalRecordTabState extends ConsumerState<_PersonalRecordTab> {
                       child: AppButton(
                         label: '사진 촬영하기',
                         fullWidth: true,
-                        onPressed: () async {
-                          File? captured;
-                          try {
-                            // 안드로이드에서 카메라 중 앱이 종료돼도 사진을
-                            // 되찾는다 (catch_camera_service.dart).
-                            captured = await CatchCamera.takePhoto(
-                              kind: CatchKind.personal,
-                            );
-                          } catch (e) {
-                            if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '카메라를 열지 못했어요.'));
-                            return;
-                          }
-                          if (captured == null || !context.mounted) return;
-                          await context.push(AppRoutes.personalCatch, extra: captured);
-                        },
+                        // 찍은 사진은 먼저 보관함에 들어가고, 저장됨 시트에서
+                        // 한 장 더·바꾸기·길이 입력을 고른다.
+                        onPressed: () => startCaptureFlow(context, ref,
+                            target: const CaptureTarget.personal()),
                       ),
                     ),
                   ],
@@ -1030,7 +987,7 @@ class _CatchDashboard extends StatelessWidget {
                 children: [
                   _SummaryItem(value: '$postsCount', label: '기록', accent: accent),
                   _Divider(divColor: divColor),
-                  _SummaryItem(value: '$verifiedCount', label: '인증 조과', accent: Colors.green),
+                  _SummaryItem(value: '$verifiedCount', label: '인증 조과', accent: AppColors.success),
                   _Divider(divColor: divColor),
                   _SummaryItem(value: '$lunkerCount', label: '런커', accent: AppColors.gold),
                   _Divider(divColor: divColor),
@@ -1267,6 +1224,10 @@ class _MyLeagueCard extends ConsumerWidget {
                   if (league.isTeamMode) ...[
                     const SizedBox(width: 6),
                     const LeagueModeBadge(isTeamMode: true),
+                  ],
+                  if (showsBlindBadge(league)) ...[
+                    const SizedBox(width: 6),
+                    const LeagueBlindBadge(),
                   ],
                   const SizedBox(width: 8),
                   Expanded(

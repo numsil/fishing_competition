@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/widgets/app_svg.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -86,6 +87,7 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
               _Swatch('success', AppColors.success),
               _Swatch('info', AppColors.info),
               _Swatch('live', AppColors.live),
+              _Swatch('blind', AppColors.blind),
             ]),
           ]),
           _Section(title: '색 — tier 7 · medal 3', children: [
@@ -206,6 +208,11 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
                     label: '삭제',
                     icon: LucideIcons.trash2,
                     variant: AppButtonVariant.danger,
+                    onPressed: () {}),
+                AppButton(
+                    label: 'Google로 계속하기',
+                    leading: const AppSvg('assets/images/google_g.svg'),
+                    variant: AppButtonVariant.secondary,
                     onPressed: () {}),
               ],
             ),
@@ -430,6 +437,19 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
           _Section(title: '개편 대기 — 아직 새 규칙을 따르지 않는 위젯', children: [
             AppTextField(
                 label: '텍스트 필드', hint: '입력하세요', controller: _textCtrl),
+            const SizedBox(height: AppSpacing.xl),
+            // 측정값 칸: 큰 숫자 + 칸 안 단위 (조과 입력, 2026-12-15).
+            const AppTextField(
+              label: '측정값 — xl + 단위',
+              hint: '0.0',
+              size: AppTextFieldSize.xl,
+              unit: 'cm',
+            ),
+            const SizedBox(height: AppSpacing.md),
+            const AppTextField(
+                hint: '무게', size: AppTextFieldSize.lg, unit: 'g'),
+            const SizedBox(height: AppSpacing.md),
+            const AppTextField(hint: '길이', unit: 'cm'),
             const SizedBox(height: AppSpacing.xl),
             ScoreCard(
               label: '개인 기록 점수',

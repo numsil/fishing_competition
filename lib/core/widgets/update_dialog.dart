@@ -1,29 +1,62 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/app_update_service.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../extensions/theme_extensions.dart';
+import 'app_button.dart';
 import 'app_svg.dart';
 import '../utils/load_error_text.dart';
 
+/// 스토어용 앱의 '업데이트' 가 열 주소. 없으면 null — 창이 스토어 안내 문구를 보인다.
+/// 안드로이드는 패키지 이름으로 플레이 스토어 주소, 아이폰은 서버 표의 ios_url.
+String? storeUpdateUrl({
+  required bool isAndroid,
+  required String packageName,
+  String? iosUrl,
+}) {
+  if (isAndroid) {
+    if (packageName.isEmpty) return null;
+    return 'https://play.google.com/store/apps/details?id=$packageName';
+  }
+  final url = iosUrl?.trim();
+  return (url == null || url.isEmpty) ? null : url;
+}
+
+Future<bool> _openExternal(Uri uri) =>
+    launchUrl(uri, mode: LaunchMode.externalApplication);
+
+/// [launcher] 는 시험용. 없으면 바깥 앱(스토어)으로 연다.
 Future<void> showUpdateDialog(
   BuildContext context,
   AppVersionInfo info,
-  AppUpdateService service,
-) {
+  AppUpdateService service, {
+  Future<bool> Function(Uri uri)? launcher,
+}) {
   return showDialog(
     context: context,
     barrierDismissible: !info.forceUpdate,
-    builder: (_) => _UpdateDialog(info: info, service: service),
+    builder: (_) => _UpdateDialog(
+      info: info,
+      service: service,
+      launcher: launcher ?? _openExternal,
+    ),
   );
 }
 
 class _UpdateDialog extends StatefulWidget {
-  const _UpdateDialog({required this.info, required this.service});
+  const _UpdateDialog({
+    required this.info,
+    required this.service,
+    required this.launcher,
+  });
   final AppVersionInfo info;
   final AppUpdateService service;
+  final Future<bool> Function(Uri uri) launcher;
 
   @override
   State<_UpdateDialog> createState() => _UpdateDialogState();
@@ -34,7 +67,36 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   bool _downloading = false;
   String? _error;
 
+  // 2026-12-22 스토어용(1.0.9~): 설치는 스토어가 한다. 스토어 화면만 연다.
+  // 안내 창은 연 뒤 닫혀 하던 일로 돌아가고, 강제 창은 업데이트 전까지 남는다.
+  Future<void> _openStore() async {
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+    final url = storeUpdateUrl(
+      isAndroid: isAndroid,
+      packageName: widget.info.packageName,
+      iosUrl: widget.info.iosUrl,
+    );
+    setState(() => _error = null);
+    var opened = false;
+    if (url != null) {
+      try {
+        opened = await widget.launcher(Uri.parse(url));
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (!mounted) return;
+    if (!opened) {
+      setState(() => _error = isAndroid
+          ? '플레이 스토어에서 낚스타를 업데이트해 주세요.'
+          : '앱스토어에서 낚스타를 업데이트해 주세요.');
+      return;
+    }
+    if (!widget.info.forceUpdate) Navigator.of(context).pop();
+  }
+
   Future<void> _startUpdate() async {
+    if (widget.info.storeBuild) return _openStore();
     if (Platform.isAndroid) {
       final url = widget.info.apkUrl;
       if (url == null) {
@@ -90,7 +152,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       canPop: !widget.info.forceUpdate && !_downloading,
       child: Dialog(
         backgroundColor: bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.brXl),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
           child: Column(
@@ -101,7 +163,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                 height: 64,
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: AppRadius.brLg,
                 ),
                 padding: const EdgeInsets.all(12),
                 child: AppSvg(
@@ -112,31 +174,31 @@ class _UpdateDialogState extends State<_UpdateDialog> {
               const SizedBox(height: 16),
               Text(
                 '새 버전 출시 🎉',
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
+                // w800 은 토큰 상한(w700) 밖이다.
+                style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
               Text(
                 'v${widget.info.version}',
-                style: TextStyle(
-                  fontSize: 13,
+                style: AppTextStyles.bodySm.copyWith(
                   color: accent,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 4),
-              // 임시 디버그: 빌드 번호 확인용
-              Text(
-                '현재 build: ${widget.info.currentBuildNumber} → 신규 build: ${widget.info.buildNumber}',
-                style: TextStyle(fontSize: 11, color: sub),
-              ),
+              if (widget.info.forceUpdate) ...[
+                const SizedBox(height: 10),
+                Text(
+                  '계속 쓰려면 업데이트가 필요해요.',
+                  style: AppTextStyles.bodySm.copyWith(color: sub),
+                  textAlign: TextAlign.center,
+                ),
+              ],
               if (_downloading) ...[
                 const SizedBox(height: 16),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  // 바 높이가 6 이라 반경은 3 으로 깎여 보인다.
+                  borderRadius: AppRadius.brXs,
                   child: LinearProgressIndicator(
                     value: _progress,
                     backgroundColor: divider,
@@ -150,61 +212,42 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                   _progress != null
                       ? '다운로드 중... ${(_progress! * 100).toStringAsFixed(0)}%'
                       : '준비 중...',
-                  style: TextStyle(fontSize: 12, color: sub),
+                  style: AppTextStyles.bodySm.copyWith(color: sub),
                 ),
               ],
               if (_error != null) ...[
                 const SizedBox(height: 10),
                 Text(
                   _error!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 13,
-                  ),
+                  style: AppTextStyles.bodySm
+                      .copyWith(color: AppColors.danger),
                   textAlign: TextAlign.center,
                 ),
               ],
               const SizedBox(height: 20),
-              Divider(color: divider, height: 1),
+              SizedBox(height: 1, child: ColoredBox(color: divider)),
               const SizedBox(height: 12),
               Row(
                 children: [
                   if (!widget.info.forceUpdate && !_downloading) ...[
                     Expanded(
-                      child: TextButton(
+                      child: AppButton(
+                        label: '나중에',
+                        variant: AppButtonVariant.secondary,
+                        size: AppButtonSize.md,
+                        fullWidth: true,
                         onPressed: () => Navigator.of(context).pop(),
-                        style: TextButton.styleFrom(
-                          foregroundColor: sub,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(color: divider),
-                          ),
-                        ),
-                        child: const Text(
-                          '나중에',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
                   ],
                   if (!_downloading)
                     Expanded(
-                      child: TextButton(
+                      child: AppButton(
+                        label: '업데이트',
+                        size: AppButtonSize.md,
+                        fullWidth: true,
                         onPressed: _startUpdate,
-                        style: TextButton.styleFrom(
-                          backgroundColor: accent,
-                          foregroundColor: Colors.black,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          '업데이트',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
                       ),
                     ),
                 ],

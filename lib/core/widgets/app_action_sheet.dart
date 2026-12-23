@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../extensions/theme_extensions.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 
 /// 앱 공통 옵션 바텀시트 — iOS 네이티브 액션시트 스타일.
 ///
@@ -37,20 +39,24 @@ Future<T?> showAppActionSheet<T>(
   }
   if (current.isNotEmpty) groups.add(current);
 
+  // 카드 안 구분선. `Divider` 는 자체 여백·두께 규칙이 있어 1px 로 쓰면
+  // 값이 세 군데로 흩어진다 — AppListGroup 과 같은 1px hairline 으로 맞춘다.
+  Widget hairline() => SizedBox(height: 1, child: ColoredBox(color: divColor));
+
   Widget buildCard(List<Widget> rows, {Widget? header}) {
     final children = <Widget>[];
     if (header != null) {
       children.add(header);
-      children.add(Divider(height: 1, thickness: 1, color: divColor));
+      children.add(hairline());
     }
     for (var i = 0; i < rows.length; i++) {
       children.add(rows[i]);
       if (i != rows.length - 1) {
-        children.add(Divider(height: 1, thickness: 1, color: divColor));
+        children.add(hairline());
       }
     }
     return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadius.brMd,
       child: Material(
         color: cardColor,
         child: Column(mainAxisSize: MainAxisSize.min, children: children),
@@ -78,7 +84,8 @@ Future<T?> showAppActionSheet<T>(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.30)
                       : Colors.black.withValues(alpha: 0.20),
-                  borderRadius: BorderRadius.circular(2),
+                  // 높이 4 라 반경은 2 로 깎여 보인다 — 토큰 최소값으로 충분하다.
+                  borderRadius: AppRadius.brXs,
                 ),
               ),
               for (var g = 0; g < groups.length; g++) ...[
@@ -91,8 +98,7 @@ Future<T?> showAppActionSheet<T>(
                       child: Text(
                         title,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
+                        style: AppTextStyles.bodySm.copyWith(
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.1,
                           color: titleColor,

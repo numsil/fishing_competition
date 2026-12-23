@@ -17,6 +17,7 @@ import '../../data/league_model.dart';
 import '../../data/team_assign_options.dart';
 import '../../data/team_capacity.dart';
 import '../widgets/team_member_add_sheet.dart';
+import '../widgets/team_shuffle_slot_dialog.dart';
 import '../widgets/team_name_dialog.dart';
 import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
@@ -32,6 +33,34 @@ import '../../../../core/theme/app_radius.dart';
 bool shouldDropSnapshot(Object error) {
   final s = error.toString();
   return s.contains('TEAM_NOT_IN_LEAGUE') || s.contains('NOT_PARTICIPANT');
+}
+
+/// 팀 관리(배정·섞기·만들기·지우기)가 실패했을 때 보여 줄 한 줄.
+@visibleForTesting
+String teamManageErrorText(Object e) {
+  final s = e.toString();
+  // UI 가 꽉 찬 팀을 미리 막으므로 TEAM_FULL 이 실제로 뜨는 경우는 경합뿐이다.
+  if (s.contains('TEAM_FULL')) return '방금 정원이 찼습니다. 다른 팀을 골라주세요.';
+  if (s.contains('CAPACITY_TOO_SMALL')) {
+    return '정원이 너무 작습니다. 팀을 늘리거나 정원을 올려주세요.';
+  }
+  if (s.contains('SELF_PICK_DISABLED')) return '이 리그는 호스트가 팀을 배정합니다.';
+  if (s.contains('NOT_LEAGUE_HOST')) return '호스트만 팀을 배정할 수 있습니다.';
+  if (s.contains('TEAM_NOT_IN_LEAGUE')) {
+    return '팀 정보가 바뀌었습니다. 새로고침 해주세요.';
+  }
+  if (s.contains('NOT_PARTICIPANT')) return '이 리그의 참가자가 아닙니다.';
+  if (s.contains('NO_TEAMS')) return '먼저 팀을 만들어주세요.';
+  if (s.contains('AUTH_REQUIRED') || s.contains('LEAGUE_NOT_FOUND')) {
+    return '다시 시도해주세요.';
+  }
+  if (s.contains('league_teams_league_id_name_key')) {
+    return '이미 같은 이름의 팀이 있습니다.';
+  }
+  if (s.contains('league_teams_name_not_blank')) return '팀 이름을 입력해주세요.';
+  // 서버가 한국어로 이유를 보낸 경우(예: 끝나는 시각이 지나 팀이 잠김)는
+  // 그 문장을 그대로 보여 준다.
+  return serverMessage(e) ?? '처리에 실패했습니다: $e';
 }
 
 /// 호스트 전용 팀 관리 화면.
@@ -195,7 +224,9 @@ class _LeagueTeamManageScreenState
                       variant: AppButtonVariant.outline,
                       size: AppButtonSize.sm,
                       fullWidth: false,
-                      onPressed: teams.isEmpty ? null : _shuffle,
+                      onPressed: teams.isEmpty
+                          ? null
+                          : () => _shuffle(teams, participants),
                     ),
                   ]),
                   const SizedBox(height: 14),
@@ -373,7 +404,14 @@ class _LeagueTeamManageScreenState
     }
   }
 
-  Future<void> _shuffle() async {
+  /// 자동 셔플. 결과는 서버가 정하고, 이 화면은 그걸 슬롯머신으로 보여준다.
+  ///
+  /// 슬롯을 돌리는 동안 RPC 를 **미리** 쏴 둔다. `결과 확인` 을 누른 뒤에
+  /// 부르면 네트워크를 기다리느라 착지가 끊긴다.
+  Future<void> _shuffle(
+    List<LeagueTeam> teams,
+    List<LeagueRankEntry> participants,
+  ) async {
     final ok = await showConfirmDialog(
       context,
       title: '자동 셔플',
@@ -382,24 +420,67 @@ class _LeagueTeamManageScreenState
       confirmText: '셔플',
     );
     if (!ok || !mounted) return;
-    try {
-      final snapshot =
-          await ref.read(leagueRepositoryProvider).shuffleLeagueTeams(leagueId);
-      if (!mounted) return;
-      setState(() => _undoSnapshot = snapshot);
-      _refreshTeams();
-      // 앞의 것을 치우고 띄운다. 안 치우면 셔플한 횟수만큼 줄을 서서
-      // 6초씩 차례로 뜬다.
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(
-          content: Text('${snapshot.length}명을 다시 배정했습니다'),
-          action: SnackBarAction(label: '되돌리기', onPressed: _undoShuffle),
-          duration: const Duration(seconds: 6),
-        ));
-    } catch (e) {
-      if (mounted) AppSnackBar.error(context, _message(e));
+
+    // 슬롯에 쓸 재료는 셔플 **전** 상태로 굳혀 둔다. 도중에 provider 가
+    // 갱신돼도 `이동` 판정 기준이 흔들리지 않게 한다.
+    final beforeTeamId = <String, String?>{};
+    for (final t in teams) {
+      for (final uid in t.memberUserIds) {
+        beforeTeamId[uid] = t.id;
+      }
     }
+    final slotTeams = [
+      for (final t in teams)
+        ShuffleSlotTeam(id: t.id, name: t.name, colorKey: t.color),
+    ];
+    final people = [
+      for (final p in participants)
+        ShuffleSlotPerson(
+          userId: p.userId,
+          name: p.username,
+          beforeTeamId: beforeTeamId[p.userId],
+        ),
+    ];
+
+    final repo = ref.read(leagueRepositoryProvider);
+    List<TeamAssignment>? snapshot;
+    final result = () async {
+      snapshot = await repo.shuffleLeagueTeams(leagueId);
+      final fresh = await repo.getLeagueTeams(leagueId);
+      return <String, String?>{
+        for (final t in fresh)
+          for (final uid in t.memberUserIds) uid: t.id,
+      };
+    }();
+
+    final error = await showTeamShuffleSlotDialog(
+      context: context,
+      teams: slotTeams,
+      people: people,
+      result: result,
+    );
+    if (!mounted) return;
+
+    // 셔플은 됐는데 결과 재조회만 실패했을 수 있다. 그때도 되돌리기는
+    // 살아 있어야 한다.
+    final snap = snapshot;
+    if (snap != null) setState(() => _undoSnapshot = snap);
+    _refreshTeams();
+
+    if (error != null) {
+      AppSnackBar.error(context, _message(error));
+      return;
+    }
+
+    // 앞의 것을 치우고 띄운다. 안 치우면 셔플한 횟수만큼 줄을 서서
+    // 6초씩 차례로 뜬다.
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('${snap?.length ?? people.length}명을 다시 배정했습니다'),
+        action: SnackBarAction(label: '되돌리기', onPressed: _undoShuffle),
+        duration: const Duration(seconds: 6),
+      ));
   }
 
   /// 스냅샷을 그대로 되돌린다. 스냅샷이 가리키는 팀이 삭제됐거나 참가자가
@@ -738,29 +819,7 @@ class _LeagueTeamManageScreenState
     );
   }
 
-  String _message(Object e) {
-    final s = e.toString();
-    // UI 가 꽉 찬 팀을 미리 막으므로 TEAM_FULL 이 실제로 뜨는 경우는 경합뿐이다.
-    if (s.contains('TEAM_FULL')) return '방금 정원이 찼습니다. 다른 팀을 골라주세요.';
-    if (s.contains('CAPACITY_TOO_SMALL')) {
-      return '정원이 너무 작습니다. 팀을 늘리거나 정원을 올려주세요.';
-    }
-    if (s.contains('SELF_PICK_DISABLED')) return '이 리그는 호스트가 팀을 배정합니다.';
-    if (s.contains('NOT_LEAGUE_HOST')) return '호스트만 팀을 배정할 수 있습니다.';
-    if (s.contains('TEAM_NOT_IN_LEAGUE')) {
-      return '팀 정보가 바뀌었습니다. 새로고침 해주세요.';
-    }
-    if (s.contains('NOT_PARTICIPANT')) return '이 리그의 참가자가 아닙니다.';
-    if (s.contains('NO_TEAMS')) return '먼저 팀을 만들어주세요.';
-    if (s.contains('AUTH_REQUIRED') || s.contains('LEAGUE_NOT_FOUND')) {
-      return '다시 시도해주세요.';
-    }
-    if (s.contains('league_teams_league_id_name_key')) {
-      return '이미 같은 이름의 팀이 있습니다.';
-    }
-    if (s.contains('league_teams_name_not_blank')) return '팀 이름을 입력해주세요.';
-    return '처리에 실패했습니다: $e';
-  }
+  String _message(Object e) => teamManageErrorText(e);
 }
 
 class _TeamPick {

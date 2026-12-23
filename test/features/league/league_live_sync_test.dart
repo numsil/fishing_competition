@@ -63,6 +63,49 @@ void main() {
     });
   });
 
+  group('블라인드 리그가 공개되는 순간', () {
+    test('블라인드이고 끝났으면 공개된 것이다', () {
+      expect(isRevealedBlindLeague({'is_blind': true, 'status': 'completed'}),
+          isTrue);
+    });
+
+    test('진행중·블라인드 아님·모르는 행은 아니다', () {
+      expect(isRevealedBlindLeague({'is_blind': true, 'status': 'in_progress'}),
+          isFalse);
+      expect(isRevealedBlindLeague({'is_blind': false, 'status': 'completed'}),
+          isFalse);
+      expect(isRevealedBlindLeague({}), isFalse);
+    });
+
+    test('공개되면 순위도 버린다 — 가린 동안 받은 빈 순위가 남지 않게', () {
+      final invalidated = <ProviderOrFamily>[];
+      invalidateOnLeagueRowChange(invalidated.add,
+          {'id': 'L1', 'is_blind': true, 'status': 'completed'});
+      expect(invalidated, [
+        leaguesProvider,
+        leagueDetailProvider('L1'),
+        myJoinedLeaguesProvider,
+        myLeaguesProvider,
+        leagueRankingProvider('L1'),
+      ]);
+    });
+
+    test('그 밖의 변경은 지금처럼 순위를 버리지 않는다', () {
+      final invalidated = <ProviderOrFamily>[];
+      invalidateOnLeagueRowChange(invalidated.add,
+          {'id': 'L1', 'is_blind': false, 'status': 'completed'});
+      expect(invalidated, isNot(contains(leagueRankingProvider('L1'))));
+      expect(invalidated, contains(leagueDetailProvider('L1')));
+    });
+
+    test('ID 를 못 읽으면 아무것도 안 버린다', () {
+      final invalidated = <ProviderOrFamily>[];
+      invalidateOnLeagueRowChange(
+          invalidated.add, {'is_blind': true, 'status': 'completed'});
+      expect(invalidated, isEmpty);
+    });
+  });
+
   group('leagueApprovedId', () {
     test('league_approved 알림이면 리그 ID', () {
       expect(leagueApprovedId({'type': 'league_approved', 'target_id': 'L1'}), 'L1');

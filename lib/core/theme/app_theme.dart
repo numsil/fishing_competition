@@ -45,17 +45,6 @@ class AppTheme {
             side: BorderSide.none,
           ),
         ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.accent,
-            foregroundColor: AppColors.onAccent,
-            minimumSize: const Size(double.infinity, 52),
-            shape: const RoundedRectangleBorder(
-              borderRadius: AppRadius.brMd,
-            ),
-            textStyle: _buttonText,
-          ),
-        ),
         inputDecorationTheme: const InputDecorationTheme(
           filled: true,
           fillColor: AppColors.surface3,
@@ -184,17 +173,6 @@ class AppTheme {
             side: BorderSide.none,
           ),
         ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.navy,
-            foregroundColor: Colors.white,
-            minimumSize: const Size(double.infinity, 52),
-            shape: const RoundedRectangleBorder(
-              borderRadius: AppRadius.brMd,
-            ),
-            textStyle: _buttonText,
-          ),
-        ),
         inputDecorationTheme: const InputDecorationTheme(
           filled: true,
           // 라이트 전용 surface 토큰이 아직 없어 기존 구분선 색을 채움색으로 쓴다.
@@ -290,12 +268,6 @@ class AppTheme {
         textTheme: _textTheme(AppColors.lightText, AppColors.lightTextSub),
       );
 
-  /// ElevatedButton 글자. Phase 6에서 ElevatedButton 과 함께 제거된다.
-  static final TextStyle _buttonText = AppTextStyles.body.copyWith(
-    fontFamily: AppTextStyles.fontFamily,
-    fontWeight: FontWeight.w700,
-  );
-
   /// 토큰 스케일을 Material `TextTheme` 슬롯에 매핑한다.
   static TextTheme _textTheme(Color primary, Color secondary) {
     TextStyle s(TextStyle base, Color c) => base.copyWith(
@@ -310,10 +282,10 @@ class AppTheme {
       titleMedium: s(AppTextStyles.h3, primary),
       bodyLarge: s(AppTextStyles.body, primary),
       bodyMedium: s(AppTextStyles.bodySm, secondary),
-      // labelLarge 는 TextButton / OutlinedButton / FilledButton 이 읽는
-      // 슬롯이다. lib/features 에 49곳(TextButton 37 · OutlinedButton 10 ·
-      // FilledButton 2)이 있으므로 AppButton 의 라벨 스타일(body w700)과
-      // 맞춰야 한다. bodySm 으로 두면 49개 버튼이 전보다 작고 가벼워진다.
+      // labelLarge 는 TextButton 이 읽는 슬롯이다. lib/features 에 아직
+      // 36곳 남아 있으므로 AppButton 의 라벨 스타일(body w700)과 맞춰야
+      // 한다. bodySm 으로 두면 그 버튼들이 전보다 작고 가벼워진다.
+      // (ElevatedButton 은 0 이 되어 elevatedButtonTheme 을 지웠다.)
       labelLarge: s(
         AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
         primary,

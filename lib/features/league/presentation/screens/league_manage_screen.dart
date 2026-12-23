@@ -10,6 +10,7 @@ import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/slide_to_confirm.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../data/league_model.dart';
+import '../../data/league_end_time.dart';
 import '../../data/league_repository.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../my_league/data/my_league_repository.dart';
@@ -34,6 +35,45 @@ import '../../../../core/utils/load_error_text.dart';
 // ─────────────────────────────────────────────────────────────────
 
 enum LeagueManageStatus { upcoming, live, ended }
+
+/// 액션 영역에 띄울 문구. 취소된 대회를 "종료" 라고 말하지 않는다.
+///
+/// 권한은 종료와 같게 다루지만(심사·추방·삭제 불가) 문구는 달라야 한다 —
+/// 중간에 엎어진 대회를 "종료되었습니다" 라고 하면 결과가 확정된 것처럼
+/// 보인다.
+String leagueEndedNotice({required bool isCanceled}) =>
+    isCanceled ? '대회가 취소되었습니다' : '대회가 종료되었습니다';
+
+/// 호스트가 대회를 끝낼 때 묻는 말.
+///
+/// 인터넷이 안 되는 곳에서 찍은 조과는 아직 참가자 폰에 있을 수 있다.
+/// 종료하면 그 조과는 순위에 못 들어가므로, 서두르지 않아도 자동으로 종료된다는
+/// 것도 알린다 (2026-12-16). 그 시각은 서버가 계산해 준 [autoEndAt] 으로 적는다 —
+/// 규칙(끝나는 날 23:59)이 서버에서 바뀌어도 맞게 (2026-12-22). 블라인드 리그는
+/// 종료 = 결과 공개라서 그것도 알린다.
+String leagueEndConfirmText({
+  DateTime? autoEndAt,
+  required bool isBlind,
+  required DateTime now,
+}) {
+  final auto = autoEndAt == null
+      ? '종료하지 않아도 자동으로 종료됩니다.\n\n'
+      : !now.isBefore(autoEndAt)
+          ? '종료하지 않아도 곧 자동으로 종료됩니다.\n\n'
+          : '종료하지 않아도 ${formatAutoEnd(autoEndAt, now)}에 자동으로 종료됩니다.\n\n';
+  return '대회를 종료하면 더 이상 조과를 등록할 수 없고\n최종 결과가 확정됩니다.\n\n'
+      '인터넷이 안 되는 곳에서 찍어 아직 올리지 못한 참가자가 있을 수 있습니다.\n'
+      '$auto'
+      '${isBlind ? '블라인드 리그라서 종료하면 참가자에게 결과가 공개됩니다.\n\n' : ''}'
+      '지금 종료하시겠습니까?';
+}
+
+/// 순위 탭 이름. 취소된 대회에는 **확정된 결과가 없다.**
+///
+/// 취소 전에 올린 조과는 남아 있어서 순위 자체는 보여주지만, '최종' 이라고
+/// 부르면 거짓이다.
+String leagueManageRankingTabLabel({required bool isCanceled}) =>
+    isCanceled ? '순위' : '최종 순위';
 
 LeagueManageStatus _statusFromString(String s) {
   switch (s) {
@@ -160,10 +200,15 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
   }
 
   void _endLeague() async {
+    final league = ref.read(leagueDetailProvider(widget.leagueId)).valueOrNull;
     final confirmed = await showConfirmDialog(
       context,
       title: '대회 종료',
-      content: '대회를 종료하면 더 이상 조과를 등록할 수 없고\n최종 결과가 확정됩니다.\n\n지금 종료하시겠습니까?',
+      content: leagueEndConfirmText(
+        autoEndAt: league?.autoEndAt,
+        isBlind: league?.isBlind ?? false,
+        now: DateTime.now(),
+      ),
       confirmText: '대회 종료',
       confirmColor: Colors.grey[700],
     );
@@ -449,9 +494,10 @@ class _LeagueManageScreenState extends ConsumerState<LeagueManageScreen>
                           Tab(text: '심사'),
                         ]
                       : status == LeagueManageStatus.ended
-                          ? const [
-                              Tab(text: '최종 순위'),
-                              Tab(text: '참가자 목록'),
+                          ? [
+                              Tab(text: leagueManageRankingTabLabel(
+                                  isCanceled: league.status == 'canceled')),
+                              const Tab(text: '참가자 목록'),
                             ]
                           : [
                               _RankingTabLabel(leagueId: widget.leagueId),
@@ -789,7 +835,7 @@ class _StatusCard extends StatelessWidget {
                 borderRadius: AppRadius.brMd,
               ),
               child: Center(
-                child: Text('대회가 종료되었습니다',
+                child: Text(leagueEndedNotice(isCanceled: isCanceled),
                     style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, color: sub)),
               ),
             ),
@@ -1052,7 +1098,7 @@ class _ParticipantRow extends ConsumerWidget {
                   onConfirmed: onKick,
                 ),
                 icon: const Icon(LucideIcons.userMinus, size: AppIconSize.md),
-                color: Colors.red.withValues(alpha: 0.6),
+                color: AppColors.danger,
                 tooltip: '추방',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),

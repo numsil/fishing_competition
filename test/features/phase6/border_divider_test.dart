@@ -12,7 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 ///   · 포디움 카드의 금·은·동 테두리 1곳 — 선이 곧 등수다
 ///   · 다이얼로그 입력 필드의 "수정됨" 표시 1곳
 /// 늘어나면 테스트가 잡는다.
-const borderRatchet = 23;
+///
+/// **2026-12-15** — 조과 입력 화면 정리로 사진 둘레 강조 테두리 2곳(리그·개인
+/// 한 장 입력)을 지웠다.
+const borderRatchet = 21;
 
 void main() {
   test('Border.all 이 선언된 수와 정확히 같다', () {

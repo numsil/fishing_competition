@@ -5,11 +5,27 @@ import 'package:go_router/go_router.dart';
 import 'package:fishing_competition/core/presentation/screens/main_screen.dart';
 import 'package:fishing_competition/core/presentation/widgets/app_bottom_nav.dart';
 import 'package:fishing_competition/core/presentation/widgets/live_league_bar.dart';
+import 'package:fishing_competition/features/auth/data/auth_repository.dart';
+import 'package:fishing_competition/features/catch_box/data/catch_box_item.dart';
+import 'package:fishing_competition/features/catch_box/data/catch_box_providers.dart';
+import 'package:fishing_competition/features/catch_box/data/catch_box_uploader.dart';
+import 'package:fishing_competition/features/catch_box/data/league_end_reminder.dart';
 import 'package:fishing_competition/features/league/data/league_live_sync.dart';
 import 'package:fishing_competition/features/league/data/league_model.dart';
 import 'package:fishing_competition/features/league/data/league_repository.dart';
 import 'package:fishing_competition/core/router/app_router.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
+
+/// 업로드를 하지 않는 업로더. MainScreen 이 결과를 구독만 한다.
+class _NoUploader extends Fake implements CatchBoxUploader {
+  @override
+  Stream<UploadRunResult> get results => const Stream.empty();
+}
+
+class _NoReminders extends Fake implements LeagueEndReminderScheduler {
+  @override
+  Future<void> sync(List<LeagueReminder> reminders) async {}
+}
 
 /// MainScreen 을 셸로 쓰는 최소 라우터. 실제 화면 대신 플레이스홀더를 꽂아
 /// 네비·PopScope 만 검증한다.
@@ -35,13 +51,19 @@ GoRouter _router(String initial) => GoRouter(
       ],
     );
 
-/// Supabase 를 건드리는 프로바이더(시작 신호 구독·내 리그)는 가짜로 바꾼다.
+/// Supabase 를 건드리는 프로바이더(시작 신호 구독·내 리그·로그인·보관함·
+/// 알림)는 가짜로 바꾼다. 로그인하지 않은 상태라 업로드는 돌지 않는다.
 Future<void> pumpAt(WidgetTester tester, String path,
     {List<League> joined = const []}) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
       leagueLiveSyncProvider.overrideWith((ref) {}),
       myJoinedLeaguesProvider.overrideWith((ref) async => joined),
+      currentUserProvider.overrideWith((ref) => null),
+      catchBoxUploaderProvider.overrideWithValue(_NoUploader()),
+      catchBoxItemsProvider
+          .overrideWith((ref) => Stream.value(const <CatchBoxItem>[])),
+      leagueEndReminderSchedulerProvider.overrideWithValue(_NoReminders()),
     ],
     child: MaterialApp.router(
       theme: AppTheme.darkTheme,

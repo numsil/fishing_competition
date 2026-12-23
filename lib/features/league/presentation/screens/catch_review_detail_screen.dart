@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
@@ -248,27 +249,16 @@ class _CatchReviewDetailScreenState
                 ],
                 const SizedBox(height: 16),
                 // 보류 / 해지 버튼
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: _loading
-                      ? const Center(child: CircularProgressIndicator())
-                      : ElevatedButton(
-                          onPressed: _toggleHold,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _isHeld
-                                ? AppColors.surface2
-                                : AppColors.dangerSolid,
-                            foregroundColor: _isHeld ? sub : Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: AppRadius.brMd,
-                            ),
-                          ),
-                          child: Text(
-                            _isHeld ? '보류 해지' : '보류 처리',
-                            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
+                // 보류는 파괴적 액션이지만 최종 확인 다이얼로그가 아니므로
+                // 빨간 채움이 아니라 danger(중성 면 + 빨간 글자)를 쓴다.
+                AppButton(
+                  label: _isHeld ? '보류 해지' : '보류 처리',
+                  variant: _isHeld
+                      ? AppButtonVariant.secondary
+                      : AppButtonVariant.danger,
+                  fullWidth: true,
+                  loading: _loading,
+                  onPressed: _toggleHold,
                 ),
               ],
             ),

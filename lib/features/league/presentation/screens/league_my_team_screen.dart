@@ -19,6 +19,26 @@ import '../../../../core/widgets/app_app_bar.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
 
+/// 내 팀 고르기가 실패했을 때 보여 줄 한 줄.
+@visibleForTesting
+String myTeamErrorText(Object e) {
+  final s = e.toString();
+  // UI 가 꽉 찬 팀을 미리 비활성화하므로, 이 에러가 실제로 뜨는 경우는
+  // 다른 사람이 먼저 들어간 경합뿐이다.
+  if (s.contains('TEAM_FULL')) return '방금 정원이 찼습니다. 다른 팀을 골라주세요.';
+  if (s.contains('SELF_PICK_DISABLED')) return '이 리그는 호스트가 팀을 배정합니다.';
+  if (s.contains('NOT_PARTICIPANT')) return '이 리그의 참가자가 아닙니다.';
+  if (s.contains('TEAM_NOT_IN_LEAGUE')) {
+    return '팀 정보가 바뀌었습니다. 새로고침 해주세요.';
+  }
+  if (s.contains('AUTH_REQUIRED') || s.contains('LEAGUE_NOT_FOUND')) {
+    return '다시 시도해주세요.';
+  }
+  // 서버가 한국어로 이유를 보낸 경우(예: 끝나는 시각이 지나 팀이 잠김)는
+  // 그 문장을 그대로 보여 준다.
+  return serverMessage(e) ?? '처리에 실패했습니다: $e';
+}
+
 /// 참가자가 자기 팀을 고르는 화면. 자율 선택 리그에서만 진입한다.
 ///
 /// 호스트도 참가자라면 똑같이 쓸 수 있다 — 자기 팀을 고르는 것이고,
@@ -61,21 +81,7 @@ class _LeagueMyTeamScreenState extends ConsumerState<LeagueMyTeamScreen> {
     }
   }
 
-  String _message(Object e) {
-    final s = e.toString();
-    // UI 가 꽉 찬 팀을 미리 비활성화하므로, 이 에러가 실제로 뜨는 경우는
-    // 다른 사람이 먼저 들어간 경합뿐이다.
-    if (s.contains('TEAM_FULL')) return '방금 정원이 찼습니다. 다른 팀을 골라주세요.';
-    if (s.contains('SELF_PICK_DISABLED')) return '이 리그는 호스트가 팀을 배정합니다.';
-    if (s.contains('NOT_PARTICIPANT')) return '이 리그의 참가자가 아닙니다.';
-    if (s.contains('TEAM_NOT_IN_LEAGUE')) {
-      return '팀 정보가 바뀌었습니다. 새로고침 해주세요.';
-    }
-    if (s.contains('AUTH_REQUIRED') || s.contains('LEAGUE_NOT_FOUND')) {
-      return '다시 시도해주세요.';
-    }
-    return '처리에 실패했습니다: $e';
-  }
+  String _message(Object e) => myTeamErrorText(e);
 
   @override
   Widget build(BuildContext context) {

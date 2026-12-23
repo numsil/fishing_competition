@@ -55,6 +55,10 @@ _Post _$PostFromJson(Map<String, dynamic> json) => _Post(
   measureEditedAt: json['measure_edited_at'] == null
       ? null
       : DateTime.parse(json['measure_edited_at'] as String),
+  capturedAt: json['captured_at'] == null
+      ? null
+      : DateTime.parse(json['captured_at'] as String),
+  captureVerified: json['capture_verified'] as bool?,
   createdAt: DateTime.parse(json['created_at'] as String),
 );
 
@@ -86,5 +90,7 @@ Map<String, dynamic> _$PostToJson(_Post instance) => <String, dynamic>{
   'original_length': instance.originalLength,
   'original_weight': instance.originalWeight,
   'measure_edited_at': instance.measureEditedAt?.toIso8601String(),
+  'captured_at': instance.capturedAt?.toIso8601String(),
+  'capture_verified': instance.captureVerified,
   'created_at': instance.createdAt.toIso8601String(),
 };

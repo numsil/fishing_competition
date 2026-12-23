@@ -23,9 +23,12 @@ final leagueRepositoryProvider = AutoDisposeProvider<LeagueRepository>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef LeagueRepositoryRef = AutoDisposeProviderRef<LeagueRepository>;
-String _$myJoinedLeaguesHash() => r'097e7b31b8a668e67476d5cf29d6a65ad9c275ff';
+String _$myJoinedLeaguesHash() => r'812d022ece2eec7a1908fb577086fcfd31a4d373';
 
-/// See also [myJoinedLeagues].
+/// 서버에서 받으면 폰에 적어 두고, 못 받으면(인터넷 없음) 적어 둔 것을 준다.
+/// 계정은 watch 하지 않는다 — 토큰이 갱신될 때마다 다시 불러오지 않게.
+///
+/// Copied from [myJoinedLeagues].
 @ProviderFor(myJoinedLeagues)
 final myJoinedLeaguesProvider =
     AutoDisposeFutureProvider<List<League>>.internal(
@@ -790,6 +793,139 @@ class _LeaguePendingProviderElement
 
   @override
   String get leagueId => (origin as LeaguePendingProvider).leagueId;
+}
+
+String _$leagueMembersHash() => r'cfb6b816d979b3c7757df0e73a22dd03d0841bc7';
+
+/// 승인된 참가자(얼굴·이름). 블라인드 탭 참가자 목록용 — 리스트라 5분.
+///
+/// Copied from [leagueMembers].
+@ProviderFor(leagueMembers)
+const leagueMembersProvider = LeagueMembersFamily();
+
+/// 승인된 참가자(얼굴·이름). 블라인드 탭 참가자 목록용 — 리스트라 5분.
+///
+/// Copied from [leagueMembers].
+class LeagueMembersFamily extends Family<AsyncValue<List<LeagueMember>>> {
+  /// 승인된 참가자(얼굴·이름). 블라인드 탭 참가자 목록용 — 리스트라 5분.
+  ///
+  /// Copied from [leagueMembers].
+  const LeagueMembersFamily();
+
+  /// 승인된 참가자(얼굴·이름). 블라인드 탭 참가자 목록용 — 리스트라 5분.
+  ///
+  /// Copied from [leagueMembers].
+  LeagueMembersProvider call(String leagueId) {
+    return LeagueMembersProvider(leagueId);
+  }
+
+  @override
+  LeagueMembersProvider getProviderOverride(
+    covariant LeagueMembersProvider provider,
+  ) {
+    return call(provider.leagueId);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'leagueMembersProvider';
+}
+
+/// 승인된 참가자(얼굴·이름). 블라인드 탭 참가자 목록용 — 리스트라 5분.
+///
+/// Copied from [leagueMembers].
+class LeagueMembersProvider
+    extends AutoDisposeFutureProvider<List<LeagueMember>> {
+  /// 승인된 참가자(얼굴·이름). 블라인드 탭 참가자 목록용 — 리스트라 5분.
+  ///
+  /// Copied from [leagueMembers].
+  LeagueMembersProvider(String leagueId)
+    : this._internal(
+        (ref) => leagueMembers(ref as LeagueMembersRef, leagueId),
+        from: leagueMembersProvider,
+        name: r'leagueMembersProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$leagueMembersHash,
+        dependencies: LeagueMembersFamily._dependencies,
+        allTransitiveDependencies:
+            LeagueMembersFamily._allTransitiveDependencies,
+        leagueId: leagueId,
+      );
+
+  LeagueMembersProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.leagueId,
+  }) : super.internal();
+
+  final String leagueId;
+
+  @override
+  Override overrideWith(
+    FutureOr<List<LeagueMember>> Function(LeagueMembersRef provider) create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: LeagueMembersProvider._internal(
+        (ref) => create(ref as LeagueMembersRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        leagueId: leagueId,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<List<LeagueMember>> createElement() {
+    return _LeagueMembersProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LeagueMembersProvider && other.leagueId == leagueId;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, leagueId.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin LeagueMembersRef on AutoDisposeFutureProviderRef<List<LeagueMember>> {
+  /// The parameter `leagueId` of this provider.
+  String get leagueId;
+}
+
+class _LeagueMembersProviderElement
+    extends AutoDisposeFutureProviderElement<List<LeagueMember>>
+    with LeagueMembersRef {
+  _LeagueMembersProviderElement(super.provider);
+
+  @override
+  String get leagueId => (origin as LeagueMembersProvider).leagueId;
 }
 
 String _$leagueDetailHash() => r'ffe22eb0e4f7e093e2d655b84303423dbc4b1589';

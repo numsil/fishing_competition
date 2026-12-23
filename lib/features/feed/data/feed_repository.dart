@@ -7,6 +7,7 @@ import '../../../core/utils/image_compress.dart';
 import '../../../core/utils/image_hash.dart';
 import '../../../core/utils/score_calculator.dart';
 import '../../../core/utils/storage_cleanup.dart';
+import 'picked_file_cleanup.dart';
 import 'post_model.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../verification/data/verification_repository.dart';
@@ -155,7 +156,7 @@ class FeedRepository {
   Future<Post?> fetchPostById(String postId) async {
     final row = await _supabase
         .from('posts')
-        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, location, created_at, users(username, avatar_url, user_key), post_comments(count), post_likes(count)')
+        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, video_url, youtube_url, caption, fish_type, length, weight, catch_count, is_lunker, is_personal_record, review_status, captured_at, capture_verified, location, created_at, users(username, avatar_url, user_key), post_comments(count), post_likes(count)')
         .eq('id', postId)
         .or('is_deleted.is.null,is_deleted.eq.false')
         .maybeSingle();
@@ -305,17 +306,16 @@ class FeedRepository {
           ),
         );
         urls.add(_supabase.storage.from('post_images').getPublicUrl(storagePath));
-        // 업로드 후 로컬 임시파일 정리 (압축본 + picker 원본 복사본)
-        try {
-          await compressed.delete();
-          await newImageFiles[i].delete();
-        } catch (_) {}
+        // 압축본만 바로 정리. 고른 원본은 글 저장이 끝난 뒤에 지운다.
+        await deleteUploadCopy(compressed, newImageFiles[i]);
       }
       updates['image_url'] = urls.first;
       updates['image_urls'] = urls;
     }
 
     await _supabase.from('posts').update(updates).eq('id', postId);
+    // 글이 저장된 뒤에야 고른 사진 원본을 지운다 (실패하면 다시 올릴 수 있게).
+    await deletePickedFiles(newImageFiles ?? const <File>[]);
 
     // 교체된 옛 이미지를 best-effort로 정리 (새 파일과 경로·ts가 달라 충돌 없음)
     if (oldImageUrl != null ||
@@ -452,6 +452,8 @@ class FeedRepository {
     int imageMaxDimension = 1440, // 이미지 긴 변 상한 (리그/개인 조과는 1280 전달)
   }) async {
     final ts = DateTime.now().millisecondsSinceEpoch;
+    // 고른 사진 원본: 글 저장이 끝난 뒤에 지운다 (실패하면 다시 올릴 수 있게).
+    final picked = <File>[];
     String imageUrl;
     String? videoUrl;
     List<String>? imageUrls;
@@ -501,11 +503,9 @@ class FeedRepository {
           );
           final url = _supabase.storage.from('post_images').getPublicUrl(storagePath);
           imgUrls.add(url);
-          // 업로드 후 로컬 임시파일 정리 (압축본 + picker 원본 복사본)
-          try {
-            await compressed.delete();
-            await m.file.delete();
-          } catch (_) {}
+          // 압축본만 바로 정리. 고른 원본은 글 저장이 끝난 뒤에 지운다.
+          await deleteUploadCopy(compressed, m.file);
+          picked.add(m.file);
           media.add({
             'type': 'image',
             'url': url,
@@ -598,11 +598,9 @@ class FeedRepository {
           ),
         );
         urls.add(_supabase.storage.from('post_images').getPublicUrl(storagePath));
-        // 업로드 후 로컬 임시파일 정리 (압축본 + picker 원본 복사본)
-        try {
-          await compressed.delete();
-          await imageFiles[i].delete();
-        } catch (_) {}
+        // 압축본만 바로 정리. 고른 원본은 글 저장이 끝난 뒤에 지운다.
+        await deleteUploadCopy(compressed, imageFiles[i]);
+        picked.add(imageFiles[i]);
       }
       imageUrl = urls.first;
       imageUrls = urls;
@@ -619,11 +617,9 @@ class FeedRepository {
         ),
       );
       imageUrl = _supabase.storage.from('post_images').getPublicUrl(storagePath);
-      // 업로드 후 로컬 임시파일 정리 (압축본 + picker 원본 복사본)
-      try {
-        await compressed.delete();
-        await imageFile.delete();
-      } catch (_) {}
+      // 압축본만 바로 정리. 고른 원본은 글 저장이 끝난 뒤에 지운다.
+      await deleteUploadCopy(compressed, imageFile);
+      picked.add(imageFile);
     } else {
       throw Exception('이미지 또는 동영상을 선택해주세요');
     }
@@ -670,6 +666,8 @@ class FeedRepository {
       }
       rethrow;
     }
+    // 글이 저장된 뒤에야 고른 사진 원본을 지운다 (실패하면 다시 올릴 수 있게).
+    await deletePickedFiles(picked);
 
     // 개인기록만 인증 요청 생성
     if (isPersonalRecord) {

@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_icon_size.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_text_styles.dart';
 import '../extensions/theme_extensions.dart';
+import 'app_button.dart';
 
 // ── 슬라이드 확인 위젯 ────────────────────────────────────
 class SlideToConfirm extends StatefulWidget {
@@ -96,12 +100,12 @@ class _SlideToConfirmState extends State<SlideToConfirm>
           onHorizontalDragEnd: (_) => _onDragEnd(maxDrag),
           child: Container(
             height: widget.height,
+            // 틴트 배경 + 같은 색 테두리는 빨강이 두 겹이 된다
+            // (app_colors.dart 의 danger 규칙). 테두리를 빼는 대신
+            // 틴트를 0.12 → 0.18 로 올려 트랙 모양이 그대로 읽히게 한다.
             decoration: BoxDecoration(
-              color: color.withValues(alpha: context.isDark ? 0.12 : 0.07),
+              color: color.withValues(alpha: context.isDark ? 0.18 : 0.10),
               borderRadius: BorderRadius.circular(widget.height / 2),
-              border: Border.all(
-                color: color.withValues(alpha: context.isDark ? 0.35 : 0.25),
-              ),
             ),
             child: Stack(
               clipBehavior: Clip.hardEdge,
@@ -127,20 +131,21 @@ class _SlideToConfirmState extends State<SlideToConfirm>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.chevron_right,
-                            color: color.withValues(alpha: 0.5), size: 18),
+                        Icon(LucideIcons.chevronRight,
+                            color: color.withValues(alpha: 0.5),
+                            size: AppIconSize.sm),
                         const SizedBox(width: 2),
                         Text(
                           widget.label,
-                          style: TextStyle(
+                          style: AppTextStyles.body.copyWith(
                             color: color.withValues(alpha: 0.75),
-                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(width: 2),
-                        Icon(Icons.chevron_right,
-                            color: color.withValues(alpha: 0.5), size: 18),
+                        Icon(LucideIcons.chevronRight,
+                            color: color.withValues(alpha: 0.5),
+                            size: AppIconSize.sm),
                       ],
                     ),
                   ),
@@ -148,7 +153,8 @@ class _SlideToConfirmState extends State<SlideToConfirm>
                 // 완료 체크
                 if (_confirmed)
                   Center(
-                    child: Icon(Icons.check_rounded, color: color, size: 22),
+                    child: Icon(LucideIcons.check,
+                        color: color, size: AppIconSize.md),
                   ),
                 // 썸
                 Positioned(
@@ -165,10 +171,10 @@ class _SlideToConfirmState extends State<SlideToConfirm>
                     ),
                     child: Icon(
                       _confirmed
-                          ? Icons.check_rounded
-                          : Icons.chevron_right,
-                      color: Colors.white,
-                      size: 24,
+                          ? LucideIcons.check
+                          : LucideIcons.chevronRight,
+                      color: AppColors.onDanger,
+                      size: AppIconSize.lg,
                     ),
                   ),
                 ),
@@ -192,10 +198,8 @@ Future<void> showDeleteConfirmSheet(
 }) {
   return showModalBottomSheet(
     context: context,
-    backgroundColor: context.isDark ? const Color(0xFF1C1C1E) : Colors.white,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+    backgroundColor: context.isDark ? AppColors.surface1 : Colors.white,
+    shape: const RoundedRectangleBorder(borderRadius: AppRadius.brTopXl),
     builder: (ctx) => _DeleteConfirmSheet(
       title: title,
       content: content,
@@ -241,10 +245,11 @@ class _DeleteConfirmSheet extends StatelessWidget {
             Container(
               width: 36, height: 4,
               decoration: BoxDecoration(
+                // 옵션 시트(app_action_sheet) 의 그랩 핸들과 같은 값.
                 color: isDark
-                    ? const Color(0xFF444444)
-                    : const Color(0xFFCCCCCC),
-                borderRadius: BorderRadius.circular(2),
+                    ? Colors.white.withValues(alpha: 0.30)
+                    : Colors.black.withValues(alpha: 0.20),
+                borderRadius: AppRadius.brXs,
               ),
             ),
             const SizedBox(height: 20),
@@ -255,21 +260,21 @@ class _DeleteConfirmSheet extends StatelessWidget {
                 color: AppColors.danger.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.danger, size: 26),
+              child: Icon(icon, color: AppColors.danger, size: AppIconSize.lg),
             ),
             const SizedBox(height: 14),
             // 제목
             Text(
               title,
-              style: const TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.w800),
+              // w800 은 토큰 상한(w700) 밖이다.
+              style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             // 내용
             Text(
               content,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: sub, height: 1.5),
+              style: AppTextStyles.bodySm.copyWith(color: sub),
             ),
             const SizedBox(height: 24),
             // 슬라이드 바
@@ -285,9 +290,11 @@ class _DeleteConfirmSheet extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             // 취소 텍스트
-            TextButton(
+            AppButton(
+              label: '취소',
+              variant: AppButtonVariant.quiet,
+              size: AppButtonSize.md,
               onPressed: () => Navigator.pop(context),
-              child: Text('취소', style: TextStyle(color: sub, fontSize: 14)),
             ),
           ],
         ),

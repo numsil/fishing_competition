@@ -29,6 +29,37 @@ import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/widgets/app_tappable.dart';
 import '../../../../core/utils/load_error_text.dart';
 
+/// 끝난 대회의 설정을 잠그는가.
+///
+/// 규칙(rule)과 마리수 제한(catch_limit)은 **읽는 시점에** 순위를 만든다 —
+/// `league_user_score(리그, 사람, rule, limit)` 가 그때그때 posts 를 집계한다
+/// (posts.score 는 길이로만 정해지고 규칙과 무관하다). 그래서 끝난 대회의
+/// 규칙을 바꾸면 **이미 확정됐던 최종 순위가 뒤집힌다.** 시즌 최고 순위
+/// (get_user_season_stats) 도 같은 함수를 쓰므로 함께 흔들린다.
+///
+/// **취소도 끝난 것이다** — 취소 전에 올린 조과가 남아 있으므로 종료와 같이
+/// 잠근다. (전에는 completed 만 봐서 취소된 대회가 전부 수정 가능했다.)
+bool leagueEditIsLocked(String? status) =>
+    status == 'completed' || status == 'canceled';
+
+/// 블라인드 스위치를 잠그는가. 시작 전(모집중·새로 만들기)에만 바꿀 수 있다.
+///
+/// 진행 중에 켜면 이미 본 순위를 다시 가리고, 끄면 깜짝 공개가 망가진다.
+/// 서버도 막는다(trg_guard_league_blind) — 잠근 스위치는 그 오류를 미리 막는다.
+bool blindSwitchLocked(String? status) =>
+    status != null && status != 'recruiting';
+
+/// 저장할 때 보낼 블라인드 값. 잠겼으면 null(보내지 않음) — 같은 값이라도
+/// 보내지 않아야 수정 화면의 다른 칸 저장이 서버 잠금에 걸리지 않는다.
+bool? blindFieldForSave({required String? status, required bool value}) =>
+    blindSwitchLocked(status) ? null : value;
+
+/// 잠금 안내 문구. 취소된 대회를 "종료" 라고 말하지 않는다.
+String leagueEditLockNotice(String? status) {
+  final what = status == 'canceled' ? '취소' : '종료';
+  return '$what된 리그입니다. 간단소개와 대회소개만 수정할 수 있습니다.';
+}
+
 class LeagueCreateScreen extends ConsumerStatefulWidget {
   const LeagueCreateScreen({super.key, this.league});
 
@@ -69,7 +100,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   bool _customLimitMode = false;
   final _customLimitCtrl = TextEditingController();
   bool _isPublic = true;
-  bool _allowGallery = true;
+  bool _isBlind = false;
   bool _isTeamMode = false;
   String _teamAssignMode = 'host';
   int _teamCapacity = 0;
@@ -108,7 +139,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
   final _maxKey = GlobalKey();
 
   bool get _isEditMode => widget.league != null;
-  bool get _isEnded => widget.league?.status == 'completed';
+  bool get _isEnded => leagueEditIsLocked(widget.league?.status);
 
   static const _rules = ['합산 길이', '마릿수', '최대어', '무게'];
 
@@ -137,7 +168,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
       _catchLimit = l.catchLimit;
       _storedCatchLimit = l.catchLimit;
       _isPublic = l.isPublic;
-      _allowGallery = l.allowGallery;
+      _isBlind = l.isBlind;
       _isTeamMode = l.isTeamMode;
     _teamAssignMode = l.teamAssignMode;
     _teamCapacity = l.teamCapacity;
@@ -268,7 +299,10 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           catchLimit: _catchLimit,
           prizeInfo: _buildPrizeInfo(),
           isPublic: _isPublic,
-          allowGallery: _allowGallery,
+          isBlind: blindFieldForSave(
+              status: widget.league!.status, value: _isBlind),
+          // 조과는 낚스타 카메라 사진만 받는다(계획 결정 13).
+          allowGallery: false,
           isTeamMode: _isTeamMode,
           teamAssignMode: _teamAssignMode,
           teamCapacity: _teamCapacity,
@@ -312,7 +346,9 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
           catchLimit: _catchLimit,
           prizeInfo: _buildPrizeInfo(),
           isPublic: _isPublic,
-          allowGallery: _allowGallery,
+          isBlind: _isBlind,
+          // 조과는 낚스타 카메라 사진만 받는다(계획 결정 13).
+          allowGallery: false,
           isTeamMode: _isTeamMode,
           teamAssignMode: _teamAssignMode,
           teamCapacity: _teamCapacity,
@@ -582,11 +618,11 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 // 확인 버튼
                 Padding(
                   padding: const EdgeInsets.all(12),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton(
-                      onPressed: loading ? null : () async {
+                  child: AppButton(
+                    label: '이 위치로 선택',
+                    fullWidth: true,
+                    loading: loading,
+                    onPressed: () async {
                         setS(() => loading = true);
                         String address;
                         try {
@@ -616,11 +652,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                           _locationCtrl.text = dedupeAddress(address);
                         });
                         if (ctx.mounted) Navigator.pop(ctx);
-                      },
-                      child: loading
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('이 위치로 선택'),
-                    ),
+                    },
                   ),
                 ),
               ],
@@ -831,16 +863,16 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.1),
+                  color: AppColors.warning.withValues(alpha: 0.1),
                   borderRadius: AppRadius.brSm,
                 ),
                 child: Row(children: [
-                  const Icon(LucideIcons.lock, size: AppIconSize.sm, color: Colors.orange),
+                  const Icon(LucideIcons.lock, size: AppIconSize.sm, color: AppColors.warning),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '종료된 리그입니다. 간단소개와 대회소개만 수정할 수 있습니다.',
-                      style: AppTextStyles.bodySm.copyWith(color: Colors.orange),
+                      leagueEditLockNotice(widget.league?.status),
+                      style: AppTextStyles.bodySm.copyWith(color: AppColors.warning),
                     ),
                   ),
                 ]),
@@ -1480,7 +1512,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                   _prizes[i].rank = '${i + 1}위';
                                 }
                               }),
-                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? Colors.grey : Colors.red),
+                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? AppColors.textSecondary : AppColors.danger),
                             ),
                           ],
                         ],
@@ -1535,7 +1567,7 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                                   _prizes[i].rank = '${i + 1}위';
                                 }
                               }),
-                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? Colors.grey : Colors.red),
+                              child: Icon(LucideIcons.minusCircle, size: AppIconSize.md, color: _isEnded ? AppColors.textSecondary : AppColors.danger),
                             ),
                           ],
                         ],
@@ -1703,21 +1735,28 @@ class _LeagueCreateScreenState extends ConsumerState<LeagueCreateScreen> {
                       ),
                     ),
                   ],
+                  // 블라인드: 끝날 때까지 순위·남의 조과를 개설자만 본다.
+                  // 비밀번호 칸이 공개 스위치에 붙어 있도록 그 아래에 둔다.
                   const Divider(height: 1),
                   SwitchListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                     title: Text(
-                      _allowGallery ? '갤러리 사용 허용' : '갤러리 사용 불가',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      '블라인드 리그',
+                      style: AppTextStyles.body
+                          .copyWith(fontWeight: FontWeight.w600),
                     ),
                     subtitle: Text(
-                      _allowGallery ? '참가자가 앨범 사진으로 조과 등록 가능' : '카메라 촬영만 조과 등록 가능',
+                      blindSwitchLocked(widget.league?.status)
+                          ? '대회가 시작되면 바꿀 수 없어요'
+                          : '대회가 끝날 때까지 순위와 조과를 개설자만 봐요',
                       style: AppTextStyles.bodySm.copyWith(color: sub),
                     ),
-                    value: _allowGallery,
+                    value: _isBlind,
                     // ignore: deprecated_member_use
                     activeColor: context.accentColor,
-                    onChanged: _isEnded ? null : (v) => setState(() => _allowGallery = v),
+                    onChanged: blindSwitchLocked(widget.league?.status)
+                        ? null
+                        : (v) => setState(() => _isBlind = v),
                   ),
                 ],
                 ),

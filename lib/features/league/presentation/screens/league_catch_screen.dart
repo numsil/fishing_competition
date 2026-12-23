@@ -1,61 +1,49 @@
-import 'dart:io';
-import '../../../../core/theme/app_radius.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
-import '../../../../core/services/catch_camera_service.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../../../core/widgets/app_button.dart';
-import '../../../../core/widgets/app_section_header.dart';
-import '../../../auth/data/auth_repository.dart';
-import '../../../feed/data/feed_repository.dart';
-import '../../../profile/data/profile_repository.dart';
-import '../../../ranking/data/score_cache_invalidation.dart';
-import '../../data/league_model.dart';
-import '../../data/league_repository.dart';
-import '../../../../core/utils/image_compress.dart';
-import '../../../../core/widgets/app_snack_bar.dart';
-import '../../../../core/utils/banned_error_handler.dart';
-import '../../../../core/extensions/theme_extensions.dart';
-import '../../../../core/widgets/app_app_bar.dart';
-import '../../../../core/theme/app_text_styles.dart';
-import '../../../../core/theme/app_icon_size.dart';
-import '../../../../core/widgets/app_tappable.dart';
-import '../../../../core/utils/load_error_text.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/measure_input.dart';
+import '../../../../core/widgets/app_app_bar.dart';
+import '../../../../core/widgets/app_snack_bar.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../catch_box/data/catch_box_item.dart';
+import '../../../catch_box/data/catch_box_providers.dart';
+import '../../../catch_box/presentation/widgets/catch_input_parts.dart';
+
+/// 리그 조과 입력. 사진은 이미 보관함에 있다 — 여기서는 측정값과 메모를
+/// 적어 "올릴 준비 됨"으로 바꾸고, 올리기는 업로더가 한다(스펙 §5-3).
+///
+/// 사진을 다시 찍는 버튼은 없다. 다시 찍으려면 보관함에서 지우고 새로 찍는다.
 class LeagueCatchScreen extends ConsumerStatefulWidget {
-  const LeagueCatchScreen({super.key, required this.league, this.initialImage});
-  final League league;
-  final File? initialImage;
+  const LeagueCatchScreen({super.key, required this.item});
+
+  /// 보관함에 들어간 리그 조과 사진.
+  final CatchBoxItem item;
 
   @override
   ConsumerState<LeagueCatchScreen> createState() => _LeagueCatchScreenState();
 }
 
 class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
-  File? _image;
-  double? _previewRatio;
-  final String _fishType = '배스';
   final _measureCtrl = TextEditingController();
   final _captionCtrl = TextEditingController();
   bool _submitting = false;
 
-  bool get _isWeightRule => widget.league.rule == '무게';
+  CatchBoxItem get _item => widget.item;
+  bool get _isWeightRule => _item.target.isWeightRule;
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialImage != null) {
-      _image = widget.initialImage;
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted) return;
-        final ratio = await getAspectRatioForUpload(widget.initialImage!);
-        if (mounted) setState(() => _previewRatio = ratio);
-      });
-    }
+    // 다시 연 항목은 적어 둔 값을 그대로 보여 준다.
+    final measured = _isWeightRule ? _item.weight : _item.length;
+    if (measured != null) _measureCtrl.text = _numberText(measured);
+    _captionCtrl.text = _item.caption ?? '';
   }
 
   @override
@@ -65,93 +53,43 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
     super.dispose();
   }
 
-  Future<void> _takePhoto() async {
-    final file = await CatchCamera.takePhoto(
-      kind: CatchKind.league,
-      leagueId: widget.league.id,
-    );
-    if (file != null) {
-      final ratio = await getAspectRatioForUpload(file);
-      if (mounted) setState(() { _image = file; _previewRatio = ratio; });
-    }
-  }
-
-  // 갤러리 선택은 부정 조과 방지 정책상 비활성. 정책 변경 시 호출 복원 예정.
-  // ignore: unused_element
-  Future<void> _pickFromGallery() async {
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-    );
-    if (picked != null) {
-      final file = File(picked.path);
-      final ratio = await getAspectRatioForUpload(file);
-      if (mounted) setState(() { _image = file; _previewRatio = ratio; });
-    }
-  }
-
   Future<void> _submit() async {
-    if (_image == null) {
-            AppSnackBar.warning(context, '사진을 촬영해주세요');
+    final val = parseMeasure(_measureCtrl.text);
+    final err = measureRangeError(val, isWeight: _isWeightRule);
+    if (err != null) {
+      AppSnackBar.warning(context, err);
       return;
     }
-    final val = double.tryParse(_measureCtrl.text.trim());
-    if (val == null || val <= 0) {
-            AppSnackBar.warning(context, _isWeightRule ? '무게를 입력해주세요' : '길이를 입력해주세요');
-      return;
-    }
-
-    final user = ref.read(currentUserProvider);
-    if (user == null) return;
+    final caption = _captionCtrl.text.trim();
 
     setState(() => _submitting = true);
     try {
-      await ref.read(feedRepositoryProvider).createPost(
-        userId: user.id,
-        imageFile: _image!,
-        imageMaxDimension: 1280, // 리그 조과: 1280 단일 인코딩
-        aspectRatio: _previewRatio,
-        leagueId: widget.league.id,
-        fishType: _fishType,
-        length: _isWeightRule ? null : val,
-        weight: _isWeightRule ? val : null,
-        catchCount: 1,
-        caption: _captionCtrl.text.trim().isEmpty ? null : _captionCtrl.text.trim(),
-      );
-      ref.invalidate(leagueRankingProvider(widget.league.id));
-      ref.invalidate(leagueDetailProvider(widget.league.id));
-      ref.invalidate(leagueUserPostsProvider(widget.league.id, user.id));
-      ref.invalidate(feedPostsProvider);
-      ref.invalidate(myPostsProvider);
-      invalidateScoreCaches(ref);
-      if (mounted) {
-                AppSnackBar.success(context, '조과가 등록되었습니다! 🎣');
-        Navigator.pop(context, true);
-      }
-    } on DuplicateCatchPhotoException {
-      if (mounted) {
-        AppSnackBar.warning(context, DuplicateCatchPhotoException.message);
-      }
+      await ref.read(catchBoxStoreProvider).put(_item.copyWith(
+            length: _isWeightRule ? null : val,
+            weight: _isWeightRule ? val : null,
+            caption: caption.isEmpty ? null : caption,
+            status: CatchBoxStatus.queued,
+            attempts: 0,
+            nextAttemptAt: null,
+            rejectReason: null,
+          ));
     } catch (e) {
-      if (await handleIfBanned(e)) return;
-      if (mounted) {
-                AppSnackBar.error(context, actionErrorText(e, failed: '등록하지 못했어요.'));
-      }
-    } finally {
-      if (mounted) setState(() => _submitting = false);
+      debugPrint('[LeagueCatch] 보관함 저장 실패: $e');
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      AppSnackBar.error(context, '보관함에 저장하지 못했어요. 다시 시도해 주세요.');
+      return;
     }
+    if (!mounted) return;
+    unawaited(kickCatchBoxUpload(ref, userId: _item.userId));
+    AppSnackBar.success(context, '보관함에 넣었어요. 인터넷이 되면 자동으로 올라가요');
+    Navigator.pop(context, true);
   }
 
   @override
   Widget build(BuildContext context) {
-    final sub = context.isDark ? AppColors.textSecondary : AppColors.lightTextSub;
-    final divColor = context.isDark ? AppColors.surface3 : AppColors.lightDivider;
-
-    final measureLabel = _isWeightRule ? '무게 (g)' : '길이 (cm)';
-    final measureHint = _isWeightRule ? '예) 1250' : '예) 42.5';
-    final measureSuffix = _isWeightRule ? 'g' : 'cm';
-
+    final weight = _isWeightRule;
     return Scaffold(
-      backgroundColor: context.isDark ? AppColors.bg : AppColors.lightBg,
       appBar: AppAppBar(
         leadingIcon: LucideIcons.x,
         leadingSemanticLabel: '닫기',
@@ -159,179 +97,72 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('조과 등록',
-                style: AppTextStyles.h3
-                    .copyWith(color: AppColors.textPrimary)),
-            Text(widget.league.title,
-                style: AppTextStyles.label
-                    .copyWith(color: AppColors.textSecondary)),
+            Text(
+              '조과 등록',
+              style: AppTextStyles.h3.copyWith(color: AppColors.textPrimary),
+            ),
+            Text(
+              _item.target.label,
+              style: AppTextStyles.bodySm.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
           ],
         ),
-        actions: [
-          AppButton(
-            label: '등록',
-            size: AppButtonSize.sm,
-            variant: AppButtonVariant.quiet,
-            loading: _submitting,
-            onPressed: _submitting ? null : _submit,
-          ),
-        ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
+      // 등록 버튼은 아래 하나. 본문 끝에 두어 키보드가 올라오면 바로 위에 붙는다.
+      body: Column(
         children: [
-
-          // ── 사진 촬영 영역 ──────────────────────────
-          AppTappable(
-            onTap: _takePhoto,
-            child: _image != null
-            ? Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: AppRadius.brLg,
-                      border: Border.all(color: context.accentColor, width: 2),
-                    ),
-                    child: AspectRatio(
-                      aspectRatio: (_previewRatio ?? (4 / 3)).clamp(0.8, 1.91),
-                      child: Stack(fit: StackFit.expand, children: [
-                        ClipRRect(
-                          borderRadius: AppRadius.brMd,
-                          child: Image.file(_image!, fit: BoxFit.cover),
-                        ),
-                        Positioned(
-                          bottom: 12, right: 12,
-                          child: AppTappable(
-                            onTap: _takePhoto,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.65),
-                                borderRadius: AppRadius.brLg,
-                              ),
-                              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                Icon(LucideIcons.camera, color: Colors.white, size: AppIconSize.sm),
-                                SizedBox(width: 6),
-                                Text('다시 촬영', style: AppTextStyles.bodySm.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
-                              ]),
-                            ),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  )
-            : Container(
-                    height: 260,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: context.isDark ? AppColors.surface2 : AppColors.lightDivider,
-                      borderRadius: AppRadius.brLg,
-                    ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Container(
-                        width: 72, height: 72,
-                        decoration: BoxDecoration(
-                          color: context.accentColor.withValues(alpha: 0.12),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(LucideIcons.camera, size: 32, color: context.accentColor),
-                      ),
-                      const SizedBox(height: 14),
-                      Text('탭하여 촬영하기',
-                          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: context.accentColor)),
-                      const SizedBox(height: 4),
-                      Text('잡은 물고기를 카메라로 촬영해주세요',
-                          style: AppTextStyles.bodySm.copyWith(color: sub)),
-                    ]),
-                  ),
-          ),
-          const SizedBox(height: 24),
-
-          // ── 계측값 입력 (룰에 따라 하나만) ─────────
-          AppSectionHeader(title: measureLabel),
-          const SizedBox(height: 10),
-          AppCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            radius: 14,
-            borderColor: divColor,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+          Expanded(
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.xxxl,
+              ),
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _measureCtrl,
-                    autofocus: false,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                    ],
-                    style: AppTextStyles.h1,
-                    decoration: InputDecoration(
-                      hintText: measureHint,
-                      hintStyle: AppTextStyles.h1.copyWith(color: divColor),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
+                CatchInputPhoto(item: _item, controller: _measureCtrl),
+                const SizedBox(height: AppSpacing.xxl),
+                CatchInputLabel(weight ? '무게' : '길이'),
+                const SizedBox(height: AppSpacing.sm),
+                AppTextField(
+                  controller: _measureCtrl,
+                  size: AppTextFieldSize.xl,
+                  hint: weight ? '0' : '0.0',
+                  unit: weight ? 'g' : 'cm',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
+                  inputFormatters: measureInputFormatters(),
                 ),
-                Text(measureSuffix,
-                    style: AppTextStyles.h2.copyWith(color: sub)),
+                if (!weight) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  const CatchLunkerHint(),
+                ],
+                const SizedBox(height: AppSpacing.xxxl),
+                const CatchInputLabel('메모', note: '선택'),
+                const SizedBox(height: AppSpacing.md),
+                AppTextField(
+                  controller: _captionCtrl,
+                  hint: '쓴 루어, 물때 같은 걸 적어 두세요',
+                  maxLines: 3,
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-
-          // ── 메모 ──────────────────────────────────
-          AppSectionHeader(title: '메모 (선택)'),
-          const SizedBox(height: 8),
-          AppCard(
-            padding: EdgeInsets.zero,
-            radius: 12,
-            borderColor: divColor,
-            child: TextField(
-              controller: _captionCtrl,
-              maxLines: 3,
-              style: AppTextStyles.body,
-              decoration: InputDecoration(
-                hintText: '조과 상황, 사용한 루어 등을 자유롭게 입력하세요',
-                hintStyle: AppTextStyles.bodySm.copyWith(color: sub),
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.all(14),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // ── 런커 안내 (길이 기준 대회만) ────────────
-          if (!_isWeightRule)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: AppColors.gold.withValues(alpha: 0.08),
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Row(children: [
-                Icon(LucideIcons.award, size: AppIconSize.sm, color: AppColors.gold),
-                const SizedBox(width: 8),
-                Text('50cm 이상이면 자동으로 런커 배지가 부여됩니다',
-                    style: AppTextStyles.bodySm.copyWith(color: AppColors.gold, fontWeight: FontWeight.w600)),
-              ]),
-            ),
-        ],
-      ),
-
-      // ── 하단 등록 버튼 ────────────────────────────
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: AppButton(
-            fullWidth: true,
-            label: '조과 등록하기',
-            onPressed: _submitting ? null : _submit,
+          CatchInputSubmitBar(
+            label: '등록하기',
             loading: _submitting,
+            onPressed: _submitting ? null : _submit,
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
+/// 48.0 → "48", 48.5 → "48.5".
+String _numberText(double v) =>
+    v == v.roundToDouble() ? v.toInt().toString() : v.toString();

@@ -62,6 +62,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.size = AppButtonSize.lg,
     this.icon,
+    this.leading,
     this.loading = false,
     this.fullWidth = false,
     // ignore: deprecated_member_use_from_same_package
@@ -84,6 +85,10 @@ class AppButton extends StatelessWidget {
   /// 라벨을 되풀이하는 장식 아이콘은 넣지 않는다. 라벨 없는 아이콘 전용
   /// 버튼은 이 위젯이 아니라 이후 Task 에서 추가될 별도 위젯의 몫이다.
   final IconData? icon;
+
+  /// [icon] 대신 라벨 앞에 둘 위젯. 색이 정해진 로고(예: 구글 G)처럼
+  /// 아이콘 글리프로 표현할 수 없는 것에만 쓴다. [icon] 과 같이 주면 이쪽이 이긴다.
+  final Widget? leading;
 
   /// true면 라벨 대신 스피너를 보이고 탭을 막는다.
   /// [onPressed]가 null인 경우보다 우선한다.
@@ -185,7 +190,10 @@ class AppButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              if (icon != null) ...[
+              if (leading != null) ...[
+                SizedBox(width: iconSize, height: iconSize, child: leading),
+                const SizedBox(width: AppSpacing.sm),
+              ] else if (icon != null) ...[
                 Icon(icon, size: iconSize, color: c.fg),
                 const SizedBox(width: AppSpacing.sm),
               ],

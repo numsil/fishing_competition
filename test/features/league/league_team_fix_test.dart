@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fishing_competition/core/theme/app_colors.dart';
+import 'package:fishing_competition/features/league/data/league_detail_tabs.dart';
 import 'package:fishing_competition/features/league/data/league_repository.dart';
 import 'package:fishing_competition/features/league/data/league_team_model.dart';
 import 'package:fishing_competition/features/league/data/team_ranking.dart';
-import 'package:fishing_competition/features/league/presentation/screens/league_detail_screen.dart';
 
 LeagueRankEntry entry(String userId) => LeagueRankEntry(
       userId: userId,
@@ -28,18 +28,25 @@ LeagueTeam team(String id, {String? color, int sortOrder = 0}) => LeagueTeam(
 void main() {
   // 팀 탭을 index 0 에 끼워 넣으면서 하단 "조과 등록" 버튼 조건이
   // index == 0 으로 남아 개인 순위 탭에서 버튼이 사라진 회귀.
-  group('isRankingTabIndex', () {
+  // (2026-12-22: 인덱스 계산 대신 탭 목록으로 판단 — showsCatchButton)
+  group('showsCatchButton', () {
     test('일반 리그는 순위 탭(0)에서만 조과 버튼을 보인다', () {
-      expect(isRankingTabIndex(0, isTeamMode: false), isTrue);
-      expect(isRankingTabIndex(1, isTeamMode: false), isFalse);
-      expect(isRankingTabIndex(2, isTeamMode: false), isFalse);
+      const tabs = [LeagueDetailTab.participants, LeagueDetailTab.info];
+      expect(showsCatchButton(tabs, 0), isTrue);
+      expect(showsCatchButton(tabs, 1), isFalse);
+      expect(showsCatchButton(tabs, 2), isFalse);
     });
 
     test('팀전 리그는 팀 순위(0)와 개인 순위(1) 둘 다 조과 버튼을 보인다', () {
-      expect(isRankingTabIndex(0, isTeamMode: true), isTrue);
-      expect(isRankingTabIndex(1, isTeamMode: true), isTrue);
-      expect(isRankingTabIndex(2, isTeamMode: true), isFalse);
-      expect(isRankingTabIndex(3, isTeamMode: true), isFalse);
+      const tabs = [
+        LeagueDetailTab.team,
+        LeagueDetailTab.participants,
+        LeagueDetailTab.info
+      ];
+      expect(showsCatchButton(tabs, 0), isTrue);
+      expect(showsCatchButton(tabs, 1), isTrue);
+      expect(showsCatchButton(tabs, 2), isFalse);
+      expect(showsCatchButton(tabs, 3), isFalse);
     });
   });
 

@@ -84,7 +84,8 @@ class NotificationBanner extends StatelessWidget {
         'league_invite' ||
         'league_start' ||
         'league_approved' ||
-        'league_catch_edit' =>
+        'league_catch_edit' ||
+        'league_result' =>
           LucideIcons.trophy,
         _ => LucideIcons.bell,
       };
@@ -98,6 +99,7 @@ class NotificationBanner extends StatelessWidget {
         'league_start' => '리그 시작',
         'league_approved' => '참가 승인',
         'league_catch_edit' => '기록 수정',
+        'league_result' => '결과 공개',
         _ => '알림',
       };
 

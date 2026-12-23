@@ -21,6 +21,16 @@
     );
   }
 
+  // users 행이 없는 계정. `get_user_profile_summary` 는 이때 **200 에 본문
+  // null** 을 주므로 서버 로그만 보면 정상처럼 보이고, 저장소는 이 예외로
+  // 바꿔 던진다. 다시 시도해도 결과가 같으니 그런 말을 해선 안 된다.
+  if (s.contains('User not found')) {
+    return (
+      title: '계정 정보를 찾을 수 없어요',
+      hint: '로그아웃 후 다시 로그인해보세요. 그래도 안 되면 support@nakstar.app 으로 문의해주세요.',
+    );
+  }
+
   if (s.contains('SocketException') ||
       s.contains('Failed host lookup') ||
       s.contains('ClientException') ||

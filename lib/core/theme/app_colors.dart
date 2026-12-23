@@ -73,6 +73,10 @@ class AppColors {
   /// 실시간 배지 점.
   static const Color live = Color(0xFFFF6B6B);
 
+  /// 블라인드 리그 배지(보라). tierMaster 와 hex 가 같지만 서로 독립이다 —
+  /// 한쪽을 바꿔도 다른 쪽을 따라 바꾸지 않는다.
+  static const Color blind = Color(0xFFA86FD4);
+
   // ── Medal (랭킹 1·2·3위) ──────────────────────────
   static const Color gold = Color(0xFFE8B45A);
   static const Color silver = Color(0xFFB8BCC4);
@@ -112,6 +116,18 @@ class AppColors {
   static const Color lightText = Color(0xFF09090B);
   static const Color lightTextSub = Color(0xFF71717A);
   static const Color lightDivider = Color(0xFFE4E4E7);
+
+  /// 밝을 때 '한 칸 위 면' — 검색칸, 칩, 아바타 바탕, 안내 띠.
+  ///
+  /// [lightSurface] 는 순백이라 흰 바탕 위에서 구분되지 않는다. 어두울 때의
+  /// [surface2] 에 대응한다.
+  static const Color lightSurface2 = Color(0xFFF4F4F5);
+
+  /// 밝을 때 입력칸 안내 글자 전용.
+  ///
+  /// [lightTextSub] 는 안내 글자로는 너무 진하다. 어두울 때의 [textHint] 에
+  /// 대응한다.
+  static const Color lightTextHint = Color(0xFFA1A1AA);
 
   // ── 팀전 팀 색상 ──
   // 키는 league_teams.color 에 저장되는 값이다. 변경 금지.

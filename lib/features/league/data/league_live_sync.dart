@@ -66,10 +66,9 @@ final leagueLiveSyncProvider = Provider<void>((ref) {
         schema: 'public',
         table: 'leagues',
         callback: (payload) {
-          final id = leagueRowId(payload.newRecord);
-          if (id == null) return;
-          debugPrint('[LeagueLiveSync] 리그 변경 수신: $id');
-          invalidateChangedLeague(ref.invalidate, id);
+          debugPrint(
+              '[LeagueLiveSync] 리그 변경 수신: ${leagueRowId(payload.newRecord)}');
+          invalidateOnLeagueRowChange(ref.invalidate, payload.newRecord);
         },
       )
       .subscribe();
@@ -101,13 +100,35 @@ void invalidateChangedLeague(
   invalidate(myLeaguesProvider);
 }
 
+/// 블라인드 리그가 공개된 행인가 — 블라인드이고 끝났다.
+///
+/// 가린 동안 참가자에게는 순위가 비어 내려온다. 그 빈 순위가 캐시(5분)에
+/// 남으면 공개된 뒤에도 빈 순위를 본다. 이전 상태는 받지 않으므로(옛 행 없음)
+/// 끝난 블라인드 리그의 다른 수정에도 참이 되지만, 순위를 한 번 더 받을 뿐이다.
+bool isRevealedBlindLeague(Map<String, dynamic> row) =>
+    row['is_blind'] == true && row['status'] == 'completed';
+
+/// 리그 행 변경 하나에 버릴 캐시 — Realtime 콜백 본문.
+///
+/// 평소에는 [invalidateChangedLeague] 만. 블라인드 리그가 공개되면 순위도
+/// 버린다([isRevealedBlindLeague]).
+void invalidateOnLeagueRowChange(
+  void Function(ProviderOrFamily provider) invalidate,
+  Map<String, dynamic> row,
+) {
+  final id = leagueRowId(row);
+  if (id == null) return;
+  invalidateChangedLeague(invalidate, id);
+  if (isRevealedBlindLeague(row)) invalidate(leagueRankingProvider(id));
+}
+
 /// 당겨서 새로고침할 때 버릴 리그 목록 캐시.
 ///
 /// 리그 목록은 세 군데에 나뉘어 있다 — 전체 목록, 내가 참가한 목록,
 /// 내가 연 목록. 화면마다 보는 것이 달라서, 새로고침이 자기 화면 것만
 /// 버리면 나머지는 옛 상태로 남는다.
 ///
-/// 실제로 그랬다. '내 리그' 새로고침이 `myLeaguesProvider` 만 버려서,
+/// 실제로 그랬다. '나의 리그' 새로고침이 `myLeaguesProvider` 만 버려서,
 /// **하단 LIVE 바는 아무리 당겨도 안 내려갔다** — 바가 보는 것은
 /// `myJoinedLeaguesProvider` 다.
 void invalidateLeagueLists(

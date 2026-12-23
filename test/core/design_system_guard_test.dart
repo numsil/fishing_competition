@@ -148,52 +148,16 @@ const ratchet = <String, Map<String, int>>{
   // 위반이 색·폰트 치환이 아니라 구조(테두리 구분선, 틴트 버튼, 커스텀 제스처)에
   // 걸려 있어 기계적 수정이 안전하지 않다. 공용 다이얼로그/시트라 시각 결과를
   // 보며 Phase 3~6 에서 AppButton/AppListGroup 기반으로 다시 만든다.
-  'lib/core/widgets/confirm_dialog.dart': {
-    'border-side': 1,
-    'divider': 1,
-    'font-weight-heavy': 1,
-    'font-size-literal': 2,
-    'material-button': 2,
-    'icon-size-literal': 1,
-    'border-radius-literal': 3,
-  },
-  'lib/core/widgets/update_dialog.dart': {
-    'border-side': 1,
-    'divider': 1,
-    'font-weight-heavy': 1,
-    'font-size-literal': 5,
-    'material-button': 2,
-    'border-radius-literal': 5,
-  },
-  'lib/core/widgets/app_action_sheet.dart': {
-    'divider': 2,
-    'font-size-literal': 1,
-    'border-radius-literal': 2,
-  },
-  'lib/core/widgets/app_snack_bar.dart': {
-    'gesture-detector': 1,
-    'material-icons': 4,
-    'icon-size-literal': 1,
-    'border-radius-literal': 1,
-  },
-  'lib/core/widgets/slide_to_confirm.dart': {
-    'border-all': 1,
-    'color-literal': 3,
-    'font-weight-heavy': 1,
-    'font-size-literal': 4,
-    'material-button': 1,
-    'material-icons': 5,
-    'icon-size-literal': 5,
-    'border-radius-literal': 1,
-    'radius-literal': 1,
-  },
+  // confirm_dialog·update_dialog·app_action_sheet·slide_to_confirm·app_snack_bar
+  // 은 Phase 6 에서 끝냈다 — 버튼은 AppButton, 구분선은 1px hairline 으로.
   // 입력 위젯의 텍스트색 별칭 1건. 래칫 확장(별칭 10종 전부) 으로 새로 잡혔다.
   'lib/core/widgets/app_text_field.dart': {
   },
   // Border.all 링 + borderColor 계약 때문에 호출처가 많다. Phase 6 에서 TierAvatar 와 통합.
   'lib/core/widgets/user_avatar.dart': {
     'border-all': 1,
-    'color-literal': 1,
+    // color-literal 은 0 이 되어 항목을 지웠다 (2026-12-23) — 아바타 바탕을
+    // surface2 / lightSurface2 토큰으로 옮겼다.
   },
   // 티어별 그라디언트 팔레트. AppColors 티어 토큰 설계 후 재작성.
   'lib/core/widgets/tier_avatar.dart': {
@@ -356,11 +320,16 @@ void main() {
       print('[guard] lib/features Border.all: ${v.length}건 (Phase 6 목표 0)');
     });
 
-    test('lib/features 의 Color 리터럴 수를 출력한다', () {
+    // 세기만 하던 것을 막기로 바꿨다 (2026-12-23). 0 이 된 날 잠갔다 —
+    // 0 일 때 잠그지 않으면 다시 늘어난 뒤에는 잠글 수 없다.
+    //
+    // 예외는 splash_screen 뿐이다. 그 화면 전용 배경이라 다른 데 안 쓰인다.
+    test('lib/features 에 Color 리터럴이 없다', () {
       final v = violations(
           ['lib/features'], RegExp(r'Color\(0x[0-9A-Fa-f]{8}\)'));
-      // ignore: avoid_print
-      print('[guard] lib/features Color 리터럴: ${v.length}건 (Phase 6 목표 0)');
+      expect(v, isEmpty,
+          reason: 'AppColors 토큰을 쓸 것. 이름이 없으면 app_colors.dart 에 먼저 '
+              '추가한다.\n${v.join('\n')}');
     });
 
     test('lib/features 의 TextStyle 직접 생성 수를 출력한다', () {

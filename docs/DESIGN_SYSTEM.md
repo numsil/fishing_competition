@@ -67,6 +67,7 @@
 | `AppColors.success` | = `accent` | 성공은 브랜드 색으로 통합 |
 | `AppColors.info` | `#6FA8C7` | 안내 |
 | `AppColors.live` | `#FF6B6B` | 실시간 배지 점 |
+| `AppColors.blind` | `#A86FD4` | 블라인드 리그 배지 (tierMaster 와 같은 값이지만 서로 독립) |
 
 ### 1.5 Tier 7 · Medal 3
 

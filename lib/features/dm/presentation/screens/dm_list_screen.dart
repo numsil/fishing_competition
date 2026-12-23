@@ -79,8 +79,8 @@ class DmListScreen extends ConsumerWidget {
                             },
                           );
                         },
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.dangerSolid,
+                        foregroundColor: AppColors.onDanger,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/utils/address_utils.dart';
 import '../../../../core/widgets/user_avatar.dart';
+import '../../data/catch_sort.dart';
 import '../../data/league_repository.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../feed/data/feed_repository.dart';
@@ -24,6 +25,7 @@ import '../../../../core/widgets/app_action_sheet.dart';
 import '../../../../core/widgets/menu_item.dart';
 import '../../../../core/extensions/theme_extensions.dart';
 import '../../../../core/utils/image_downloader.dart';
+import '../../../../core/watermark/watermark_spec.dart';
 import '../../../my_league/data/my_league_repository.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../../../core/widgets/app_app_bar.dart';
@@ -38,12 +40,23 @@ class LeagueParticipantArgs {
     required this.rule,
     required this.catchLimit,
     required this.rank,
+    this.resultsHidden = false,
   });
   final LeagueRankEntry entry;
   final String rule;
   final int catchLimit;
   final int rank;
+
+  /// 블라인드 리그가 진행중인가(`League.resultsHidden`).
+  final bool resultsHidden;
 }
+
+/// 조과 메뉴에 '피드에 공유' 를 두는가.
+///
+/// 블라인드 리그가 진행중이면 내 조과라도 두지 않는다 — 피드는 모두가 보므로
+/// 가린 조과가 풀린다. 서버도 막는다(posts_block_hidden_blind_share).
+bool canShareCatchToFeed({required bool isMyPost, required bool resultsHidden}) =>
+    isMyPost && !resultsHidden;
 
 // ── 참가자 상세 화면 ─────────────────────────────────────────
 class LeagueParticipantDetailScreen extends ConsumerWidget {
@@ -55,6 +68,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
     required this.rule,
     required this.catchLimit,
     required this.rank,
+    this.resultsHidden = false,
   });
 
   final String leagueId;
@@ -62,6 +76,9 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
   final LeagueRankEntry entry;
   final String rule;
   final int catchLimit;
+
+  /// 블라인드 리그가 진행중인가. 그 동안은 '피드에 공유' 를 두지 않는다.
+  final bool resultsHidden;
   final int rank;
 
   Color _rankColor(bool isDark) {
@@ -106,6 +123,17 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
     final postsAsync = ref.watch(leagueUserPostsProvider(leagueId, userId));
     final currentUserId = ref.watch(currentUserProvider)?.id;
     final isMyPost = currentUserId != null && currentUserId == userId;
+
+    // 고른 순서로 줄 세운 목록. 서버에 다시 묻지 않고 받아 온 것 안에서만
+    // 바꾼다 — 버튼을 눌러도 쿼리가 나가지 않는다. 건수·빈 목록 여부는
+    // 순서와 무관하므로 아래에서는 원래 목록을 그대로 쓴다.
+    final order = ref.watch(catchSortOrderProvider);
+    final sizeKey = sizeKeyRule(rule);
+    final sorted = sortCatches(
+      postsAsync.valueOrNull ?? const [],
+      order,
+      sizeKey,
+    );
 
     return Scaffold(
       appBar: AppAppBar(title: '${entry.username}의 조과'),
@@ -222,6 +250,18 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                     '등록 조과 (${posts.length}건)',
                     style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
                   ),
+                  const Spacer(),
+                  // 조과가 하나면 줄 세울 게 없다.
+                  if (posts.length > 1)
+                    _SortToggle(
+                      order: order,
+                      sizeKey: sizeKey,
+                      onTap: () => ref
+                          .read(catchSortOrderProvider.notifier)
+                          .state = order == CatchSortOrder.caught
+                          ? CatchSortOrder.size
+                          : CatchSortOrder.caught,
+                    ),
                 ]),
               ),
             ),
@@ -242,7 +282,7 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                 sliver: SliverList(
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
-                      final post = posts[index];
+                      final post = sorted[index];
 
                       void showActions() {
                         final isDark = context.isDark;
@@ -276,6 +316,9 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                                 );
                               },
                             ),
+                            if (canShareCatchToFeed(
+                                isMyPost: isMyPost,
+                                resultsHidden: resultsHidden))
                             AppMenuItem(
                               icon: LucideIcons.share2,
                               label: '피드에 공유',
@@ -296,7 +339,25 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
                               onTap: () async {
                                 Navigator.pop(context);
                                 try {
-                                  await downloadImageToGallery(post.imageUrl);
+                                  final league = await ref.read(
+                                      leagueDetailProvider(leagueId).future);
+                                  await downloadImageToGallery(
+                                    post.imageUrl,
+                                    watermark: watermarkSpecFor(
+                                      length: post.length,
+                                      weight: post.weight,
+                                      weightRule: rule == '무게',
+                                      verified: leagueCatchVerifiedMark(
+                                        reviewStatus: post.reviewStatus,
+                                        leagueStatus: league.status,
+                                      ),
+                                      capturedAt: post.capturedAt,
+                                      createdAt: post.createdAt,
+                                      leagueTitle: league.title,
+                                      // 이 메뉴는 내 조과에만 뜬다 — 이 참가자가 나다.
+                                      userKey: entry.userKey,
+                                    ),
+                                  );
                                   if (context.mounted) AppSnackBar.success(context, '갤러리에 저장되었습니다');
                                 } catch (e) {
                                   if (context.mounted) AppSnackBar.error(context, actionErrorText(e, failed: '저장하지 못했어요.'));
@@ -349,6 +410,72 @@ class LeagueParticipantDetailScreen extends ConsumerWidget {
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _loadError(context, e, '조과'),
+      ),
+    );
+  }
+}
+
+// ── 정렬 토글 ─────────────────────────────────────────────
+//
+// 이 화면에서만 쓰므로 공용 위젯으로 올리지 않는다. 다른 목록에도
+// 필요해지면 그때 `core/widgets` 로 옮긴다.
+class _SortToggle extends StatelessWidget {
+  const _SortToggle({
+    required this.order,
+    required this.sizeKey,
+    required this.onTap,
+  });
+
+  final CatchSortOrder order;
+  final CatchSizeKey sizeKey;
+  final VoidCallback onTap;
+
+  /// 지금 무엇으로 줄 세웠는지. 누르면 어떻게 되는지가 아니라 **지금
+  /// 보이는 순서**를 적는다 — 버튼 글자가 화면과 어긋나면 안 된다.
+  String get _label {
+    if (order == CatchSortOrder.caught) return '잡은 순서';
+    return sizeKey == CatchSizeKey.weight ? '무거운 순서' : '큰 순서';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = context.isDark;
+    final on = order == CatchSortOrder.size;
+    final fg = on
+        ? context.accentColor
+        : (isDark ? AppColors.textSecondary : AppColors.lightTextSub);
+
+    return AppTappable(
+      onTap: onTap,
+      minHitSize: 0,
+      radius: AppRadius.brPill,
+      child: Semantics(
+        button: true,
+        label: '정렬: $_label. 눌러서 바꾸기',
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.surface2 : AppColors.lightSurface,
+            borderRadius: AppRadius.brPill,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.arrowUpDown, size: AppIconSize.xs, color: fg),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  _label,
+                  style: AppTextStyles.bodySm.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -478,14 +605,14 @@ class _CatchCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                             decoration: BoxDecoration(
-                              color: Colors.green.withValues(alpha: 0.12),
+                              color: AppColors.success.withValues(alpha: 0.12),
                               borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
+                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: AppColors.success),
                               const SizedBox(width: 3),
                               Text('인증',
-                                  style: AppTextStyles.label.copyWith(color: Colors.green[700])),
+                                  style: AppTextStyles.label.copyWith(color: AppColors.success)),
                             ]),
                           ),
                         ] else if (post.reviewStatus == 'rejected') ...[

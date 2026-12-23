@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/theme/app_radius.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../feed/data/post_model.dart';
@@ -71,6 +72,24 @@ class CatchReviewItem extends StatelessWidget {
                       post.username,
                       style: AppTextStyles.bodySm.copyWith(fontWeight: FontWeight.w700),
                     ),
+                    // 오프라인에서 찍어 늦게 올라온 조과도 언제 찍었는지 보이게 한다.
+                    if (post.capturedAt != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(
+                                text: '촬영 ${DateFormat('MM.dd HH:mm').format(post.capturedAt!.toLocal())}'),
+                            if (post.captureVerified != true)
+                              TextSpan(
+                                text: ' · 확인 안 됨',
+                                style: AppTextStyles.bodySm
+                                    .copyWith(color: AppColors.warning),
+                              ),
+                          ]),
+                          style: AppTextStyles.bodySm.copyWith(color: sub),
+                        ),
+                      ),
                     const SizedBox(height: 2),
                     Row(
                       children: [
@@ -83,14 +102,14 @@ class CatchReviewItem extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Colors.green.withValues(alpha: 0.12),
+                              color: AppColors.success.withValues(alpha: 0.12),
                               borderRadius: AppRadius.brXs,
                             ),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: Colors.green[700]),
+                              Icon(LucideIcons.badgeCheck, size: AppIconSize.xs, color: AppColors.success),
                               const SizedBox(width: 2),
                               Text('인증',
-                                  style: AppTextStyles.label.copyWith(color: Colors.green[700])),
+                                  style: AppTextStyles.label.copyWith(color: AppColors.success)),
                             ]),
                           ),
                         ],
