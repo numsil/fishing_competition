@@ -49,14 +49,6 @@ jobs:
           channel: stable
           cache: true
 
-      # ── 4-1. 쇼어버드 설정 (main 만) ──────────────────────────
-      #    쇼어버드의 플러터 판은 shorebird.yaml 의 flutter_version 이
-      #    정한다. 위 4번 판과 같게 둔다 (지금 3.41.9).
-      - uses: shorebirdtech/setup-shorebird@v1
-        if: env.USE_SHOREBIRD == 'true'
-        with:
-          cache: true
-
       # ── 5. .env 파일 생성 (secrets → 앱 번들) ─────────────────
       - name: Create .env file
         run: |
@@ -69,6 +61,18 @@ jobs:
       # ── 6. 패키지 설치 ────────────────────────────────────────
       - name: Flutter pub get
         run: flutter pub get
+
+      # ── 6-1. 쇼어버드 설정 (main 만) ──────────────────────────
+      #    꼭 pub get 뒤에 둔다. 쇼어버드 설정은 자기 'flutter' 대리 명령을
+      #    PATH 앞에 넣는데, 처음 부를 때 안내 글이 섞여 나와 그 대리 명령이
+      #    깨진다(12/25 첫 시도에서 pub get 실패). shorebird release 는
+      #    대리 명령을 거치지 않고 자기 플러터를 바로 부르므로 괜찮다.
+      #    쇼어버드의 플러터 판은 shorebird.yaml 의 flutter_version 이
+      #    정한다. 위 4번 판과 같게 둔다 (지금 3.41.9).
+      - uses: shorebirdtech/setup-shorebird@v1
+        if: env.USE_SHOREBIRD == 'true'
+        with:
+          cache: true
 
       # ── 7. 키스토어 복원 (release 빌드만) ────────────────────────
       - name: Decode keystore
