@@ -90,16 +90,16 @@ void main() {
       expect(out.first.leagueId, 'l1');
     });
 
-    test('리그로 옮기면 찍은 곳 좌표를 지운다 (리그 조과는 위치를 남기지 않는다)',
-        () async {
+    test('리그로 옮겨도 찍은 곳 좌표는 그대로 둔다 (2026-12-25)', () async {
       final a = await addOne(1);
       await store.put(a.copyWith(lat: 36.1, lng: 127.2));
 
       await retargetShots(store, [a], CaptureTarget.league(_league));
 
       final s = (await saved())[a.id]!;
-      expect(s.lat, isNull);
-      expect(s.lng, isNull);
+      expect(s.kind, CatchKind.league);
+      expect(s.lat, 36.1);
+      expect(s.lng, 127.2);
     });
 
     test('그 사이 지워진 사진은 되살리지 않고 목록에서 뺀다', () async {
@@ -116,6 +116,19 @@ void main() {
   });
 
   group('attachCaptureLocation', () {
+    test('리그 조과 사진에도 좌표를 붙인다 (2026-12-25)', () async {
+      final a = await addOne(1);
+      await store.put(a.retarget(CaptureTarget.league(_league)));
+
+      await attachCaptureLocation(
+          store, a, () async => (lat: 36.1, lng: 127.2));
+
+      final s = (await saved())[a.id]!;
+      expect(s.kind, CatchKind.league);
+      expect(s.lat, 36.1);
+      expect(s.lng, 127.2);
+    });
+
     test('개인 기록 사진에 좌표를 붙인다', () async {
       final a = await addOne(1);
 
@@ -128,24 +141,28 @@ void main() {
     });
 
     test('좌표가 늦게 와도 그 사이 바뀐 내용을 덮지 않는다', () async {
-      final a = await addOne(1);
       final b = await addOne(2);
-      // a 는 그 사이 리그로 옮겼고, b 는 입력을 마쳐 좌표가 이미 있다.
-      await store.put(a.retarget(CaptureTarget.league(_league)));
+      // b 는 입력을 마쳐 좌표가 이미 있다.
       await store.put(b.copyWith(
           lat: 1.0, lng: 2.0, length: 30, status: CatchBoxStatus.queued));
 
       await attachCaptureLocation(
-          store, a, () async => (lat: 36.1, lng: 127.2));
-      await attachCaptureLocation(
           store, b, () async => (lat: 36.1, lng: 127.2));
 
       final s = await saved();
-      expect(s[a.id]!.kind, CatchKind.league);
-      expect(s[a.id]!.lat, isNull);
       expect(s[b.id]!.lat, 1.0);
       expect(s[b.id]!.length, 30);
       expect(s[b.id]!.status, CatchBoxStatus.queued);
+    });
+
+    test('올리는 중인 사진에는 붙이지 않는다', () async {
+      final a = await addOne(1);
+      await store.put(a.copyWith(status: CatchBoxStatus.uploading));
+
+      await attachCaptureLocation(
+          store, a, () async => (lat: 36.1, lng: 127.2));
+
+      expect((await saved())[a.id]!.lat, isNull);
     });
 
     test('좌표를 잡는 사이 지워졌으면 되살리지 않는다', () async {

@@ -9,7 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 쇼어버드는 처음 돌 때 자기 플러터를 받느라 오래 걸린다.
+    timeout-minutes: 45
     permissions:
       contents: write
 
@@ -21,6 +22,9 @@ jobs:
           if [ "$BRANCH" = "main" ]; then
             echo "APP_ENV=production" >> $GITHUB_ENV
             echo "BUILD_MODE=release" >> $GITHUB_ENV
+            # 스토어 판은 쇼어버드로 만든다. 그래야 다트 코드 고침을
+            # 심사 없이 받는다 (shorebird patch).
+            echo "USE_SHOREBIRD=true" >> $GITHUB_ENV
           elif [ "$BRANCH" = "staging" ]; then
             echo "APP_ENV=staging" >> $GITHUB_ENV
             echo "BUILD_MODE=release" >> $GITHUB_ENV
@@ -43,6 +47,14 @@ jobs:
         with:
           flutter-version: '3.41.9'
           channel: stable
+          cache: true
+
+      # ── 4-1. 쇼어버드 설정 (main 만) ──────────────────────────
+      #    쇼어버드의 플러터 판은 shorebird.yaml 의 flutter_version 이
+      #    정한다. 위 4번 판과 같게 둔다 (지금 3.41.9).
+      - uses: shorebirdtech/setup-shorebird@v1
+        if: env.USE_SHOREBIRD == 'true'
+        with:
           cache: true
 
       # ── 5. .env 파일 생성 (secrets → 앱 번들) ─────────────────
@@ -75,6 +87,7 @@ jobs:
 
       # ── 8. APK 빌드 (sideload 친구 배포용) ────────────────────
       - name: Build APK
+        if: env.USE_SHOREBIRD != 'true'
         run: |
           if [ "${{ env.BUILD_MODE }}" = "release" ]; then
             flutter build apk --release
@@ -84,8 +97,21 @@ jobs:
 
       # ── 8-1. AAB 빌드 (Play Store 업로드용, release 만) ─────
       - name: Build AAB (Play Store)
-        if: env.BUILD_MODE == 'release'
+        if: env.BUILD_MODE == 'release' && env.USE_SHOREBIRD != 'true'
         run: flutter build appbundle --release
+
+      # ── 8-2. 쇼어버드 출시 (main 만) ──────────────────────────
+      #    AAB 와 APK 를 둘 다 만들고(경로는 위 8·8-1 과 같다), 이 판을
+      #    쇼어버드에 출시로 등록한다. 같은 버전은 두 번 등록되지 않으니
+      #    다시 돌리려면 빌드 번호를 올린다.
+      - name: Shorebird release (AAB + APK)
+        if: env.USE_SHOREBIRD == 'true'
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          shorebird release android --artifact apk
+          ls -l build/app/outputs/bundle/release/app-release.aab \
+                build/app/outputs/flutter-apk/app-release.apk
 
       # ── 9. 버전 정보 추출 ─────────────────────────────────────
       - name: Extract version from pubspec.yaml

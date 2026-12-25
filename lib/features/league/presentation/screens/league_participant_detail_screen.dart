@@ -644,8 +644,11 @@ class _CatchCard extends StatelessWidget {
                       _MeasureStat(icon: LucideIcons.scale, value: '${post.weight!.toStringAsFixed(0)}g', sub: sub),
                     if (post.lureType != null && post.lureType!.isNotEmpty)
                       _MeasureStat(icon: LucideIcons.zap, value: post.lureType!, sub: sub),
-                    if (post.location != null && post.location!.isNotEmpty)
-                      _MeasureStat(icon: LucideIcons.mapPin, value: dedupeAddress(post.location!), sub: sub),
+                    // 주소 글자가 없으면(주소 서버 실패) 좌표 숫자로 보여 준다.
+                    if (catchPlaceText(post.location, post.lat, post.lng)
+                        case final place?)
+                      _MeasureStat(
+                          icon: LucideIcons.mapPin, value: place, sub: sub),
                     // 호스트가 수치를 고친 건은 참가자에게도 그 사실을 알린다.
                     // (원래 값까지 보여주면 분쟁 소지가 있어 '수정됨' 표시만 한다)
                     if (post.measureEditedAt != null)

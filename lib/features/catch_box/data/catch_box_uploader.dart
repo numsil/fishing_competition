@@ -205,11 +205,9 @@ class CatchBoxUploader {
       final lat = it.lat;
       final lng = it.lng;
       // 주소 글자를 정한 적이 없을 때(null)만 채운다. 빈 값('')은 사용자가
-      // 보이던 주소를 지운 것이라 주소 없이 보낸다.
-      if (it.kind == CatchKind.personal &&
-          it.location == null &&
-          lat != null &&
-          lng != null) {
+      // 보이던 주소를 지운 것이라 주소 없이 보낸다. 리그 조과도 채운다
+      // (2026-12-25 결정, 그 전에는 개인 기록만 채웠다).
+      if (it.location == null && lat != null && lng != null) {
         final text = await _geocode(lat, lng);
         if (text != null && text.isNotEmpty) {
           it = it.copyWith(location: text);
