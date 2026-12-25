@@ -13,6 +13,8 @@ import 'package:fishing_competition/features/catch_box/data/catch_box_item.dart'
 import 'package:fishing_competition/features/catch_box/data/catch_box_providers.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_store.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_uploader.dart';
+import 'package:fishing_competition/features/catch_box/presentation/capture_flow.dart'
+    show attachCaptureLocation;
 import 'package:fishing_competition/features/catch_box/presentation/widgets/catch_box_photo.dart';
 import 'package:fishing_competition/features/catch_box/presentation/widgets/catch_photo_zoom.dart';
 import 'package:fishing_competition/features/feed/data/post_model.dart';
@@ -166,6 +168,59 @@ void main() {
     expect(saved.length, 48.5);
     expect(saved.weight, isNull);
     expect(uploader.runs, 1);
+    expect(find.byType(LeagueCatchScreen), findsNothing);
+    await finish(tester);
+  });
+
+  testWidgets('리그: 입력하는 사이 도착한 찍은 곳 좌표를 등록할 때 지우지 않는다',
+      (tester) async {
+    // 좌표는 몇 초 늦게 온다. 화면이 열릴 때 받은 사본에는 좌표가 없다 —
+    // 그 사본을 통째로 다시 쓰면 그 사이 도착한 좌표가 지워진다.
+    final item = await tester.runAsync(() async {
+      final dir = await Directory('${base.path}/cam').create(recursive: true);
+      final f = File('${dir.path}/late.jpg')..writeAsBytesSync(_png);
+      return store.add(
+        userId: 'u1',
+        target: CaptureTarget.league(_league()),
+        photo: f,
+        stamp: const CaptureStamp(monoMs: 1000, wallMs: 1),
+        aspectRatio: 1,
+      );
+    });
+    expect(item!.lat, isNull);
+    await open(tester, LeagueCatchScreen(item: item));
+
+    // 화면이 열린 뒤에 좌표가 도착한다.
+    await tester.runAsync(() => attachCaptureLocation(
+        store, item, () async => (lat: 36.9, lng: 127.4)));
+
+    await tester.enterText(find.byType(TextField).first, '48.5');
+    await tester.tap(find.text('등록하기'));
+    await settleQueued(tester, [item.id]);
+
+    final saved = await reload(tester, item.id);
+    expect(saved.status, CatchBoxStatus.queued);
+    expect(saved.length, 48.5);
+    expect(saved.lat, 36.9);
+    expect(saved.lng, 127.4);
+    await finish(tester);
+  });
+
+  testWidgets('리그: 입력하는 사이 보관함에서 지워진 사진은 등록할 때 되살리지 않는다',
+      (tester) async {
+    final item = await draft(tester, CaptureTarget.league(_league()));
+    await open(tester, LeagueCatchScreen(item: item));
+
+    await tester.runAsync(() => store.remove(item));
+
+    await tester.enterText(find.byType(TextField).first, '48.5');
+    await tester.tap(find.text('등록하기'));
+    await settle(tester);
+
+    final left = await tester.runAsync(() => store.list('u1'));
+    expect(left!.where((i) => i.id == item.id), isEmpty);
+    expect(uploader.runs, 0);
+    expect(find.text('보관함에서 지워진 사진이라 등록하지 못했어요.'), findsOneWidget);
     expect(find.byType(LeagueCatchScreen), findsNothing);
     await finish(tester);
   });

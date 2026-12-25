@@ -63,16 +63,23 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
     final caption = _captionCtrl.text.trim();
 
     setState(() => _submitting = true);
+    final CatchBoxItem? saved;
     try {
-      await ref.read(catchBoxStoreProvider).put(_item.copyWith(
-            length: _isWeightRule ? null : val,
-            weight: _isWeightRule ? val : null,
-            caption: caption.isEmpty ? null : caption,
-            status: CatchBoxStatus.queued,
-            attempts: 0,
-            nextAttemptAt: null,
-            rejectReason: null,
-          ));
+      // 지금 저장된 내용에 적는다. 찍은 곳 좌표는 이 화면이 열린 뒤에 도착할
+      // 수 있어서, 열 때 받은 사본을 통째로 쓰면 그 좌표가 지워진다
+      // (2026-12-25 아이폰에서 리그 조과에 찍은 곳이 안 남음).
+      saved = await ref.read(catchBoxStoreProvider).update(
+            _item,
+            (cur) => cur.copyWith(
+              length: _isWeightRule ? null : val,
+              weight: _isWeightRule ? val : null,
+              caption: caption.isEmpty ? null : caption,
+              status: CatchBoxStatus.queued,
+              attempts: 0,
+              nextAttemptAt: null,
+              rejectReason: null,
+            ),
+          );
     } catch (e) {
       debugPrint('[LeagueCatch] 보관함 저장 실패: $e');
       if (!mounted) return;
@@ -81,6 +88,12 @@ class _LeagueCatchScreenState extends ConsumerState<LeagueCatchScreen> {
       return;
     }
     if (!mounted) return;
+    if (saved == null) {
+      // 그 사이 보관함에서 지워졌다. 되살리지 않는다.
+      AppSnackBar.warning(context, '보관함에서 지워진 사진이라 등록하지 못했어요.');
+      Navigator.pop(context, false);
+      return;
+    }
     unawaited(kickCatchBoxUpload(ref, userId: _item.userId));
     AppSnackBar.success(context, '보관함에 넣었어요. 인터넷이 되면 자동으로 올라가요');
     Navigator.pop(context, true);

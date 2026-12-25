@@ -10,6 +10,7 @@ import 'package:fishing_competition/core/services/catch_camera_service.dart';
 import 'package:fishing_competition/core/services/location_consent_service.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
 import 'package:fishing_competition/core/widgets/app_button.dart';
+import 'package:fishing_competition/features/auth/data/auth_repository.dart';
 import 'package:fishing_competition/features/catch_box/data/capture_target.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_item.dart';
 import 'package:fishing_competition/features/catch_box/data/catch_box_providers.dart';
@@ -266,6 +267,36 @@ void main() {
       await LocationConsentService.rememberOnDevice('u3');
       expect(await LocationConsentService.hasAgreedOnDevice('u3'), isTrue);
       expect(await LocationConsentService.hasAgreedOnDevice('u4'), isFalse);
+    });
+
+    // 찍는 순간 좌표를 잡을지는 폰 기록으로 정한다. 그 기록을 개인 기록
+    // 화면만 적고 있어서, 서버에는 동의가 있는데 리그 조과만 찍는 사람은
+    // 좌표가 늘 빠졌다(2026-12-25 아이폰). 앱을 켤 때·로그인할 때·다시 열
+    // 때 받는 계정 정보에 동의가 있으면 폰에도 적는다.
+    MyAccountStatus account({DateTime? agreedAt}) => MyAccountStatus(
+          status: 'active',
+          isDeleted: false,
+          role: 'user',
+          isVerifier: false,
+          locationAgreedAt: agreedAt,
+          email: 'a@b.com',
+        );
+
+    tearDown(AuthRepository.invalidateAccountStatusCache);
+
+    test('서버에서 받은 계정 정보에 동의가 있으면 폰에도 적는다', () async {
+      SharedPreferences.setMockInitialValues({});
+      final fetched = account(agreedAt: DateTime.utc(2026, 11, 1));
+      await AuthRepository.rememberFetchedStatus('u5', fetched);
+      expect(await LocationConsentService.hasAgreedOnDevice('u5'), isTrue);
+      expect(AuthRepository.cachedAccountStatus, same(fetched),
+          reason: '받아 둔 계정 정보는 시작 화면이 기다리지 않고 쓴다');
+    });
+
+    test('서버에 동의가 없으면 폰에 적지 않는다', () async {
+      SharedPreferences.setMockInitialValues({});
+      await AuthRepository.rememberFetchedStatus('u6', account());
+      expect(await LocationConsentService.hasAgreedOnDevice('u6'), isFalse);
     });
   });
 }
