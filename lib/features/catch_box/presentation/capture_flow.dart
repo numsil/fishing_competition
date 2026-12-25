@@ -100,11 +100,9 @@ Future<void> startCaptureFlow(
       if (picked == null) continue;
       current = picked;
       shots = await retargetShots(store, shots, picked);
-      if (picked.kind == CatchKind.personal) {
-        for (final s in shots) {
-          unawaited(attachCaptureLocation(
-              store, s, () => captureLocationIfAllowed(userId: uid)));
-        }
+      for (final s in shots) {
+        unawaited(attachCaptureLocation(
+            store, s, () => captureLocationIfAllowed(userId: uid)));
       }
       if (shots.isEmpty || !context.mounted) return;
       continue;
@@ -155,8 +153,9 @@ Future<void> openCatchInput(
 /// 이번 흐름에서 찍은 사진 가운데 아직 입력 전인 것을 [to] 로 옮긴다.
 ///
 /// 들고 있던 옛 사본이 아니라 지금 저장된 내용을 바꿔 쓰고, 그 사이 지워진
-/// 사진은 되살리지 않고 목록에서 뺀다. 리그로 옮기면 찍은 곳 좌표를 지운다:
-/// 좌표는 개인 기록에만 남긴다(스펙 §5-4, 리그 조과는 위치를 보내지 않는다).
+/// 사진은 되살리지 않고 목록에서 뺀다. 대상을 바꿔도 찍은 곳 좌표는 그대로
+/// 둔다: 찍은 자리는 어느 쪽으로 올리든 같다 (2026-12-25 결정, 그 전에는
+/// 리그로 옮길 때 지웠다).
 Future<List<CatchBoxItem>> retargetShots(
   CatchBoxStore store,
   List<CatchBoxItem> shots,
@@ -166,10 +165,7 @@ Future<List<CatchBoxItem>> retargetShots(
   for (final s in shots) {
     final next = await store.update(s, (cur) {
       if (cur.status != CatchBoxStatus.draft) return cur;
-      final moved = cur.retarget(to);
-      return to.kind == CatchKind.league
-          ? moved.copyWith(lat: null, lng: null, location: null)
-          : moved;
+      return cur.retarget(to);
     });
     if (next != null) out.add(next);
   }
@@ -178,9 +174,8 @@ Future<List<CatchBoxItem>> retargetShots(
 
 /// 찍은 곳 좌표를 붙인다. 흐름은 이것을 기다리지 않는다.
 ///
-/// 좌표는 몇 초 늦게 올 수 있다. 그때 저장된 내용을 보고, 아직 개인 기록이고
-/// 좌표가 없고 올리는 중이 아닐 때만 붙인다. 그 사이 지워졌으면 되살리지
-/// 않는다.
+/// 좌표는 몇 초 늦게 올 수 있다. 그때 저장된 내용을 보고, 아직 좌표가 없고
+/// 올리는 중이 아닐 때만 붙인다. 그 사이 지워졌으면 되살리지 않는다.
 Future<void> attachCaptureLocation(
   CatchBoxStore store,
   CatchBoxItem item,
@@ -191,9 +186,7 @@ Future<void> attachCaptureLocation(
     if (at == null) return;
     await store.update(
       item,
-      (cur) => cur.kind == CatchKind.personal &&
-              cur.lat == null &&
-              cur.status != CatchBoxStatus.uploading
+      (cur) => cur.lat == null && cur.status != CatchBoxStatus.uploading
           ? cur.copyWith(lat: at.lat, lng: at.lng)
           : cur,
     );
@@ -265,10 +258,9 @@ Future<CatchBoxItem?> _shoot(
     return null;
   }
   final item = await attachAspectRatio(store, added);
-  if (target.kind == CatchKind.personal) {
-    unawaited(attachCaptureLocation(
-        store, item, () => captureLocationIfAllowed(userId: uid)));
-  }
+  // 개인 기록이든 리그 조과든 찍은 곳을 남긴다 (2026-12-25 결정).
+  unawaited(attachCaptureLocation(
+      store, item, () => captureLocationIfAllowed(userId: uid)));
   return item;
 }
 

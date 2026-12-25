@@ -343,6 +343,18 @@ void main() {
     expect(r.personal, isTrue);
   });
 
+  test('리그 조과도 좌표가 있으면 올릴 때 주소를 채운다 (2026-12-25)', () async {
+    await item(
+        target: CaptureTarget.league(_league), lat: 36.9, lng: 127.4);
+
+    await uploader(geocode: (lat, lng) async => '충북 진천군').run('u1');
+
+    expect(api.requests.single.location, '충북 진천군');
+    expect(api.requests.single.leagueId, 'l1');
+    expect(api.requests.single.lat, 36.9);
+    expect(api.requests.single.lng, 127.4);
+  });
+
   test('개인 기록: 사용자가 지운 주소(빈 값)는 다시 채우지 않고 주소 없이 보낸다', () async {
     final it =
         await item(target: const CaptureTarget.personal(), lat: 36.9, lng: 127.4);

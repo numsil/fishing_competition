@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/address_utils.dart';
 import '../../../feed/data/post_model.dart';
 import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -89,6 +90,24 @@ class CatchReviewItem extends StatelessWidget {
                           ]),
                           style: AppTextStyles.bodySm.copyWith(color: sub),
                         ),
+                      ),
+                    // 찍은 곳 — 촬영 시각 바로 밑에 (2026-12-25).
+                    if (catchPlaceText(post.location, post.lat, post.lng)
+                        case final place?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(children: [
+                          Icon(LucideIcons.mapPin,
+                              size: AppIconSize.xs, color: sub),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(place,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style:
+                                    AppTextStyles.bodySm.copyWith(color: sub)),
+                          ),
+                        ]),
                       ),
                     const SizedBox(height: 2),
                     Row(

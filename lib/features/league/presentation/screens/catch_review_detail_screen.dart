@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../../core/utils/banned_error_handler.dart';
 import '../../../../core/extensions/theme_extensions.dart';
+import '../../../../core/utils/address_utils.dart';
 import '../../../feed/data/post_model.dart';
 import '../../../ranking/data/score_cache_invalidation.dart';
 import '../../data/league_repository.dart';
@@ -187,6 +188,21 @@ class _CatchReviewDetailScreenState
                     ),
                   ],
                 ),
+                // 찍은 곳 — 촬영 시각 바로 밑에 (2026-12-25).
+                if (catchPlaceText(_post.location, _post.lat, _post.lng)
+                    case final place?) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(LucideIcons.mapPin, size: AppIconSize.xs, color: sub),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(place,
+                            style: AppTextStyles.bodySm.copyWith(color: sub)),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Row(
                   children: [

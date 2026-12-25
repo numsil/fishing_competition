@@ -391,7 +391,7 @@ class LeagueRepository {
   Future<List<Post>> getLeagueCatchesForReview(String leagueId) async {
     final data = await _supabase
         .from('posts')
-        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, fish_type, length, weight, score, review_status, original_length, original_weight, measure_edited_at, captured_at, capture_verified, created_at, users(username, avatar_url)')
+        .select('id, user_id, league_id, image_url, image_urls, media, aspect_ratio, fish_type, length, weight, score, review_status, original_length, original_weight, measure_edited_at, captured_at, capture_verified, location, lat, lng, created_at, users(username, avatar_url)')
         .eq('league_id', leagueId)
         .eq('is_deleted', false)
         .order('created_at', ascending: false)
@@ -451,7 +451,7 @@ class LeagueRepository {
           'catch_count, score, is_lunker, is_personal_record, review_status, '
           'original_length, original_weight, measure_edited_at, '
           'captured_at, capture_verified, '
-          'location, created_at, users(username, avatar_url)',
+          'location, lat, lng, created_at, users(username, avatar_url)',
         )
         .eq('league_id', leagueId)
         .eq('user_id', userId)
