@@ -9,6 +9,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/social_auth_config.dart';
+import '../../../core/services/location_consent_service.dart';
 
 part 'auth_repository.g.dart';
 
@@ -343,7 +344,8 @@ class AuthRepository {
         DateTime.now().difference(_cachedStatusAt!) < _statusCacheTtl) {
       return _cachedStatus;
     }
-    if (_supabase.auth.currentUser == null) return null;
+    final uid = _supabase.auth.currentUser?.id;
+    if (uid == null) return null;
     final res = await _supabase.rpc('get_my_account_status');
     if (res is! List || res.isEmpty) return null;
     final r = res.first as Map<String, dynamic>;
@@ -358,9 +360,24 @@ class AuthRepository {
       email: r['email'] as String?,
       profileCompleted: (r['profile_completed'] as bool?) ?? true,
     );
+    await rememberFetchedStatus(uid, fetched);
+    return fetched;
+  }
+
+  /// 서버에서 막 받은 본인 계정 상태를 받아 둔다. 캐시에 넣고, 위치 동의가
+  /// 있으면 폰에도 적는다.
+  ///
+  /// 찍는 순간 좌표를 잡을지는 폰 기록으로 정한다(인터넷 없는 낚시터).
+  /// 그 기록을 개인 기록 화면만 적고 있어서, 서버에는 동의가 있는데 리그
+  /// 조과만 찍는 사람은 좌표가 늘 빠졌다(2026-12-25). 앱을 켤 때·로그인할
+  /// 때·다시 열 때 모두 여기를 지난다.
+  static Future<void> rememberFetchedStatus(
+      String userId, MyAccountStatus fetched) async {
     _cachedStatus = fetched;
     _cachedStatusAt = DateTime.now();
-    return fetched;
+    if (fetched.locationAgreedAt != null) {
+      await LocationConsentService.rememberOnDevice(userId);
+    }
   }
 
   /// 마지막으로 받아 둔 계정 상태. 화면이 **기다리지 않고** 쓸 값이다

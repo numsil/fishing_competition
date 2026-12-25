@@ -40,6 +40,7 @@ class AppTextField extends StatelessWidget {
     this.suffixIcon,
     this.helperText,
     this.enabled = true,
+    this.readOnly = false,
     this.autofocus = false,
     this.textInputAction,
     this.onSubmitted,
@@ -66,6 +67,10 @@ class AppTextField extends StatelessWidget {
   final Widget? suffixIcon;
   final String? helperText;
   final bool enabled;
+
+  /// 보여 주기만 하고 고칠 수 없는 칸. [enabled] 를 끈 칸과 달리 글자가
+  /// 흐려지지 않는다(리그 조과의 찍은 곳처럼 읽혀야 하는 값).
+  final bool readOnly;
   final bool autofocus;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
@@ -135,6 +140,7 @@ class AppTextField extends StatelessWidget {
           minLines: minLines,
           maxLength: maxLength,
           enabled: enabled,
+          readOnly: readOnly,
           autofocus: autofocus,
           textInputAction: textInputAction,
           onFieldSubmitted: onSubmitted,
