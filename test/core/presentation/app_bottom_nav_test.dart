@@ -4,6 +4,7 @@ import 'package:fishing_competition/core/presentation/widgets/app_bottom_nav.dar
 import 'package:fishing_competition/core/theme/app_colors.dart';
 import 'package:fishing_competition/core/theme/app_text_styles.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
+import 'package:fishing_competition/core/utils/winter_season.dart';
 import 'package:fishing_competition/core/widgets/app_tappable.dart';
 
 Widget wrap({
@@ -230,6 +231,29 @@ void main() {
 
       // 탭 4개 + 중앙 1개 = 5개가 AppTappable 이어야 한다.
       expect(find.byType(AppTappable), findsNWidgets(5));
+    });
+  });
+
+  group('겨울 장식', () {
+    tearDown(() => WinterSeason.debugNow = DateTime.now);
+
+    String centerAsset(WidgetTester tester) {
+      final img = tester.widget<Image>(find.descendant(
+          of: find.byKey(const Key('bottom-nav-center')),
+          matching: find.byType(Image)));
+      return (img.image as AssetImage).assetName;
+    }
+
+    testWidgets('12~2월에는 가운데 버튼이 눈 오는 그림이다', (tester) async {
+      WinterSeason.debugNow = () => DateTime(2027, 1, 10);
+      await tester.pumpWidget(wrap());
+      expect(centerAsset(tester), 'assets/images/nak_icon_winter.png');
+    });
+
+    testWidgets('그 밖의 달에는 원래 그림이다', (tester) async {
+      WinterSeason.debugNow = () => DateTime(2027, 6, 10);
+      await tester.pumpWidget(wrap());
+      expect(centerAsset(tester), 'assets/images/nak_icon.png');
     });
   });
 }
