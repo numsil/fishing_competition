@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/widgets/app_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -27,6 +26,9 @@ import '../../../ads/data/ad_repository.dart';
 import '../../../ads/presentation/widgets/ad_card.dart';
 import '../utils/feed_search_utils.dart';
 import '../widgets/post_card.dart';
+import '../widgets/feed_brand_logo.dart';
+import '../widgets/winter_snowfall.dart';
+import '../../../../core/utils/winter_season.dart';
 import '../providers/feed_tab_provider.dart';
 import '../../../marketplace/presentation/screens/marketplace_screen.dart';
 import '../../../marketplace/presentation/screens/marketplace_upload_screen.dart';
@@ -773,6 +775,8 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: isDark ? AppColors.bg : Colors.white,
       elevation: 0,
       scrolledUnderElevation: 0,
+      // 12~2월에는 맨 위에 눈이 천천히 내린다(겨울 장식).
+      flexibleSpace: WinterSeason.isOn() ? const WinterSnowfall() : null,
       bottom: TabBar(
         controller: tabController,
         tabs: const [
@@ -784,11 +788,7 @@ class _FeedAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppSvg(
-            'assets/images/nakstar.svg',
-            height: 26,
-            color: Colors.white,
-          ),
+          const FeedBrandLogo(),
           notiBtn(),
         ],
       ),
