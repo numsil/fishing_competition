@@ -30,7 +30,9 @@ String? imageAsset(WidgetTester tester) {
 }
 
 void main() {
-  tearDown(() => WinterSeason.debugNow = DateTime.now);
+  late DateTime Function() saved;
+  setUp(() => saved = WinterSeason.debugNow);
+  tearDown(() => WinterSeason.debugNow = saved);
 
   testWidgets('12~2월에는 글자 위에 눈이 쌓인 그림을 쓴다', (tester) async {
     WinterSeason.debugNow = () => DateTime(2027, 1, 10);

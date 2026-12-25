@@ -7,6 +7,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 import '../../utils/winter_season.dart';
 import '../../widgets/app_tappable.dart';
+import 'winter_snowfall.dart';
 
 /// 앱 전역 바텀 네비게이션.
 ///
@@ -124,16 +125,27 @@ class AppBottomNav extends StatelessWidget {
                 width: fabSize,
                 height: fabSize,
                 // glow 없음 — spec §3 에서 네온 그림자를 제거했다.
-                // 12~2월에는 눈 모자를 쓴 그림(겨울 장식).
+                // 12~2월에는 눈 모자를 쓴 그림 위로 눈이 내린다(겨울 장식).
                 child: ClipOval(
-                  child: Image.asset(
-                    WinterSeason.isOn()
-                        ? 'assets/images/nak_icon_winter.png'
-                        : 'assets/images/nak_icon.png',
-                    width: fabSize,
-                    height: fabSize,
-                    fit: BoxFit.cover,
-                  ),
+                  child: WinterSeason.isOn()
+                      ? Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.asset(
+                              'assets/images/nak_icon_winter.png',
+                              width: fabSize,
+                              height: fabSize,
+                              fit: BoxFit.cover,
+                            ),
+                            const WinterSnowfall.button(),
+                          ],
+                        )
+                      : Image.asset(
+                          'assets/images/nak_icon.png',
+                          width: fabSize,
+                          height: fabSize,
+                          fit: BoxFit.cover,
+                        ),
                 ),
               ),
             ),

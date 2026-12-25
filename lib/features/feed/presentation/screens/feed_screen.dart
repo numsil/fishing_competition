@@ -27,7 +27,7 @@ import '../../../ads/presentation/widgets/ad_card.dart';
 import '../utils/feed_search_utils.dart';
 import '../widgets/post_card.dart';
 import '../widgets/feed_brand_logo.dart';
-import '../widgets/winter_snowfall.dart';
+import '../../../../core/presentation/widgets/winter_snowfall.dart';
 import '../../../../core/utils/winter_season.dart';
 import '../providers/feed_tab_provider.dart';
 import '../../../marketplace/presentation/screens/marketplace_screen.dart';

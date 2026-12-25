@@ -23,8 +23,17 @@ void main() {
     });
   });
 
+  test('시험에서는 날짜가 평소 날로 고정돼 있다 — 겨울에도 시험이 멈추지 않게', () {
+    // test/flutter_test_config.dart 가 고정한다. 빠지면 12~2월에는 가운데
+    // 버튼의 눈 때문에 하단 바를 그리는 시험이 끝나지 않는다.
+    expect(WinterSeason.debugNow(), DateTime(2026, 6, 15));
+    expect(WinterSeason.isOn(), isFalse);
+  });
+
   group('날짜를 안 주면 시계를 본다', () {
-    tearDown(() => WinterSeason.debugNow = DateTime.now);
+    late DateTime Function() saved;
+    setUp(() => saved = WinterSeason.debugNow);
+    tearDown(() => WinterSeason.debugNow = saved);
 
     test('시험에서 시계를 바꿀 수 있다', () {
       WinterSeason.debugNow = () => DateTime(2027, 1, 10);
