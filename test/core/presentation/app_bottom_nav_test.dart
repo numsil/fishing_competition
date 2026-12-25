@@ -4,6 +4,7 @@ import 'package:fishing_competition/core/presentation/widgets/app_bottom_nav.dar
 import 'package:fishing_competition/core/theme/app_colors.dart';
 import 'package:fishing_competition/core/theme/app_text_styles.dart';
 import 'package:fishing_competition/core/theme/app_theme.dart';
+import 'package:fishing_competition/core/presentation/widgets/winter_snowfall.dart';
 import 'package:fishing_competition/core/utils/winter_season.dart';
 import 'package:fishing_competition/core/widgets/app_tappable.dart';
 
@@ -235,7 +236,13 @@ void main() {
   });
 
   group('겨울 장식', () {
-    tearDown(() => WinterSeason.debugNow = DateTime.now);
+    late DateTime Function() saved;
+    setUp(() => saved = WinterSeason.debugNow);
+    tearDown(() => WinterSeason.debugNow = saved);
+
+    Finder centerSnow() => find.descendant(
+        of: find.byKey(const Key('bottom-nav-center')),
+        matching: find.byType(WinterSnowfall));
 
     String centerAsset(WidgetTester tester) {
       final img = tester.widget<Image>(find.descendant(
@@ -254,6 +261,29 @@ void main() {
       WinterSeason.debugNow = () => DateTime(2027, 6, 10);
       await tester.pumpWidget(wrap());
       expect(centerAsset(tester), 'assets/images/nak_icon.png');
+    });
+
+    testWidgets('12~2월에는 가운데 버튼 안에 눈이 내린다', (tester) async {
+      WinterSeason.debugNow = () => DateTime(2027, 1, 10);
+      await tester.pumpWidget(wrap());
+      expect(centerSnow(), findsOneWidget);
+      expect(tester.widget<WinterSnowfall>(centerSnow()).place, SnowPlace.button);
+    });
+
+    testWidgets('그 밖의 달에는 버튼 안에 눈이 없다', (tester) async {
+      WinterSeason.debugNow = () => DateTime(2027, 6, 10);
+      await tester.pumpWidget(wrap());
+      expect(centerSnow(), findsNothing);
+    });
+
+    testWidgets('눈이 내려도 가운데 버튼이 눌린다', (tester) async {
+      WinterSeason.debugNow = () => DateTime(2027, 1, 10);
+      var center = 0;
+      await tester.pumpWidget(wrap(onCenterTap: () => center++));
+      await tester.tap(find.byKey(const Key('bottom-nav-center')));
+      // 눈이 계속 내려서 움직임이 멈추길 기다리면 끝나지 않는다.
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(center, 1);
     });
   });
 }
