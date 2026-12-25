@@ -70,6 +70,34 @@ void main() {
       expect(paintersOf(tester), hasLength(2));
       expect(await framesWithSnowIn1s(tester), 0);
     });
+
+    // 아이폰은 '동작 줄이기'를 위의 애니메이션 끄기 값이 아니라 따로
+    // (reduceMotion) 알려 준다. 12/25 에 이것만 보지 않아 눈이 계속 내렸다.
+    testWidgets('아이폰에서 동작 줄이기를 켠 사람에게도 눈이 멈춰 있다', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+      await tester.pumpWidget(wrap(const Column(children: [header, button])));
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(await framesWithSnowIn1s(tester), 0);
+    });
+
+    testWidgets('보는 중에 동작 줄이기를 켜면 멈추고, 끄면 다시 내린다', (tester) async {
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await tester.pumpWidget(wrap(const Column(children: [header, button])));
+      expect(await framesWithSnowIn1s(tester), inInclusiveRange(25, 40));
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      await tester.pump();
+      expect(await framesWithSnowIn1s(tester), 0);
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures();
+      await tester.pump();
+      expect(await framesWithSnowIn1s(tester), inInclusiveRange(25, 40));
+    });
   });
 
   testWidgets('눈이 위에 있어도 아래 버튼이 눌린다', (tester) async {
@@ -137,6 +165,13 @@ void main() {
       expect(headerSnow.flakes, hasLength(24));
       expect(headerSnow.flakes.first, buildHeaderFlakes().first);
     });
+
+    // 12/25 사용자가 폰에서 보고 "좀 더 빨리" → 미리보기에서 2배를 골랐다.
+    test('빠르기는 1초에 24~44pt — 처음(12~22)의 2배', () {
+      for (final f in headerSnow.flakes) {
+        expect(f.speed, inInclusiveRange(24, 44));
+      }
+    });
   });
 
   group('가운데 버튼 눈송이', () {
@@ -158,6 +193,12 @@ void main() {
     test('10개이고 매번 같다', () {
       expect(buttonSnow.flakes, hasLength(10));
       expect(buttonSnow.flakes.first, buildButtonFlakes().first);
+    });
+
+    test('빠르기는 1초에 16~25pt — 처음(8~12.5)의 2배, 버튼을 3초쯤에 지나간다', () {
+      for (final f in buttonSnow.flakes) {
+        expect(f.speed, inInclusiveRange(16, 25));
+      }
     });
 
     test('밝은 버튼 위에서도 보이게 눈송이에 옅은 테두리가 있다 — 피드는 어두워서 없다', () {

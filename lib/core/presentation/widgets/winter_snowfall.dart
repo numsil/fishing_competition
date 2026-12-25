@@ -7,7 +7,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../../theme/app_colors.dart';
 
-/// 천천히 내리는 눈. 겨울(12~2월)에만 쓴다.
+/// 내리는 눈. 겨울(12~2월)에만 쓴다.
 ///
 /// - [WinterSnowfall.new]: 피드 맨 위(상태 표시줄 ~ 탭 줄). 탭 글자 쪽에서
 ///   흐려져 사라진다.
@@ -16,7 +16,8 @@ import '../../theme/app_colors.dart';
 ///
 /// 공통:
 /// - 누르는 것을 막지 않는다 — 아래 버튼이 그대로 눌린다.
-/// - 폰에서 '움직임 줄이기'를 켠 사람에게는 눈이 멈춰 있다.
+/// - 폰에서 움직임을 줄이는 설정(안드로이드 '애니메이션 삭제', 아이폰
+///   '동작 줄이기')을 켠 사람에게는 눈이 멈춰 있다.
 /// - 1초에 30번만 다시 그리고, 피드 눈과 버튼 눈이 같은 박자에 함께 그려진다.
 /// - 다른 화면에 가려지거나 앱을 내리면 쉰다.
 class WinterSnowfall extends StatefulWidget {
@@ -36,13 +37,16 @@ class WinterSnowfall extends StatefulWidget {
 enum SnowPlace { header, button }
 
 class _WinterSnowfallState extends State<WinterSnowfall>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   /// 그릴 때만 잠깐 켠다. 다른 화면에 가려지거나 앱을 내리면 프레임워크가
   /// 알아서 멈춰 둔다.
   late final Ticker _ticker = createTicker(_tick);
   final ValueNotifier<double> _seconds = ValueNotifier<double>(0);
   Timer? _resting;
   bool _still = false;
+
+  /// 안드로이드 '애니메이션 삭제'. [MediaQuery] 로 온다.
+  bool _animationsOff = false;
 
   void _tick(Duration _) {
     // 화면 그리기 시각은 모든 눈이 같이 본다 — 피드 눈과 버튼 눈이 같은
@@ -59,10 +63,30 @@ class _WinterSnowfallState extends State<WinterSnowfall>
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _animationsOff = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _applyStill();
+  }
+
+  /// 아이폰 '동작 줄이기'는 [MediaQuery] 의 애니메이션 끄기 값으로 오지 않고
+  /// (그 값이 안 바뀌어 다시 그리기도 오지 않는다) 여기로만 알려 준다.
+  @override
+  void didChangeAccessibilityFeatures() => _applyStill();
+
+  void _applyStill() {
+    _still = _animationsOff ||
+        WidgetsBinding
+            .instance.platformDispatcher.accessibilityFeatures.reduceMotion;
     if (_still) {
+      _resting?.cancel();
+      _resting = null;
       if (_ticker.isActive) _ticker.stop();
     } else if (!_ticker.isActive && _resting == null) {
       _ticker.start();
@@ -71,6 +95,7 @@ class _WinterSnowfallState extends State<WinterSnowfall>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _resting?.cancel();
     _ticker.dispose();
     _seconds.dispose();
@@ -90,8 +115,9 @@ class _WinterSnowfallState extends State<WinterSnowfall>
   }
 }
 
-/// 눈을 다시 그리는 박자(1초에 30번). 눈은 느리게 내려서 화면 주사율
-/// (최대 120번)대로 그리지 않아도 눈으로는 차이가 없고, 폰이 덜 일한다.
+/// 눈을 다시 그리는 박자(1초에 30번). 눈은 1초에 많아야 44pt 내려서(한 번에
+/// 1.5pt 이하) 화면 주사율(최대 120번)대로 그리지 않아도 눈으로는 차이가 없고,
+/// 폰이 덜 일한다. 12/25 사용자가 이 박자 그대로의 미리보기를 보고 골랐다.
 const Duration snowBeat = Duration(microseconds: 33333);
 
 /// [now] 다음 박자까지 남은 시간. 모든 눈이 같은 칸 끝에 깨어나서 같은
@@ -239,7 +265,8 @@ SnowStyle snowStyleOf(SnowPlace place) => switch (place) {
     };
 
 /// 피드 맨 위 눈송이 24개. 늘 같은 씨앗으로 만들어 화면을 다시 열어도
-/// 모양이 같다. 빠르기·크기·흔들림은 12/25 에 고른 미리보기와 같다.
+/// 모양이 같다. 크기·흔들림은 12/25 에 고른 미리보기와 같고, 빠르기는 같은 날
+/// 폰에서 보고 "좀 더 빨리" 해서 처음(12~22)의 2배로 올렸다.
 List<SnowFlake> buildHeaderFlakes() {
   final random = math.Random(2026);
   double between(double lo, double hi) => lo + (hi - lo) * random.nextDouble();
@@ -248,7 +275,7 @@ List<SnowFlake> buildHeaderFlakes() {
       SnowFlake(
         x: random.nextDouble(),
         y: random.nextDouble(),
-        speed: between(12, 22),
+        speed: between(24, 44),
         radius: between(1.3, 3.0),
         alpha: between(0.5, 0.9),
         sway: between(3, 7),
@@ -259,7 +286,8 @@ List<SnowFlake> buildHeaderFlakes() {
 }
 
 /// 가운데 버튼 안 눈송이 10개. 동그랗게 잘리는 가장자리를 피해 가로
-/// 12~88% 에만 둔다. 68pt 버튼을 6~9초에 지나가는 빠르기다.
+/// 12~88% 에만 둔다. 68pt 버튼을 3~5초에 지나가는 빠르기다(처음 8~12.5 의
+/// 2배 — 피드 눈과 같이 올렸다).
 List<SnowFlake> buildButtonFlakes() {
   final random = math.Random(25);
   double between(double lo, double hi) => lo + (hi - lo) * random.nextDouble();
@@ -268,7 +296,7 @@ List<SnowFlake> buildButtonFlakes() {
       SnowFlake(
         x: between(0.12, 0.88),
         y: random.nextDouble(),
-        speed: between(8, 12.5),
+        speed: between(16, 25),
         radius: between(1.0, 1.7),
         alpha: between(0.85, 0.95),
         sway: between(1.5, 3.0),
