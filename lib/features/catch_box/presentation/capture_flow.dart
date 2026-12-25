@@ -18,6 +18,7 @@ import '../data/catch_box_item.dart';
 import '../data/catch_box_providers.dart';
 import '../data/catch_box_store.dart';
 import '../data/my_league_cache.dart';
+import 'capture_location_prompt.dart';
 import 'capture_saved_sheet.dart';
 import 'capture_target_sheet.dart';
 
@@ -258,6 +259,9 @@ Future<CatchBoxItem?> _shoot(
     return null;
   }
   final item = await attachAspectRatio(store, added);
+  // 위치 허락이 아직 없으면 처음 한 번만 묻는다. 사진은 이미 보관함에
+  // 들어 있어서 찍는 것은 늦어지지 않는다 (2026-12-25 결정).
+  if (context.mounted) await askCaptureLocationOnce(context, uid);
   // 개인 기록이든 리그 조과든 찍은 곳을 남긴다 (2026-12-25 결정).
   unawaited(attachCaptureLocation(
       store, item, () => captureLocationIfAllowed(userId: uid)));

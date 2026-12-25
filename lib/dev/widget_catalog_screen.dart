@@ -450,6 +450,15 @@ class _WidgetCatalogScreenState extends State<WidgetCatalogScreen> {
                 hint: '무게', size: AppTextFieldSize.lg, unit: 'g'),
             const SizedBox(height: AppSpacing.md),
             const AppTextField(hint: '길이', unit: 'cm'),
+            const SizedBox(height: AppSpacing.md),
+            // 보여 주기만 하는 칸: 리그 조과의 찍은 곳 (2026-12-25).
+            const AppTextField(
+              label: '보여 주기만 — readOnly',
+              initialValue: '충북 진천군 백곡면',
+              readOnly: true,
+              prefixIcon: Icon(LucideIcons.mapPin, size: AppIconSize.md),
+              suffixIcon: Icon(LucideIcons.lock, size: AppIconSize.sm),
+            ),
             const SizedBox(height: AppSpacing.xl),
             ScoreCard(
               label: '개인 기록 점수',

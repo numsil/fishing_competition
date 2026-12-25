@@ -87,6 +87,22 @@ void main() {
     return item!;
   }
 
+  /// 좌표가 아직 없는 리그 사진. [wallMs] 는 찍은 시각(1970 년부터 ms).
+  Future<CatchBoxItem> leagueShot(WidgetTester tester, {int wallMs = 1}) async {
+    final item = await tester.runAsync(() async {
+      final dir = await Directory('${base.path}/cam').create(recursive: true);
+      final f = File('${dir.path}/l$wallMs.jpg')..writeAsBytesSync(_png);
+      return store.add(
+        userId: 'u1',
+        target: CaptureTarget.league(_league()),
+        photo: f,
+        stamp: CaptureStamp(monoMs: 1000, wallMs: wallMs),
+        aspectRatio: 1,
+      );
+    });
+    return item!;
+  }
+
   /// 화면이 보관함 파일을 읽고 쓰는 동안(실제 입출력) 기다린다. 입출력
   /// 한 단계마다 가짜 시계도 돌려야 다음 단계로 넘어가고, 화면 전환
   /// 애니메이션도 끝난다.
@@ -176,18 +192,8 @@ void main() {
       (tester) async {
     // 좌표는 몇 초 늦게 온다. 화면이 열릴 때 받은 사본에는 좌표가 없다 —
     // 그 사본을 통째로 다시 쓰면 그 사이 도착한 좌표가 지워진다.
-    final item = await tester.runAsync(() async {
-      final dir = await Directory('${base.path}/cam').create(recursive: true);
-      final f = File('${dir.path}/late.jpg')..writeAsBytesSync(_png);
-      return store.add(
-        userId: 'u1',
-        target: CaptureTarget.league(_league()),
-        photo: f,
-        stamp: const CaptureStamp(monoMs: 1000, wallMs: 1),
-        aspectRatio: 1,
-      );
-    });
-    expect(item!.lat, isNull);
+    final item = await leagueShot(tester);
+    expect(item.lat, isNull);
     await open(tester, LeagueCatchScreen(item: item));
 
     // 화면이 열린 뒤에 좌표가 도착한다.
@@ -258,13 +264,12 @@ void main() {
   });
 
   // 2026-12-15 화면 정리: 같은 등록 버튼이 위·아래 두 개였다. 아래 하나만.
-  testWidgets('리그: 위쪽 등록 버튼과 장소 칸이 없고, 제목 아래 리그 이름', (tester) async {
+  testWidgets('리그: 위쪽 등록 버튼이 없고, 제목 아래 리그 이름', (tester) async {
     final item = await draft(tester, CaptureTarget.league(_league()));
     await open(tester, LeagueCatchScreen(item: item));
 
     expect(find.text('등록'), findsNothing);
     expect(find.text('등록하기'), findsOneWidget);
-    expect(find.text('장소'), findsNothing);
     expect(find.text('조과 등록'), findsOneWidget);
     expect(find.text('백곡지 리그'), findsOneWidget);
     expect(find.text('cm'), findsOneWidget, reason: '단위는 칸 안에 한 번만');
@@ -300,6 +305,71 @@ void main() {
 
   Finder fieldShowing(String text) =>
       find.ancestor(of: find.text(text), matching: find.byType(TextField));
+
+  // 리그 조과도 찍은 곳을 남긴다(12/25). 리그 입력 화면의 장소 칸은 찍은
+  // 곳을 보여 주기만 한다 — 대회에서는 찍은 곳이 증거라 고칠 수 없다(12/25
+  // 결정). 비어 있으면 왜 비었는지 알려 준다.
+  testWidgets('리그: 장소 칸에 찍은 곳 주소를 보여 주고, 고칠 수 없다', (tester) async {
+    final item = await draft(tester, CaptureTarget.league(_league()));
+    await open(
+        tester,
+        LeagueCatchScreen(
+            item: item, geocode: (lat, lng) async => '충북 진천군 백곡면'));
+
+    expect(find.text('장소'), findsOneWidget);
+    expect(fieldShowing('충북 진천군 백곡면'), findsOneWidget);
+    expect(tester.widget<TextField>(fieldShowing('충북 진천군 백곡면')).readOnly,
+        isTrue);
+    await finish(tester);
+  });
+
+  testWidgets('리그: 입력하는 사이 좌표가 오면 장소 칸이 채워진다', (tester) async {
+    final item = await leagueShot(tester,
+        wallMs: DateTime.now().millisecondsSinceEpoch);
+    await open(
+        tester,
+        LeagueCatchScreen(
+          item: item,
+          geocode: (lat, lng) async => '충북 진천군 백곡면',
+          locationAllowed: (_) async => true,
+        ));
+    expect(find.text('찍은 곳을 찾는 중이에요'), findsOneWidget);
+
+    await tester.runAsync(() => attachCaptureLocation(
+        store, item, () async => (lat: 36.9, lng: 127.4)));
+    await settle(tester);
+
+    expect(fieldShowing('충북 진천군 백곡면'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('리그: 위치 허락이 없으면 장소 칸이 그렇다고 알려 준다', (tester) async {
+    final item = await leagueShot(tester,
+        wallMs: DateTime.now().millisecondsSinceEpoch);
+    await open(tester,
+        LeagueCatchScreen(item: item, locationAllowed: (_) async => false));
+
+    expect(find.text('위치 허락이 없어요'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('리그: 찍은 지 오래됐는데 좌표가 없으면 못 잡았다고 알려 준다', (tester) async {
+    final item = await leagueShot(tester);
+    await open(tester,
+        LeagueCatchScreen(item: item, locationAllowed: (_) async => true));
+
+    expect(find.text('찍은 곳을 잡지 못했어요'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('리그: 주소를 못 찾으면(인터넷 없음) 올릴 때 찾는다고 알려 준다', (tester) async {
+    final item = await draft(tester, CaptureTarget.league(_league()));
+    await open(
+        tester, LeagueCatchScreen(item: item, geocode: (lat, lng) async => null));
+
+    expect(find.text('주소는 올릴 때 찾아요'), findsOneWidget);
+    await finish(tester);
+  });
 
   testWidgets('개인 기록: 찍은 곳 주소를 채워 보여 주고, 지우고 등록하면 주소 없이 올린다',
       (tester) async {
